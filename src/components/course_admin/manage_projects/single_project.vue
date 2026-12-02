@@ -52,9 +52,9 @@
       </div>
       <div>
         <div class="cloned-project-name form-field-wrapper">
-          <label for="cloned-course-name" class="label"> Name </label>
+          <label for="cloned-project-name" class="label"> Name </label>
           <validated-input ref="cloned_project_name_input"
-                           input_id="cloned-course-name"
+                           input_id="cloned-project-name"
                            v-model="cloned_project_name"
                            :aria_required="true"
                            :validators="[is_not_empty]"
