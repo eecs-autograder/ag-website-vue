@@ -1,6 +1,6 @@
 {
   "name": "ag-website-vue",
-  "version": "2024.08.0",
+  "version": "2024.8.1-rc2",
   "private": true,
   "scripts": {
     "serve": "vue-cli-service serve",
