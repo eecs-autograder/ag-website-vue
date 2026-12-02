@@ -5,4 +5,4 @@
 [submodule "e2e_test_stack/autograder-server"]
 	path = e2e_test_stack/autograder-server
 	url = ../autograder-server.git
-        branch = release-2024.08.X
+	branch = release-2024.08.X
