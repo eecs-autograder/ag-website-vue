@@ -57,13 +57,13 @@ describe('SingleProject.vue', () => {
 
     test('The cloned project name cannot be an empty string', async () => {
         await wrapper.find('.copy-project').trigger('click');
-        let name_input = wrapper.findComponent({ref: "cloned_project_name"});
+        let name_input = wrapper.findComponent({ref: "cloned_project_name_input"});
 
         expect(wrapper.findComponent({ref: 'clone_project_modal'}).exists()).toBe(true);
         expect(wrapper.vm.d_show_clone_project_modal).toBe(true);
         expect(validated_input_is_valid(name_input)).toBe(false);
 
-        await set_validated_input_text(wrapper.findComponent({ref: 'cloned_project_name'}), '   ');
+        await set_validated_input_text(wrapper.findComponent({ref: 'cloned_project_name_input'}), '   ');
         expect(validated_input_is_valid(name_input)).toBe(false);
 
         wrapper.findComponent({ref: 'clone_project_modal'}).vm.$emit('close');
@@ -75,14 +75,14 @@ describe('SingleProject.vue', () => {
 
     test('Clone project to current course', async () => {
         await wrapper.find('.copy-project').trigger('click');
-        let name_input = wrapper.findComponent({ref: "cloned_project_name"});
+        let name_input = wrapper.findComponent({ref: "cloned_project_name_input"});
 
         expect(wrapper.findComponent({ref: 'clone_project_modal'}).exists()).toBe(true);
         expect(wrapper.vm.d_show_clone_project_modal).toBe(true);
         expect(validated_input_is_valid(name_input)).toBe(false);
 
         await set_validated_input_text(
-            wrapper.findComponent({ref: 'cloned_project_name'}), same_course_project_clone.name);
+            wrapper.findComponent({ref: 'cloned_project_name_input'}), same_course_project_clone.name);
 
         expect(wrapper.vm.course_to_clone_to).toBe(course_1);
         expect(validated_input_is_valid(name_input)).toBe(true);
@@ -100,7 +100,7 @@ describe('SingleProject.vue', () => {
     test('Clone project to other course', async () => {
         await wrapper.find('.copy-project').trigger('click');
 
-        let name_input = wrapper.findComponent({ref: "cloned_project_name"});
+        let name_input = wrapper.findComponent({ref: "cloned_project_name_input"});
 
         expect(wrapper.findComponent({ref: 'clone_project_modal'}).exists()).toBe(true);
         expect(validated_input_is_valid(name_input)).toBe(false);
@@ -110,7 +110,7 @@ describe('SingleProject.vue', () => {
         let other_course_project_clone = make_project(course_2.pk, data);
 
         await set_validated_input_text(
-            wrapper.findComponent({ref: 'cloned_project_name'}), other_course_project_clone.name);
+            wrapper.findComponent({ref: 'cloned_project_name_input'}), other_course_project_clone.name);
         await set_select_object_value(
             wrapper.findComponent({ref: 'cloning_destinations_dropdown'}), course_2.pk);
 
@@ -132,13 +132,13 @@ describe('SingleProject.vue', () => {
 
     test('API errors handled', async () => {
         await wrapper.find('.copy-project').trigger('click');
-        let name_input = wrapper.findComponent({ref: "cloned_project_name"});
+        let name_input = wrapper.findComponent({ref: "cloned_project_name_input"});
 
         expect(wrapper.findComponent({ref: 'clone_project_modal'}).exists()).toBe(true);
         expect(validated_input_is_valid(name_input)).toBe(false);
 
         await set_validated_input_text(
-            wrapper.findComponent({ref: 'cloned_project_name'}), project_1.name);
+            wrapper.findComponent({ref: 'cloned_project_name_input'}), project_1.name);
 
         expect(wrapper.vm.course_to_clone_to).toBe(course_1);
         expect(validated_input_is_valid(name_input)).toBe(true);

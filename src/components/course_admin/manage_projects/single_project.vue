@@ -53,7 +53,7 @@
       <div>
         <div class="cloned-project-name form-field-wrapper">
           <label for="cloned-course-name" class="label"> Name </label>
-          <validated-input ref="cloned_project_name"
+          <validated-input ref="cloned_project_name_input"
                            input_id="cloned-course-name"
                            v-model="cloned_project_name"
                            :aria_required="true"
@@ -154,7 +154,7 @@ export default class SingleProject extends Vue {
     this.course_to_clone_to = this.course;
     this.d_show_clone_project_modal = true;
     await this.$nextTick();
-    (<HTMLElement> this.$refs.cloned_project_name).focus();
+    (<HTMLElement> this.$refs.cloned_project_name_input).focus();
   }
 
   @handle_api_errors_async(make_error_handler_func())
@@ -163,7 +163,7 @@ export default class SingleProject extends Vue {
       let new_project = await this.project.copy_to_course(
         this.course_to_clone_to!.pk, this.cloned_project_name
       );
-      (<ValidatedInputExposed> this.$refs.cloned_project_name).reset_warning_state();
+      (<ValidatedInputExposed> this.$refs.cloned_project_name_input).reset_warning_state();
       this.d_show_clone_project_modal = false;
     });
   }
