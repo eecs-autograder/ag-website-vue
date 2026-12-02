@@ -9,6 +9,7 @@ on:
 
 jobs:
   lint:
+    name: lint
     runs-on: ubuntu-latest
 
     strategy:
@@ -32,6 +33,7 @@ jobs:
     - run: npm run build
 
   unit-tests:
+    name: unit-tests
     # Lint is fast. If we wait for it we guarantee a cache hit on dependencies.
     needs: lint
 
@@ -57,6 +59,7 @@ jobs:
     - run: npm test
 
   e2e-tests:
+    name: e2e-tests
     # Lint is fast. If we wait for it we guarantee a cache hit on dependencies.
     needs: lint
 
