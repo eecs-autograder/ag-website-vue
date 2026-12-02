@@ -64,7 +64,7 @@ describe('Manage projects tests', () => {
     });
 
     test('New project name cannot be an empty string', async () => {
-        let name_input = wrapper.findComponent({ref: "new_project_name"});
+        let name_input = wrapper.findComponent({ref: "new_project_name_input"});
         expect(validated_input_is_valid(name_input)).toBe(false);
 
         await set_validated_input_text(name_input, "   ");
@@ -75,7 +75,7 @@ describe('Manage projects tests', () => {
     test('A project can be created and then displayed in the list of projects', async () => {
         expect(wrapper.vm.projects.length).toEqual(2);
 
-        let name_input = wrapper.findComponent({ref: "new_project_name"});
+        let name_input = wrapper.findComponent({ref: "new_project_name_input"});
         expect(validated_input_is_valid(name_input)).toBe(false);
 
         await set_validated_input_text(name_input, new_project.name);
@@ -100,7 +100,7 @@ describe('Manage projects tests', () => {
 
     test('Create project API errors handled', async () => {
         await set_validated_input_text(
-            wrapper.findComponent({ref: "new_project_name"}), project_1.name);
+            wrapper.findComponent({ref: "new_project_name_input"}), project_1.name);
 
         let create_project_stub = sinon.stub(Project, 'create').returns(
             Promise.reject(

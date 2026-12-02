@@ -9,7 +9,7 @@
                       autocomplete="off"
                       spellcheck="false"
                       @submit="add_project">
-        <validated-input ref="new_project_name"
+        <validated-input ref="new_project_name_input"
                          v-model="new_project_name"
                          :validators="[is_not_empty]"
                          :aria_required="true"
