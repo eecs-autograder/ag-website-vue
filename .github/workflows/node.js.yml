@@ -9,6 +9,7 @@ on:
 
 jobs:
   lint:
+    name: lint
     runs-on: ubuntu-latest
 
     strategy:
@@ -32,6 +33,7 @@ jobs:
     - run: npm run build
 
   unit-tests:
+    name: unit-tests
     # Lint is fast. If we wait for it we guarantee a cache hit on dependencies.
     needs: lint
 
@@ -60,6 +62,7 @@ jobs:
   # the check required by the release-branch ruleset; building the images is
   # the closest end-to-end check available here.
   e2e-tests:
+    name: e2e-tests
     needs: lint
 
     runs-on: ubuntu-latest
