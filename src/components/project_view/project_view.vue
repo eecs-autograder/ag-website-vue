@@ -259,13 +259,13 @@ export default class ProjectView extends Vue implements GroupObserver {
     return this.group!.refresh();
   }
 
-  update_group_changed(group: Group): void {}
+  update_group_changed(_: Group): void {}
 
-  update_group_created(group: Group): void {
-    let has_current_user = group.member_names.find(
+  update_group_created(new_group: Group): void {
+    let has_current_user = new_group.member_names.find(
       member => member === this.d_globals.current_user!.username) !== undefined;
-    if (this.project !== null && group.project === this.project.pk && has_current_user) {
-      this.group = group;
+    if (this.project !== null && new_group.project === this.project.pk && has_current_user) {
+      this.group = new_group;
     }
   }
 
