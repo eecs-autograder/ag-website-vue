@@ -1,5 +1,4 @@
-import Vue from 'vue';
-import Component from 'vue-class-component';
+import Vue, { defineComponent } from 'vue';
 
 import { mount } from '@vue/test-utils';
 
@@ -9,7 +8,7 @@ import DropdownTypeahead from '@/components/dropdown_typeahead.vue';
 
 describe('DropdownTypeahead.vue', () => {
     test('choices array is empty', async () => {
-        @Component({
+        const WrapperComponent = defineComponent({
                        template: `<div>
               <dropdown-typeahead ref="dropdown_typeahead"
                   typeahead_class="custom-style"
@@ -25,18 +24,18 @@ describe('DropdownTypeahead.vue', () => {
                        components: {
                            'dropdown-typeahead': DropdownTypeahead
                        },
-                   })
-        class WrapperComponent extends Vue {
-            states = [];
-
-            states_filter_fn(item: string, filter_text: string) {
+data() { return {
+states: []
+}; },
+methods: {
+states_filter_fn(item: string, filter_text: string) {
                 return item.indexOf(filter_text) >= 0;
-            }
-
-            add_item(item: object) {
+            },
+add_item(item: object) {
                 console.log(item);
             }
-        }
+},
+});
 
         let wrapper = mount(WrapperComponent);
         let dropdown_typeahead
@@ -64,7 +63,7 @@ describe('DropdownTypeahead.vue', () => {
     });
 
     test('calling clear_filter_text sets filter_text to an empty string', async () => {
-        @Component({
+        const WrapperComponent = defineComponent({
                        template: `<div>
               <dropdown-typeahead ref="dropdown_typeahead"
                   typeahead_class="custom-style"
@@ -80,18 +79,18 @@ describe('DropdownTypeahead.vue', () => {
                        components: {
                            'dropdown-typeahead': DropdownTypeahead
                        },
-                   })
-        class WrapperComponent extends Vue {
-            states = [];
-
-            states_filter_fn(item: string, filter_text: string) {
+data() { return {
+states: []
+}; },
+methods: {
+states_filter_fn(item: string, filter_text: string) {
                 return item.indexOf(filter_text) >= 0;
-            }
-
-            add_item(item: object) {
+            },
+add_item(item: object) {
                 console.log(item);
             }
-        }
+},
+});
 
         let wrapper = mount(WrapperComponent);
         let dropdown_typeahead
@@ -111,7 +110,7 @@ describe('DropdownTypeahead.vue', () => {
     });
 
     test('DropdownTypeahead data set to values passed in by parent', () => {
-        @Component({
+        const WrapperComponent = defineComponent({
             template: `<div>
               <dropdown-typeahead ref="dropdown_typeahead"
                   typeahead_class="custom-style"
@@ -127,19 +126,19 @@ describe('DropdownTypeahead.vue', () => {
             components: {
                 'dropdown-typeahead': DropdownTypeahead
             },
-        })
-        class WrapperComponent extends Vue {
-            states = ["Missouri", "Mississippi", "Minnesota", "Massachusetts", "Maine",
-                      "Montana", "Michigan", "Maryland"];
-
-            states_filter_fn(item: string, filter_text: string) {
+data() { return {
+states: ["Missouri", "Mississippi", "Minnesota", "Massachusetts", "Maine",
+                      "Montana", "Michigan", "Maryland"]
+}; },
+methods: {
+states_filter_fn(item: string, filter_text: string) {
                 return item.indexOf(filter_text) >= 0;
-            }
-
-            add_item(item: object) {
+            },
+add_item(item: object) {
                 console.log(item);
             }
-        }
+},
+});
 
         let wrapper = mount(WrapperComponent);
         let dropdown_typeahead
@@ -153,7 +152,7 @@ describe('DropdownTypeahead.vue', () => {
 
     test('Different values of "filter_text" produce different filtered_choices',
          async () => {
-        @Component({
+        const WrapperComponent = defineComponent({
             template: `<div>
               <dropdown-typeahead ref="dropdown_typeahead"
                   placeholder_text="Enter a State"
@@ -168,19 +167,19 @@ describe('DropdownTypeahead.vue', () => {
             components: {
                 'dropdown-typeahead': DropdownTypeahead
             },
-        })
-        class WrapperComponent extends Vue {
-            states = ["Missouri", "Mississippi", "Minnesota", "Massachusetts", "Maine",
-                      "Montana", "Michigan", "Maryland"];
-
-            states_filter_fn(item: string, filter_text: string) {
+data() { return {
+states: ["Missouri", "Mississippi", "Minnesota", "Massachusetts", "Maine",
+                      "Montana", "Michigan", "Maryland"]
+}; },
+methods: {
+states_filter_fn(item: string, filter_text: string) {
                 return item.indexOf(filter_text) >= 0;
-            }
-
-            add_item(item: object) {
+            },
+add_item(item: object) {
                 console.log(item);
             }
-        }
+},
+});
 
         let wrapper = mount(WrapperComponent);
         let dropdown_typeahead
@@ -244,7 +243,7 @@ describe('DropdownTypeahead.vue', () => {
 
     test('Chosen items are emitted to the parent component',
          async () => {
-        @Component({
+        const WrapperComponent = defineComponent({
             template: `<div>
           <dropdown-typeahead ref="dropdown_typeahead"
               placeholder_text="Enter a State"
@@ -263,9 +262,8 @@ describe('DropdownTypeahead.vue', () => {
             components: {
                 'dropdown-typeahead': DropdownTypeahead
             },
-        })
-        class WrapperComponent extends Vue {
-            states = [
+data() { return {
+states: [
                 {state: "Missouri"},
                 {state: "Mississippi"},
                 {state: "Minnesota"},
@@ -274,18 +272,18 @@ describe('DropdownTypeahead.vue', () => {
                 {state: "Montana"},
                 {state: "Michigan"},
                 {state: "Maryland"}
-            ];
-
-            states_filter_fn(item: {state: string}, filter_text: string) {
+            ],
+chosen_items: [] as object[]
+}; },
+methods: {
+states_filter_fn(item: {state: string}, filter_text: string) {
                 return item.state.indexOf(filter_text) >= 0;
-            }
-
-            add_item(item: object) {
+            },
+add_item(item: object) {
                 this.chosen_items.push(item);
             }
-
-            chosen_items: object[] = [];
-        }
+},
+});
 
         let wrapper = mount(WrapperComponent);
         let dropdown_typeahead
@@ -313,7 +311,7 @@ describe('DropdownTypeahead.vue', () => {
     test('Pressing any key but enter after pressing enter to select an entry will reopen ' +
          'the dropdown',
          async () => {
-        @Component({
+        const WrapperComponent = defineComponent({
                 template: `<div>
           <dropdown-typeahead ref="dropdown_typeahead"
                               placeholder_text="Enter a Name"
@@ -332,9 +330,8 @@ describe('DropdownTypeahead.vue', () => {
                 components: {
                     'dropdown-typeahead': DropdownTypeahead
                 },
-            })
-        class WrapperComponent extends Vue {
-            strangers = [
+data() { return {
+strangers: [
                 {first_name: "Joyce", last_name: "Byers"},
                 {first_name: "Will", last_name: "Byers"},
                 {first_name: "Jonathan", last_name: "Byers"},
@@ -342,20 +339,20 @@ describe('DropdownTypeahead.vue', () => {
                 {first_name: "Mike", last_name: "Wheeler"},
                 {first_name: "Steve", last_name: "Harrington"},
                 {first_name: "Jim", last_name: "Hopper"}
-            ];
-
-            stranger_things_filter_fn(item: {first_name: string, last_name: string},
+            ],
+chosen_items: [] as object[]
+}; },
+methods: {
+stranger_things_filter_fn(item: {first_name: string, last_name: string},
                                       filter_text: string) {
                 let full_name: string = item.first_name + " " + item.last_name;
                 return full_name.indexOf(filter_text) >= 0;
-            }
-
-            add_item(item: object) {
+            },
+add_item(item: object) {
                 this.chosen_items.push(item);
             }
-
-            chosen_items: object[] = [];
-        }
+},
+});
 
         let wrapper = mount(WrapperComponent);
         let dropdown_typeahead
@@ -407,7 +404,7 @@ describe('DropdownTypeahead.vue', () => {
     test("Pressing enter twice while there are results in the dropdown menu doesn't emit " +
          "the object to the parent twice",
          async () => {
-        @Component({
+        const WrapperComponent = defineComponent({
             template: `<div>
       <dropdown-typeahead ref="dropdown_typeahead"
                           placeholder_text="Enter a Name"
@@ -426,9 +423,8 @@ describe('DropdownTypeahead.vue', () => {
             components: {
                 'dropdown-typeahead': DropdownTypeahead
             },
-        })
-        class WrapperComponent extends Vue {
-            strangers = [
+data() { return {
+strangers: [
                 {first_name: "Joyce", last_name: "Byers"},
                 {first_name: "Will", last_name: "Byers"},
                 {first_name: "Jonathan", last_name: "Byers"},
@@ -436,20 +432,20 @@ describe('DropdownTypeahead.vue', () => {
                 {first_name: "Mike", last_name: "Wheeler"},
                 {first_name: "Steve", last_name: "Harrington"},
                 {first_name: "Jim", last_name: "Hopper"}
-            ];
-
-            stranger_things_filter_fn(item: {first_name: string, last_name: string},
+            ],
+chosen_items: [] as object[]
+}; },
+methods: {
+stranger_things_filter_fn(item: {first_name: string, last_name: string},
                                       filter_text: string) {
                 let full_name: string = item.first_name + " " + item.last_name;
                 return full_name.indexOf(filter_text) >= 0;
-            }
-
-            add_item(item: object) {
+            },
+add_item(item: object) {
                 this.chosen_items.push(item);
             }
-
-            chosen_items: object[] = [];
-        }
+},
+});
 
         let wrapper = mount(WrapperComponent);
         let dropdown_typeahead
@@ -491,7 +487,7 @@ describe('DropdownTypeahead.vue', () => {
     test("Objects in the dropdown typeahead are displayed in their original form by " +
          "default if a scoped-slot is not supplied",
          async () => {
-        @Component({
+        const WrapperComponent = defineComponent({
             template: `<div>
                         <dropdown-typeahead ref="dropdown_typeahead"
                           placeholder_text="Enter a Name"
@@ -503,9 +499,8 @@ describe('DropdownTypeahead.vue', () => {
             components: {
                 'dropdown-typeahead': DropdownTypeahead
             },
-        })
-        class WrapperComponent extends Vue {
-            strangers = [
+data() { return {
+strangers: [
                 {first_name: "Joyce", last_name: "Byers"},
                 {first_name: "Will", last_name: "Byers"},
                 {first_name: "Jonathan", last_name: "Byers"},
@@ -513,20 +508,20 @@ describe('DropdownTypeahead.vue', () => {
                 {first_name: "Mike", last_name: "Wheeler"},
                 {first_name: "Steve", last_name: "Harrington"},
                 {first_name: "Jim", last_name: "Hopper"}
-            ];
-
-            stranger_things_filter_fn(item: {first_name: string, last_name: string},
+            ],
+chosen_items: [] as object[]
+}; },
+methods: {
+stranger_things_filter_fn(item: {first_name: string, last_name: string},
                                       filter_text: string) {
                 let full_name: string = item.first_name + " " + item.last_name;
                 return full_name.indexOf(filter_text) >= 0;
-            }
-
-            add_item(item: object) {
+            },
+add_item(item: object) {
                 this.chosen_items.push(item);
             }
-
-            chosen_items: object[] = [];
-        }
+},
+});
 
         let wrapper = mount(WrapperComponent);
         let dropdown_typeahead
@@ -554,7 +549,7 @@ describe('DropdownTypeahead.vue', () => {
          "'no_matching_results' slot is not provided, the default no matching results message " +
          "is applied",
          async () => {
-        @Component({
+        const WrapperComponent = defineComponent({
             template: `<div>
                     <dropdown-typeahead ref="dropdown_typeahead"
                       placeholder_text="Enter a Name"
@@ -566,9 +561,8 @@ describe('DropdownTypeahead.vue', () => {
             components: {
                 'dropdown-typeahead': DropdownTypeahead
             },
-        })
-        class WrapperComponent extends Vue {
-            strangers = [
+data() { return {
+strangers: [
                 {first_name: "Joyce", last_name: "Byers"},
                 {first_name: "Will", last_name: "Byers"},
                 {first_name: "Jonathan", last_name: "Byers"},
@@ -576,20 +570,20 @@ describe('DropdownTypeahead.vue', () => {
                 {first_name: "Mike", last_name: "Wheeler"},
                 {first_name: "Steve", last_name: "Harrington"},
                 {first_name: "Jim", last_name: "Hopper"}
-            ];
-
-            stranger_things_filter_fn(item: {first_name: string, last_name: string},
+            ],
+chosen_items: [] as object[]
+}; },
+methods: {
+stranger_things_filter_fn(item: {first_name: string, last_name: string},
                                       filter_text: string) {
                 let full_name: string = item.first_name + " " + item.last_name;
                 return full_name.indexOf(filter_text) >= 0;
-            }
-
-            add_item(item: object) {
+            },
+add_item(item: object) {
                 this.chosen_items.push(item);
             }
-
-            chosen_items: object[] = [];
-        }
+},
+});
 
         let wrapper = mount(WrapperComponent);
         let dropdown_typeahead
@@ -611,7 +605,7 @@ describe('DropdownTypeahead.vue', () => {
     test("If there are no matching search results and a template for the " +
          "'no_matching_results' slot IS provided, the custom slot content is applied",
          async () => {
-        @Component({
+        const WrapperComponent = defineComponent({
             template: `<div class="control-width-3">
                           <dropdown-typeahead ref="dropdown_typeahead"
                             placeholder_text="Enter a Season"
@@ -626,23 +620,23 @@ describe('DropdownTypeahead.vue', () => {
             components: {
                 'dropdown-typeahead': DropdownTypeahead
             },
-        })
-        class WrapperComponent extends Vue {
-            seasons = [
+data() { return {
+seasons: [
                 "Fall",
                 "Winter",
                 "Spring",
                 "Summer"
-            ];
-
-            seasons_filter_fn(item: string, filter_text: string) {
+            ]
+}; },
+methods: {
+seasons_filter_fn(item: string, filter_text: string) {
                 return item.indexOf(filter_text) >= 0;
-            }
-
-            add_item_3(item: object) {
+            },
+add_item_3(item: object) {
                 console.log(item);
             }
-        }
+},
+});
 
         let wrapper = mount(WrapperComponent);
         let dropdown_typeahead

@@ -1,4 +1,4 @@
-import { Component, Vue } from 'vue-property-decorator';
+import Vue, { defineComponent } from 'vue';
 
 import { mount, Wrapper } from '@vue/test-utils';
 
@@ -89,15 +89,15 @@ describe('Toggle.vue', () => {
     });
 
     test("v-model binding", async () => {
-        @Component({
+        const WrapperComponent = defineComponent({
             template:  `<toggle ref="toggle" v-model="my_toggle"></toggle>`,
             components: {
                 'toggle': Toggle
-            }
-        })
-        class WrapperComponent extends Vue {
-            my_toggle = false;
-        }
+            },
+data() { return {
+my_toggle: false
+}; },
+});
 
         const wrapper = mount(WrapperComponent);
         const toggle = <Wrapper<Toggle>> wrapper.findComponent(Toggle);

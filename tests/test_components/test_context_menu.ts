@@ -1,5 +1,4 @@
 import Vue, { defineComponent } from 'vue';
-import Component from 'vue-class-component';
 
 import { mount, Wrapper } from '@vue/test-utils';
 
@@ -11,7 +10,7 @@ import ContextMenuItem from '@/components/context_menu/context_menu_item.vue';
 import { emitted, wait_until } from '@/tests/utils';
 
 
-@Component({
+const WrapperComponent = defineComponent({
     template: `<div class="outermost">
                 <div>
                   <div class="context-menu-area"
@@ -40,32 +39,30 @@ import { emitted, wait_until } from '@/tests/utils';
     components: {
         'context-menu': ContextMenu,
         'context-menu-item': ContextMenuItem
-    }
-})
-class WrapperComponent extends Vue {
-    coordinates = {x: 0, y: 0};
-    is_open = false;
-    color = 'black';
-    font = 'Arial';
-    text = 'Happy Halloween';
-
-    change_greeting_color(color_in: string) {
+    },
+data() { return {
+coordinates: {x: 0, y: 0},
+is_open: false,
+color: 'black',
+font: 'Arial',
+text: 'Happy Halloween'
+}; },
+methods: {
+change_greeting_color(color_in: string) {
         this.color = color_in;
-    }
-
-    make_greeting_cursive() {
+    },
+make_greeting_cursive() {
         this.font = 'cursive';
-    }
-
-    change_greeting_text(new_text: string) {
+    },
+change_greeting_text(new_text: string) {
         this.text = new_text;
-    }
-
-    show_menu(event: MouseEvent) {
+    },
+show_menu(event: MouseEvent) {
         this.is_open = true;
         this.coordinates = {x: event.pageX, y: event.pageY};
     }
-}
+},
+});
 
 describe('ContextMenu tests', () => {
     test("Context Menu Item click handlers", async () => {

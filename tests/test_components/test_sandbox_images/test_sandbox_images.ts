@@ -1,4 +1,4 @@
-import { Vue } from "vue-property-decorator";
+import Vue from "vue";
 
 import { Wrapper, WrapperArray } from '@vue/test-utils';
 

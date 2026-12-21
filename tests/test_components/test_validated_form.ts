@@ -1,4 +1,4 @@
-import { Component, Vue } from "vue-property-decorator";
+import Vue, { defineComponent } from "vue";
 
 import { mount, Wrapper } from '@vue/test-utils';
 
@@ -343,7 +343,7 @@ describe('ValidatedForm.vue', () => {
     });
 
     test('Validated inputs unregister with their form when destroyed', async () => {
-        @Component({
+        const WrapperComponent = defineComponent({
             template: `<validated-form ref="form">
                           <validated-input class="validated-input"
                                            v-model="value"
@@ -356,15 +356,15 @@ describe('ValidatedForm.vue', () => {
             components: {
                 'validated-form': ValidatedForm,
                 'validated-input': ValidatedInput
-            }
-        })
-        class WrapperComponent extends Vue {
-            include_invalid_input = true;
-            value = 'invalid';
-            is_valid = (value: string) => {
+            },
+data() { return {
+include_invalid_input: true,
+value: 'invalid',
+is_valid: (value: string) => {
                 return {is_valid: value === 'valid', error_msg: ''};
             }
-        }
+}; },
+});
 
         const wrapper = mount(WrapperComponent);
 

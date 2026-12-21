@@ -1,5 +1,4 @@
-import Vue from "vue";
-import Component from "vue-class-component";
+import Vue, { defineComponent } from "vue";
 
 import { Wrapper } from '@vue/test-utils';
 
@@ -30,7 +29,7 @@ const obj3: TestObj = {
     pk: 3
 };
 
-@Component({
+const WrapperComponent = defineComponent({
     template: `<div>
                  <batch-select
                      v-model="selected"
@@ -50,26 +49,24 @@ const obj3: TestObj = {
                </div>`,
     components: {
         'batch-select': BatchSelect
-    }
-})
-class WrapperComponent extends Vue {
-    objects: TestObj[] = [];
-    selected: TestObj[] = [];
-
-    filter_fn(obj: TestObj, filter_text: string) {
+    },
+data() { return {
+objects: [] as TestObj[],
+selected: [] as TestObj[]
+}; },
+methods: {
+filter_fn(obj: TestObj, filter_text: string) {
         return _.includes(obj.value, filter_text);
-    }
-
-    are_items_equal(lhs: TestObj, rhs: TestObj) {
+    },
+are_items_equal(lhs: TestObj, rhs: TestObj) {
         return lhs.value === rhs.value;
-    }
-
-    on_input(object: TestObj) {}
-
-    change_selected() {
+    },
+on_input(object: TestObj) {},
+change_selected() {
         this.selected = [obj3];
     }
-}
+},
+});
 
 function get_wrapper({
     objects = [obj1, obj2, obj3],

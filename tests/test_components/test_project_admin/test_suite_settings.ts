@@ -1,4 +1,4 @@
-import { Component, Vue } from 'vue-property-decorator';
+import Vue, { defineComponent } from 'vue';
 
 import { Wrapper } from '@vue/test-utils';
 
@@ -84,21 +84,20 @@ beforeEach(() => {
 test('Input property initialization and change', async () => {
     let new_name = 'an new name';
 
-    @Component({
+    const WrapperComponent = defineComponent({
         template: `<suite-settings :suite="suite" :project="project" :docker_images="[]">
                    </suite-settings>`,
         components: {SuiteSettings},
-    })
-    class WrapperComponent extends Vue {
-        suite = ag_suite;
-        project = project;
-
-        // Change one field to make sure that SuiteSettings deep watcher on
-        // suite works.
-        change_suite_field() {
+data() { return {
+suite: ag_suite,
+project: project
+}; },
+methods: {
+change_suite_field() {
             this.suite.name = new_name;
         }
-    }
+},
+});
 
     let outer_wrapper = managed_mount(WrapperComponent);
     let inner_wrapper = find_by_name<SuiteSettings>(outer_wrapper, 'SuiteSettings');

@@ -1,4 +1,4 @@
-import { Component, Vue } from 'vue-property-decorator';
+import Vue, { defineComponent } from 'vue';
 
 import { Wrapper } from '@vue/test-utils';
 
@@ -32,18 +32,18 @@ beforeEach(() => {
 test('Input property initialization and change', async () => {
     let new_time_limit = 72;
 
-    @Component({
+    const WrapperComponent = defineComponent({
         template: `<resource-limit-settings :resource_limits="cmd"></resource-limit-settings>`,
         components: {ResourceLimitSettings},
-    })
-    class WrapperComponent extends Vue {
-        cmd = ag_command;
-
-        // Change one field to make sure that the deep watcher works.
-        change_suite_field() {
+data() { return {
+cmd: ag_command
+}; },
+methods: {
+change_suite_field() {
             this.cmd.time_limit = new_time_limit;
         }
-    }
+},
+});
 
     let outer_wrapper = managed_mount(WrapperComponent);
     await outer_wrapper.vm.$nextTick();

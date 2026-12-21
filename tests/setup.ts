@@ -1,4 +1,4 @@
-import { Vue } from 'vue-property-decorator';
+import Vue from 'vue';
 
 import { config, mount, shallowMount, VueClass, Wrapper } from '@vue/test-utils';
 

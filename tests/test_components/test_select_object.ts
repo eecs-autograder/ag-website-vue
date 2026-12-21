@@ -1,5 +1,4 @@
-import Vue from 'vue';
-import Component from 'vue-class-component';
+import Vue, { defineComponent } from 'vue';
 
 import { mount, Wrapper } from '@vue/test-utils';
 
@@ -140,19 +139,19 @@ test('Override option-text slot', () => {
 
 
 test('v-model usage', async () => {
-    @Component({
+    const WrapperComponent = defineComponent({
         template: `<select-object :items="things"
                                   id_field="id"
                                   v-model="selected"></select-object>
         `,
         components: {
             'select-object': SelectObject
-        }
-    })
-    class WrapperComponent extends Vue {
-        readonly things = things;
-        selected = things[1];
-    }
+        },
+data() { return {
+things: things,
+selected: things[1]
+}; },
+});
 
     let wrapper = mount(WrapperComponent);
     let select_object = wrapper.findComponent(SelectObject);
