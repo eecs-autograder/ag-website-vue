@@ -1,33 +1,35 @@
 <template>
   <table class="group-members-container" cellpadding="0">
-    <tr>
-      <th scope="col" class="header-cell">
-        <template v-if="group.member_names.length > 1">
-          Group members
-        </template>
-        <template v-else> Student </template>
-      </th>
-      <th scope="col" v-if="show_late_days" class="header-cell">
-        Late Day Tokens
-      </th>
-    </tr>
-    <tr
-      v-for="(member, index) of group.member_names"
-      :key="member"
-      :class="{ 'odd-row': index % 2 !== 0 }"
-    >
-      <td ref="member_name" data-testid="member_name" class="body-cell">
-        {{ member }}
-      </td>
-      <td
-        ref="late_days"
-        data-testid="late_days"
-        class="body-cell"
-        v-if="member in d_late_day_totals"
+    <tbody>
+      <tr>
+        <th scope="col" class="header-cell">
+          <template v-if="group.member_names.length > 1">
+            Group members
+          </template>
+          <template v-else> Student </template>
+        </th>
+        <th scope="col" v-if="show_late_days" class="header-cell">
+          Late Day Tokens
+        </th>
+      </tr>
+      <tr
+        v-for="(member, index) of group.member_names"
+        :key="member"
+        :class="{ 'odd-row': index % 2 !== 0 }"
       >
-        {{ d_late_day_totals[member] }}
-      </td>
-    </tr>
+        <td ref="member_name" data-testid="member_name" class="body-cell">
+          {{ member }}
+        </td>
+        <td
+          ref="late_days"
+          data-testid="late_days"
+          class="body-cell"
+          v-if="member in d_late_day_totals"
+        >
+          {{ d_late_day_totals[member] }}
+        </td>
+      </tr>
+    </tbody>
   </table>
 </template>
 

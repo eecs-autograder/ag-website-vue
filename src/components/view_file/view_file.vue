@@ -68,122 +68,124 @@
                to gain from Vue's re-rendering optimization, we
                won't set a key here. -->
           <!-- eslint-disable vue/require-v-for-key -->
-          <template v-for="(line_num, index) of num_lines_to_show">
-            <!-- eslint-enable -->
-            <tr
-              :class="{
-                'commented-line': line_in_comment(index),
-                'hovered-comment-line':
-                  state.d_hovered_comment !== null &&
-                  index >= state.d_hovered_comment.location.first_line &&
-                  index <= state.d_hovered_comment.location.last_line,
-                'highlighted-region-line':
-                  selector !== null &&
-                  index >= selector.range.first &&
-                  index <= selector.range.last,
-              }"
-              @mousedown="start_mouse_selection(index)"
-              @mouseenter="update_mouse_selection(index)"
-              @mouseup="commit_mouse_selection($event)"
-              tabindex="0"
-              @keydown.shift.down.prevent="
-                start_or_expand_keyboard_selection('down', index)
-              "
-              @keydown.shift.up.prevent="
-                start_or_expand_keyboard_selection('up', index)
-              "
-              @keydown.enter.prevent="commit_keyboard_selection(index)"
-              @keydown.esc.prevent="cancel_commenting()"
-              @keydown.tab.exact="cancel_commenting()"
-              @keydown.shift.tab="cancel_commenting()"
-              :aria-describedby="
-                can_edit_handgrading ? `line-shortcuts-${uid}` : undefined
-              "
-              ref="code_lines"
-              data-testid="code_line"
-            >
-              <td
-                class="line-number"
-                :class="{ 'line-number-code': is_code_file }"
-              >
-                {{ line_num }}
-              </td>
-              <td
-                class="line-of-file-content"
-                :class="{ 'line-of-file-content-code': is_code_file }"
-                :style="{
-                  'user-select': can_edit_handgrading ? 'none' : 'auto',
+          <tbody>
+            <template v-for="(line_num, index) of num_lines_to_show">
+              <!-- eslint-enable -->
+              <tr
+                :class="{
+                  'commented-line': line_in_comment(index),
+                  'hovered-comment-line':
+                    state.d_hovered_comment !== null &&
+                    index >= state.d_hovered_comment.location.first_line &&
+                    index <= state.d_hovered_comment.location.last_line,
+                  'highlighted-region-line':
+                    selector !== null &&
+                    index >= selector.range.first &&
+                    index <= selector.range.last,
                 }"
+                @mousedown="start_mouse_selection(index)"
+                @mouseenter="update_mouse_selection(index)"
+                @mouseup="commit_mouse_selection($event)"
+                tabindex="0"
+                @keydown.shift.down.prevent="
+                  start_or_expand_keyboard_selection('down', index)
+                "
+                @keydown.shift.up.prevent="
+                  start_or_expand_keyboard_selection('up', index)
+                "
+                @keydown.enter.prevent="commit_keyboard_selection(index)"
+                @keydown.esc.prevent="cancel_commenting()"
+                @keydown.tab.exact="cancel_commenting()"
+                @keydown.shift.tab="cancel_commenting()"
+                :aria-describedby="
+                  can_edit_handgrading ? `line-shortcuts-${uid}` : undefined
+                "
+                ref="code_lines"
+                data-testid="code_line"
               >
-                <span
-                  v-if="is_code_file"
-                  class="line-content-text"
-                  v-html="split_code_content[index]"
-                ></span>
-                <span v-else class="line-content-text">{{
-                  split_content[index] === "" ? "\n" : split_content[index]
-                }}</span>
-                <span
-                  v-if="can_edit_handgrading"
-                  class="line-hint"
-                  aria-hidden="true"
+                <td
+                  class="line-number"
+                  :class="{ 'line-number-code': is_code_file }"
                 >
-                  <template v-if="selector !== null">
-                    <kbd>Esc</kbd> cancel
-                    <span class="line-hint-sep">·</span>
-                  </template>
-                  <kbd>Enter</kbd> add feedback
-                  <span class="line-hint-sep">·</span>
-                  <kbd>Shift</kbd>+<kbd>↑↓</kbd> select lines
-                </span>
-              </td>
-            </tr>
-            <tr
-              v-for="comment of handgrading_comments.get(index, [])"
-              :key="comment.vue_key"
-            >
-              <td></td>
-              <td>
-                <div
-                  class="comment"
-                  :tabindex="comment_is_deletable(comment) ? undefined : 0"
-                  @mouseenter="state.d_hovered_comment = comment"
-                  @mouseleave="state.d_hovered_comment = null"
-                  @focusin="state.d_hovered_comment = comment"
-                  @focusout="state.d_hovered_comment = null"
+                  {{ line_num }}
+                </td>
+                <td
+                  class="line-of-file-content"
+                  :class="{ 'line-of-file-content-code': is_code_file }"
+                  :style="{
+                    'user-select': can_edit_handgrading ? 'none' : 'auto',
+                  }"
                 >
-                  <div class="comment-header">
-                    <div class="comment-line-range">
-                      {{
-                        comment.location.first_line !==
-                        comment.location.last_line
-                          ? `Lines ${comment.location.first_line + 1} ` +
-                            `- ${comment.location.last_line + 1}`
-                          : `Line ${comment.location.first_line + 1}`
-                      }}
-                    </div>
-                    <button
-                      class="delete unstyled-button"
-                      v-if="comment_is_deletable(comment)"
-                      @click="delete_handgrading_comment(comment)"
-                      aria-label="Delete comment/annotation"
-                    >
-                      <i class="fas fa-times" aria-hidden="true"></i>
-                    </button>
-                  </div>
-                  <div class="comment-message">
-                    {{ comment.short_description }}
-                    <template v-if="comment.deduction !== 0"
-                      >({{ comment.deduction
-                      }}<template v-if="comment.max_deduction !== null"
-                        >/{{ comment.max_deduction }} max</template
-                      >)
+                  <span
+                    v-if="is_code_file"
+                    class="line-content-text"
+                    v-html="split_code_content[index]"
+                  ></span>
+                  <span v-else class="line-content-text">{{
+                    split_content[index] === "" ? "\n" : split_content[index]
+                  }}</span>
+                  <span
+                    v-if="can_edit_handgrading"
+                    class="line-hint"
+                    aria-hidden="true"
+                  >
+                    <template v-if="selector !== null">
+                      <kbd>Esc</kbd> cancel
+                      <span class="line-hint-sep">·</span>
                     </template>
+                    <kbd>Enter</kbd> add feedback
+                    <span class="line-hint-sep">·</span>
+                    <kbd>Shift</kbd>+<kbd>↑↓</kbd> select lines
+                  </span>
+                </td>
+              </tr>
+              <tr
+                v-for="comment of handgrading_comments.get(index, [])"
+                :key="comment.vue_key"
+              >
+                <td></td>
+                <td>
+                  <div
+                    class="comment"
+                    :tabindex="comment_is_deletable(comment) ? undefined : 0"
+                    @mouseenter="state.d_hovered_comment = comment"
+                    @mouseleave="state.d_hovered_comment = null"
+                    @focusin="state.d_hovered_comment = comment"
+                    @focusout="state.d_hovered_comment = null"
+                  >
+                    <div class="comment-header">
+                      <div class="comment-line-range">
+                        {{
+                          comment.location.first_line !==
+                          comment.location.last_line
+                            ? `Lines ${comment.location.first_line + 1} ` +
+                              `- ${comment.location.last_line + 1}`
+                            : `Line ${comment.location.first_line + 1}`
+                        }}
+                      </div>
+                      <button
+                        class="delete unstyled-button"
+                        v-if="comment_is_deletable(comment)"
+                        @click="delete_handgrading_comment(comment)"
+                        aria-label="Delete comment/annotation"
+                      >
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                    <div class="comment-message">
+                      {{ comment.short_description }}
+                      <template v-if="comment.deduction !== 0"
+                        >({{ comment.deduction
+                        }}<template v-if="comment.max_deduction !== null"
+                          >/{{ comment.max_deduction }} max</template
+                        >)
+                      </template>
+                    </div>
                   </div>
-                </div>
-              </td>
-            </tr>
-          </template>
+                </td>
+              </tr>
+            </template>
+          </tbody>
         </table>
         <div class="sr-only" role="status" aria-live="polite">
           {{ state.d_selection_announcement }}

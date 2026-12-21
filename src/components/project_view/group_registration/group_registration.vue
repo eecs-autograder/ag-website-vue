@@ -54,18 +54,20 @@
         <div class="invitation-header">Invitation Sent</div>
         <div class="invitation-body">
           <table class="member-table">
-            <tr class="table-header">
-              <th class="table-cell"> Member Name </th>
-              <th class="table-cell"> Status </th>
-            </tr>
-            <tr
-              v-for="(username, index) of invitation_sent.recipient_usernames"
-            >
-              <td class="table-cell">{{ username }}</td>
-              <td class="table-cell">{{
-                invitee_acceptance_status(username)
-              }}</td>
-            </tr>
+            <tbody>
+              <tr class="table-header">
+                <th class="table-cell"> Member Name </th>
+                <th class="table-cell"> Status </th>
+              </tr>
+              <tr
+                v-for="(username, index) of invitation_sent.recipient_usernames"
+              >
+                <td class="table-cell">{{ username }}</td>
+                <td class="table-cell">{{
+                  invitee_acceptance_status(username)
+                }}</td>
+              </tr>
+            </tbody>
           </table>
         </div>
         <div class="invitation-footer">

@@ -1,39 +1,41 @@
 <template>
   <table class="stats-table">
-    <tr
-      ><th scope="row" class="stat-name">Count</th>
-      <td class="stat-value">{{ values.length }}</td></tr
-    >
-    <template v-if="values.length !== 0">
+    <tbody>
       <tr
-        ><th scope="row" class="stat-name">Min</th>
-        <td class="stat-value">{{ to_precision(min) }}</td></tr
+        ><th scope="row" class="stat-name">Count</th>
+        <td class="stat-value">{{ values.length }}</td></tr
       >
-      <tr
-        ><th scope="row" class="stat-name">Q1</th>
-        <td class="stat-value">{{ to_precision(q1) }}</td></tr
-      >
-      <tr>
-        <th scope="row" class="stat-name">Median</th>
-        <td class="stat-value">{{ median }}</td>
-      </tr>
-      <tr
-        ><th scope="row" class="stat-name">Q3</th>
-        <td class="stat-value">{{ to_precision(q3) }}</td></tr
-      >
-      <tr
-        ><th scope="row" class="stat-name">Max</th>
-        <td class="stat-value">{{ to_precision(max) }}</td></tr
-      >
-      <tr>
-        <th scope="row" class="stat-name">Mean</th>
-        <td class="stat-value">{{ to_precision(mean) }}</td>
-      </tr>
-      <tr>
-        <th scope="row" class="stat-name">Stdev</th>
-        <td class="stat-value">{{ to_precision(stdev) }}</td>
-      </tr>
-    </template>
+      <template v-if="values.length !== 0">
+        <tr
+          ><th scope="row" class="stat-name">Min</th>
+          <td class="stat-value">{{ to_precision(min) }}</td></tr
+        >
+        <tr
+          ><th scope="row" class="stat-name">Q1</th>
+          <td class="stat-value">{{ to_precision(q1) }}</td></tr
+        >
+        <tr>
+          <th scope="row" class="stat-name">Median</th>
+          <td class="stat-value">{{ median }}</td>
+        </tr>
+        <tr
+          ><th scope="row" class="stat-name">Q3</th>
+          <td class="stat-value">{{ to_precision(q3) }}</td></tr
+        >
+        <tr
+          ><th scope="row" class="stat-name">Max</th>
+          <td class="stat-value">{{ to_precision(max) }}</td></tr
+        >
+        <tr>
+          <th scope="row" class="stat-name">Mean</th>
+          <td class="stat-value">{{ to_precision(mean) }}</td>
+        </tr>
+        <tr>
+          <th scope="row" class="stat-name">Stdev</th>
+          <td class="stat-value">{{ to_precision(stdev) }}</td>
+        </tr>
+      </template>
+    </tbody>
   </table>
 </template>
 

@@ -7,14 +7,18 @@
       </div>
       <div class="invitation-body">
         <table class="member-table">
-          <tr class="table-header">
-            <th class="table-cell"> Member Name </th>
-            <th class="table-cell"> Status </th>
-          </tr>
-          <tr v-for="(username, index) of other_group_members">
-            <td class="table-cell">{{ username }}</td>
-            <td class="table-cell">{{ member_acceptance_status(username) }}</td>
-          </tr>
+          <tbody>
+            <tr class="table-header">
+              <th class="table-cell"> Member Name </th>
+              <th class="table-cell"> Status </th>
+            </tr>
+            <tr v-for="(username, index) of other_group_members">
+              <td class="table-cell">{{ username }}</td>
+              <td class="table-cell">{{
+                member_acceptance_status(username)
+              }}</td>
+            </tr>
+          </tbody>
         </table>
       </div>
 

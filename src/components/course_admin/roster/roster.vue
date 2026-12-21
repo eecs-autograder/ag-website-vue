@@ -52,30 +52,32 @@
     </div>
     <div v-else-if="d_roster.length !== 0" class="user-table-wrapper">
       <table class="user-table">
-        <tr>
-          <th class="email-column"> Username </th>
-          <th class="name-column"> Name </th>
-          <th class="remove-user-column"> Remove </th>
-        </tr>
-        <tr
-          v-for="(person, index) in d_roster"
-          :class="index % 2 ? 'odd-row' : 'even-row'"
-        >
-          <td class="email-column email">{{ person.username }}</td>
-          <td class="name-column name"
-            >{{ person.first_name }} {{ person.last_name }}</td
+        <tbody>
+          <tr>
+            <th class="email-column"> Username </th>
+            <th class="name-column"> Name </th>
+            <th class="remove-user-column"> Remove </th>
+          </tr>
+          <tr
+            v-for="(person, index) in d_roster"
+            :class="index % 2 ? 'odd-row' : 'even-row'"
           >
-          <td class="remove-user-column">
-            <button
-              type="button"
-              class="unstyled-button"
-              :aria-label="'Remove ' + person.username"
-              @click="remove_person_from_roster([person], index)"
+            <td class="email-column email">{{ person.username }}</td>
+            <td class="name-column name"
+              >{{ person.first_name }} {{ person.last_name }}</td
             >
-              <i class="fas fa-user-times remove-user" aria-hidden="true"></i>
-            </button>
-          </td>
-        </tr>
+            <td class="remove-user-column">
+              <button
+                type="button"
+                class="unstyled-button"
+                :aria-label="'Remove ' + person.username"
+                @click="remove_person_from_roster([person], index)"
+              >
+                <i class="fas fa-user-times remove-user" aria-hidden="true"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
       </table>
     </div>
     <div v-else class="empty-roster-message">
