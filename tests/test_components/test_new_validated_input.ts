@@ -75,7 +75,7 @@ function runCommonTests<T>(params: {
 
     test("displays placeholder text if specified when input is empty", () => {
       const wrapper = mount(Component, {
-        propsData: {
+        props: {
           value: ref(valid_input),
           validators: [],
           placeholder: "hello",
@@ -89,7 +89,7 @@ function runCommonTests<T>(params: {
     test("doesn't update v-model value when input is invalid", async () => {
       const input = ref(valid_input);
       const wrapper = mount(Component, {
-        propsData: {
+        props: {
           value: input,
           validators: [validator],
         },
@@ -104,7 +104,7 @@ function runCommonTests<T>(params: {
 
     test("does not display error messages initially", async () => {
       const wrapper = mount(Component, {
-        propsData: {
+        props: {
           value: ref(invalid_input),
           validators: [validator],
         },
@@ -118,7 +118,7 @@ function runCommonTests<T>(params: {
 
     test("removes errors immediately as they are corrected", async () => {
       const wrapper = mount(Component, {
-        propsData: {
+        props: {
           value: ref(invalid_input),
           validators: [validator],
           force_show_errors: true,
@@ -136,7 +136,7 @@ function runCommonTests<T>(params: {
 
     test("shows errors shortly after they are found", async () => {
       const wrapper = mount(Component, {
-        propsData: {
+        props: {
           value: ref(valid_input),
           validators: [validator],
           force_show_errors: true,
@@ -156,7 +156,7 @@ function runCommonTests<T>(params: {
 
     test("uses modified input style when input_style prop is provided", () => {
       const wrapper = mount(Component, {
-        propsData: {
+        props: {
           value: ref(valid_input),
           validators: [],
           input_style: { backgroundColor: "yellow" },
@@ -168,7 +168,7 @@ function runCommonTests<T>(params: {
 
     test("only renders one error", async () => {
       const wrapper = mount(Component, {
-        propsData: {
+        props: {
           value: ref(valid_input),
           validators: [validator, validator, validator],
           force_show_errors: true,
@@ -186,7 +186,7 @@ function runCommonTests<T>(params: {
 
     test("emits update:is_valid event when validity changes", async () => {
       const wrapper = mount(Component, {
-        propsData: {
+        props: {
           value: ref(invalid_input),
           validators: [validator],
           input_style: { backgroundColor: "yellow" },

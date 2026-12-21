@@ -33,16 +33,16 @@ beforeEach(() => {
   router_push_stub = sinon.stub();
 
   wrapper = managed_mount(ProjectSettings, {
-    propsData: {
+    props: {
       project: project,
     },
-    mocks: {
+    global: { mocks: {
       $router: {
         push: router_push_stub,
         afterEach: () => {},
         currentRoute: sinon.stub(),
       },
-    },
+    } },
   });
 });
 
@@ -78,13 +78,13 @@ describe("ProjectSettings tests", () => {
   test("visible_to_students binding", async () => {
     let checkbox = wrapper.find("[data-testid=visible_to_students]");
 
-    await checkbox.setChecked(true);
+    await checkbox.setValue(true);
     expect(wrapper.vm.state.project?.visible_to_students).toEqual(true);
 
-    await checkbox.setChecked(false);
+    await checkbox.setValue(false);
     expect(wrapper.vm.state.project?.visible_to_students).toEqual(false);
 
-    await checkbox.setChecked(true);
+    await checkbox.setValue(true);
     expect(wrapper.vm.state.project?.visible_to_students).toEqual(true);
 
     assert_not_null(wrapper.vm.state.project);
@@ -100,13 +100,13 @@ describe("ProjectSettings tests", () => {
   test("guests_can_submit binding", async () => {
     let checkbox = wrapper.find("[data-testid=guests_can_submit]");
 
-    await checkbox.setChecked(true);
+    await checkbox.setValue(true);
     expect(wrapper.vm.state.project?.guests_can_submit).toEqual(true);
 
-    await checkbox.setChecked(false);
+    await checkbox.setValue(false);
     expect(wrapper.vm.state.project?.guests_can_submit).toEqual(false);
 
-    await checkbox.setChecked(true);
+    await checkbox.setValue(true);
     expect(wrapper.vm.state.project?.guests_can_submit).toEqual(true);
 
     assert_not_null(wrapper.vm.state.project);
@@ -122,17 +122,17 @@ describe("ProjectSettings tests", () => {
   test("disallow_student_submissions binding", async () => {
     let checkbox = wrapper.find("[data-testid=disallow_student_submissions]");
 
-    await checkbox.setChecked(true);
+    await checkbox.setValue(true);
     expect(wrapper.vm.state.project?.disallow_student_submissions).toEqual(
       true,
     );
 
-    await checkbox.setChecked(false);
+    await checkbox.setValue(false);
     expect(wrapper.vm.state.project?.disallow_student_submissions).toEqual(
       false,
     );
 
-    await checkbox.setChecked(true);
+    await checkbox.setValue(true);
     expect(wrapper.vm.state.project?.disallow_student_submissions).toEqual(
       true,
     );
@@ -150,15 +150,15 @@ describe("ProjectSettings tests", () => {
   test("disallow_group_registration binding", async () => {
     let checkbox = wrapper.find("[data-testid=disallow_group_registration]");
 
-    await checkbox.setChecked(true);
+    await checkbox.setValue(true);
     expect(wrapper.vm.state.project?.disallow_group_registration).toEqual(true);
 
-    await checkbox.setChecked(false);
+    await checkbox.setValue(false);
     expect(wrapper.vm.state.project?.disallow_group_registration).toEqual(
       false,
     );
 
-    await checkbox.setChecked(true);
+    await checkbox.setValue(true);
     expect(wrapper.vm.state.project?.disallow_group_registration).toEqual(true);
 
     assert_not_null(wrapper.vm.state.project);
@@ -197,17 +197,17 @@ describe("ProjectSettings tests", () => {
   test("Publish final grades binding", async () => {
     let publish_grades = wrapper.find("[data-testid=publish_final_grades]");
 
-    await publish_grades.setChecked(true);
+    await publish_grades.setValue(true);
     expect(wrapper.vm.state.project?.hide_ultimate_submission_fdbk).toEqual(
       false,
     );
 
-    await publish_grades.setChecked(false);
+    await publish_grades.setValue(false);
     expect(wrapper.vm.state.project?.hide_ultimate_submission_fdbk).toEqual(
       true,
     );
 
-    await publish_grades.setChecked(true);
+    await publish_grades.setValue(true);
     expect(wrapper.vm.state.project?.hide_ultimate_submission_fdbk).toEqual(
       false,
     );
@@ -439,17 +439,17 @@ describe("ProjectSettings tests", () => {
     );
     expect(checkbox.element).not.toBeDisabled();
 
-    await checkbox.setChecked(true);
+    await checkbox.setValue(true);
     expect(wrapper.vm.state.project?.groups_combine_daily_submissions).toEqual(
       true,
     );
 
-    await checkbox.setChecked(false);
+    await checkbox.setValue(false);
     expect(wrapper.vm.state.project?.groups_combine_daily_submissions).toEqual(
       false,
     );
 
-    await checkbox.setChecked(true);
+    await checkbox.setValue(true);
     expect(wrapper.vm.state.project?.groups_combine_daily_submissions).toEqual(
       true,
     );
@@ -477,13 +477,13 @@ describe("ProjectSettings tests", () => {
   test("Allow late days binding", async () => {
     let checkbox = wrapper.find("[data-testid=allow_late_days]");
 
-    await checkbox.setChecked(true);
+    await checkbox.setValue(true);
     expect(wrapper.vm.state.project?.allow_late_days).toEqual(true);
 
-    await checkbox.setChecked(false);
+    await checkbox.setValue(false);
     expect(wrapper.vm.state.project?.allow_late_days).toEqual(false);
 
-    await checkbox.setChecked(true);
+    await checkbox.setValue(true);
     expect(wrapper.vm.state.project?.allow_late_days).toEqual(true);
 
     assert_not_null(wrapper.vm.state.project);
@@ -575,13 +575,13 @@ describe("ProjectSettings tests", () => {
   test("use_honor_pledge binding", async () => {
     let checkbox = wrapper.find("[data-testid=use_honor_pledge]");
 
-    await checkbox.setChecked(true);
+    await checkbox.setValue(true);
     expect(wrapper.vm.state.project?.use_honor_pledge).toEqual(true);
 
-    await checkbox.setChecked(false);
+    await checkbox.setValue(false);
     expect(wrapper.vm.state.project?.use_honor_pledge).toEqual(false);
 
-    await checkbox.setChecked(true);
+    await checkbox.setValue(true);
     expect(wrapper.vm.state.project?.use_honor_pledge).toEqual(true);
 
     assert_not_null(wrapper.vm.state.project);
@@ -600,7 +600,7 @@ describe("ProjectSettings tests", () => {
     );
 
     let checkbox = wrapper.find("[data-testid=use_honor_pledge]");
-    await checkbox.setChecked(true);
+    await checkbox.setValue(true);
     let pledge_text = wrapper.find("[data-testid=honor_pledge_text]");
     expect(pledge_text.exists()).toBe(true);
 
@@ -619,17 +619,17 @@ describe("ProjectSettings tests", () => {
       "[data-testid=send_email_on_submission_received]",
     );
 
-    await checkbox.setChecked(true);
+    await checkbox.setValue(true);
     expect(wrapper.vm.state.project?.send_email_on_submission_received).toEqual(
       true,
     );
 
-    await checkbox.setChecked(false);
+    await checkbox.setValue(false);
     expect(wrapper.vm.state.project?.send_email_on_submission_received).toEqual(
       false,
     );
 
-    await checkbox.setChecked(true);
+    await checkbox.setValue(true);
     expect(wrapper.vm.state.project?.send_email_on_submission_received).toEqual(
       true,
     );
@@ -649,17 +649,17 @@ describe("ProjectSettings tests", () => {
       "[data-testid=send_email_on_non_deferred_tests_finished]",
     );
 
-    await checkbox.setChecked(true);
+    await checkbox.setValue(true);
     expect(
       wrapper.vm.state.project?.send_email_on_non_deferred_tests_finished,
     ).toEqual(true);
 
-    await checkbox.setChecked(false);
+    await checkbox.setValue(false);
     expect(
       wrapper.vm.state.project?.send_email_on_non_deferred_tests_finished,
     ).toEqual(false);
 
-    await checkbox.setChecked(true);
+    await checkbox.setValue(true);
     expect(
       wrapper.vm.state.project?.send_email_on_non_deferred_tests_finished,
     ).toEqual(true);
@@ -694,8 +694,8 @@ describe("Delete project tests", () => {
   test("Delete project dialog focuses its heading", async () => {
     stub_layout_for_focus_trap();
     const attached = managed_mount(ProjectSettings, {
-      propsData: { project: project },
-      mocks: { $router: { push: router_push_stub } },
+      props: { project: project },
+      global: { mocks: { $router: { push: router_push_stub } } },
       attachTo: document.body,
     });
     await attached

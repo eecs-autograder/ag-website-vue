@@ -41,8 +41,8 @@ describe('InvitationReceived tests', () => {
         user = invitation.recipients[0];
         data_ut.set_global_current_user(user);
         wrapper = managed_mount(InvitationReceived, {
-            propsData: {
-                value: invitation,
+            props: {
+                modelValue: invitation,
                 project: project
             }
         });
@@ -51,7 +51,7 @@ describe('InvitationReceived tests', () => {
     test('Accept and reject dialogs focus their headings', async () => {
         stub_layout_for_focus_trap();
         const attached = managed_mount(InvitationReceived, {
-            propsData: {value: invitation, project: project},
+            props: {modelValue: invitation, project: project},
             attachTo: document.body,
         });
 
@@ -137,7 +137,7 @@ describe('InvitationReceived tests', () => {
         expect(wrapper.vm.already_accepted).toBe(false);
         expect(wrapper.find('[data-testid=accept_invitation_button]').element).not.toBeDisabled();
 
-        wrapper.setProps({value: updated_invitation});
+        wrapper.setProps({modelValue: updated_invitation});
         await wrapper.vm.$nextTick();
 
         expect(wrapper.vm.d_invitation!.recipients_who_accepted).toContain(user.username);
@@ -281,7 +281,7 @@ describe('InvitationReceived tests', () => {
 
         expect(wrapper.vm.d_invitation).toEqual(invitation);
 
-        wrapper.setProps({value: updated_invitation});
+        wrapper.setProps({modelValue: updated_invitation});
         await wrapper.vm.$nextTick();
 
         expect(wrapper.vm.d_invitation).toEqual(updated_invitation);

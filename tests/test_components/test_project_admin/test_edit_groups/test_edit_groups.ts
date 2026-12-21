@@ -76,7 +76,7 @@ describe('EditGroups tests', () => {
         get_course_by_pk_stub.returns(Promise.resolve(course));
 
         wrapper = managed_shallow_mount(EditGroups, {
-            propsData: {
+            props: {
                 project: project,
                 course: course,
             }
@@ -368,7 +368,7 @@ test('Observer updates from other project ignored', async () => {
     sinon.stub(Group, 'get_all_from_project').resolves([]);
 
     let wrapper = managed_shallow_mount(EditGroups, {
-        propsData: {
+        props: {
             project: project,
             course: course,
         }

@@ -35,13 +35,13 @@ describe('MergeGroups tests', () => {
         groups = [group_1, group_2, group_3, group_4];
 
         wrapper = managed_mount(MergeGroups, {
-            propsData: {
+            props: {
                 groups: groups,
                 project: project
             },
-            stubs: {
+            global: { stubs: {
                 'group-lookup': true
-            }
+            } }
         });
     });
 

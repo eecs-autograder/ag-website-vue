@@ -69,7 +69,7 @@ describe('ExpectedStudentFiles tests', () => {
         project.expected_student_files = existing_files;
 
         wrapper = mount(ExpectedStudentFiles, {
-           propsData: {
+           props: {
                project: project
            }
         });
@@ -80,7 +80,7 @@ describe('ExpectedStudentFiles tests', () => {
         sinon.restore();
 
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 

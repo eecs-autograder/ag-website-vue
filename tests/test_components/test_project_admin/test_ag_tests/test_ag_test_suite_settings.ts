@@ -69,7 +69,7 @@ describe('AGTestSuiteSettings tests', () => {
         ).withArgs(course.pk).resolves(course_sandbox_docker_images);
 
         wrapper = managed_mount(AGTestSuiteSettings, {
-            propsData: {
+            props: {
                 ag_test_suite: ag_test_suite,
                 project: project,
             }
@@ -206,7 +206,7 @@ describe('AGTestSuiteSettings tests', () => {
     test('Delete suite dialog focuses its heading', async () => {
         stub_layout_for_focus_trap();
         const attached = managed_mount(AGTestSuiteSettings, {
-            propsData: {ag_test_suite: ag_test_suite, project: project},
+            props: {ag_test_suite: ag_test_suite, project: project},
             attachTo: document.body,
         });
         expect(await wait_for_load(attached)).toBe(true);
@@ -290,7 +290,7 @@ describe('AG test suite feedback tests', () => {
         });
 
         let wrapper = mount(AGTestSuiteSettings, {
-            propsData: {
+            props: {
                 ag_test_suite: ag_test_suite,
                 project: project
             }
@@ -310,14 +310,14 @@ describe('AG test suite feedback tests', () => {
             show_setup_return_code: false,
             show_setup_stdout: true,
         });
-        normal_config_panel.vm.$emit('input', new_val);
+        normal_config_panel.vm.$emit('update:modelValue', new_val);
         expect(wrapper.vm.d_ag_test_suite!.normal_fdbk_config).toEqual(new_val);
 
         new_val = data_ut.make_ag_test_suite_fdbk_config({
             show_setup_return_code: false,
             show_setup_stdout: false,
         });
-        normal_advanced_settings.vm.$emit('input', new_val);
+        normal_advanced_settings.vm.$emit('update:modelValue', new_val);
         expect(wrapper.vm.d_ag_test_suite!.normal_fdbk_config).toEqual(new_val);
     });
 
@@ -328,7 +328,7 @@ describe('AG test suite feedback tests', () => {
         });
 
         let wrapper = mount(AGTestSuiteSettings, {
-            propsData: {
+            props: {
                 ag_test_suite: ag_test_suite,
                 project: project
             }
@@ -352,14 +352,14 @@ describe('AG test suite feedback tests', () => {
             show_setup_return_code: false,
             show_setup_stdout: true,
         });
-        final_graded_config_panel.vm.$emit('input', new_val);
+        final_graded_config_panel.vm.$emit('update:modelValue', new_val);
         expect(wrapper.vm.d_ag_test_suite!.ultimate_submission_fdbk_config).toEqual(new_val);
 
         new_val = data_ut.make_ag_test_suite_fdbk_config({
             show_setup_return_code: false,
             show_setup_stdout: false,
         });
-        final_graded_advanced_settings.vm.$emit('input', new_val);
+        final_graded_advanced_settings.vm.$emit('update:modelValue', new_val);
         expect(wrapper.vm.d_ag_test_suite!.ultimate_submission_fdbk_config).toEqual(new_val);
     });
 
@@ -370,7 +370,7 @@ describe('AG test suite feedback tests', () => {
         });
 
         let wrapper = mount(AGTestSuiteSettings, {
-            propsData: {
+            props: {
                 ag_test_suite: ag_test_suite,
                 project: project
             }
@@ -394,14 +394,14 @@ describe('AG test suite feedback tests', () => {
             show_setup_return_code: false,
             show_setup_stdout: true,
         });
-        past_limit_config_panel.vm.$emit('input', new_val);
+        past_limit_config_panel.vm.$emit('update:modelValue', new_val);
         expect(wrapper.vm.d_ag_test_suite!.past_limit_submission_fdbk_config).toEqual(new_val);
 
         new_val = data_ut.make_ag_test_suite_fdbk_config({
             show_setup_return_code: false,
             show_setup_stdout: false,
         });
-        past_limit_advanced_settings.vm.$emit('input', new_val);
+        past_limit_advanced_settings.vm.$emit('update:modelValue', new_val);
         expect(wrapper.vm.d_ag_test_suite!.past_limit_submission_fdbk_config).toEqual(new_val);
     });
 
@@ -412,7 +412,7 @@ describe('AG test suite feedback tests', () => {
         });
 
         let wrapper = mount(AGTestSuiteSettings, {
-            propsData: {
+            props: {
                 ag_test_suite: ag_test_suite,
                 project: project
             }
@@ -436,14 +436,14 @@ describe('AG test suite feedback tests', () => {
             show_setup_return_code: false,
             show_setup_stdout: true,
         });
-        student_lookup_config_panel.vm.$emit('input', new_val);
+        student_lookup_config_panel.vm.$emit('update:modelValue', new_val);
         expect(wrapper.vm.d_ag_test_suite!.staff_viewer_fdbk_config).toEqual(new_val);
 
         new_val = data_ut.make_ag_test_suite_fdbk_config({
             show_setup_return_code: false,
             show_setup_stdout: false,
         });
-        student_lookup_advanced_settings.vm.$emit('input', new_val);
+        student_lookup_advanced_settings.vm.$emit('update:modelValue', new_val);
         expect(wrapper.vm.d_ag_test_suite!.staff_viewer_fdbk_config).toEqual(new_val);
     });
 });

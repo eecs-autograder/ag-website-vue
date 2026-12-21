@@ -39,7 +39,7 @@ beforeEach(() => {
     });
 
     wrapper = managed_mount(FilePanel, {
-        propsData: {
+        props: {
             handgrading_result: result,
             filename: filename,
             enable_custom_comments: false,

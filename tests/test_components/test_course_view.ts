@@ -53,20 +53,20 @@ describe('CourseView tests', () => {
         sinon.restore();
 
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 
     test('Page title', async () => {
         wrapper = mount(CourseView, {
-            stubs: ['router-link', 'router-view'],
+            global: { stubs: ['router-link', 'router-view'],
             mocks: {
                 $route,
                 $router: {
                     afterEach: () => {},
                     currentRoute: $route,
                 }
-            }
+            } }
         });
         expect(await wait_for_load(wrapper)).toBe(true);
         expect(document.title).toContain(course.name);
@@ -74,14 +74,14 @@ describe('CourseView tests', () => {
 
     test('User is NOT an admin for the course whose projects they are viewing', async () => {
         wrapper = mount(CourseView, {
-            stubs: ['router-link', 'router-view'],
+            global: { stubs: ['router-link', 'router-view'],
             mocks: {
                 $route,
                 $router: {
                     afterEach: () => {},
                     currentRoute: $route,
                 }
-            }
+            } }
         });
         await wrapper.vm.$nextTick();
         await wrapper.vm.$nextTick();
@@ -101,14 +101,14 @@ describe('CourseView tests', () => {
         );
 
         wrapper = mount(CourseView, {
-            stubs: ['router-link', 'router-view'],
+            global: { stubs: ['router-link', 'router-view'],
             mocks: {
                 $route,
                 $router: {
                     afterEach: () => {},
                     currentRoute: $route,
                 }
-            }
+            } }
         });
         expect(await wait_for_load(wrapper)).toBe(true);
 
@@ -120,14 +120,14 @@ describe('CourseView tests', () => {
         get_projects_stub.returns(Promise.resolve([]));
 
         wrapper = mount(CourseView, {
-            stubs: ['router-link', 'router-view'],
+            global: { stubs: ['router-link', 'router-view'],
             mocks: {
                 $route,
                 $router: {
                     afterEach: () => {},
                     currentRoute: $route,
                 }
-            }
+            } }
         });
         expect(await wait_for_load(wrapper)).toBe(true);
 
@@ -140,14 +140,14 @@ describe('CourseView tests', () => {
         project2.visible_to_students = false;
 
         wrapper = mount(CourseView, {
-            stubs: ['router-link', 'router-view'],
+            global: { stubs: ['router-link', 'router-view'],
             mocks: {
                 $route,
                 $router: {
                     afterEach: () => {},
                     currentRoute: $route,
                 }
-            }
+            } }
         });
         expect(await wait_for_load(wrapper)).toBe(true);
 
@@ -162,14 +162,14 @@ describe('CourseView tests', () => {
         );
 
         wrapper = mount(CourseView, {
-            stubs: ['router-link', 'router-view'],
+            global: { stubs: ['router-link', 'router-view'],
             mocks: {
                 $route,
                 $router: {
                     afterEach: () => {},
                     currentRoute: $route,
                 }
-            }
+            } }
         });
         expect(await wait_for_load(wrapper)).toBe(true);
 

@@ -5,7 +5,7 @@ import ProgressBar from '@/components/progress_bar.vue';
 describe('Progress bar tests', () => {
     test('Progress 0', () => {
         const wrapper = mount(ProgressBar, {
-            propsData: {
+            props: {
                 progress: 0
             }
         });
@@ -15,7 +15,7 @@ describe('Progress bar tests', () => {
 
     test('Partial progress', () => {
         const wrapper = mount(ProgressBar, {
-            propsData: {
+            props: {
                 progress: 51
             }
         });
@@ -25,7 +25,7 @@ describe('Progress bar tests', () => {
 
     test('Progress 100% default slot', () => {
         const wrapper = mount(ProgressBar, {
-            propsData: {
+            props: {
                 progress: 100
             }
         });
@@ -35,7 +35,7 @@ describe('Progress bar tests', () => {
 
     test('Progress > 100% default slot', () => {
         const wrapper = mount(ProgressBar, {
-            propsData: {
+            props: {
                 progress: 115
             }
         });
@@ -45,7 +45,7 @@ describe('Progress bar tests', () => {
 
     test('Progress 100% custom slot', () => {
         const wrapper = mount(ProgressBar, {
-            propsData: {
+            props: {
                 progress: 100
             },
             slots: {
@@ -58,7 +58,7 @@ describe('Progress bar tests', () => {
 
     test('Progress > 100% custom slot', () => {
         const wrapper = mount(ProgressBar, {
-            propsData: {
+            props: {
                 progress: 110
             },
             slots: {

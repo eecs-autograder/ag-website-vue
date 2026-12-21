@@ -9,7 +9,7 @@ describe('ResultPanel tests', () => {
 
     test('all correct panel', async () => {
         wrapper = mount(ResultPanel, {
-            propsData: {
+            props: {
                 name: "Case Name",
                 correctness_level: CorrectnessLevel.all_correct,
                 points_awarded: 1,
@@ -24,7 +24,7 @@ describe('ResultPanel tests', () => {
 
     test('none correct panel', async () => {
         wrapper = mount(ResultPanel, {
-            propsData: {
+            props: {
                 name: "Case Name",
                 correctness_level: CorrectnessLevel.none_correct,
                 points_awarded: 1,
@@ -39,7 +39,7 @@ describe('ResultPanel tests', () => {
 
     test('some correct', async () => {
         wrapper = mount(ResultPanel, {
-            propsData: {
+            props: {
                 name: "Case Name",
                 correctness_level: CorrectnessLevel.some_correct,
                 points_awarded: 1,
@@ -55,7 +55,7 @@ describe('ResultPanel tests', () => {
 
     test('not available panel', async () => {
         wrapper = mount(ResultPanel, {
-            propsData: {
+            props: {
                 name: "Case Name",
                 correctness_level: CorrectnessLevel.not_available,
                 points_awarded: 1,
@@ -70,7 +70,7 @@ describe('ResultPanel tests', () => {
 
     test('info only panel', async () => {
         wrapper = mount(ResultPanel, {
-            propsData: {
+            props: {
                 name: "Case Name",
                 correctness_level: CorrectnessLevel.info_only,
                 points_awarded: 1,
@@ -85,7 +85,7 @@ describe('ResultPanel tests', () => {
 
     test('points possible === 0 - score is not displayed', async () => {
         wrapper = mount(ResultPanel, {
-            propsData: {
+            props: {
                 name: "Case Name",
                 correctness_level: CorrectnessLevel.all_correct,
                 points_awarded: 0,
@@ -97,7 +97,7 @@ describe('ResultPanel tests', () => {
 
     test('points possible !== 0 - score is displayed', async () => {
         wrapper = mount(ResultPanel, {
-            propsData: {
+            props: {
                 name: "Case Name",
                 correctness_level: CorrectnessLevel.some_correct,
                 points_awarded: 0,
@@ -109,7 +109,7 @@ describe('ResultPanel tests', () => {
 
     test('toggle_d_is_open - correctness_level !== CorrectnessLevel.not_available', async () => {
         wrapper = mount(ResultPanel, {
-            propsData: {
+            props: {
                 name: "Case Name",
                 correctness_level: CorrectnessLevel.some_correct,
                 points_awarded: 0,
@@ -127,7 +127,7 @@ describe('ResultPanel tests', () => {
 
     test('toggle_d_is_open - correctness_level === CorrectnessLevel.not_available', async () => {
         wrapper = mount(ResultPanel, {
-            propsData: {
+            props: {
                 name: "Case Name",
                 correctness_level: CorrectnessLevel.not_available,
                 points_awarded: 0,
@@ -143,7 +143,7 @@ describe('ResultPanel tests', () => {
 
     test('panel_is_active', async () => {
         wrapper = mount(ResultPanel, {
-            propsData: {
+            props: {
                 name: "Case Name",
                 correctness_level: CorrectnessLevel.some_correct,
                 points_awarded: 0,
@@ -156,7 +156,7 @@ describe('ResultPanel tests', () => {
 
     test('open case panel header is pinned', async () => {
         wrapper = mount(ResultPanel, {
-            propsData: {
+            props: {
                 name: "Case Name",
                 correctness_level: CorrectnessLevel.some_correct,
                 open_initially: true
@@ -167,7 +167,7 @@ describe('ResultPanel tests', () => {
 
     test('open command panel header is not pinned', async () => {
         wrapper = mount(ResultPanel, {
-            propsData: {
+            props: {
                 name: "Command Name",
                 correctness_level: CorrectnessLevel.some_correct,
                 open_initially: true,

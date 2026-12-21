@@ -15,7 +15,7 @@ beforeEach(() => {
 test('Group member names displayed', () => {
     let summary = data_ut.make_group_summary(project.pk, 3);
     let wrapper = managed_mount(GroupSummaryPanel, {
-        propsData: {
+        props: {
             group_summary: summary
         }
     });
@@ -33,7 +33,7 @@ test('Score displayed when status is graded', () => {
         {finished_grading: true, total_points: 4, total_points_possible: 5}
     );
     let wrapper = managed_mount(GroupSummaryPanel, {
-        propsData: {
+        props: {
             group_summary: summary
         }
     });
@@ -47,7 +47,7 @@ test('Non-graded statuses show status text', async () => {
         {finished_grading: false, total_points: 3, total_points_possible: 5}
     );
     let wrapper = managed_mount(GroupSummaryPanel, {
-        propsData: {
+        props: {
             group_summary: in_progress_summary
         }
     });

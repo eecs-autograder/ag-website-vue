@@ -8,7 +8,7 @@ describe("CollapsibleSection", () => {
   let wrapper: Wrapper<Vue>;
   beforeEach(() => {
     wrapper = mount(CollapsibleSection, {
-      propsData: { section_id: "test" },
+      props: { section_id: "test" },
       slots: {
         header: "Foo",
         body: "Bar",

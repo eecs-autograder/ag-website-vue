@@ -49,7 +49,7 @@ beforeEach(() => {
 
 test('Result input is deep copied', async () => {
     let wrapper = managed_mount(Handgrading, {
-        propsData: {
+        props: {
             handgrading_result: result,
             readonly_handgrading_results: false,
         }
@@ -60,7 +60,7 @@ test('Result input is deep copied', async () => {
 
 test('Result changed, new result deep copied', async () => {
     let wrapper = managed_mount(Handgrading, {
-        propsData: {
+        props: {
             handgrading_result: result,
             readonly_handgrading_results: false,
         }
@@ -78,7 +78,7 @@ test('Result changed, new result deep copied', async () => {
 test('Reset handgrading dialog focuses its heading', async () => {
     stub_layout_for_focus_trap();
     let wrapper = managed_mount(Handgrading, {
-        propsData: {
+        props: {
             handgrading_result: result,
             readonly_handgrading_results: false,
         },
@@ -95,7 +95,7 @@ test('Reset handgrading result', async () => {
     sinon.stub(ag_cli.HandgradingResult, 'reset').withArgs(result.group).resolves(new_result);
 
     let wrapper = managed_mount(Handgrading, {
-        propsData: {
+        props: {
             handgrading_result: result,
             readonly_handgrading_results: true,
         }
@@ -119,7 +119,7 @@ test('Reset handgrading result', async () => {
 
 test('Has correct submission, no warning', async () => {
     let wrapper = managed_mount(Handgrading, {
-        propsData: {
+        props: {
             handgrading_result: result,
             readonly_handgrading_results: true,
         }
@@ -131,7 +131,7 @@ test('Has correct submission, no warning', async () => {
 test('Has incorrect submission, edit mode warning', async () => {
     has_correct_submission_stub.resolves(false);
     let wrapper = managed_mount(Handgrading, {
-        propsData: {
+        props: {
             handgrading_result: result,
             readonly_handgrading_results: false,
         }
@@ -158,7 +158,7 @@ test('Has incorrect submission, edit mode warning', async () => {
 test('Has incorrect submission, readonly mode warning', async () => {
     has_correct_submission_stub.resolves(false);
     let wrapper = managed_mount(Handgrading, {
-        propsData: {
+        props: {
             handgrading_result: result,
             readonly_handgrading_results: true,
         }
@@ -172,7 +172,7 @@ describe('Adjust points test', () => {
     test('Adjust points binding', async () => {
         result.points_adjustment = 43;
         let wrapper = managed_mount(Handgrading, {
-            propsData: {
+            props: {
                 handgrading_result: result,
                 readonly_handgrading_results: false,
             }
@@ -193,7 +193,7 @@ describe('Adjust points test', () => {
 
     test('Invalid empty adjust points', async () => {
         let wrapper = managed_mount(Handgrading, {
-            propsData: {
+            props: {
                 handgrading_result: result,
                 readonly_handgrading_results: false,
             }
@@ -211,7 +211,7 @@ describe('Adjust points test', () => {
 
     test('Save adjusted points', async () => {
         let wrapper = managed_mount(Handgrading, {
-            propsData: {
+            props: {
                 handgrading_result: result,
                 readonly_handgrading_results: false,
             }
@@ -234,7 +234,7 @@ describe('Adjust points test', () => {
     test('Handgraders can adjust points', async () => {
         result.handgrading_rubric.handgraders_can_adjust_points = true;
         let wrapper = managed_mount(Handgrading, {
-            propsData: {
+            props: {
                 handgrading_result: result,
                 readonly_handgrading_results: false,
             }
@@ -247,7 +247,7 @@ describe('Adjust points test', () => {
     test("Handgraders can't adjust points", async () => {
         result.handgrading_rubric.handgraders_can_adjust_points = false;
         let wrapper = managed_mount(Handgrading, {
-            propsData: {
+            props: {
                 handgrading_result: result,
                 readonly_handgrading_results: false,
             }
@@ -260,7 +260,7 @@ describe('Adjust points test', () => {
 
 test('One file panel per submitted file', async () => {
     let wrapper = managed_mount(Handgrading, {
-        propsData: {
+        props: {
             handgrading_result: result,
             readonly_handgrading_results: false,
         }
@@ -281,7 +281,7 @@ describe('Score tests', () => {
         result.total_points = 48;
         result.total_points_possible = 70;
         let wrapper = managed_mount(Handgrading, {
-            propsData: {
+            props: {
                 handgrading_result: result,
                 readonly_handgrading_results: false,
             }
@@ -293,7 +293,7 @@ describe('Score tests', () => {
         result.total_points = -10;
         result.total_points_possible = 70;
         let wrapper = managed_mount(Handgrading, {
-            propsData: {
+            props: {
                 handgrading_result: result,
                 readonly_handgrading_results: false,
             }
@@ -335,7 +335,7 @@ describe('Checkbox tests', () => {
         result.total_points_possible = 4;
 
         wrapper = managed_mount(Handgrading, {
-            propsData: {
+            props: {
                 handgrading_result: result,
                 readonly_handgrading_results: false,
             }
@@ -399,14 +399,14 @@ describe('Checkbox tests', () => {
         });
 
         test('Toggle checkbox, grading not marked as done, score updated locally', async () => {
-            criteria.at(0).setChecked(false);
+            criteria.at(0).setValue(false);
             expect(await wait_until(wrapper, w => !w.vm.saving)).toBe(true);
 
             expect(wrapper.vm.d_handgrading_result!.criterion_results[0].selected).toBe(false);
             expect(wrapper.find('.grading-sidebar-header .score').text()).toEqual('0/4');
             expect(save_stub.calledOnce).toBe(true);
 
-            criteria.at(0).setChecked(true);
+            criteria.at(0).setValue(true);
             expect(await wait_until(wrapper, w => !w.vm.saving)).toBe(true);
 
             expect(wrapper.vm.d_handgrading_result!.criterion_results[0].selected).toBe(true);
@@ -426,14 +426,14 @@ describe('Checkbox tests', () => {
                 return Promise.resolve();
             });
 
-            criteria.at(0).setChecked(false);
+            criteria.at(0).setValue(false);
             expect(await wait_until(wrapper, w => !w.vm.saving)).toBe(true);
 
             expect(wrapper.vm.d_handgrading_result!.criterion_results[0].selected).toBe(false);
             expect(wrapper.find('.grading-sidebar-header .score').text()).toEqual('3/4');
             expect(save_stub.calledOnce).toBe(true);
 
-            criteria.at(0).setChecked(true);
+            criteria.at(0).setValue(true);
             expect(await wait_until(wrapper, w => !w.vm.saving)).toBe(true);
 
             expect(wrapper.vm.d_handgrading_result!.criterion_results[0].selected).toBe(true);
@@ -511,7 +511,7 @@ describe('Comment tests', () => {
 
         data_ut.set_global_user_roles(data_ut.make_user_roles({is_staff: true}));
         wrapper = managed_mount(Handgrading, {
-            propsData: {
+            props: {
                 handgrading_result: result,
                 readonly_handgrading_results: false,
             }
@@ -803,7 +803,7 @@ describe('Annotations reference list', () => {
         result.handgrading_rubric.annotations = annotations;
 
         wrapper = managed_mount(Handgrading, {
-            propsData: {
+            props: {
                 handgrading_result: result,
                 readonly_handgrading_results: false,
             }
@@ -851,7 +851,7 @@ describe('Annotations reference list', () => {
 describe('Footer tests', () => {
     test('Toggle finished grading', async () => {
         let wrapper = managed_mount(Handgrading, {
-            propsData: {
+            props: {
                 handgrading_result: result,
                 readonly_handgrading_results: false,
             }
@@ -862,12 +862,12 @@ describe('Footer tests', () => {
             wrapper.vm.d_handgrading_result, 'save_finished_grading');
         expect(checkbox_is_checked(wrapper.find('#finished-grading'))).toBe(false);
 
-        await wrapper.find('#finished-grading').setChecked(true);
+        await wrapper.find('#finished-grading').setValue(true);
         expect(await wait_until(wrapper, w => !w.vm.saving)).toBe(true);
         expect(checkbox_is_checked(wrapper.find('#finished-grading'))).toBe(true);
         expect(save_result_stub.calledOnce).toBe(true);
 
-        await wrapper.find('#finished-grading').setChecked(false);
+        await wrapper.find('#finished-grading').setValue(false);
         expect(await wait_until(wrapper, w => !w.vm.saving)).toBe(true);
         expect(checkbox_is_checked(wrapper.find('#finished-grading'))).toBe(false);
         expect(save_result_stub.calledTwice).toBe(true);
@@ -875,7 +875,7 @@ describe('Footer tests', () => {
 
     test('Prev disabled', () => {
         let wrapper = managed_mount(Handgrading, {
-            propsData: {
+            props: {
                 handgrading_result: result,
                 readonly_handgrading_results: false,
                 is_first: true,
@@ -887,7 +887,7 @@ describe('Footer tests', () => {
 
     test('Next disabled', () => {
         let wrapper = managed_mount(Handgrading, {
-            propsData: {
+            props: {
                 handgrading_result: result,
                 readonly_handgrading_results: false,
                 is_last: true,
@@ -899,7 +899,7 @@ describe('Footer tests', () => {
 
     test('Prev not disabled, emit events when clicked', () => {
         let wrapper = managed_mount(Handgrading, {
-            propsData: {
+            props: {
                 handgrading_result: result,
                 readonly_handgrading_results: false,
             }
@@ -911,7 +911,7 @@ describe('Footer tests', () => {
 
     test('Next not disabled, emit events when clicked', () => {
         let wrapper = managed_mount(Handgrading, {
-            propsData: {
+            props: {
                 handgrading_result: result,
                 readonly_handgrading_results: false,
             }
@@ -923,7 +923,7 @@ describe('Footer tests', () => {
 
     test('Next labeled as "Skip" when unfinished', () => {
         let wrapper = managed_mount(Handgrading, {
-            propsData: {
+            props: {
                 handgrading_result: result,
                 readonly_handgrading_results: false,
             }
@@ -935,7 +935,7 @@ describe('Footer tests', () => {
 
     test('Next labeled as "Next" when finished', async () => {
         let wrapper = managed_mount(Handgrading, {
-            propsData: {
+            props: {
                 handgrading_result: result,
                 readonly_handgrading_results: false,
             }
@@ -952,7 +952,7 @@ describe('Observer updates', () => {
         let annotation = data_ut.make_annotation(result.handgrading_rubric.pk);
         result.handgrading_rubric.annotations = [annotation];
         let wrapper = managed_mount(Handgrading, {
-            propsData: {
+            props: {
                 handgrading_result: result,
                 readonly_handgrading_results: false,
             }
@@ -971,7 +971,7 @@ describe('Observer updates', () => {
 
     test('Comment created', async () => {
         let wrapper = managed_mount(Handgrading, {
-            propsData: {
+            props: {
                 handgrading_result: result,
                 readonly_handgrading_results: false,
             }
@@ -1034,7 +1034,7 @@ test('Read-only mode', async () => {
     result.total_points_possible = 8;
 
     let wrapper = managed_mount(Handgrading, {
-        propsData: {
+        props: {
             handgrading_result: result,
             readonly_handgrading_results: true,
         }

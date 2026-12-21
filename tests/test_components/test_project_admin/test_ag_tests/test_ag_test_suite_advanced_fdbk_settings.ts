@@ -20,8 +20,8 @@ describe('AGTestSuiteAdvancedFdbkSettings tests', () => {
         });
 
         wrapper = managed_mount(AGTestSuiteAdvancedFdbkSettings, {
-            propsData: {
-                value: feedback_config
+            props: {
+                modelValue: feedback_config
             }
         });
     });
@@ -29,13 +29,13 @@ describe('AGTestSuiteAdvancedFdbkSettings tests', () => {
     test('visible binding', async () => {
         let visible_input = wrapper.find('[data-testid=suite_is_visible]');
 
-        await visible_input.setChecked(true);
+        await visible_input.setValue(true);
         expect(wrapper.vm.d_feedback_config!.visible).toEqual(true);
 
-        await visible_input.setChecked(false);
+        await visible_input.setValue(false);
         expect(wrapper.vm.d_feedback_config!.visible).toEqual(false);
 
-        await visible_input.setChecked(true);
+        await visible_input.setValue(true);
         expect(wrapper.vm.d_feedback_config!.visible).toEqual(true);
 
         expect(checkbox_is_checked(visible_input)).toEqual(true);
@@ -52,13 +52,13 @@ describe('AGTestSuiteAdvancedFdbkSettings tests', () => {
     test('Toggle show_student_description', async () => {
         let show_student_description_input = wrapper.find('[data-testid=show_student_description]');
 
-        await show_student_description_input.setChecked(true);
+        await show_student_description_input.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_student_description).toEqual(true);
 
-        await show_student_description_input.setChecked(false);
+        await show_student_description_input.setValue(false);
         expect(wrapper.vm.d_feedback_config!.show_student_description).toEqual(false);
 
-        await show_student_description_input.setChecked(true);
+        await show_student_description_input.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_student_description).toEqual(true);
 
         expect(checkbox_is_checked(show_student_description_input)).toEqual(true);
@@ -77,13 +77,13 @@ describe('AGTestSuiteAdvancedFdbkSettings tests', () => {
 
         let show_individual_tests_input = wrapper.find('[data-testid=show_individual_tests]');
 
-        await show_individual_tests_input.setChecked(true);
+        await show_individual_tests_input.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_individual_tests).toEqual(true);
 
-        await show_individual_tests_input.setChecked(false);
+        await show_individual_tests_input.setValue(false);
         expect(wrapper.vm.d_feedback_config!.show_individual_tests).toEqual(false);
 
-        await show_individual_tests_input.setChecked(true);
+        await show_individual_tests_input.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_individual_tests).toEqual(true);
 
         expect(checkbox_is_checked(show_individual_tests_input)).toEqual(true);
@@ -102,13 +102,13 @@ describe('AGTestSuiteAdvancedFdbkSettings tests', () => {
 
         let show_setup_return_code_input = wrapper.find('[data-testid=show_setup_return_code]');
 
-        await show_setup_return_code_input.setChecked(true);
+        await show_setup_return_code_input.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_setup_return_code).toEqual(true);
 
-        await show_setup_return_code_input.setChecked(false);
+        await show_setup_return_code_input.setValue(false);
         expect(wrapper.vm.d_feedback_config!.show_setup_return_code).toEqual(false);
 
-        await show_setup_return_code_input.setChecked(true);
+        await show_setup_return_code_input.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_setup_return_code).toEqual(true);
 
         expect(checkbox_is_checked(show_setup_return_code_input)).toEqual(true);
@@ -127,13 +127,13 @@ describe('AGTestSuiteAdvancedFdbkSettings tests', () => {
 
         let show_setup_timed_out_input = wrapper.find('[data-testid=show_setup_timed_out]');
 
-        await show_setup_timed_out_input.setChecked(true);
+        await show_setup_timed_out_input.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_setup_timed_out).toEqual(true);
 
-        await show_setup_timed_out_input.setChecked(false);
+        await show_setup_timed_out_input.setValue(false);
         expect(wrapper.vm.d_feedback_config!.show_setup_timed_out).toEqual(false);
 
-        await show_setup_timed_out_input.setChecked(true);
+        await show_setup_timed_out_input.setValue(true);
         await wrapper.vm.$nextTick();
         expect(wrapper.vm.d_feedback_config!.show_setup_timed_out).toEqual(true);
 
@@ -153,13 +153,13 @@ describe('AGTestSuiteAdvancedFdbkSettings tests', () => {
 
         let show_setup_stdout_input = wrapper.find('[data-testid=show_setup_stdout]');
 
-        await show_setup_stdout_input.setChecked(true);
+        await show_setup_stdout_input.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_setup_stdout).toEqual(true);
 
-        await show_setup_stdout_input.setChecked(false);
+        await show_setup_stdout_input.setValue(false);
         expect(wrapper.vm.d_feedback_config!.show_setup_stdout).toEqual(false);
 
-        await show_setup_stdout_input.setChecked(true);
+        await show_setup_stdout_input.setValue(true);
         await wrapper.vm.$nextTick();
         expect(wrapper.vm.d_feedback_config!.show_setup_stdout).toEqual(true);
         expect(checkbox_is_checked(show_setup_stdout_input)).toEqual(true);
@@ -178,13 +178,13 @@ describe('AGTestSuiteAdvancedFdbkSettings tests', () => {
 
         let show_setup_stderr_input = wrapper.find('[data-testid=show_setup_stderr]');
 
-        await show_setup_stderr_input.setChecked(true);
+        await show_setup_stderr_input.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_setup_stderr).toEqual(true);
 
-        await show_setup_stderr_input.setChecked(false);
+        await show_setup_stderr_input.setValue(false);
         expect(wrapper.vm.d_feedback_config!.show_setup_stderr).toEqual(false);
 
-        await show_setup_stderr_input.setChecked(true);
+        await show_setup_stderr_input.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_setup_stderr).toEqual(true);
 
         expect(checkbox_is_checked(show_setup_stderr_input)).toEqual(true);
@@ -205,7 +205,7 @@ describe('AGTestSuiteAdvancedFdbkSettings tests', () => {
             show_setup_stdout: !feedback_config.show_setup_stdout,
             show_setup_stderr: !feedback_config.show_setup_stderr,
         });
-        await wrapper.setProps({'value': new_val});
+        await wrapper.setProps({modelValue: new_val});
         await wrapper.vm.$nextTick();
 
         expect(wrapper.vm.d_feedback_config!).toEqual(new_val);

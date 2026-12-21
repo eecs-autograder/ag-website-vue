@@ -43,7 +43,7 @@ describe('Changing Tabs', ()  => {
     let wrapper: Wrapper<CourseAdmin>;
 
     beforeEach(async () => {
-        wrapper = managed_shallow_mount(CourseAdmin, {mocks: get_router_mocks()});
+        wrapper = managed_shallow_mount(CourseAdmin, {global: { mocks: get_router_mocks() }});
         expect(await wait_for_load(wrapper)).toBe(true);
     });
 
@@ -169,7 +169,7 @@ describe('Changing Tabs', ()  => {
 describe('Initially selected tab requested in query param', ()  => {
     test('Settings tab', async () => {
         let wrapper = managed_shallow_mount(CourseAdmin, {
-            mocks: get_router_mocks({current_tab: 'settings'})
+            global: { mocks: get_router_mocks({current_tab: 'settings'}) }
         });
 
         expect(
@@ -183,7 +183,7 @@ describe('Initially selected tab requested in query param', ()  => {
 
     test('Admin roster tab', async () => {
         let wrapper = managed_shallow_mount(CourseAdmin, {
-            mocks: get_router_mocks({current_tab: 'Admin_roster'})
+            global: { mocks: get_router_mocks({current_tab: 'Admin_roster'}) }
         });
 
         expect(
@@ -197,7 +197,7 @@ describe('Initially selected tab requested in query param', ()  => {
 
     test('Staff roster tab', async () => {
         let wrapper = managed_shallow_mount(CourseAdmin, {
-            mocks: get_router_mocks({current_tab: 'Staff_roster'})
+            global: { mocks: get_router_mocks({current_tab: 'Staff_roster'}) }
         });
 
         expect(
@@ -211,7 +211,7 @@ describe('Initially selected tab requested in query param', ()  => {
 
     test('Student roster tab', async () => {
         let wrapper = managed_shallow_mount(CourseAdmin, {
-            mocks: get_router_mocks({current_tab: 'Student_roster'})
+            global: { mocks: get_router_mocks({current_tab: 'Student_roster'}) }
         });
 
         expect(
@@ -225,7 +225,7 @@ describe('Initially selected tab requested in query param', ()  => {
 
     test('Handgrader roster tab', async () => {
         let wrapper = managed_shallow_mount(CourseAdmin, {
-            mocks: get_router_mocks({current_tab: 'Handgrader_roster'})
+            global: { mocks: get_router_mocks({current_tab: 'Handgrader_roster'}) }
         });
 
         expect(
@@ -239,7 +239,7 @@ describe('Initially selected tab requested in query param', ()  => {
 
     test('Manage projects tab', async () => {
         let wrapper = managed_shallow_mount(CourseAdmin, {
-            mocks: get_router_mocks({current_tab: 'projects'})
+            global: { mocks: get_router_mocks({current_tab: 'projects'}) }
         });
 
         expect(
@@ -254,7 +254,7 @@ describe('Initially selected tab requested in query param', ()  => {
     test('Late days tab', async () => {
         course.num_late_days = 1;
         let wrapper = managed_shallow_mount(CourseAdmin, {
-            mocks: get_router_mocks({current_tab: 'late_days'})
+            global: { mocks: get_router_mocks({current_tab: 'late_days'}) }
         });
 
         expect(
@@ -268,7 +268,7 @@ describe('Initially selected tab requested in query param', ()  => {
 
     test('Late days tab requested, no late days, defaults to settings', async () => {
         let wrapper = managed_shallow_mount(CourseAdmin, {
-            mocks: get_router_mocks({current_tab: 'late_days'})
+            global: { mocks: get_router_mocks({current_tab: 'late_days'}) }
         });
 
         expect(
@@ -281,7 +281,7 @@ describe('Initially selected tab requested in query param', ()  => {
 });
 
 test('Component observes course changes', async () => {
-    let wrapper = managed_shallow_mount(CourseAdmin, {mocks: get_router_mocks()});
+    let wrapper = managed_shallow_mount(CourseAdmin, {global: { mocks: get_router_mocks() }});
     expect(await wait_for_load(wrapper)).toBe(true);
 
     let updated_course = deep_copy(course, Course);
@@ -300,7 +300,7 @@ test('Component observes course changes', async () => {
 
 describe('Page title', () => {
     test('Title includes course name and active tab label', async () => {
-        let wrapper = managed_shallow_mount(CourseAdmin, {mocks: get_router_mocks()});
+        let wrapper = managed_shallow_mount(CourseAdmin, {global: { mocks: get_router_mocks() }});
         expect(await wait_for_load(wrapper)).toBe(true);
         expect(document.title).toContain(course.name);
         expect(document.title).toContain(wrapper.find('.nav-link.active').text());
@@ -319,7 +319,7 @@ describe('Page title', () => {
 
     test('Title reflects tab requested in query param', async () => {
         let wrapper = managed_shallow_mount(CourseAdmin, {
-            mocks: get_router_mocks({current_tab: 'sandbox_images'})
+            global: { mocks: get_router_mocks({current_tab: 'sandbox_images'}) }
         });
         expect(await wait_for_load(wrapper)).toBe(true);
         expect(document.title).toContain(course.name);
@@ -327,7 +327,7 @@ describe('Page title', () => {
     });
 
     test('Title updates when course is renamed', async () => {
-        let wrapper = managed_shallow_mount(CourseAdmin, {mocks: get_router_mocks()});
+        let wrapper = managed_shallow_mount(CourseAdmin, {global: { mocks: get_router_mocks() }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         let original_name = course.name;

@@ -180,7 +180,7 @@ test('Pass fail counts and bugs exposed', async () => {
     ]);
 
     let wrapper = managed_shallow_mount(PassFailCounts, {
-        propsData: {
+        props: {
             project: project,
             ultimate_submission_entries: ultimate_submission_entries
         }
@@ -261,7 +261,7 @@ test('No tests or mutation suites', async () => {
     sinon.stub(ag_cli.MutationTestSuite, 'get_all_from_project').resolves([]);
 
     let wrapper = managed_shallow_mount(PassFailCounts, {
-        propsData: {
+        props: {
             project: data_ut.make_project(data_ut.make_course().pk),
             ultimate_submission_entries: []
         }
@@ -285,7 +285,7 @@ test('Data reload', async () => {
         = sinon.stub(ag_cli.MutationTestSuite, 'get_all_from_project').resolves([]);
 
     let wrapper = managed_shallow_mount(PassFailCounts, {
-        propsData: {
+        props: {
             project: data_ut.make_project(data_ut.make_course().pk),
             ultimate_submission_entries: []
         }

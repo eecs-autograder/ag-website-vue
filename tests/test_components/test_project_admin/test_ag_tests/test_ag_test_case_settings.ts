@@ -45,7 +45,7 @@ describe('AG test case settings form tests', () => {
         ];
 
         wrapper = mount(AGTestCaseSettings, {
-            propsData: {
+            props: {
                 ag_test_case: ag_case
             }
         });
@@ -73,12 +73,12 @@ describe('AG test case settings form tests', () => {
         set_validated_input_text(wrapper.findComponent({ref: "name"}), 'Rain');
         await component.$nextTick();
 
-        expect(wrapper.findComponent({ref: 'save_button'}).element).not.toBeDisabled();
+        expect(wrapper.find({ref: 'save_button'}).element).not.toBeDisabled();
 
         set_validated_input_text(wrapper.findComponent({ref: "name"}), ' ');
         await component.$nextTick();
 
-        expect(wrapper.findComponent({ref: 'save_button'}).element).toBeDisabled();
+        expect(wrapper.find({ref: 'save_button'}).element).toBeDisabled();
     });
 
     test('save d_ag_case - successful', async () => {
@@ -148,13 +148,13 @@ describe('AG test case settings form tests', () => {
 
     test('Feedback config panels always visible', async () => {
         expect(component.d_ag_test_case!.ag_test_commands.length).toEqual(0);
-        expect(wrapper.findComponent({ref: 'fdbk_panels'}).exists()).toBe(true);
+        expect(wrapper.find({ref: 'fdbk_panels'}).exists()).toBe(true);
 
         wrapper.setProps({ag_test_case: ag_case_with_multiple_commands});
         await component.$nextTick();
 
         expect(component.d_ag_test_case!.ag_test_commands.length).toEqual(2);
-        expect(wrapper.findComponent({ref: 'fdbk_panels'}).exists()).toBe(true);
+        expect(wrapper.find({ref: 'fdbk_panels'}).exists()).toBe(true);
 
         let case_3 = data_ut.make_ag_test_case(ag_test_suite.pk);
         case_3.ag_test_commands = [
@@ -165,7 +165,7 @@ describe('AG test case settings form tests', () => {
         await component.$nextTick();
 
         expect(component.d_ag_test_case!.ag_test_commands.length).toEqual(1);
-        expect(wrapper.findComponent({ref: 'fdbk_panels'}).exists()).toBe(true);
+        expect(wrapper.find({ref: 'fdbk_panels'}).exists()).toBe(true);
     });
 
     test('update config settings in ag_case_config_panel - changes reflected in ' +
@@ -181,7 +181,7 @@ describe('AG test case settings form tests', () => {
         expect(past_limit_config_panel_component.d_feedback_config!.visible).toBe(false);
         expect(component.d_ag_test_case!.past_limit_submission_fdbk_config.visible).toBe(false);
 
-        await wrapper.findAll('[data-testid=is_visible]').at(2).setChecked(true);
+        await wrapper.findAll('[data-testid=is_visible]').at(2).setValue(true);
 
         expect(past_limit_config_panel_component.d_feedback_config!.visible).toBe(true);
         expect(component.d_ag_test_case!.past_limit_submission_fdbk_config.visible).toBe(true);
@@ -193,7 +193,7 @@ describe('AG test case settings form tests', () => {
             component.d_ag_test_case!.past_limit_submission_fdbk_config.show_individual_commands
         ).toBe(false);
 
-        await wrapper.findAll('[data-testid=show_individual_commands]').at(2).setChecked(true);
+        await wrapper.findAll('[data-testid=show_individual_commands]').at(2).setValue(true);
 
         expect(
             past_limit_config_panel_component.d_feedback_config!.show_individual_commands
@@ -218,7 +218,7 @@ describe('AG test case settings form tests', () => {
             component.d_ag_test_case!.staff_viewer_fdbk_config.show_individual_commands
         ).toBe(false);
 
-        await wrapper.findAll('[data-testid=show_individual_commands]').at(3).setChecked(true);
+        await wrapper.findAll('[data-testid=show_individual_commands]').at(3).setValue(true);
 
         expect(component.d_ag_test_case!.normal_fdbk_config.show_individual_commands).toBe(false);
         expect(

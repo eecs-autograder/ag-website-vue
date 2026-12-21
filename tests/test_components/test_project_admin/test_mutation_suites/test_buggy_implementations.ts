@@ -37,8 +37,8 @@ describe('BuggyImplementation tests', () => {
         ];
 
         wrapper = managed_mount(BuggyImplementations, {
-            propsData: {
-                value: mutation_test_suite
+            props: {
+                modelValue: mutation_test_suite
             }
         });
     });
@@ -50,7 +50,7 @@ describe('BuggyImplementation tests', () => {
 
         expect(wrapper.vm.d_mutation_test_suite!.points_per_exposed_bug).toEqual("905.7");
         expect(validated_input_is_valid(points_per_exposed_bug_input)).toEqual(true);
-        expect(wrapper.emitted('input')?.length).toEqual(1);
+        expect(wrapper.emitted('update:modelValue')?.length).toEqual(1);
 
         await set_data(wrapper, {d_mutation_test_suite: {points_per_exposed_bug: "10.52"}});
         expect(get_validated_input_text(points_per_exposed_bug_input)).toEqual('10.52');
@@ -81,26 +81,26 @@ describe('BuggyImplementation tests', () => {
     test('d_override_max_points binding', async () => {
         let override_max_points_checkbox = wrapper.find('#override-max-points');
 
-        await override_max_points_checkbox.setChecked(true);
+        await override_max_points_checkbox.setValue(true);
         expect(wrapper.vm.d_override_max_points).toEqual(true);
         expect(checkbox_is_checked(override_max_points_checkbox)).toEqual(true);
         expect(wrapper.findAll('#mutation-suite-max-points').length).toEqual(1);
         expect(wrapper.vm.d_mutation_test_suite!.max_points).toEqual(0);
-        expect(wrapper.emitted('input')?.length).toEqual(1);
+        expect(wrapper.emitted('update:modelValue')?.length).toEqual(1);
 
-        await override_max_points_checkbox.setChecked(false);
+        await override_max_points_checkbox.setValue(false);
         expect(wrapper.vm.d_override_max_points).toEqual(false);
         expect(checkbox_is_checked(override_max_points_checkbox)).toEqual(false);
         expect(wrapper.findAll('#mutation-suite-max-points').length).toEqual(0);
         expect(wrapper.vm.d_mutation_test_suite!.max_points).toBeNull();
-        expect(wrapper.emitted('input')?.length).toEqual(2);
+        expect(wrapper.emitted('update:modelValue')?.length).toEqual(2);
 
-        await override_max_points_checkbox.setChecked(true);
+        await override_max_points_checkbox.setValue(true);
         expect(wrapper.vm.d_override_max_points).toEqual(true);
         expect(checkbox_is_checked(override_max_points_checkbox)).toEqual(true);
         expect(wrapper.findAll('#mutation-suite-max-points').length).toEqual(1);
         expect(wrapper.vm.d_mutation_test_suite!.max_points).toEqual(0);
-        expect(wrapper.emitted('input')?.length).toEqual(3);
+        expect(wrapper.emitted('update:modelValue')?.length).toEqual(3);
 
         await set_data(wrapper, {d_override_max_points: true});
         expect(wrapper.findAll('#mutation-suite-max-points').length).toEqual(1);
@@ -117,7 +117,7 @@ describe('BuggyImplementation tests', () => {
 
         expect(wrapper.vm.d_mutation_test_suite!.max_points).toEqual(3);
         expect(validated_input_is_valid(max_points_input)).toEqual(true);
-        expect(wrapper.emitted('input')?.length).toEqual(1);
+        expect(wrapper.emitted('update:modelValue')?.length).toEqual(1);
 
         await set_data(wrapper, {d_mutation_test_suite: {max_points: 7}});
         expect(get_validated_input_text(max_points_input)).toEqual('7');
@@ -154,7 +154,7 @@ describe('BuggyImplementation tests', () => {
 
         expect(wrapper.vm.d_mutation_test_suite!.max_num_student_tests).toEqual(3);
         expect(validated_input_is_valid(max_num_student_tests_input)).toEqual(true);
-        expect(wrapper.emitted('input')?.length).toEqual(1);
+        expect(wrapper.emitted('update:modelValue')?.length).toEqual(1);
 
         await set_data(wrapper, {d_mutation_test_suite: {max_num_student_tests: 7}});
         expect(get_validated_input_text(max_num_student_tests_input)).toEqual('7');
@@ -166,20 +166,20 @@ describe('BuggyImplementation tests', () => {
 
     test('buggy_impl_names binding', async () => {
         let buggy_implementation_names_input
-            = wrapper.findComponent({ref: 'buggy_impl_names_input'});
+            = wrapper.find({ref: 'buggy_impl_names_input'});
         await buggy_implementation_names_input.setValue('cricket, mosquito, bee');
 
         expect(wrapper.vm.d_buggy_impl_names_text).toEqual('cricket, mosquito, bee');
 
         await set_data(wrapper, {d_buggy_impl_names_text: "ladybug ant"});
         expect(
-            (<HTMLInputElement> wrapper.findComponent({ref: 'buggy_impl_names_input'}).element)
+            (<HTMLInputElement> wrapper.find({ref: 'buggy_impl_names_input'}).element)
                 .value).toEqual('ladybug ant');
     });
 
     test('adding buggy impl names by pressing the add-buggy-impl-names-button', async () => {
         let buggy_implementation_names_input
-            = wrapper.findComponent({ref: 'buggy_impl_names_input'});
+            = wrapper.find({ref: 'buggy_impl_names_input'});
 
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names.length).toEqual(4);
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names[0]).toEqual("Bug_1");
@@ -202,12 +202,12 @@ describe('BuggyImplementation tests', () => {
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names[5]).toEqual("Bug_23");
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names[6]).toEqual("Bug_41");
         expect(wrapper.vm.d_buggy_impl_names_text).toEqual("");
-        expect(wrapper.emitted('input')?.length).toEqual(1);
+        expect(wrapper.emitted('update:modelValue')?.length).toEqual(1);
     });
 
     test('adding buggy impl names by pressing enter', async () => {
         let buggy_implementation_names_input
-            = wrapper.findComponent({ref: 'buggy_impl_names_input'});
+            = wrapper.find({ref: 'buggy_impl_names_input'});
 
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names.length).toEqual(4);
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names[0]).toEqual("Bug_1");
@@ -221,7 +221,7 @@ describe('BuggyImplementation tests', () => {
 
         await buggy_implementation_names_input.trigger('click');
 
-        await wrapper.findComponent({ref: 'buggy_impl_names_input'}).trigger('keydown.enter');
+        await wrapper.find({ref: 'buggy_impl_names_input'}).trigger('keydown.enter');
 
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names.length).toEqual(7);
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names[0]).toEqual("Bug_1");
@@ -232,12 +232,12 @@ describe('BuggyImplementation tests', () => {
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names[5]).toEqual("Bug_23");
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names[6]).toEqual("Bug_41");
         expect(wrapper.vm.d_buggy_impl_names_text).toEqual("");
-        expect(wrapper.emitted('input')?.length).toEqual(1);
+        expect(wrapper.emitted('update:modelValue')?.length).toEqual(1);
     });
 
     test('adding buggy impl names - no duplicates allowed', async () => {
         let buggy_implementation_names_input
-            = wrapper.findComponent({ref: 'buggy_impl_names_input'});
+            = wrapper.find({ref: 'buggy_impl_names_input'});
 
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names.length).toEqual(4);
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names[0]).toEqual("Bug_1");
@@ -256,12 +256,12 @@ describe('BuggyImplementation tests', () => {
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names[2]).toEqual("Bug_4");
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names[3]).toEqual("Bug_12");
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names[4]).toEqual("Bug_13");
-        expect(wrapper.emitted('input')?.length).toEqual(1);
+        expect(wrapper.emitted('update:modelValue')?.length).toEqual(1);
     });
 
     test('adding buggy impl names - empty strings cannot be added', async () => {
         let buggy_implementation_names_input
-            = wrapper.findComponent({ref: 'buggy_impl_names_input'});
+            = wrapper.find({ref: 'buggy_impl_names_input'});
 
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names.length).toEqual(4);
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names[0]).toEqual("Bug_1");
@@ -326,25 +326,25 @@ describe('BuggyImplementation tests', () => {
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names[0]).toEqual("Bug_1");
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names[1]).toEqual("Bug_2");
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names[2]).toEqual("Bug_4");
-        expect(wrapper.emitted('input')?.length).toEqual(1);
+        expect(wrapper.emitted('update:modelValue')?.length).toEqual(1);
 
         await wrapper.findAll('.remove-buggy-impl-name-container').at(1).trigger('click');
 
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names.length).toEqual(2);
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names[0]).toEqual("Bug_1");
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names[1]).toEqual("Bug_4");
-        expect(wrapper.emitted('input')?.length).toEqual(2);
+        expect(wrapper.emitted('update:modelValue')?.length).toEqual(2);
 
         await wrapper.findAll('.remove-buggy-impl-name-container').at(0).trigger('click');
 
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names.length).toEqual(1);
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names[0]).toEqual("Bug_4");
-        expect(wrapper.emitted('input')?.length).toEqual(3);
+        expect(wrapper.emitted('update:modelValue')?.length).toEqual(3);
 
         await wrapper.findAll('.remove-buggy-impl-name-container').at(0).trigger('click');
 
         expect(wrapper.vm.d_mutation_test_suite!.buggy_impl_names.length).toEqual(0);
-        expect(wrapper.emitted('input')?.length).toEqual(4);
+        expect(wrapper.emitted('update:modelValue')?.length).toEqual(4);
     });
 
     test('value - Watcher', async () => {

@@ -65,7 +65,7 @@ describe('Field binding tests', () => {
 
     beforeEach(() => {
         wrapper = managed_mount(ResourceLimitSettings, {
-            propsData: {
+            props: {
                 resource_limits: ag_command
             }
         });
@@ -104,10 +104,10 @@ describe('Field binding tests', () => {
         expect(checkbox_is_checked(checkbox)).toBe(true);
         expect(wrapper.vm.d_resource_limits?.use_virtual_memory_limit).toBe(true);
 
-        await checkbox.setChecked(false);
+        await checkbox.setValue(false);
         expect(wrapper.vm.d_resource_limits?.use_virtual_memory_limit).toBe(false);
 
-        await checkbox.setChecked(true);
+        await checkbox.setValue(true);
         expect(wrapper.vm.d_resource_limits?.use_virtual_memory_limit).toBe(true);
 
         await set_data(wrapper, {d_resource_limits: {use_virtual_memory_limit: false}});
@@ -147,10 +147,10 @@ describe('Field binding tests', () => {
         expect(checkbox_is_checked(checkbox)).toBe(true);
         expect(wrapper.vm.d_resource_limits?.block_process_spawn).toBe(true);
 
-        await checkbox.setChecked(false);
+        await checkbox.setValue(false);
         expect(wrapper.vm.d_resource_limits?.block_process_spawn).toBe(false);
 
-        await checkbox.setChecked(true);
+        await checkbox.setValue(true);
         expect(wrapper.vm.d_resource_limits?.block_process_spawn).toBe(true);
 
         await set_data(wrapper, {d_resource_limits: {block_process_spawn: false}});

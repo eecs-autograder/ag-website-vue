@@ -29,7 +29,7 @@ beforeEach(async () => {
     sinon.stub(ag_cli.Group, 'get_all_from_project').withArgs(project.pk).resolves(groups.slice());
 
     wrapper = managed_shallow_mount(StudentLookup, {
-        propsData: {
+        props: {
             course: course,
             project: project,
         }

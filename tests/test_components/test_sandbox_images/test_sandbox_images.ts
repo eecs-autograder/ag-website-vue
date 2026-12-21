@@ -101,7 +101,7 @@ test('Course not null images and build tasks loaded from course', async () => {
     let get_build_tasks_stub = sinon.stub(
         ag_cli.BuildSandboxDockerImageTask, 'get_build_tasks').resolves([]);
 
-    let wrapper = managed_mount(SandboxImages, {propsData: {course: course}});
+    let wrapper = managed_mount(SandboxImages, {props: {course: course}});
     expect(await wait_for_load(wrapper)).toBe(true);
 
     expect(get_images_stub.calledOnceWith(course.pk)).toBe(true);
@@ -120,7 +120,7 @@ test('Select image', async () => {
     expect(await wait_for_load(wrapper)).toBe(true);
 
     let panels = <WrapperArray<Collapsible>> wrapper.findAllComponents({ref: 'image_panel'});
-    for (let panel of panels.wrappers) {
+    for (let panel of panels) {
         expect(panel.vm.is_active).toBe(false);
     }
 
@@ -149,7 +149,7 @@ test('Select build task', async () => {
 
     let panels
         = <WrapperArray<Collapsible>> wrapper.findAllComponents({ref: 'in_progress_build_panel'});
-    for (let panel of panels.wrappers) {
+    for (let panel of panels) {
         expect(panel.vm.is_active).toBe(false);
     }
 

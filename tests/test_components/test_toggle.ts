@@ -16,8 +16,8 @@ describe('Toggle.vue', () => {
 
     test('Toggle data set to values passed in by parent', () => {
         const wrapper = mount(Toggle, {
-            propsData: {
-                value: true,
+            props: {
+                modelValue: true,
             },
             slots: {
                 on: "<p> Come in, we're open! </p>",
@@ -34,7 +34,7 @@ describe('Toggle.vue', () => {
 
     test('Toggle from off to on then off again', async () => {
         const wrapper = mount(Toggle, {
-            propsData: {
+            props: {
                 switch_is_on_text: "Come in, we're open!",
                 switch_is_off_text: "Sorry, we're closed"
             },
@@ -76,8 +76,8 @@ describe('Toggle.vue', () => {
 
     test("test click to turn on while already on doesn't change value of 'is_on'", async () => {
         const wrapper = mount(Toggle, {
-            propsData: {
-                value: true
+            props: {
+                modelValue: true
             }
         });
 

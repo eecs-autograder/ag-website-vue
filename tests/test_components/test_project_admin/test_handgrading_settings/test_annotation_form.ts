@@ -34,7 +34,7 @@ describe('AnnotationForm tests', () => {
 
     test('Non-default input', () => {
         let wrapper = mount(AnnotationForm, {
-            propsData: {
+            props: {
                 annotation: annotation
             }
         });
@@ -71,7 +71,7 @@ describe('AnnotationForm tests', () => {
     });
 
     test('short_description binding', () => {
-        let wrapper = mount(AnnotationForm, {propsData: {annotation: annotation}});
+        let wrapper = mount(AnnotationForm, {props: {annotation: annotation}});
         expect(
             get_validated_input_text(wrapper.findComponent({ref: 'short_description'}))
         ).toEqual(annotation.short_description);
@@ -82,14 +82,14 @@ describe('AnnotationForm tests', () => {
     });
 
     test('Invalid short_description empty', () => {
-        let wrapper = mount(AnnotationForm, {propsData: {annotation: annotation}});
+        let wrapper = mount(AnnotationForm, {props: {annotation: annotation}});
         set_validated_input_text(wrapper.findComponent({ref: 'short_description'}), '');
         expect(validated_input_is_valid(
             wrapper.findComponent({ref: 'short_description'}))).toEqual(false);
     });
 
     test('deduction binding', () => {
-        let wrapper = mount(AnnotationForm, {propsData: {annotation: annotation}});
+        let wrapper = mount(AnnotationForm, {props: {annotation: annotation}});
         expect(
             get_validated_input_text(wrapper.findComponent({ref: 'deduction'}))
         ).toEqual(annotation.deduction.toString());
@@ -105,7 +105,7 @@ describe('AnnotationForm tests', () => {
     });
 
     test('Invalid deduction empty or non integer', () => {
-        let wrapper = mount(AnnotationForm, {propsData: {annotation: annotation}});
+        let wrapper = mount(AnnotationForm, {props: {annotation: annotation}});
         set_validated_input_text(wrapper.findComponent({ref: 'deduction'}), '');
         expect(validated_input_is_valid(wrapper.findComponent({ref: 'deduction'}))).toEqual(false);
 
@@ -117,7 +117,7 @@ describe('AnnotationForm tests', () => {
     });
 
     test('max_deduction binding', () => {
-        let wrapper = mount(AnnotationForm, {propsData: {annotation: annotation}});
+        let wrapper = mount(AnnotationForm, {props: {annotation: annotation}});
         expect(
             get_validated_input_text(wrapper.findComponent({ref: 'max_deduction'}))
         ).toEqual('-8');
@@ -138,7 +138,7 @@ describe('AnnotationForm tests', () => {
     });
 
     test('Invalid max_deduction non integer', () => {
-        let wrapper = mount(AnnotationForm, {propsData: {annotation: annotation}});
+        let wrapper = mount(AnnotationForm, {props: {annotation: annotation}});
         set_validated_input_text(wrapper.findComponent({ref: 'max_deduction'}), 'spam');
         expect(
             validated_input_is_valid(wrapper.findComponent({ref: 'max_deduction'}))
@@ -146,7 +146,7 @@ describe('AnnotationForm tests', () => {
     });
 
     test('long_description binding', () => {
-        let wrapper = mount(AnnotationForm, {propsData: {annotation: annotation}});
+        let wrapper = mount(AnnotationForm, {props: {annotation: annotation}});
         expect(
             get_validated_input_text(wrapper.findComponent({ref: 'long_description'}))
         ).toEqual(annotation.long_description);

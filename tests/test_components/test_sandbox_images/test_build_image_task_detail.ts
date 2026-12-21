@@ -34,7 +34,7 @@ beforeEach(() => {
 async function make_wrapper(build_task_ = build_task, refresh_in_progress = false) {
     let wrapper = managed_mount(
         BuildImageTaskDetail,
-        {propsData: {build_task: build_task_, refresh_in_progress: refresh_in_progress}}
+        {props: {build_task: build_task_, refresh_in_progress: refresh_in_progress}}
     );
     await wrapper.vm.$nextTick();
     return wrapper;
@@ -160,7 +160,7 @@ test('Download files', async () => {
     let wrapper = await make_wrapper();
     let filename_list_items = wrapper.findAll('.filename');
     expect(filename_list_items.length).toEqual(filenames.length);
-    expect(filename_list_items.wrappers.map(w => w.text().trim())).toEqual(filenames);
+    expect(filename_list_items.map(w => w.text().trim())).toEqual(filenames);
 
     await wrapper.find('[data-testid=download_files_icon]').trigger('click');
     expect(await wait_until(wrapper, w => !w.vm.d_downloading_files)).toBe(true);

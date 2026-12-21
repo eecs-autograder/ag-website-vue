@@ -25,7 +25,7 @@ beforeEach(() => {
     ];
 
     wrapper = managed_mount(ExpectedStudentFilesList, {
-        propsData: {
+        props: {
             expected_student_files: expected_files
         }
     });

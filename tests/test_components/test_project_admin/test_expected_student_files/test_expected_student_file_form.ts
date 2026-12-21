@@ -30,7 +30,7 @@ describe('Input property tests', () => {
         });
 
         wrapper = mount(ExpectedStudentFileForm, {
-            propsData: {
+            props: {
                 expected_student_file: file
             }
         });

@@ -36,7 +36,7 @@ describe('CourseForm tests', () => {
         });
 
         wrapper = mount(CourseForm, {
-            propsData: {
+            props: {
                 course: course,
             }
         });

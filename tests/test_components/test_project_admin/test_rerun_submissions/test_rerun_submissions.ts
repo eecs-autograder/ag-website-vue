@@ -76,12 +76,12 @@ beforeEach(() => {
 
 async function make_wrapper(attach_to?: HTMLElement) {
     let wrapper = managed_mount(RerunSubmissions, {
-        propsData: {
+        props: {
             project: project,
         },
-        stubs: {
+        global: { stubs: {
             'submission-selector': true
-        },
+        } },
         attachTo: attach_to,
     });
     expect(await wait_for_load(wrapper)).toBe(true);
@@ -110,12 +110,12 @@ describe('Rerun list tests', () => {
 
     test('New rerun added to top of list', async () => {
         let wrapper = await make_wrapper();
-        await wrapper.findComponent({ref: 'start_rerun_button'}).trigger('click');
+        await wrapper.find({ref: 'start_rerun_button'}).trigger('click');
         expect(await wait_until(wrapper, w => !w.vm.d_starting_rerun)).toBe(true);
         expect(wrapper.vm.d_rerun_tasks).toEqual(new_tasks);
         expect(wrapper.findAllComponents({name: 'RerunTaskDetail'}).length).toBe(1);
 
-        await wrapper.findComponent({ref: 'start_rerun_button'}).trigger('click');
+        await wrapper.find({ref: 'start_rerun_button'}).trigger('click');
         expect(await wait_until(wrapper, w => !w.vm.d_starting_rerun)).toBe(true);
         expect(wrapper.vm.d_rerun_tasks).toEqual(new_tasks);
         expect(wrapper.findAllComponents({name: 'RerunTaskDetail'}).length).toBe(2);
@@ -123,7 +123,7 @@ describe('Rerun list tests', () => {
 
     test('Manual refresh', async () => {
         let wrapper = await make_wrapper();
-        await wrapper.findComponent({ref: 'start_rerun_button'}).trigger('click');
+        await wrapper.find({ref: 'start_rerun_button'}).trigger('click');
         expect(await wait_until(wrapper, w => !w.vm.d_starting_rerun));
         expect(wrapper.find('.progress-value').text()).toEqual('0%');
         expect(wrapper.find('.refresh-button').exists()).toBe(true);
@@ -141,7 +141,7 @@ describe('Rerun list tests', () => {
 
     test('Cancel button opens modal', async () => {
         let wrapper = await make_wrapper();
-        await wrapper.findComponent({ref: 'start_rerun_button'}).trigger('click');
+        await wrapper.find({ref: 'start_rerun_button'}).trigger('click');
         expect(await wait_until(wrapper, w => !w.vm.d_starting_rerun));
 
         expect(wrapper.findComponent({ref: 'cancel_task_modal'}).exists()).toBe(false);
@@ -153,7 +153,7 @@ describe('Rerun list tests', () => {
     test('Stop rerun dialog focuses its heading', async () => {
         stub_layout_for_focus_trap();
         let wrapper = await make_wrapper(document.body);
-        await wrapper.findComponent({ref: 'start_rerun_button'}).trigger('click');
+        await wrapper.find({ref: 'start_rerun_button'}).trigger('click');
         expect(await wait_until(wrapper, w => !w.vm.d_starting_rerun));
 
         await wrapper.find('.cancel-button').trigger('click');
@@ -169,7 +169,7 @@ describe('Rerun list tests', () => {
         });
 
         let wrapper = await make_wrapper();
-        await wrapper.findComponent({ref: 'start_rerun_button'}).trigger('click');
+        await wrapper.find({ref: 'start_rerun_button'}).trigger('click');
         expect(await wait_until(wrapper, w => !w.vm.d_starting_rerun));
 
         await wrapper.find('.cancel-button').trigger('click');
@@ -188,7 +188,7 @@ describe('Rerun list tests', () => {
         cancel_stub.rejects(new ag_cli.HttpError(403, 'noope'));
 
         let wrapper = await make_wrapper();
-        await wrapper.findComponent({ref: 'start_rerun_button'}).trigger('click');
+        await wrapper.find({ref: 'start_rerun_button'}).trigger('click');
         expect(await wait_until(wrapper, w => !w.vm.d_starting_rerun));
 
         await wrapper.find('.cancel-button').trigger('click');
@@ -205,7 +205,7 @@ describe('Rerun list tests', () => {
 
     test('Task has error', async () => {
         let wrapper = await make_wrapper();
-        wrapper.findComponent({ref: 'start_rerun_button'}).trigger('click');
+        wrapper.find({ref: 'start_rerun_button'}).trigger('click');
         await wrapper.vm.$nextTick();
 
         wrapper.vm.d_rerun_tasks[0].has_error = true;
@@ -289,14 +289,14 @@ test('Removing group unselects submissions', async () => {
 
 test('Selecting and unselecting AG test suites', async () => {
     let wrapper = await make_wrapper();
-    await wrapper.find('#rerun-all-ag-test-cases').setChecked(false);
+    await wrapper.find('#rerun-all-ag-test-cases').setValue(false);
 
     expect(wrapper.vm.d_selected_test_cases_by_suite_pk.size).toEqual(0);
     expect(
         compress_whitespace(wrapper.findAll('.summary-line').at(1).text())
     ).toEqual('0 test case(s) from 0 suite(s)');
     let checkboxes = wrapper.findAll('[data-testid=ag_test_suite_checkbox]');
-    await checkboxes.at(1).setChecked(true);
+    await checkboxes.at(1).setValue(true);
     expect(wrapper.vm.d_selected_test_cases_by_suite_pk.size).toEqual(1);
     expect(
         compress_whitespace(wrapper.findAll('.summary-line').at(1).text())
@@ -305,7 +305,7 @@ test('Selecting and unselecting AG test suites', async () => {
         wrapper.vm.d_selected_test_cases_by_suite_pk.get(ag_test_suites[1].pk).size
     ).toEqual(0);
 
-    await checkboxes.at(0).setChecked(true);
+    await checkboxes.at(0).setValue(true);
     expect(wrapper.vm.d_selected_test_cases_by_suite_pk.size).toEqual(2);
     expect(
         compress_whitespace(wrapper.findAll('.summary-line').at(1).text())
@@ -314,7 +314,7 @@ test('Selecting and unselecting AG test suites', async () => {
         wrapper.vm.d_selected_test_cases_by_suite_pk.get(ag_test_suites[0].pk).size
     ).toEqual(0);
 
-    await checkboxes.at(0).setChecked(false);
+    await checkboxes.at(0).setValue(false);
     expect(wrapper.vm.d_selected_test_cases_by_suite_pk.size).toEqual(1);
     expect(
         wrapper.vm.d_selected_test_cases_by_suite_pk.has(ag_test_suites[0].pk)
@@ -323,10 +323,10 @@ test('Selecting and unselecting AG test suites', async () => {
 
 test('Selecting and unselecting test cases', async () => {
     let wrapper = await make_wrapper();
-    await wrapper.find('#rerun-all-ag-test-cases').setChecked(false);
+    await wrapper.find('#rerun-all-ag-test-cases').setValue(false);
 
     expect(wrapper.vm.d_selected_test_cases_by_suite_pk.size).toEqual(0);
-    await wrapper.findAll('[data-testid=ag_test_suite_checkbox]').at(0).setChecked(true);
+    await wrapper.findAll('[data-testid=ag_test_suite_checkbox]').at(0).setValue(true);
     expect(wrapper.vm.d_selected_test_cases_by_suite_pk.size).toEqual(1);
     expect(
         compress_whitespace(wrapper.findAll('.summary-line').at(1).text())
@@ -335,7 +335,7 @@ test('Selecting and unselecting test cases', async () => {
         wrapper.vm.d_selected_test_cases_by_suite_pk.get(ag_test_suites[0].pk).size
     ).toEqual(0);
 
-    await wrapper.findAll('[data-testid=ag_test_case_checkbox]').at(1).setChecked(true);
+    await wrapper.findAll('[data-testid=ag_test_case_checkbox]').at(1).setValue(true);
     expect(
         wrapper.vm.d_selected_test_cases_by_suite_pk.get(ag_test_suites[0].pk).size
     ).toEqual(1);
@@ -345,7 +345,7 @@ test('Selecting and unselecting test cases', async () => {
         ).has(ag_test_suites[0].ag_test_cases[1].pk)
     ).toBe(true);
 
-    await wrapper.findAll('[data-testid=ag_test_case_checkbox]').at(0).setChecked(true);
+    await wrapper.findAll('[data-testid=ag_test_case_checkbox]').at(0).setValue(true);
     expect(
         wrapper.vm.d_selected_test_cases_by_suite_pk.get(ag_test_suites[0].pk).size
     ).toEqual(2);
@@ -360,7 +360,7 @@ test('Selecting and unselecting test cases', async () => {
         ).has(ag_test_suites[0].ag_test_cases[1].pk)
     ).toBe(true);
 
-    await wrapper.findAll('[data-testid=ag_test_case_checkbox]').at(1).setChecked(false);
+    await wrapper.findAll('[data-testid=ag_test_case_checkbox]').at(1).setValue(false);
     expect(
         wrapper.vm.d_selected_test_cases_by_suite_pk.get(ag_test_suites[0].pk).size
     ).toEqual(1);
@@ -373,12 +373,12 @@ test('Selecting and unselecting test cases', async () => {
 
 test('Selecting test case also selects suite, unselecting suite unselects tests', async () => {
     let wrapper = await make_wrapper();
-    wrapper.find('#rerun-all-ag-test-cases').setChecked(false);
+    wrapper.find('#rerun-all-ag-test-cases').setValue(false);
     await wrapper.vm.$nextTick();
 
     expect(wrapper.vm.d_selected_test_cases_by_suite_pk.size).toEqual(0);
 
-    wrapper.findAll('[data-testid=ag_test_case_checkbox]').at(1).setChecked(true);
+    wrapper.findAll('[data-testid=ag_test_case_checkbox]').at(1).setValue(true);
     await wrapper.vm.$nextTick();
     expect(
         checkbox_is_checked(wrapper.findAll('[data-testid=ag_test_suite_checkbox]').at(0))
@@ -397,9 +397,9 @@ test('Selecting test case also selects suite, unselecting suite unselects tests'
     ).toBe(true);
 
     // Add another suite so we make sure the right one is unchecked later
-    wrapper.findAll('[data-testid=ag_test_suite_checkbox]').at(1).setChecked(true);
+    wrapper.findAll('[data-testid=ag_test_suite_checkbox]').at(1).setValue(true);
 
-    wrapper.findAll('[data-testid=ag_test_suite_checkbox]').at(0).setChecked(false);
+    wrapper.findAll('[data-testid=ag_test_suite_checkbox]').at(0).setValue(false);
     await wrapper.vm.$nextTick();
     expect(wrapper.vm.d_selected_test_cases_by_suite_pk.size).toEqual(1);
     expect(wrapper.vm.d_selected_test_cases_by_suite_pk.has(ag_test_suites[0].pk)).toBe(false);
@@ -413,15 +413,15 @@ test('Selecting test case also selects suite, unselecting suite unselects tests'
 
 test('Selecting and unselecting mutation test suites', async () => {
     let wrapper = await make_wrapper();
-    expect(wrapper.findComponent({ref: 'choose_mutation_test_suites'}).exists()).toBe(false);
-    await wrapper.find('#rerun-all-mutation-test-suites').setChecked(false);
+    expect(wrapper.find({ref: 'choose_mutation_test_suites'}).exists()).toBe(false);
+    await wrapper.find('#rerun-all-mutation-test-suites').setValue(false);
 
     expect(wrapper.vm.d_selected_mutation_test_suite_pks.size).toEqual(0);
     expect(
         compress_whitespace(wrapper.findAll('.summary-line').at(2).text())
     ).toEqual('0 mutation test suite(s)');
     let checkboxes = wrapper.findAll('[data-testid=mutation_test_suite_checkbox]');
-    await checkboxes.at(1).setChecked(true);
+    await checkboxes.at(1).setValue(true);
     expect(wrapper.vm.d_selected_mutation_test_suite_pks.size).toEqual(1);
     expect(
         compress_whitespace(wrapper.findAll('.summary-line').at(2).text())
@@ -430,7 +430,7 @@ test('Selecting and unselecting mutation test suites', async () => {
         wrapper.vm.d_selected_mutation_test_suite_pks.has(mutation_test_suites[1].pk)
     ).toBe(true);
 
-    await checkboxes.at(0).setChecked(true);
+    await checkboxes.at(0).setValue(true);
     expect(wrapper.vm.d_selected_mutation_test_suite_pks.size).toEqual(2);
     expect(
         wrapper.vm.d_selected_mutation_test_suite_pks.has(mutation_test_suites[0].pk)
@@ -439,7 +439,7 @@ test('Selecting and unselecting mutation test suites', async () => {
         compress_whitespace(wrapper.findAll('.summary-line').at(2).text())
     ).toEqual('2 mutation test suite(s)');
 
-    await checkboxes.at(1).setChecked(false);
+    await checkboxes.at(1).setValue(false);
     expect(wrapper.vm.d_selected_mutation_test_suite_pks.size).toEqual(1);
     expect(
         wrapper.vm.d_selected_mutation_test_suite_pks.has(mutation_test_suites[1].pk)
@@ -449,8 +449,8 @@ test('Selecting and unselecting mutation test suites', async () => {
 test('Mutation testing suites section hidden when empty', async () => {
     get_mutation_test_suites_stub.withArgs(project.pk).resolves([]);
     let wrapper = await make_wrapper();
-    expect(wrapper.findComponent({ref: 'choose_mutation_test_suites'}).exists()).toBe(false);
-    expect(wrapper.findComponent({ref: 'mutation_test_suite_summary'}).exists()).toBe(false);
+    expect(wrapper.find({ref: 'choose_mutation_test_suites'}).exists()).toBe(false);
+    expect(wrapper.find({ref: 'mutation_test_suite_summary'}).exists()).toBe(false);
 });
 
 describe('Start rerun tests', () => {
@@ -478,9 +478,9 @@ describe('Start rerun tests', () => {
 
     test('Rerun all submissions', async () => {
         let wrapper = await make_wrapper();
-        wrapper.find('#rerun-all-submissions').setChecked(true);
+        wrapper.find('#rerun-all-submissions').setValue(true);
 
-        wrapper.findComponent({ref: 'start_rerun_button'}).trigger('click');
+        wrapper.find({ref: 'start_rerun_button'}).trigger('click');
         await wrapper.vm.$nextTick();
         expect(create_task_stub.calledOnce).toBe(true);
         expect(create_task_stub.getCall(0).args[0]).toEqual(project.pk);
@@ -489,11 +489,11 @@ describe('Start rerun tests', () => {
 
     test('Rerun select submissions', async () => {
         let wrapper = await make_wrapper();
-        wrapper.find('#rerun-all-submissions').setChecked(false);
+        wrapper.find('#rerun-all-submissions').setValue(false);
         wrapper.vm.d_selected_submissions.insert(group1_submissions[0]);
         wrapper.vm.d_selected_submissions.insert(group2_submissions[1]);
 
-        wrapper.findComponent({ref: 'start_rerun_button'}).trigger('click');
+        wrapper.find({ref: 'start_rerun_button'}).trigger('click');
         await wrapper.vm.$nextTick();
         expect(create_task_stub.calledOnce).toBe(true);
         expect(create_task_stub.getCall(0).args[0]).toEqual(project.pk);
@@ -505,9 +505,9 @@ describe('Start rerun tests', () => {
 
     test('Rerun all tests', async () => {
         let wrapper = await make_wrapper();
-        wrapper.find('#rerun-all-ag-test-cases').setChecked(true);
+        wrapper.find('#rerun-all-ag-test-cases').setValue(true);
 
-        wrapper.findComponent({ref: 'start_rerun_button'}).trigger('click');
+        wrapper.find({ref: 'start_rerun_button'}).trigger('click');
         await wrapper.vm.$nextTick();
         expect(create_task_stub.calledOnce).toBe(true);
         expect(create_task_stub.getCall(0).args[0]).toEqual(project.pk);
@@ -516,12 +516,12 @@ describe('Start rerun tests', () => {
 
     test('Rerun select tests', async () => {
         let wrapper = await make_wrapper();
-        wrapper.find('#rerun-all-ag-test-cases').setChecked(false);
+        wrapper.find('#rerun-all-ag-test-cases').setValue(false);
 
-        wrapper.findAll('[data-testid=ag_test_case_checkbox]').at(0).setChecked(true);
-        wrapper.findAll('[data-testid=ag_test_suite_checkbox]').at(1).setChecked(true);
+        wrapper.findAll('[data-testid=ag_test_case_checkbox]').at(0).setValue(true);
+        wrapper.findAll('[data-testid=ag_test_suite_checkbox]').at(1).setValue(true);
 
-        wrapper.findComponent({ref: 'start_rerun_button'}).trigger('click');
+        wrapper.find({ref: 'start_rerun_button'}).trigger('click');
         await wrapper.vm.$nextTick();
         expect(create_task_stub.calledOnce).toBe(true);
         expect(create_task_stub.getCall(0).args[0]).toEqual(project.pk);
@@ -534,9 +534,9 @@ describe('Start rerun tests', () => {
 
     test('Rerun all mutation testing suites', async () => {
         let wrapper = await make_wrapper();
-        wrapper.find('#rerun-all-mutation-test-suites').setChecked(true);
+        wrapper.find('#rerun-all-mutation-test-suites').setValue(true);
 
-        wrapper.findComponent({ref: 'start_rerun_button'}).trigger('click');
+        wrapper.find({ref: 'start_rerun_button'}).trigger('click');
         await wrapper.vm.$nextTick();
         expect(create_task_stub.calledOnce).toBe(true);
         expect(create_task_stub.getCall(0).args[0]).toEqual(project.pk);
@@ -545,11 +545,11 @@ describe('Start rerun tests', () => {
 
     test('Rerun select mutation testing suites', async () => {
         let wrapper = await make_wrapper();
-        wrapper.find('#rerun-all-mutation-test-suites').setChecked(false);
+        wrapper.find('#rerun-all-mutation-test-suites').setValue(false);
 
-        wrapper.findAll('[data-testid=mutation_test_suite_checkbox]').at(1).setChecked(true);
+        wrapper.findAll('[data-testid=mutation_test_suite_checkbox]').at(1).setValue(true);
 
-        wrapper.findComponent({ref: 'start_rerun_button'}).trigger('click');
+        wrapper.find({ref: 'start_rerun_button'}).trigger('click');
         await wrapper.vm.$nextTick();
         expect(create_task_stub.calledOnce).toBe(true);
         expect(create_task_stub.getCall(0).args[0]).toEqual(project.pk);
@@ -562,7 +562,7 @@ describe('Start rerun tests', () => {
     test('Start rerun, API errors handled', async () => {
         create_task_stub.rejects(new ag_cli.HttpError(403, 'U heked up'));
         let wrapper = await make_wrapper();
-        await wrapper.findComponent({ref: 'start_rerun_button'}).trigger('click');
+        await wrapper.find({ref: 'start_rerun_button'}).trigger('click');
         expect(
             await wait_until(
                 wrapper, w => find_component(

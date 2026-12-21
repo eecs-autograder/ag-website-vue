@@ -54,7 +54,7 @@ let project: Project;
 
 function make_wrapper() {
     return managed_mount(AGTestCommandSettings, {
-        propsData: {
+        props: {
             ag_test_case: ag_test_case,
             ag_test_command: ag_test_command,
             project: project
@@ -94,7 +94,7 @@ describe('Test name editing tests', () => {
         expect(wrapper.find('.test-name').text()).toEqual(original_name);
         expect(wrapper.findComponent({ref: 'ag_test_case_name_form'}).exists()).toBe(false);
 
-        await wrapper.findComponent({ref: 'toggle_name_edit'}).trigger('click');
+        await wrapper.find({ref: 'toggle_name_edit'}).trigger('click');
 
         expect(wrapper.find('.test-name').exists()).toBe(false);
         expect(wrapper.findComponent({ref: 'ag_test_case_name_form'}).exists()).toBe(true);
@@ -108,14 +108,14 @@ describe('Test name editing tests', () => {
 
         // The new name input should have the current test name next time we
         // go into edit mode
-        await wrapper.findComponent({ref: 'toggle_name_edit'}).trigger('click');
+        await wrapper.find({ref: 'toggle_name_edit'}).trigger('click');
         expect(
             get_validated_input_text(wrapper.findComponent({ref: 'test_case_name'}))
         ).toEqual(original_name);
     });
 
     test('New name empty, form invalid', async () => {
-        await wrapper.findComponent({ref: 'toggle_name_edit'}).trigger('click');
+        await wrapper.find({ref: 'toggle_name_edit'}).trigger('click');
         await set_validated_input_text(wrapper.findComponent({ref: 'test_case_name'}), ' ');
         expect(
             validated_input_is_valid(wrapper.findComponent({ref: 'test_case_name'}))
@@ -129,7 +129,7 @@ describe('Test name editing tests', () => {
         // test case changes.
         let original_name = ag_test_case.name;
         let new_name = 'This new name';
-        await wrapper.findComponent({ref: 'toggle_name_edit'}).trigger('click');
+        await wrapper.find({ref: 'toggle_name_edit'}).trigger('click');
         await set_validated_input_text(wrapper.findComponent({ref: 'test_case_name'}), new_name);
         expect(validated_input_is_valid(wrapper.findComponent({ref: 'test_case_name'}))).toBe(true);
         let save_button = wrapper.find('.name-form-buttons .green-button');
@@ -152,7 +152,7 @@ describe('Test name editing tests', () => {
             new HttpError(400, 'U nub')
         );
 
-        await wrapper.findComponent({ref: 'toggle_name_edit'}).trigger('click');
+        await wrapper.find({ref: 'toggle_name_edit'}).trigger('click');
         await wrapper.findComponent({ref: 'ag_test_case_name_form'}).trigger('submit');
         expect(await wait_until(wrapper, w => !w.vm.d_saving)).toBe(true);
 
@@ -773,7 +773,7 @@ describe('AGTestCommandSettings tests', () => {
                 expected_stderr_source: expected_stderr_source
             }
         });
-        expect(wrapper_.findComponent({ref: 'diff_options'}).exists()).toBe(expected_exists);
+        expect(wrapper_.find({ref: 'diff_options'}).exists()).toBe(expected_exists);
     }
 
     test('ignore_case binding', async () => {
@@ -783,15 +783,15 @@ describe('AGTestCommandSettings tests', () => {
 
         let ignore_case = wrapper.find('#ignore-case');
 
-        await ignore_case.setChecked(true);
+        await ignore_case.setValue(true);
         expect(wrapper.vm.d_ag_test_command!.ignore_case).toBe(true);
         expect(checkbox_is_checked(ignore_case)).toEqual(true);
 
-        await ignore_case.setChecked(false);
+        await ignore_case.setValue(false);
         expect(wrapper.vm.d_ag_test_command!.ignore_case).toBe(false);
         expect(checkbox_is_checked(ignore_case)).toEqual(false);
 
-        await ignore_case.setChecked(true);
+        await ignore_case.setValue(true);
         expect(wrapper.vm.d_ag_test_command!.ignore_case).toBe(true);
         expect(checkbox_is_checked(ignore_case)).toEqual(true);
 
@@ -809,15 +809,15 @@ describe('AGTestCommandSettings tests', () => {
 
         let ignore_whitespace = wrapper.find('#ignore-whitespace');
 
-        await ignore_whitespace.setChecked(true);
+        await ignore_whitespace.setValue(true);
         expect(wrapper.vm.d_ag_test_command!.ignore_whitespace).toBe(true);
         expect(checkbox_is_checked(ignore_whitespace)).toEqual(true);
 
-        await ignore_whitespace.setChecked(false);
+        await ignore_whitespace.setValue(false);
         expect(wrapper.vm.d_ag_test_command!.ignore_whitespace).toBe(false);
         expect(checkbox_is_checked(ignore_whitespace)).toEqual(false);
 
-        await ignore_whitespace.setChecked(true);
+        await ignore_whitespace.setValue(true);
         expect(wrapper.vm.d_ag_test_command!.ignore_whitespace).toBe(true);
         expect(checkbox_is_checked(ignore_whitespace)).toEqual(true);
 
@@ -834,15 +834,15 @@ describe('AGTestCommandSettings tests', () => {
 
         let ignore_whitespace_changes = wrapper.find('#ignore-whitespace-changes');
 
-        await ignore_whitespace_changes.setChecked(true);
+        await ignore_whitespace_changes.setValue(true);
         expect(wrapper.vm.d_ag_test_command!.ignore_whitespace_changes).toBe(true);
         expect(checkbox_is_checked(ignore_whitespace_changes)).toEqual(true);
 
-        await ignore_whitespace_changes.setChecked(false);
+        await ignore_whitespace_changes.setValue(false);
         expect(wrapper.vm.d_ag_test_command!.ignore_whitespace_changes).toBe(false);
         expect(checkbox_is_checked(ignore_whitespace_changes)).toEqual(false);
 
-        await ignore_whitespace_changes.setChecked(true);
+        await ignore_whitespace_changes.setValue(true);
         expect(wrapper.vm.d_ag_test_command!.ignore_whitespace_changes).toBe(true);
         expect(checkbox_is_checked(ignore_whitespace_changes)).toEqual(true);
 
@@ -859,15 +859,15 @@ describe('AGTestCommandSettings tests', () => {
             {d_ag_test_command: {expected_stdout_source: ExpectedOutputSource.instructor_file}});
         let ignore_blank_lines = wrapper.find('#ignore-blank-lines');
 
-        await ignore_blank_lines.setChecked(true);
+        await ignore_blank_lines.setValue(true);
         expect(wrapper.vm.d_ag_test_command!.ignore_blank_lines).toBe(true);
         expect(checkbox_is_checked(ignore_blank_lines)).toEqual(true);
 
-        await ignore_blank_lines.setChecked(false);
+        await ignore_blank_lines.setValue(false);
         expect(wrapper.vm.d_ag_test_command!.ignore_blank_lines).toBe(false);
         expect(checkbox_is_checked(ignore_blank_lines)).toEqual(false);
 
-        await ignore_blank_lines.setChecked(true);
+        await ignore_blank_lines.setValue(true);
         expect(wrapper.vm.d_ag_test_command!.ignore_blank_lines).toBe(true);
         expect(checkbox_is_checked(ignore_blank_lines)).toEqual(true);
 
@@ -881,11 +881,11 @@ describe('AGTestCommandSettings tests', () => {
     test('Enable custom scoring binding', async () => {
         const enable_custom_scoring = wrapper.find('#enable-custom-scoring');
 
-        await enable_custom_scoring.setChecked(true);
+        await enable_custom_scoring.setValue(true);
         expect(wrapper.vm.d_ag_test_command!.custom_scoring_source).not.toEqual(CustomScoringSource.none);
         expect(checkbox_is_checked(enable_custom_scoring)).toEqual(true);
 
-        await enable_custom_scoring.setChecked(false);
+        await enable_custom_scoring.setValue(false);
         expect(wrapper.vm.d_ag_test_command!.custom_scoring_source).toEqual(CustomScoringSource.none);
         expect(checkbox_is_checked(enable_custom_scoring)).toEqual(false);
 
@@ -904,17 +904,17 @@ describe('AGTestCommandSettings tests', () => {
         expect(wrapper.find('#custom-scoring-source').exists()).toBe(false);
         expect(wrapper.findComponent({ref: 'max_custom_scoring_points'}).exists()).toBe(false);
 
-        await enable_custom_scoring.setChecked(true);
+        await enable_custom_scoring.setValue(true);
         expect(wrapper.find('#custom-scoring-source').exists()).toBe(true);
         expect(wrapper.findComponent({ref: 'max_custom_scoring_points'}).exists()).toBe(true);
 
-        await enable_custom_scoring.setChecked(false);
+        await enable_custom_scoring.setValue(false);
         expect(wrapper.find('#custom-scoring-source').exists()).toBe(false);
         expect(wrapper.findComponent({ref: 'max_custom_scoring_points'}).exists()).toBe(false);
     });
 
     test('Custom scoring max points binding', async () => {
-        await wrapper.find("#enable-custom-scoring").setChecked(true);
+        await wrapper.find("#enable-custom-scoring").setValue(true);
         const max_custom_scoring_points = wrapper.findComponent({ref: 'max_custom_scoring_points'})
 
         await set_validated_input_text(max_custom_scoring_points, '42');
@@ -928,7 +928,7 @@ describe('AGTestCommandSettings tests', () => {
 
     test('error - negative custom scoring max points', async () => {
         const enable_custom_scoring = wrapper.find('#enable-custom-scoring');
-        await enable_custom_scoring.setChecked(true);
+        await enable_custom_scoring.setValue(true);
 
         return do_invalid_text_input_test(
             wrapper, {ref: 'max_custom_scoring_points'}, '-5', '.sticky-save-button'
@@ -937,7 +937,7 @@ describe('AGTestCommandSettings tests', () => {
 
     test('error - non-integer custom scoring max points', async () => {
         const enable_custom_scoring = wrapper.find('#enable-custom-scoring');
-        await enable_custom_scoring.setChecked(true);
+        await enable_custom_scoring.setValue(true);
 
         return do_invalid_text_input_test(
             wrapper, {ref: 'max_custom_scoring_points'}, '4.2', '.sticky-save-button'
@@ -954,7 +954,7 @@ describe('AGTestCommandSettings tests', () => {
         const enable_custom_scoring = wrapper.find('#enable-custom-scoring');
         expect(wrapper.findComponent({ref: 'custom_scoring_regex'}).exists()).toBe(false);
 
-        await enable_custom_scoring.setChecked(true);
+        await enable_custom_scoring.setValue(true);
         expect(wrapper.findComponent({ref: 'custom_scoring_regex'}).isVisible()).toBe(false);
         expect(wrapper.findComponent({ref: 'custom_scoring_label'}).exists()).toBe(false);
 
@@ -967,22 +967,22 @@ describe('AGTestCommandSettings tests', () => {
         expect(wrapper.find('#override-custom-scoring-label').isVisible()).toBe(false);
 
         await click_custom_scoring_advanced_settings();
-        await enable_custom_scoring.setChecked(false);
+        await enable_custom_scoring.setValue(false);
         expect(wrapper.findComponent({ref: 'custom_scoring_regex'}).exists()).toBe(false);
         expect(wrapper.find('#override-custom-scoring-label').exists()).toBe(false);
     });
 
     test('Override custom scoring label binding', async () => {
         const enable_custom_scoring = wrapper.find('#enable-custom-scoring');
-        await enable_custom_scoring.setChecked(true);
+        await enable_custom_scoring.setValue(true);
         await click_custom_scoring_advanced_settings();
 
         expect(wrapper.vm.override_custom_scoring_label).toEqual(false);
 
-        await wrapper.find('#override-custom-scoring-label').setChecked(false);
+        await wrapper.find('#override-custom-scoring-label').setValue(false);
         expect(wrapper.vm.override_custom_scoring_label).toEqual(false);
 
-        await wrapper.find('#override-custom-scoring-label').setChecked(true);
+        await wrapper.find('#override-custom-scoring-label').setValue(true);
         expect(wrapper.vm.override_custom_scoring_label).toEqual(true);
 
         await set_data(wrapper, {override_custom_scoring_label: false});
@@ -995,23 +995,23 @@ describe('AGTestCommandSettings tests', () => {
 
     test('Custom scoring label input is only rendered when override custom scoring label is checked', async () => {
         const enable_custom_scoring = wrapper.find('#enable-custom-scoring');
-        await enable_custom_scoring.setChecked(true);
+        await enable_custom_scoring.setValue(true);
         await click_custom_scoring_advanced_settings();
 
         expect(wrapper.findComponent({ref: 'custom_scoring_label'}).exists()).toBe(false);
 
-        await wrapper.find('#override-custom-scoring-label').setChecked(true);
+        await wrapper.find('#override-custom-scoring-label').setValue(true);
         expect(wrapper.findComponent({ref: 'custom_scoring_label'}).exists()).toBe(true);
 
-        await wrapper.find('#override-custom-scoring-label').setChecked(false);
+        await wrapper.find('#override-custom-scoring-label').setValue(false);
         expect(wrapper.findComponent({ref: 'custom_scoring_label'}).exists()).toBe(false);
     });
 
     test('Custom scoring label binding', async () => {
         const enable_custom_scoring = wrapper.find('#enable-custom-scoring');
-        await enable_custom_scoring.setChecked(true);
+        await enable_custom_scoring.setValue(true);
         await click_custom_scoring_advanced_settings();
-        await wrapper.find('#override-custom-scoring-label').setChecked(true);
+        await wrapper.find('#override-custom-scoring-label').setValue(true);
 
         const custom_scoring_label = wrapper.findComponent({ref: 'custom_scoring_label'})
         await set_validated_input_text(custom_scoring_label, "Kudos");
@@ -1025,7 +1025,7 @@ describe('AGTestCommandSettings tests', () => {
 
     test('Custom scoring regex binding', async () => {
         const enable_custom_scoring = wrapper.find('#enable-custom-scoring');
-        await enable_custom_scoring.setChecked(true);
+        await enable_custom_scoring.setValue(true);
         await click_custom_scoring_advanced_settings();
 
         const custom_scoring_regex = wrapper.findComponent({ref: 'custom_scoring_regex'});
@@ -1040,7 +1040,7 @@ describe('AGTestCommandSettings tests', () => {
 
     test('error - invalid custom scoring regex', async () => {
         const enable_custom_scoring = wrapper.find('#enable-custom-scoring');
-        await enable_custom_scoring.setChecked(true);
+        await enable_custom_scoring.setValue(true);
         await click_custom_scoring_advanced_settings();
 
         return do_invalid_text_input_test(
@@ -1050,7 +1050,7 @@ describe('AGTestCommandSettings tests', () => {
 
     test('error - empty custom scoring regex', async () => {
         const enable_custom_scoring = wrapper.find('#enable-custom-scoring');
-        await enable_custom_scoring.setChecked(true);
+        await enable_custom_scoring.setValue(true);
         await click_custom_scoring_advanced_settings();
 
         return do_invalid_text_input_test(
@@ -1060,7 +1060,7 @@ describe('AGTestCommandSettings tests', () => {
 
     function do_option_disabled_test(select_input_selector: string, option_value: unknown) {
         const options = wrapper.findAll(`${select_input_selector} option`);
-        expect(options.wrappers.find(opt => {
+        expect(options.find(opt => {
             const el = opt.element as HTMLOptionElement;
             return el.value === option_value;
         })!.element).toBeDisabled()
@@ -1069,7 +1069,7 @@ describe('AGTestCommandSettings tests', () => {
     test('enabling stdout custom scoring disables stdout diff checking', async () => {
         // disabled from user action
         const enable_custom_scoring = wrapper.find('#enable-custom-scoring');
-        await enable_custom_scoring.setChecked(true);
+        await enable_custom_scoring.setValue(true);
         // sanity check default value
         expect(wrapper.vm.d_ag_test_command!.custom_scoring_source).toEqual(CustomScoringSource.stdout);
 
@@ -1088,7 +1088,7 @@ describe('AGTestCommandSettings tests', () => {
     test('enabling stderr custom scoring disables stdout diff checking', async () => {
         // disabled from user action
         const enable_custom_scoring = wrapper.find('#enable-custom-scoring');
-        await enable_custom_scoring.setChecked(true);
+        await enable_custom_scoring.setValue(true);
         await wrapper.find('#custom-scoring-source').setValue(CustomScoringSource.stderr);
 
         do_option_disabled_test('#expected-stderr-source', ExpectedOutputSource.text);
@@ -1172,7 +1172,7 @@ describe('AGTestCommandSettings tests', () => {
 
         // enabled from user action
         await wrapper.find('#expected-stdout-source').setValue(ExpectedOutputSource.text);
-        await enable_custom_scoring.setChecked(true);
+        await enable_custom_scoring.setValue(true);
         do_option_disabled_test('#custom-scoring-source', CustomScoringSource.stdout);
         expect(
             wrapper.vm.d_ag_test_command!.custom_scoring_source
@@ -1184,7 +1184,7 @@ describe('AGTestCommandSettings tests', () => {
             test_case.pk, {expected_stdout_source: ExpectedOutputSource.text}
         );
         await set_props(wrapper, {ag_test_case: test_case, ag_test_command: cmd})
-        await enable_custom_scoring.setChecked(true);
+        await enable_custom_scoring.setValue(true);
         do_option_disabled_test('#custom-scoring-source', CustomScoringSource.stdout);
         expect(
             wrapper.vm.d_ag_test_command!.custom_scoring_source
@@ -1196,7 +1196,7 @@ describe('AGTestCommandSettings tests', () => {
 
         // enabled from user action
         await wrapper.find('#expected-stderr-source').setValue(ExpectedOutputSource.text);
-        await enable_custom_scoring.setChecked(true);
+        await enable_custom_scoring.setValue(true);
         do_option_disabled_test('#custom-scoring-source', CustomScoringSource.stderr);
         expect(
             wrapper.vm.d_ag_test_command!.custom_scoring_source
@@ -1208,7 +1208,7 @@ describe('AGTestCommandSettings tests', () => {
             test_case.pk, {expected_stderr_source: ExpectedOutputSource.text}
         );
         await set_props(wrapper, {ag_test_case: test_case, ag_test_command: cmd})
-        await enable_custom_scoring.setChecked(true);
+        await enable_custom_scoring.setValue(true);
         do_option_disabled_test('#custom-scoring-source', CustomScoringSource.stderr);
         expect(
             wrapper.vm.d_ag_test_command!.custom_scoring_source
@@ -1283,7 +1283,7 @@ describe('AGTestCommandSettings tests', () => {
         two_cmd_test.ag_test_commands = [
             ag_test_command, data_ut.make_ag_test_command(two_cmd_test.pk)];
         const attached = managed_mount(AGTestCommandSettings, {
-            propsData: {
+            props: {
                 ag_test_case: two_cmd_test,
                 ag_test_command: ag_test_command,
                 project: project,
@@ -1405,7 +1405,7 @@ describe('AG test command feedback tests', () => {
         });
 
         let wrapper = mount(AGTestCommandSettings, {
-            propsData: {
+            props: {
                 ag_test_case: ag_test_case,
                 ag_test_command: ag_test_command,
                 project: project
@@ -1425,14 +1425,14 @@ describe('AG test command feedback tests', () => {
             show_actual_return_code: false,
             show_whether_timed_out: true,
         });
-        normal_config_panel.vm.$emit('input', new_val);
+        normal_config_panel.vm.$emit('update:modelValue', new_val);
         expect(wrapper.vm.d_ag_test_command!.normal_fdbk_config).toEqual(new_val);
 
         new_val = data_ut.make_ag_test_command_fdbk_config({
             show_actual_return_code: false,
             show_whether_timed_out: false,
         });
-        normal_advanced_settings.vm.$emit('input', new_val);
+        normal_advanced_settings.vm.$emit('update:modelValue', new_val);
         expect(wrapper.vm.d_ag_test_command!.normal_fdbk_config).toEqual(new_val);
     });
 
@@ -1445,7 +1445,7 @@ describe('AG test command feedback tests', () => {
         );
 
         let wrapper = mount(AGTestCommandSettings, {
-            propsData: {
+            props: {
                 ag_test_case: ag_test_case,
                 ag_test_command: ag_test_command,
                 project: project
@@ -1468,14 +1468,14 @@ describe('AG test command feedback tests', () => {
             show_actual_return_code: false,
             show_whether_timed_out: true,
         });
-        first_failure_config_panel.vm.$emit('input', new_val);
+        first_failure_config_panel.vm.$emit('update:modelValue', new_val);
         expect(wrapper.vm.d_ag_test_command!.first_failed_test_normal_fdbk_config).toEqual(new_val);
 
         new_val = data_ut.make_ag_test_command_fdbk_config({
             show_actual_return_code: false,
             show_whether_timed_out: false,
         });
-        first_failure_advanced_settings.vm.$emit('input', new_val);
+        first_failure_advanced_settings.vm.$emit('update:modelValue', new_val);
         expect(wrapper.vm.d_ag_test_command!.first_failed_test_normal_fdbk_config).toEqual(new_val);
     });
 
@@ -1486,7 +1486,7 @@ describe('AG test command feedback tests', () => {
         });
 
         let wrapper = mount(AGTestCommandSettings, {
-            propsData: {
+            props: {
                 ag_test_case: ag_test_case,
                 ag_test_command: ag_test_command,
                 project: project
@@ -1509,14 +1509,14 @@ describe('AG test command feedback tests', () => {
             show_actual_return_code: false,
             show_whether_timed_out: true,
         });
-        final_graded_config_panel.vm.$emit('input', new_val);
+        final_graded_config_panel.vm.$emit('update:modelValue', new_val);
         expect(wrapper.vm.d_ag_test_command!.ultimate_submission_fdbk_config).toEqual(new_val);
 
         new_val = data_ut.make_ag_test_command_fdbk_config({
             show_actual_return_code: false,
             show_whether_timed_out: false,
         });
-        final_graded_advanced_settings.vm.$emit('input', new_val);
+        final_graded_advanced_settings.vm.$emit('update:modelValue', new_val);
         expect(wrapper.vm.d_ag_test_command!.ultimate_submission_fdbk_config).toEqual(new_val);
     });
 
@@ -1529,7 +1529,7 @@ describe('AG test command feedback tests', () => {
         );
 
         let wrapper = mount(AGTestCommandSettings, {
-            propsData: {
+            props: {
                 ag_test_case: ag_test_case,
                 ag_test_command: ag_test_command,
                 project: project
@@ -1552,14 +1552,14 @@ describe('AG test command feedback tests', () => {
             show_actual_return_code: false,
             show_whether_timed_out: true,
         });
-        past_limit_config_panel.vm.$emit('input', new_val);
+        past_limit_config_panel.vm.$emit('update:modelValue', new_val);
         expect(wrapper.vm.d_ag_test_command!.past_limit_submission_fdbk_config).toEqual(new_val);
 
         new_val = data_ut.make_ag_test_command_fdbk_config({
             show_actual_return_code: false,
             show_whether_timed_out: false,
         });
-        past_limit_advanced_settings.vm.$emit('input', new_val);
+        past_limit_advanced_settings.vm.$emit('update:modelValue', new_val);
         expect(wrapper.vm.d_ag_test_command!.past_limit_submission_fdbk_config).toEqual(new_val);
     });
 
@@ -1570,7 +1570,7 @@ describe('AG test command feedback tests', () => {
         });
 
         let wrapper = mount(AGTestCommandSettings, {
-            propsData: {
+            props: {
                 ag_test_case: ag_test_case,
                 ag_test_command: ag_test_command,
                 project: project
@@ -1593,21 +1593,21 @@ describe('AG test command feedback tests', () => {
             show_actual_return_code: false,
             show_whether_timed_out: true,
         });
-        student_lookup_config_panel.vm.$emit('input', new_val);
+        student_lookup_config_panel.vm.$emit('update:modelValue', new_val);
         expect(wrapper.vm.d_ag_test_command!.staff_viewer_fdbk_config).toEqual(new_val);
 
         new_val = data_ut.make_ag_test_command_fdbk_config({
             show_actual_return_code: false,
             show_whether_timed_out: false,
         });
-        student_lookup_advanced_settings.vm.$emit('input', new_val);
+        student_lookup_advanced_settings.vm.$emit('update:modelValue', new_val);
         expect(wrapper.vm.d_ag_test_command!.staff_viewer_fdbk_config).toEqual(new_val);
     });
 
     test('Enable/disable first failure fdbk', async () => {
         ag_test_command.first_failed_test_normal_fdbk_config = null;
         let wrapper = mount(AGTestCommandSettings, {
-            propsData: {
+            props: {
                 ag_test_case: ag_test_case,
                 ag_test_command: ag_test_command,
                 project: project
@@ -1618,7 +1618,7 @@ describe('AG test command feedback tests', () => {
         let checkbox = wrapper.find('#first-failure-config-enabled');
         expect(checkbox_is_checked(checkbox)).toBe(false);
 
-        await checkbox.setChecked(true);
+        await checkbox.setValue(true);
         expect(wrapper.vm.d_ag_test_command!.first_failed_test_normal_fdbk_config).toEqual({
             visible: true,
             return_code_fdbk_level: ValueFeedbackLevel.expected_and_actual,
@@ -1632,7 +1632,7 @@ describe('AG test command feedback tests', () => {
             show_student_description: true,
         });
 
-        await checkbox.setChecked(false);
+        await checkbox.setValue(false);
         expect(wrapper.vm.d_ag_test_command!.first_failed_test_normal_fdbk_config).toBeNull();
     });
 });

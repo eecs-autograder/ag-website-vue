@@ -17,9 +17,9 @@ describe('AGTestCaseFdbkConfigPanel tests', () => {
         ag_test_case_normal_feedback_config = make_ag_test_case_feedback_config();
 
         wrapper = mount(AGTestCaseFdbkConfigPanel, {
-            propsData: {
+            props: {
                 config_name: "Normal",
-                value: ag_test_case_normal_feedback_config,
+                modelValue: ag_test_case_normal_feedback_config,
             }
         });
         component = wrapper.vm;
@@ -27,7 +27,7 @@ describe('AGTestCaseFdbkConfigPanel tests', () => {
 
     afterEach(() => {
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 
@@ -36,7 +36,7 @@ describe('AGTestCaseFdbkConfigPanel tests', () => {
 
         let another_ag_case_feedback = make_ag_test_case_feedback_config();
 
-        wrapper.setProps({value: another_ag_case_feedback});
+        wrapper.setProps({modelValue: another_ag_case_feedback});
         await component.$nextTick();
 
         expect(component.d_feedback_config).toEqual(another_ag_case_feedback);
@@ -45,13 +45,13 @@ describe('AGTestCaseFdbkConfigPanel tests', () => {
     test('visible binding', async () => {
         let visible_input = wrapper.find('[data-testid=is_visible]');
 
-        await visible_input.setChecked(true);
+        await visible_input.setValue(true);
         expect(component.d_feedback_config!.visible).toEqual(true);
 
-        await visible_input.setChecked(false);
+        await visible_input.setValue(false);
         expect(component.d_feedback_config!.visible).toEqual(false);
 
-        await visible_input.setChecked(true);
+        await visible_input.setValue(true);
         expect(component.d_feedback_config!.visible).toEqual(true);
 
         expect(checkbox_is_checked(visible_input)).toEqual(true);
@@ -66,13 +66,13 @@ describe('AGTestCaseFdbkConfigPanel tests', () => {
     test('show_student_description binding', async () => {
         let show_student_description_input = wrapper.find('[data-testid=show_student_description]');
 
-        await show_student_description_input.setChecked(true);
+        await show_student_description_input.setValue(true);
         expect(component.d_feedback_config!.show_student_description).toEqual(true);
 
-        await show_student_description_input.setChecked(false);
+        await show_student_description_input.setValue(false);
         expect(component.d_feedback_config!.show_student_description).toEqual(false);
 
-        await show_student_description_input.setChecked(true);
+        await show_student_description_input.setValue(true);
         expect(component.d_feedback_config!.show_student_description).toEqual(true);
 
         expect(checkbox_is_checked(show_student_description_input)).toEqual(true);
@@ -87,13 +87,13 @@ describe('AGTestCaseFdbkConfigPanel tests', () => {
     test('show_individual_commands binding', async () => {
         let show_individual_commands_input = wrapper.find('[data-testid=show_individual_commands]');
 
-        await show_individual_commands_input.setChecked(true);
+        await show_individual_commands_input.setValue(true);
         expect(component.d_feedback_config!.show_individual_commands).toEqual(true);
 
-        await show_individual_commands_input.setChecked(false);
+        await show_individual_commands_input.setValue(false);
         expect(component.d_feedback_config!.show_individual_commands).toEqual(false);
 
-        await show_individual_commands_input.setChecked(true);
+        await show_individual_commands_input.setValue(true);
         expect(component.d_feedback_config!.show_individual_commands).toEqual(true);
 
         expect(checkbox_is_checked(show_individual_commands_input)).toEqual(true);

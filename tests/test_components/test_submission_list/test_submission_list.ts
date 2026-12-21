@@ -50,7 +50,7 @@ describe('Submission list tests', () => {
     test('Initialization with no submissions', async () => {
         get_submissions_with_results_stub.withArgs(group.pk).resolves([]);
         let wrapper = mount(SubmissionList, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -68,7 +68,7 @@ describe('Submission list tests', () => {
     test('submission_detail is not visible when d_selected_submission === null', async () => {
         get_submissions_with_results_stub.withArgs(group.pk).resolves([]);
         let wrapper = mount(SubmissionList, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -87,7 +87,7 @@ describe('Submission list tests', () => {
             [submission1, submission2, submission3]);
 
         let wrapper = mount(SubmissionList, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -143,7 +143,7 @@ describe('Submission list tests', () => {
         get_submissions_with_results_stub.withArgs(group.pk).resolves(submissions);
 
         let wrapper = mount(SubmissionList, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -176,7 +176,7 @@ describe('Submission list tests', () => {
             [other_group_submission, other_group_submission2]);
 
         let wrapper = mount(SubmissionList, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -210,7 +210,7 @@ describe('Submission list tests', () => {
         get_submissions_with_results_stub.withArgs(group.pk).resolves([submission]);
 
         let wrapper = mount(SubmissionList, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -243,7 +243,7 @@ describe('Submission list tests', () => {
         get_submissions_with_results_stub.withArgs(group.pk).resolves(submissions);
 
         let wrapper = mount(SubmissionList, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -265,7 +265,7 @@ describe('Submission list tests', () => {
         get_submissions_with_results_stub.withArgs(group.pk).resolves([]);
 
         let wrapper = mount(SubmissionList, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -307,7 +307,7 @@ describe('Ultimate submission tests', () => {
         test('Ultimate submission fdbk results requested for non-staff', async () => {
             data_ut.set_global_user_roles(data_ut.make_user_roles({is_student: true}));
             let wrapper = mount(SubmissionList, {
-                propsData: {
+                props: {
                     course: course,
                     project: project,
                     group: group,
@@ -321,7 +321,7 @@ describe('Ultimate submission tests', () => {
         test('Results from submissions with results used for staff', async () => {
             data_ut.set_global_user_roles(data_ut.make_user_roles({is_staff: true}));
             let wrapper = mount(SubmissionList, {
-                propsData: {
+                props: {
                     course: course,
                     project: project,
                     group: group,
@@ -355,7 +355,7 @@ describe('Ultimate submission tests', () => {
         get_submissions_with_results_stub.resolves([]);
         get_ultimate_submission_stub.rejects(new ag_cli.HttpError(403, ''));
         let wrapper = mount(SubmissionList, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -369,7 +369,7 @@ describe('Ultimate submission tests', () => {
         get_submissions_with_results_stub.resolves([]);
         get_ultimate_submission_stub.rejects(new ag_cli.HttpError(404, ''));
         let wrapper = mount(SubmissionList, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -403,7 +403,7 @@ describe.skip('Polling tests', () => {
         get_submissions_with_results_stub.withArgs(group.pk).resolves([submission]);
 
         let wrapper = mount(SubmissionList, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -431,7 +431,7 @@ describe.skip('Polling tests', () => {
         );
 
         let wrapper = mount(SubmissionList, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -469,7 +469,7 @@ describe.skip('Polling tests', () => {
         );
 
         let wrapper = mount(SubmissionList, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -488,7 +488,7 @@ describe.skip('Polling tests', () => {
     test('Group changed, old polling stopped and new polling started', async () => {
         get_submissions_with_results_stub.resolves([]);
         let wrapper = mount(SubmissionList, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -519,7 +519,7 @@ describe.skip('Polling tests', () => {
     test('Current polling stopped on destroy', async () => {
         get_submissions_with_results_stub.resolves([]);
         let wrapper = mount(SubmissionList, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -530,7 +530,7 @@ describe.skip('Polling tests', () => {
         let current_poller = wrapper.vm.plain_submissions_poller;
         expect(current_poller!.continue).toBe(true);
 
-        wrapper.destroy();
+        wrapper.unmount();
 
         resolve_sleep();
         await wrapper.vm.$nextTick();

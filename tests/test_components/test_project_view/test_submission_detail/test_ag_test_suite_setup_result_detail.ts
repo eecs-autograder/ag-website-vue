@@ -58,7 +58,7 @@ function progress_stub_resolves<T>(
 
 async function make_wrapper() {
     let wrapper = managed_mount(AGTestSuiteSetupResultDetail, {
-        propsData: {
+        props: {
             submission: submission,
             ag_test_suite_result: ag_test_suite_result,
             fdbk_category: ag_cli.FeedbackCategory.max
@@ -151,9 +151,9 @@ describe('Setup output tests', () => {
         let wrapper = await make_wrapper();
         await wait_fixed(wrapper, 5);
 
-        expect(wrapper.findComponent({ref: 'setup_stderr_section'}).exists()).toBe(false);
+        expect(wrapper.find({ref: 'setup_stderr_section'}).exists()).toBe(false);
         expect(
-            wrapper.findComponent({ref: 'setup_stdout_section'}).find('.short-output').text()
+            wrapper.find({ref: 'setup_stdout_section'}).find('.short-output').text()
         ).toEqual('No output');
         expect(wrapper.findComponent({ref: 'setup_stdout'}).exists()).toBe(false);
     });
@@ -164,9 +164,9 @@ describe('Setup output tests', () => {
         let wrapper = await make_wrapper();
         await wait_fixed(wrapper, 5);
 
-        expect(wrapper.findComponent({ref: 'setup_stdout_section'}).exists()).toBe(false);
+        expect(wrapper.find({ref: 'setup_stdout_section'}).exists()).toBe(false);
         expect(
-            wrapper.findComponent({ref: 'setup_stderr_section'}).find('.short-output').text()
+            wrapper.find({ref: 'setup_stderr_section'}).find('.short-output').text()
         ).toEqual('No output');
         expect(wrapper.findComponent({ref: 'setup_stderr'}).exists()).toBe(false);
     });
@@ -181,7 +181,7 @@ describe('AGTestSuiteSetupResultDetail exit_status tests', () => {
 
     test('setup_exit_status - setup_timed_out === null && setup_return_code === null', () => {
         wrapper = mount(AGTestSuiteSetupResultDetail, {
-            propsData: {
+            props: {
                 ag_test_suite_result: ag_test_suite_result,
                 submission: submission,
                 fdbk_category: ag_cli.FeedbackCategory.max
@@ -197,7 +197,7 @@ describe('AGTestSuiteSetupResultDetail exit_status tests', () => {
         ag_test_suite_result!.setup_return_code = 1;
 
         wrapper = mount(AGTestSuiteSetupResultDetail, {
-            propsData: {
+            props: {
                 ag_test_suite_result: ag_test_suite_result,
                 submission: submission,
                 fdbk_category: ag_cli.FeedbackCategory.max
@@ -215,7 +215,7 @@ describe('AGTestSuiteSetupResultDetail exit_status tests', () => {
         ag_test_suite_result!.setup_timed_out = false;
 
         wrapper = mount(AGTestSuiteSetupResultDetail, {
-            propsData: {
+            props: {
                 ag_test_suite_result: ag_test_suite_result,
                 submission: submission,
                 fdbk_category: ag_cli.FeedbackCategory.max
@@ -231,7 +231,7 @@ describe('AGTestSuiteSetupResultDetail exit_status tests', () => {
         ag_test_suite_result!.setup_timed_out = true;
 
         wrapper = mount(AGTestSuiteSetupResultDetail, {
-            propsData: {
+            props: {
                 ag_test_suite_result: ag_test_suite_result,
                 submission: submission,
                 fdbk_category: ag_cli.FeedbackCategory.max
@@ -256,7 +256,7 @@ test('Output reloaded on fdbk_category change', async () => {
     setup_stderr_stub.onFirstCall().resolves(setup_stderr_content);
 
     let wrapper = managed_mount(AGTestSuiteSetupResultDetail, {
-        propsData: {
+        props: {
             ag_test_suite_result: ag_test_suite_result,
             submission: submission,
             fdbk_category: ag_cli.FeedbackCategory.max

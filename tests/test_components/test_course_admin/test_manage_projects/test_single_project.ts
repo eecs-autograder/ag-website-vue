@@ -40,11 +40,11 @@ describe('SingleProject.vue', () => {
         same_course_project_clone = make_project(course_1.pk, data);
 
         wrapper = mount(SingleProject, {
-            propsData: {
+            props: {
                 course: course_1,
                 project: project_1,
             },
-            stubs: ['router-link']
+            global: { stubs: ['router-link'] }
         });
         await wrapper.vm.$nextTick();
     });

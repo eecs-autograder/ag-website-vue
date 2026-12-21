@@ -71,7 +71,7 @@ beforeEach(() => {
 afterEach(() => {
     for (let wrapper of wrappers) {
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     }
     wrappers = [];

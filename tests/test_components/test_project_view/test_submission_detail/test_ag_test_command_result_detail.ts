@@ -72,16 +72,16 @@ beforeEach(() => {
 
 async function make_wrapper(user_roles: Partial<ag_cli.UserRoles> = {}) {
     const wrapper = managed_mount(AGTestCommandResultDetail, {
-        propsData: {
+        props: {
             submission: submission,
             ag_test_command_result: ag_test_command_result,
             fdbk_category: ag_cli.FeedbackCategory.max
         },
-        provide: {
+        global: { provide: {
             globals: {
                 user_roles: data_ut.make_user_roles(user_roles),
             },
-        },
+        } },
     });
     expect(await wait_until(wrapper, w => w.vm.d_output_size !== null));
     return wrapper;
@@ -101,14 +101,14 @@ describe('Correctness feedback tests', () => {
 
         test('Return code correctness hidden', async () => {
             const wrapper = await make_wrapper();
-            expect(wrapper.findComponent({ref: 'correctness'}).exists()).toEqual(true);
-            expect(wrapper.findComponent({ref: 'return_code_correctness'}).exists()).toEqual(false);
+            expect(wrapper.find({ref: 'correctness'}).exists()).toEqual(true);
+            expect(wrapper.find({ref: 'return_code_correctness'}).exists()).toEqual(false);
         });
 
         test('Return code correct, timeout fdbk hidden', async () => {
             ag_test_command_result.return_code_correct = true;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'return_code_correctness'});
+            const section_wrapper = wrapper.find({ref: 'return_code_correctness'});
             expect(section_wrapper.find('.correct-icon').exists()).toBe(true);
             expect(section_wrapper.find('.incorrect-icon').exists()).toBe(false);
             expect(section_wrapper.find('.timed-out-icon').exists()).toBe(false);
@@ -117,7 +117,7 @@ describe('Correctness feedback tests', () => {
         test('Return code incorrect, timeout fdbk hidden', async () => {
             ag_test_command_result.return_code_correct = false;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'return_code_correctness'});
+            const section_wrapper = wrapper.find({ref: 'return_code_correctness'});
             expect(section_wrapper.find('.incorrect-icon').exists()).toBe(true);
             expect(section_wrapper.find('.correct-icon').exists()).toBe(false);
             expect(section_wrapper.find('.timed-out-icon').exists()).toBe(false);
@@ -127,7 +127,7 @@ describe('Correctness feedback tests', () => {
             ag_test_command_result.return_code_correct = false;
             ag_test_command_result.timed_out = false;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'return_code_correctness'});
+            const section_wrapper = wrapper.find({ref: 'return_code_correctness'});
             expect(section_wrapper.find('.timed-out-icon').exists()).toBe(false);
             expect(section_wrapper.find('.incorrect-icon').exists()).toBe(true);
         });
@@ -136,7 +136,7 @@ describe('Correctness feedback tests', () => {
             ag_test_command_result.return_code_correct = false;
             ag_test_command_result.timed_out = true;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'return_code_correctness'});
+            const section_wrapper = wrapper.find({ref: 'return_code_correctness'});
             expect(section_wrapper.find('.timed-out-icon').exists()).toBe(true);
             expect(section_wrapper.find('.incorrect-icon').exists()).toBe(false);
             expect(section_wrapper.find('.correct-icon').exists()).toBe(false);
@@ -145,13 +145,13 @@ describe('Correctness feedback tests', () => {
         test('Return code correctness hidden, command did not time out', async () => {
             ag_test_command_result.timed_out = false;
             const wrapper = await make_wrapper();
-            expect(wrapper.findComponent({ref: 'return_code_correctness'}).exists()).toBe(false);
+            expect(wrapper.find({ref: 'return_code_correctness'}).exists()).toBe(false);
         });
 
         test('Return code correctness hidden, command timed out', async () => {
             ag_test_command_result.timed_out = true;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'return_code_correctness'});
+            const section_wrapper = wrapper.find({ref: 'return_code_correctness'});
             expect(section_wrapper.find('.timed-out-icon').exists()).toBe(true);
             expect(section_wrapper.find('.incorrect-icon').exists()).toBe(false);
             expect(section_wrapper.find('.correct-icon').exists()).toBe(false);
@@ -161,7 +161,7 @@ describe('Correctness feedback tests', () => {
             ag_test_command_result.actual_return_code = null;
             ag_test_command_result.return_code_correct = true;
             const wrapper = await make_wrapper();
-            const component = wrapper.findComponent({ref: 'return_code_correctness'})
+            const component = wrapper.find({ref: 'return_code_correctness'})
             expect(component.text()).not.toContain('expected');
         });
 
@@ -172,14 +172,14 @@ describe('Correctness feedback tests', () => {
             // Any status should be correct, including 2
             ag_test_command_result.actual_return_code = 2;
             const wrapper = await make_wrapper();
-            const component = wrapper.findComponent({ref: 'return_code_correctness'})
+            const component = wrapper.find({ref: 'return_code_correctness'})
             expect(component.exists()).toBe(false);
         });
 
         test('Expected return code available, return code not checked', async () => {
             ag_test_command_result.expected_return_code = ag_cli.ExpectedReturnCode.none;
             const wrapper = await make_wrapper();
-            const component = wrapper.findComponent({ref: 'return_code_correctness'})
+            const component = wrapper.find({ref: 'return_code_correctness'})
             expect(component.exists()).toBe(false);
         });
 
@@ -188,7 +188,7 @@ describe('Correctness feedback tests', () => {
             ag_test_command_result.return_code_correct = false;
             const wrapper = await make_wrapper();
             expect(
-                wrapper.findComponent({ref: 'return_code_correctness'}).text()
+                wrapper.find({ref: 'return_code_correctness'}).text()
             ).toContain('zero');
         });
 
@@ -197,7 +197,7 @@ describe('Correctness feedback tests', () => {
             ag_test_command_result.return_code_correct = false;
             const wrapper = await make_wrapper();
             expect(
-                wrapper.findComponent({ref: 'return_code_correctness'}).text()
+                wrapper.find({ref: 'return_code_correctness'}).text()
             ).toContain('nonzero');
         });
     });
@@ -210,14 +210,14 @@ describe('Correctness feedback tests', () => {
 
         test('Stdout correct hidden', async () => {
             const wrapper = await make_wrapper();
-            expect(wrapper.findComponent({ref: 'correctness'}).exists()).toEqual(true);
-            expect(wrapper.findComponent({ref: 'stdout_correctness'}).exists()).toBe(false);
+            expect(wrapper.find({ref: 'correctness'}).exists()).toEqual(true);
+            expect(wrapper.find({ref: 'stdout_correctness'}).exists()).toBe(false);
         });
 
         test('Stdout correct', async () => {
             ag_test_command_result.stdout_correct = true;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'stdout_correctness'});
+            const section_wrapper = wrapper.find({ref: 'stdout_correctness'});
             expect(section_wrapper.find('.correct-icon').exists()).toBe(true);
             expect(section_wrapper.find('.incorrect-icon').exists()).toBe(false);
         });
@@ -225,21 +225,21 @@ describe('Correctness feedback tests', () => {
         test('Stdout incorrect', async () => {
             ag_test_command_result.stdout_correct = false;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'stdout_correctness'});
+            const section_wrapper = wrapper.find({ref: 'stdout_correctness'});
             expect(section_wrapper.find('.incorrect-icon').exists()).toBe(true);
             expect(section_wrapper.find('.correct-icon').exists()).toBe(false);
         });
 
         test('Stderr correct hidden', async () => {
             const wrapper = await make_wrapper();
-            expect(wrapper.findComponent({ref: 'correctness'}).exists()).toEqual(true);
-            expect(wrapper.findComponent({ref: 'stderr_correctness'}).exists()).toBe(false);
+            expect(wrapper.find({ref: 'correctness'}).exists()).toEqual(true);
+            expect(wrapper.find({ref: 'stderr_correctness'}).exists()).toBe(false);
         });
 
         test('Stderr correct', async () => {
             ag_test_command_result.stderr_correct = true;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'stderr_correctness'});
+            const section_wrapper = wrapper.find({ref: 'stderr_correctness'});
             expect(section_wrapper.find('.correct-icon').exists()).toBe(true);
             expect(section_wrapper.find('.incorrect-icon').exists()).toBe(false);
         });
@@ -247,7 +247,7 @@ describe('Correctness feedback tests', () => {
         test('Stderr incorrect', async () => {
             ag_test_command_result.stderr_correct = false;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'stderr_correctness'});
+            const section_wrapper = wrapper.find({ref: 'stderr_correctness'});
             expect(section_wrapper.find('.incorrect-icon').exists()).toBe(true);
             expect(section_wrapper.find('.correct-icon').exists()).toBe(false);
         });
@@ -259,7 +259,7 @@ describe('Correctness feedback tests', () => {
             ag_test_command_result.custom_scoring_points = 5;
             ag_test_command_result.custom_scoring_points_possible = 10;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'custom_scoring_correctness'});
+            const section_wrapper = wrapper.find({ref: 'custom_scoring_correctness'});
             expect(section_wrapper.text()).toContain('Points:');
             expect(section_wrapper.text()).toContain('5/10');
         });
@@ -270,7 +270,7 @@ describe('Correctness feedback tests', () => {
             ag_test_command_result.return_code_correct = true;
             ag_test_command_result.return_code_points_possible = 5;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'custom_scoring_correctness'});
+            const section_wrapper = wrapper.find({ref: 'custom_scoring_correctness'});
             expect(section_wrapper.text()).toContain('Instructor score adjustment:');
             expect(section_wrapper.text()).toContain('+0');
         });
@@ -281,7 +281,7 @@ describe('Correctness feedback tests', () => {
             ag_test_command_result.stdout_correct = true;
             ag_test_command_result.stdout_points_possible = 5;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'custom_scoring_correctness'});
+            const section_wrapper = wrapper.find({ref: 'custom_scoring_correctness'});
             expect(section_wrapper.text()).toContain('Instructor score adjustment:');
             expect(section_wrapper.text()).toContain('+0');
         });
@@ -292,7 +292,7 @@ describe('Correctness feedback tests', () => {
             ag_test_command_result.stderr_correct = true;
             ag_test_command_result.stderr_points_possible = 5;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'custom_scoring_correctness'});
+            const section_wrapper = wrapper.find({ref: 'custom_scoring_correctness'});
             expect(section_wrapper.text()).toContain('Instructor score adjustment:');
             expect(section_wrapper.text()).toContain('+0');
         });
@@ -303,7 +303,7 @@ describe('Correctness feedback tests', () => {
             ag_test_command_result.return_code_correct = true;
             ag_test_command_result.return_code_points_possible = 5;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'custom_scoring_correctness'});
+            const section_wrapper = wrapper.find({ref: 'custom_scoring_correctness'});
             expect(section_wrapper.text()).toContain('Instructor score adjustment:');
             expect(section_wrapper.text()).toContain('-5');
         });
@@ -314,7 +314,7 @@ describe('Correctness feedback tests', () => {
             ag_test_command_result.stdout_correct = true;
             ag_test_command_result.stdout_points_possible = 5;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'custom_scoring_correctness'});
+            const section_wrapper = wrapper.find({ref: 'custom_scoring_correctness'});
             expect(section_wrapper.text()).toContain('Instructor score adjustment:');
             expect(section_wrapper.text()).toContain('-5');
         });
@@ -325,7 +325,7 @@ describe('Correctness feedback tests', () => {
             ag_test_command_result.stderr_correct = true;
             ag_test_command_result.stderr_points_possible = 5;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'custom_scoring_correctness'});
+            const section_wrapper = wrapper.find({ref: 'custom_scoring_correctness'});
             expect(section_wrapper.text()).toContain('Instructor score adjustment:');
             expect(section_wrapper.text()).toContain('-5');
         });
@@ -336,7 +336,7 @@ describe('Correctness feedback tests', () => {
             ag_test_command_result.return_code_correct = true;
             ag_test_command_result.return_code_points_possible = 5;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'custom_scoring_correctness'});
+            const section_wrapper = wrapper.find({ref: 'custom_scoring_correctness'});
             expect(section_wrapper.text()).toContain('Instructor score adjustment:');
             expect(section_wrapper.text()).toContain('+5');
         });
@@ -347,7 +347,7 @@ describe('Correctness feedback tests', () => {
             ag_test_command_result.stdout_correct = true;
             ag_test_command_result.stdout_points_possible = 5;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'custom_scoring_correctness'});
+            const section_wrapper = wrapper.find({ref: 'custom_scoring_correctness'});
             expect(section_wrapper.text()).toContain('Instructor score adjustment:');
             expect(section_wrapper.text()).toContain('+5');
         });
@@ -358,7 +358,7 @@ describe('Correctness feedback tests', () => {
             ag_test_command_result.stderr_correct = true;
             ag_test_command_result.stderr_points_possible = 5;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'custom_scoring_correctness'});
+            const section_wrapper = wrapper.find({ref: 'custom_scoring_correctness'});
             expect(section_wrapper.text()).toContain('Instructor score adjustment:');
             expect(section_wrapper.text()).toContain('+5');
         });
@@ -367,7 +367,7 @@ describe('Correctness feedback tests', () => {
             ag_test_command_result.custom_scoring_used = true;
             ag_test_command_result.custom_scoring_label = "Kudos";
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'custom_scoring_correctness'});
+            const section_wrapper = wrapper.find({ref: 'custom_scoring_correctness'});
             expect(section_wrapper.text()).toContain('Kudos:');
             expect(section_wrapper.text()).toContain('0/0');
         });
@@ -378,7 +378,7 @@ describe('Correctness feedback tests', () => {
             ag_test_command_result.stderr_correct = true;
             ag_test_command_result.stderr_points_possible = 5;
             const wrapper = await make_wrapper();
-            const section_wrapper = wrapper.findComponent({ref: 'custom_scoring_correctness'});
+            const section_wrapper = wrapper.find({ref: 'custom_scoring_correctness'});
             expect(section_wrapper.text()).toContain('Kudos:');
             expect(section_wrapper.text()).toContain('+0');
         });
@@ -431,7 +431,7 @@ function progress_stub_resolves<T>(
 describe('Diff tests', () => {
     test('No diffs available', async () => {
         const wrapper = await make_wrapper();
-        expect(wrapper.findComponent({ref: 'diffs'}).exists()).toBe(false);
+        expect(wrapper.find({ref: 'diffs'}).exists()).toBe(false);
     });
 
     test('Stdout diff available', async () => {
@@ -442,7 +442,7 @@ describe('Diff tests', () => {
         const wrapper = await make_wrapper();
         await wrapper.vm.$nextTick();
 
-        expect(wrapper.findComponent({ref: 'diffs'}).exists()).toBe(true);
+        expect(wrapper.find({ref: 'diffs'}).exists()).toBe(true);
         const diff_wrapper =  <Wrapper<Diff>> wrapper.findComponent({ref: 'stdout_diff'});
         expect(await wait_for_load(diff_wrapper)).toBe(true);
         expect(await diff_wrapper.vm.diff_contents).toEqual(diff);
@@ -459,7 +459,7 @@ describe('Diff tests', () => {
         const wrapper = await make_wrapper();
         await wrapper.vm.$nextTick();
 
-        expect(wrapper.findComponent({ref: 'diffs'}).exists()).toBe(true);
+        expect(wrapper.find({ref: 'diffs'}).exists()).toBe(true);
         const diff_wrapper =  <Wrapper<Diff>> wrapper.findComponent({ref: 'stderr_diff'});
         expect(await diff_wrapper.vm.diff_contents).toEqual(diff);
         expect(diff_wrapper.vm.progress).not.toBeNull();
@@ -495,13 +495,13 @@ describe('Diff tests', () => {
 describe('Actual output tests', () => {
     test('No actual output available', async () => {
         const wrapper = await make_wrapper();
-        expect(wrapper.findComponent({ref: 'actual_output'}).exists()).toBe(false);
+        expect(wrapper.find({ref: 'actual_output'}).exists()).toBe(false);
     });
 
     test('Actual return code available', async () => {
         ag_test_command_result.actual_return_code = 42;
         const wrapper = await make_wrapper();
-        const component = wrapper.findComponent({ref: 'actual_return_code_section'});
+        const component = wrapper.find({ref: 'actual_return_code_section'});
         expect(component.text()).toContain('42');
     });
 
@@ -509,7 +509,7 @@ describe('Actual output tests', () => {
         ag_test_command_result.actual_return_code = null;
         ag_test_command_result.return_code_correct = true;
         const wrapper = await make_wrapper();
-        const component = wrapper.findComponent({ref: 'actual_return_code_section'})
+        const component = wrapper.find({ref: 'actual_return_code_section'})
         expect(component.exists()).toBe(false);
     });
 
@@ -574,9 +574,9 @@ describe('Actual output tests', () => {
         const wrapper = await make_wrapper();
         await wait_fixed(wrapper, 5);
 
-        expect(wrapper.findComponent({ref: 'actual_stderr_section'}).exists()).toBe(false);
+        expect(wrapper.find({ref: 'actual_stderr_section'}).exists()).toBe(false);
         expect(
-            wrapper.findComponent({ref: 'actual_stdout_section'}).find('.short-output').text()
+            wrapper.find({ref: 'actual_stdout_section'}).find('.short-output').text()
         ).toEqual('No output');
         expect(wrapper.findComponent({ref: 'stdout'}).exists()).toBe(false);
     });
@@ -587,9 +587,9 @@ describe('Actual output tests', () => {
         const wrapper = await make_wrapper();
         await wait_fixed(wrapper, 5);
 
-        expect(wrapper.findComponent({ref: 'actual_stdout_section'}).exists()).toBe(false);
+        expect(wrapper.find({ref: 'actual_stdout_section'}).exists()).toBe(false);
         expect(
-            wrapper.findComponent({ref: 'actual_stderr_section'}).find('.short-output').text()
+            wrapper.find({ref: 'actual_stderr_section'}).find('.short-output').text()
         ).toEqual('No output');
         expect(wrapper.findComponent({ref: 'stderr'}).exists()).toBe(false);
     });
@@ -731,14 +731,14 @@ describe('Warnings', () => {
         const wrapper = await make_wrapper();
 
         const legends = wrapper.findAll('.legend');
-        expect(legends.wrappers.find(legend => legend.text() === 'Warnings')?.exists()).toBe(true);
+        expect(legends.find(legend => legend.text() === 'Warnings')?.exists()).toBe(true);
 
-        const warnings = wrapper.findComponent({ref: 'warnings'});
+        const warnings = wrapper.find({ref: 'warnings'});
         expect(warnings.text()).toContain("I'M ERROR");
     });
 
     test('Warning section does not render when no warning present', async () => {
         const wrapper = await make_wrapper();
-        expect(wrapper.findComponent({ref: 'warnings'}).exists()).toBe(false);
+        expect(wrapper.find({ref: 'warnings'}).exists()).toBe(false);
     })
 });

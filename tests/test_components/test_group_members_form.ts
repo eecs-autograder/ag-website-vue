@@ -16,7 +16,7 @@ let course: Course = make_course({allowed_guest_domain: '@llama.net'});
 describe('GroupMembersForm tests', () => {
     test('Default value prop, usernames initialized based on min_num_inputs', () => {
         let wrapper = mount(GroupMembersForm, {
-            propsData: {
+            props: {
                 course: course,
                 min_num_inputs: 4,
                 max_num_inputs: 7,
@@ -35,9 +35,9 @@ describe('GroupMembersForm tests', () => {
     test('Custom value prop, d_usernames copy of value array', () => {
         let value = ['spam', 'egg'];
         let wrapper = mount(GroupMembersForm, {
-            propsData: {
+            props: {
                 course: course,
-                value: value,
+                modelValue: value,
                 min_num_inputs: 2,
                 max_num_inputs: 2
             }
@@ -55,7 +55,7 @@ describe('GroupMembersForm tests', () => {
 
     test('min_num_inputs is 1 with no max_num_inputs', () => {
         let wrapper = mount(GroupMembersForm, {
-            propsData: {
+            props: {
                 course: course,
                 min_num_inputs: 1,
                 max_num_inputs: null,
@@ -67,9 +67,9 @@ describe('GroupMembersForm tests', () => {
 
     test('Add member button disabled when num inputs is max_num_inputs', () => {
         let wrapper = mount(GroupMembersForm, {
-            propsData: {
+            props: {
                 course: course,
-                value: ['', '', ''],
+                modelValue: ['', '', ''],
                 min_num_inputs: 1,
                 max_num_inputs: 3,
             },
@@ -80,9 +80,9 @@ describe('GroupMembersForm tests', () => {
 
     test('Remove member buttons disabled when num inputs is min_num_inputs', () => {
         let wrapper = mount(GroupMembersForm, {
-            propsData: {
+            props: {
                 course: course,
-                value: ['', ''],
+                modelValue: ['', ''],
                 min_num_inputs: 2,
                 max_num_inputs: 3,
             },
@@ -96,11 +96,11 @@ describe('GroupMembersForm tests', () => {
 
     test('Add member', async () => {
         let wrapper = mount(GroupMembersForm, {
-            propsData: {
+            props: {
                 min_num_inputs: 1,
                 max_num_inputs: 2,
                 course: course,
-                value: ['spam']
+                modelValue: ['spam']
             }
         });
 
@@ -117,11 +117,11 @@ describe('GroupMembersForm tests', () => {
 
     test('Remove member', async () => {
         let wrapper = mount(GroupMembersForm, {
-            propsData: {
+            props: {
                 course: course,
                 min_num_inputs: 1,
                 max_num_inputs: 2,
-                value: ['spam', 'egg']
+                modelValue: ['spam', 'egg']
             }
         });
         let inputs = wrapper.findAllComponents(ValidatedTextInput);
@@ -136,22 +136,22 @@ describe('GroupMembersForm tests', () => {
 
         expect(get_validated_input_text(inputs.at(0))).toEqual('spam');
 
-        expect(emitted(wrapper, 'input')).toEqual([[['spam']]]);
+        expect(emitted(wrapper, 'update:modelValue')).toEqual([[['spam']]]);
     });
 
     test('value watcher', async () => {
         let wrapper = mount(GroupMembersForm, {
-            propsData: {
+            props: {
                 min_num_inputs: 1,
                 max_num_inputs: null,
                 course: course,
-                value: ['spam']
+                modelValue: ['spam']
             }
         });
         expect(wrapper.vm.state.usernames).toEqual(['spam']);
 
         let new_value = ['egg'];
-        await wrapper.setProps({value: new_value});
+        await wrapper.setProps({modelValue: new_value});
         expect(wrapper.vm.state.usernames).not.toBe(new_value);
         expect(wrapper.vm.state.usernames).toEqual(new_value);
     });
@@ -160,11 +160,11 @@ describe('GroupMembersForm tests', () => {
         vi.useFakeTimers()
 
         let wrapper = mount(GroupMembersForm, {
-            propsData: {
+            props: {
                 course: course,
                 min_num_inputs: 2,
                 max_num_inputs: null,
-                value: ['spam', 'egg@spam.com']
+                modelValue: ['spam', 'egg@spam.com']
             }
         });
         let inputs = wrapper.findAllComponents(ValidatedTextInput);
@@ -191,18 +191,18 @@ describe('GroupMembersForm tests', () => {
         await wait_for_debounce();
         expect(emitted(wrapper, 'form_validity_changed')).toEqual([[false], [true]]);
         expect(error_exists()).toBe(false);
-        expect(emitted(wrapper, 'input')).toEqual([[['wa@luigi.net', 'egg@spam.com']]]);
+        expect(emitted(wrapper, 'update:modelValue')).toEqual([[['wa@luigi.net', 'egg@spam.com']]]);
 
         await set_validated_input_text(inputs.at(0), 'waaaaaaa');
         await wait_for_debounce();
         expect(emitted(wrapper, 'form_validity_changed')).toEqual([[false], [true], [false]]);
         expect(error_exists()).toBe(true);
-        expect(emitted(wrapper, 'input')).toEqual([[['wa@luigi.net', 'egg@spam.com']]]);
+        expect(emitted(wrapper, 'update:modelValue')).toEqual([[['wa@luigi.net', 'egg@spam.com']]]);
     });
 
     test('reset()', async () => {
         let wrapper = mount(GroupMembersForm, {
-            propsData: {
+            props: {
                 min_num_inputs: 1,
                 max_num_inputs: null,
                 course: course,
@@ -222,11 +222,11 @@ describe('GroupMembersForm tests', () => {
     test('submit()', async () => {
         let value = ['spam@egg.net', 'wa@luigi.net'];
         let wrapper = mount(GroupMembersForm, {
-            propsData: {
+            props: {
                 min_num_inputs: 2,
                 max_num_inputs: null,
                 course: course,
-                value: value
+                modelValue: value
             }
         });
 

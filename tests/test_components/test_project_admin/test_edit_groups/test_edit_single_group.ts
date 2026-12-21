@@ -46,7 +46,7 @@ describe('EditSingleGroup tests', () => {
 
 
         wrapper = managed_mount(EditSingleGroup, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group
@@ -60,7 +60,7 @@ describe('EditSingleGroup tests', () => {
         expect(edit_group_form.vm.state.value).toBe(wrapper.vm.state.member_names);
 
         let new_members = ['wa@luigi.net', 'spam@egg.net'];
-        edit_group_form.vm.$emit('input', new_members);
+        edit_group_form.vm.$emit('update:modelValue', new_members);
         expect(wrapper.vm.state.group.member_names).toEqual(new_members);
     });
 
@@ -131,7 +131,7 @@ describe('EditSingleGroup tests', () => {
     test('Delete group dialog focuses its heading', async () => {
         stub_layout_for_focus_trap();
         const attached = managed_mount(EditSingleGroup, {
-            propsData: {course: course, project: project, group: group},
+            props: {course: course, project: project, group: group},
             attachTo: document.body,
         });
         await attached.get('[data-testid=show_delete_modal_button]').trigger('click');

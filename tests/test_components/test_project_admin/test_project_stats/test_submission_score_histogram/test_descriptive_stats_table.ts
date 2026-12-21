@@ -16,21 +16,21 @@ let expected_stats = {
 };
 
 test('count', () => {
-    let wrapper = managed_mount(DescriptiveStatsTable, {propsData: {values: data}});
+    let wrapper = managed_mount(DescriptiveStatsTable, {props: {values: data}});
     let rows = wrapper.findAll('tr');
     expect(rows.at(0).find('.stat-name').text()).toEqual('Count');
     expect(rows.at(0).find('.stat-value').text()).toEqual(expected_stats.count);
 });
 
 test('min', () => {
-    let wrapper = managed_mount(DescriptiveStatsTable, {propsData: {values: data}});
+    let wrapper = managed_mount(DescriptiveStatsTable, {props: {values: data}});
     let rows = wrapper.findAll('tr');
     expect(rows.at(1).find('.stat-name').text()).toEqual('Min');
     expect(rows.at(1).find('.stat-value').text()).toEqual(expected_stats.min);
 });
 
 test('q1', () => {
-    let wrapper = managed_mount(DescriptiveStatsTable, {propsData: {values: data}});
+    let wrapper = managed_mount(DescriptiveStatsTable, {props: {values: data}});
     let rows = wrapper.findAll('tr');
     expect(rows.at(2).find('.stat-name').text()).toEqual('Q1');
     expect(rows.at(2).find('.stat-value').text()).toEqual(expected_stats.q1);
@@ -38,49 +38,49 @@ test('q1', () => {
 
 test('median even number of values', () => {
     expect(data.length % 2).toEqual(0);
-    let wrapper = managed_mount(DescriptiveStatsTable, {propsData: {values: data}});
+    let wrapper = managed_mount(DescriptiveStatsTable, {props: {values: data}});
     let rows = wrapper.findAll('tr');
     expect(rows.at(3).find('.stat-name').text()).toEqual('Median');
     expect(rows.at(3).find('.stat-value').text()).toEqual(expected_stats.median);
 });
 
 test('median odd number of values', () => {
-    let wrapper = managed_mount(DescriptiveStatsTable, {propsData: {values: [9, 3, 7]}});
+    let wrapper = managed_mount(DescriptiveStatsTable, {props: {values: [9, 3, 7]}});
     let rows = wrapper.findAll('tr');
     expect(rows.at(3).find('.stat-name').text()).toEqual('Median');
     expect(rows.at(3).find('.stat-value').text()).toEqual('7');
 });
 
 test('q3', () => {
-    let wrapper = managed_mount(DescriptiveStatsTable, {propsData: {values: data}});
+    let wrapper = managed_mount(DescriptiveStatsTable, {props: {values: data}});
     let rows = wrapper.findAll('tr');
     expect(rows.at(4).find('.stat-name').text()).toEqual('Q3');
     expect(rows.at(4).find('.stat-value').text()).toEqual(expected_stats.q3);
 });
 
 test('max', () => {
-    let wrapper = managed_mount(DescriptiveStatsTable, {propsData: {values: data}});
+    let wrapper = managed_mount(DescriptiveStatsTable, {props: {values: data}});
     let rows = wrapper.findAll('tr');
     expect(rows.at(5).find('.stat-name').text()).toEqual('Max');
     expect(rows.at(5).find('.stat-value').text()).toEqual(expected_stats.max);
 });
 
 test('mean', () => {
-    let wrapper = managed_mount(DescriptiveStatsTable, {propsData: {values: data}});
+    let wrapper = managed_mount(DescriptiveStatsTable, {props: {values: data}});
     let rows = wrapper.findAll('tr');
     expect(rows.at(6).find('.stat-name').text()).toEqual('Mean');
     expect(rows.at(6).find('.stat-value').text()).toEqual(expected_stats.mean);
 });
 
 test('stdev', () => {
-    let wrapper = managed_mount(DescriptiveStatsTable, {propsData: {values: data}});
+    let wrapper = managed_mount(DescriptiveStatsTable, {props: {values: data}});
     let rows = wrapper.findAll('tr');
     expect(rows.at(7).find('.stat-name').text()).toEqual('Stdev');
     expect(rows.at(7).find('.stat-value').text()).toEqual(expected_stats.stdev);
 });
 
 test('Q1 and Q3 one data value', () => {
-    let wrapper = managed_mount(DescriptiveStatsTable, {propsData: {values: [42]}});
+    let wrapper = managed_mount(DescriptiveStatsTable, {props: {values: [42]}});
     let rows = wrapper.findAll('tr');
 
     expect(rows.at(2).find('.stat-name').text()).toEqual('Q1');
@@ -91,7 +91,7 @@ test('Q1 and Q3 one data value', () => {
 });
 
 test('Data values empty, only count shown', () => {
-    let wrapper = managed_mount(DescriptiveStatsTable, {propsData: {values: []}});
+    let wrapper = managed_mount(DescriptiveStatsTable, {props: {values: []}});
     let rows = wrapper.findAll('tr');
     expect(rows.length).toEqual(1);
     expect(rows.at(0).find('.stat-name').text()).toEqual('Count');

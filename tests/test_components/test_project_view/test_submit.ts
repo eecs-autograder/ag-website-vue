@@ -59,7 +59,7 @@ describe('Deadline info tests', () => {
         project.soft_closing_time = moment([2018, 4, 18, 16, 33]).toISOString();
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -76,7 +76,7 @@ describe('Deadline info tests', () => {
 
     test('Soft closing time null', () => {
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -90,7 +90,7 @@ describe('Deadline info tests', () => {
         group.extended_due_date = moment([2019, 5, 13, 18, 29]).toISOString();
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -106,7 +106,7 @@ describe('Deadline info tests', () => {
     test('Current user used late day', async () => {
         group.late_days_used[current_user.username] = 1;
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -133,7 +133,7 @@ describe('Deadline info tests', () => {
         project.soft_closing_time = moment()
             .add(1, 'months').add(1, 'days').add(1, 'minutes').format();
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -151,7 +151,7 @@ describe('Deadline info tests', () => {
         project.soft_closing_time = moment(fake_now)
             .add(1, 'months').add(1, 'days').add(1, 'minutes').format();
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -166,7 +166,7 @@ describe('Deadline info tests', () => {
             = moment().add(3, 'days').add(7, 'hours').add(5, 'minutes').format();
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -181,7 +181,7 @@ describe('Deadline info tests', () => {
             = moment().add(10, 'hours').add(6, 'minutes').add(30, 'seconds').format();
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -195,7 +195,7 @@ describe('Deadline info tests', () => {
         project.soft_closing_time = moment().add(49, 'minutes').add(30, 'seconds').format();
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -209,7 +209,7 @@ describe('Deadline info tests', () => {
         project.soft_closing_time = moment().add(58, 'seconds').format();
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -224,7 +224,7 @@ describe('Deadline info tests', () => {
         project.soft_closing_time = deadline.format();
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -242,7 +242,7 @@ describe('Deadline info tests', () => {
         group.extended_due_date = null;
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -264,7 +264,7 @@ describe('Deadline info tests', () => {
             = moment().add(5, 'days').add(12, 'hours').add(5, 'minutes').format();
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -282,7 +282,7 @@ describe('Deadline info tests', () => {
             = moment().add(9, 'hours').add(35, 'minutes').add(30, 'seconds').format();
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -298,7 +298,7 @@ describe('Deadline info tests', () => {
         group.extended_due_date = moment().add(32, 'minutes').add(30, 'seconds').format();
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -314,7 +314,7 @@ describe('Deadline info tests', () => {
         group.extended_due_date = moment().add(56, 'seconds').format();
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -331,7 +331,7 @@ describe('Deadline info tests', () => {
             .add(1, 'months').add(1, 'days').add(1, 'minutes').format();
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -351,7 +351,7 @@ describe('Deadline info tests', () => {
         group.extended_due_date = moment(fake_now)
             .add(1, 'months').add(1, 'days').add(1, 'minutes').format();
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -367,7 +367,7 @@ describe('Deadline info tests', () => {
         group.extended_due_date = deadline.format();
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -385,7 +385,7 @@ describe('Deadline info tests', () => {
         group.extended_due_date = moment().subtract(1, 'hours').format();
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -403,7 +403,7 @@ describe('Submit button text tests', () => {
         late_days_remaining = 1;
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -425,7 +425,7 @@ describe('Submit button text tests', () => {
         late_days_remaining = 1;
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -448,7 +448,7 @@ describe('Submit button text tests', () => {
         late_days_remaining = 1;
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -470,7 +470,7 @@ describe('Submit button text tests', () => {
         late_days_remaining = 1;
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -490,7 +490,7 @@ describe('Submit button text tests', () => {
         project.soft_closing_time = moment().subtract(3, 'h').toISOString();
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -508,7 +508,7 @@ describe('Submit button text tests', () => {
 
     test('Soft closing time is null', async () => {
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -528,7 +528,7 @@ describe('Submit button text tests', () => {
 describe('Group members tests', () => {
     test('GroupMembers component values, late days not shown', async () => {
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -543,7 +543,7 @@ describe('Group members tests', () => {
 describe('Submission limit, bonus submission, late day tests', () => {
     test('No submissions per day limit', () => {
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -558,7 +558,7 @@ describe('Submission limit, bonus submission, late day tests', () => {
         group.num_submits_towards_limit = 0;
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -577,7 +577,7 @@ describe('Submission limit, bonus submission, late day tests', () => {
         group.num_submits_towards_limit = 2;
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -595,7 +595,7 @@ describe('Submission limit, bonus submission, late day tests', () => {
         project.total_submission_limit = null;
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -612,7 +612,7 @@ describe('Submission limit, bonus submission, late day tests', () => {
         group.num_submits_towards_limit = 4;
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -626,7 +626,7 @@ describe('Submission limit, bonus submission, late day tests', () => {
 
     test("Project doesn't allot bonus submissions, group has no bonus submissions", () => {
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -640,7 +640,7 @@ describe('Submission limit, bonus submission, late day tests', () => {
         project.num_bonus_submissions = 2;
         group.bonus_submissions_remaining = 2;
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -656,7 +656,7 @@ describe('Submission limit, bonus submission, late day tests', () => {
         project.num_bonus_submissions = 0;
         group.bonus_submissions_remaining = 1;
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -670,7 +670,7 @@ describe('Submission limit, bonus submission, late day tests', () => {
 
     test("Course doesn't allot late days, user has no late days", async () => {
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -684,7 +684,7 @@ describe('Submission limit, bonus submission, late day tests', () => {
         course.num_late_days = 2;
         late_days_remaining = 2;
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -701,7 +701,7 @@ describe('Submission limit, bonus submission, late day tests', () => {
         course.num_late_days = 0;
         late_days_remaining = 1;
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -720,7 +720,7 @@ describe('Submission limit, bonus submission, late day tests', () => {
         project.allow_late_days = false;
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -740,7 +740,7 @@ describe('Expected file list tests', () => {
         ];
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -757,7 +757,7 @@ describe('Expected file list tests', () => {
         project.expected_student_files = [];
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -787,7 +787,7 @@ describe('Submitted file validation tests', () => {
         ];
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -823,7 +823,7 @@ describe('Submitted file validation tests', () => {
         ];
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -875,7 +875,7 @@ describe('Confirm submit modal accessibility tests', () => {
 
     async function open_modal(files: File[]) {
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -938,7 +938,7 @@ describe('Submit tests', () => {
         );
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -978,7 +978,7 @@ describe('Submit tests', () => {
         );
 
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -1004,7 +1004,7 @@ describe('Submit tests', () => {
 
     test('Cancel submit', async () => {
         const wrapper = managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,
@@ -1026,7 +1026,7 @@ describe('Submit tests', () => {
 describe('Honor pledge tests', () => {
     function make_wrapper() {
         return managed_mount(Submit, {
-            propsData: {
+            props: {
                 course: course,
                 project: project,
                 group: group,

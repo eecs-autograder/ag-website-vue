@@ -26,7 +26,7 @@ beforeEach(async () => {
     sinon.stub(ag_cli.Submission, 'get_all_from_group').withArgs(group.pk).resolves(submissions);
 
     wrapper = managed_mount(SubmissionSelector, {
-        propsData: {
+        props: {
             group: group
         }
     });
@@ -47,19 +47,19 @@ test('Toggle submission', async () => {
     expect(wrapper.emitted('submissions_selected')).toBeUndefined();
     expect(wrapper.emitted('submissions_unselected')).toBeUndefined();
 
-    wrapper.findAll('.checkbox').at(1).setChecked(true);
+    wrapper.findAll('.checkbox').at(1).setValue(true);
     expect(wrapper.vm.d_selected_submissions.data).toEqual([submissions[1]]);
     expect(emitted(wrapper, 'submissions_selected')).toEqual([[[submissions[1]]]]);
     expect(wrapper.emitted('submissions_unselected')).toBeUndefined();
 
-    wrapper.findAll('.checkbox').at(2).setChecked(true);
+    wrapper.findAll('.checkbox').at(2).setValue(true);
     expect(wrapper.vm.d_selected_submissions.size()).toEqual(2);
     expect(wrapper.vm.d_selected_submissions.has(submissions[1])).toBe(true);
     expect(wrapper.vm.d_selected_submissions.has(submissions[2])).toBe(true);
     expect(emitted(wrapper, 'submissions_selected')[1]).toEqual([[submissions[2]]]);
     expect(wrapper.emitted('submissions_unselected')).toBeUndefined();
 
-    wrapper.findAll('.checkbox').at(1).setChecked(false);
+    wrapper.findAll('.checkbox').at(1).setValue(false);
     expect(wrapper.vm.d_selected_submissions.data).toEqual([submissions[2]]);
     expect(emitted(wrapper, 'submissions_selected').length).toEqual(2);
     expect(emitted(wrapper, 'submissions_unselected')).toEqual([[[submissions[1]]]]);
@@ -72,7 +72,7 @@ test('Select all and clear all', async () => {
 
     wrapper.find('[data-testid=select_all_button]').trigger('click');
     await wrapper.vm.$nextTick();
-    for (let checkbox of wrapper.findAll('.checkbox').wrappers) {
+    for (let checkbox of wrapper.findAll('.checkbox')) {
         expect(checkbox_is_checked(checkbox)).toBe(true);
     }
     expect(wrapper.vm.d_selected_submissions.size()).toEqual(submissions.length);
@@ -81,7 +81,7 @@ test('Select all and clear all', async () => {
 
     wrapper.find('[data-testid=clear_all_button]').trigger('click');
     await wrapper.vm.$nextTick();
-    for (let checkbox of wrapper.findAll('.checkbox').wrappers) {
+    for (let checkbox of wrapper.findAll('.checkbox')) {
         expect(checkbox_is_checked(checkbox)).toBe(false);
     }
     expect(wrapper.vm.d_selected_submissions.size()).toEqual(0);

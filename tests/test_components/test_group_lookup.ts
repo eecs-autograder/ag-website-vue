@@ -34,17 +34,17 @@ describe('GroupLookup tests', () => {
 
     beforeEach(() => {
         wrapper = managed_mount(GroupLookup, {
-            propsData: {
+            props: {
                 groups: groups
             },
-            mocks: get_router_mocks(),
+            global: { mocks: get_router_mocks() },
         });
         component = wrapper.vm;
     });
 
     afterEach(() => {
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 
@@ -78,11 +78,11 @@ describe('GroupLookup tests', () => {
 
 test('Group selected initially from query param', () => {
     let wrapper = managed_mount(GroupLookup, {
-        propsData: {
+        props: {
             groups: groups,
             initialize_from_url: true,
         },
-        mocks: get_router_mocks(groups[2].pk),
+        global: { mocks: get_router_mocks(groups[2].pk) },
     });
     expect(emitted(wrapper, 'update_group_selected').length).toEqual(1);
     expect(emitted(wrapper, 'update_group_selected')[0][0]).toEqual(groups[2]);
@@ -91,11 +91,11 @@ test('Group selected initially from query param', () => {
 
 test('Group not selected from query param by default', async () => {
     let wrapper = managed_mount(GroupLookup, {
-        propsData: {
+        props: {
             groups: groups,
             initialize_from_url: false,
         },
-        mocks: get_router_mocks(groups[2].pk),
+        global: { mocks: get_router_mocks(groups[2].pk) },
     });
     expect(wrapper.emitted('update_group_selected')).toBeUndefined();
     expect(router_replace.notCalled).toBe(true);

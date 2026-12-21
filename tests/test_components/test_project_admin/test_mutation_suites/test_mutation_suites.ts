@@ -88,7 +88,7 @@ describe('MutationSuites tests', () => {
         );
 
         wrapper = managed_mount(MutationSuites, {
-            propsData: {
+            props: {
                 project: project
             }
         });
@@ -347,7 +347,7 @@ describe('MutationSuites tests', () => {
     test('Delete suite dialog focuses its heading', async () => {
         stub_layout_for_focus_trap();
         const attached = managed_mount(MutationSuites, {
-            propsData: {project: project},
+            props: {project: project},
             attachTo: document.body,
         });
         expect(await wait_for_load(attached)).toBe(true);
@@ -535,7 +535,7 @@ describe('MutationSuites tests', () => {
         let new_name = 'yet a new name';
         to_emit.name = new_name;
 
-        buggy_impl_form.vm.$emit('input', to_emit);
+        buggy_impl_form.vm.$emit('update:modelValue', to_emit);
         expect(wrapper.vm.d_active_mutation_test_suite).toEqual(to_emit);
     });
 
@@ -550,7 +550,7 @@ describe('MutationSuites tests', () => {
         to_emit.setup_command.time_limit = 44;
         to_emit.setup_command.process_spawn_limit = 14;
 
-        mutation_commands.vm.$emit('input', to_emit);
+        mutation_commands.vm.$emit('update:modelValue', to_emit);
         expect(wrapper.vm.d_active_mutation_test_suite).toEqual(to_emit);
     });
 
@@ -563,7 +563,7 @@ describe('MutationSuites tests', () => {
             wrapper.vm.d_active_mutation_test_suite!.past_limit_submission_fdbk_config.visible
         ).toBe(false);
 
-        wrapper.findAll('[data-testid=mutation_suite_is_visible]').at(2).setChecked(true);
+        wrapper.findAll('[data-testid=mutation_suite_is_visible]').at(2).setValue(true);
         await wrapper.vm.$nextTick();
 
         expect(
@@ -593,7 +593,7 @@ describe('MutationSuites tests', () => {
                 .show_invalid_test_names
         ).toBe(false);
 
-        feedback_settings.find('[data-testid=show_invalid_test_names]').setChecked(true);
+        feedback_settings.find('[data-testid=show_invalid_test_names]').setValue(true);
         expect(
             wrapper.vm.d_active_mutation_test_suite!.past_limit_submission_fdbk_config
                 .show_invalid_test_names
@@ -604,7 +604,7 @@ describe('MutationSuites tests', () => {
             wrapper.vm.d_active_mutation_test_suite!.past_limit_submission_fdbk_config.show_points
         ).toBe(false);
 
-        feedback_settings.find('[data-testid=show_points]').setChecked(true);
+        feedback_settings.find('[data-testid=show_points]').setValue(true);
         expect(
             wrapper.vm.d_active_mutation_test_suite!.past_limit_submission_fdbk_config.show_points
         ).toBe(true);
@@ -615,7 +615,7 @@ describe('MutationSuites tests', () => {
                 .show_setup_return_code
         ).toBe(false);
 
-        feedback_settings.find('[data-testid=show_setup_return_code]').setChecked(true);
+        feedback_settings.find('[data-testid=show_setup_return_code]').setValue(true);
         expect(
             wrapper.vm.d_active_mutation_test_suite!.past_limit_submission_fdbk_config
                 .show_setup_return_code
@@ -627,7 +627,7 @@ describe('MutationSuites tests', () => {
                 .show_setup_stdout
         ).toBe(false);
 
-        feedback_settings.find('[data-testid=show_setup_stdout]').setChecked(true);
+        feedback_settings.find('[data-testid=show_setup_stdout]').setValue(true);
         expect(
             wrapper.vm.d_active_mutation_test_suite!.past_limit_submission_fdbk_config
                 .show_setup_stdout
@@ -639,7 +639,7 @@ describe('MutationSuites tests', () => {
                 .show_setup_stderr
         ).toBe(false);
 
-        feedback_settings.find('[data-testid=show_setup_stderr]').setChecked(true);
+        feedback_settings.find('[data-testid=show_setup_stderr]').setValue(true);
         expect(
             wrapper.vm.d_active_mutation_test_suite!.past_limit_submission_fdbk_config
                 .show_setup_stderr
@@ -651,7 +651,7 @@ describe('MutationSuites tests', () => {
                 .show_get_test_names_return_code
         ).toBe(false);
 
-        feedback_settings.find('[data-testid=show_test_name_discovery_return_code]').setChecked(true);
+        feedback_settings.find('[data-testid=show_test_name_discovery_return_code]').setValue(true);
         expect(
             wrapper.vm.d_active_mutation_test_suite!.past_limit_submission_fdbk_config
                 .show_get_test_names_return_code
@@ -663,7 +663,7 @@ describe('MutationSuites tests', () => {
                 .show_get_test_names_stdout
         ).toBe(false);
 
-        feedback_settings.find('[data-testid=show_test_name_discovery_stdout]').setChecked(true);
+        feedback_settings.find('[data-testid=show_test_name_discovery_stdout]').setValue(true);
         expect(
             wrapper.vm.d_active_mutation_test_suite!.past_limit_submission_fdbk_config
                 .show_get_test_names_stdout
@@ -675,7 +675,7 @@ describe('MutationSuites tests', () => {
                 .show_get_test_names_stderr
         ).toBe(false);
 
-        feedback_settings.find('[data-testid=show_test_name_discovery_stderr]').setChecked(true);
+        feedback_settings.find('[data-testid=show_test_name_discovery_stderr]').setValue(true);
         expect(
             wrapper.vm.d_active_mutation_test_suite!.past_limit_submission_fdbk_config
                 .show_get_test_names_stderr
@@ -687,7 +687,7 @@ describe('MutationSuites tests', () => {
                 .show_validity_check_stdout
         ).toBe(false);
 
-        feedback_settings.find('[data-testid=show_validity_check_stdout]').setChecked(true);
+        feedback_settings.find('[data-testid=show_validity_check_stdout]').setValue(true);
         expect(
             wrapper.vm.d_active_mutation_test_suite!.past_limit_submission_fdbk_config
                 .show_validity_check_stdout
@@ -699,7 +699,7 @@ describe('MutationSuites tests', () => {
                 .show_validity_check_stderr
         ).toBe(false);
 
-        feedback_settings.find('[data-testid=show_validity_check_stderr]').setChecked(true);
+        feedback_settings.find('[data-testid=show_validity_check_stderr]').setValue(true);
         expect(
             wrapper.vm.d_active_mutation_test_suite!.past_limit_submission_fdbk_config
                 .show_validity_check_stderr
@@ -711,7 +711,7 @@ describe('MutationSuites tests', () => {
                 .show_grade_buggy_impls_stdout
         ).toBe(false);
 
-        feedback_settings.find('[data-testid=show_grade_buggy_impls_stdout]').setChecked(true);
+        feedback_settings.find('[data-testid=show_grade_buggy_impls_stdout]').setValue(true);
         expect(
             wrapper.vm.d_active_mutation_test_suite!.past_limit_submission_fdbk_config
                 .show_grade_buggy_impls_stdout
@@ -723,7 +723,7 @@ describe('MutationSuites tests', () => {
                 .show_grade_buggy_impls_stderr
         ).toBe(false);
 
-        feedback_settings.find('[data-testid=show_grade_buggy_impls_stderr]').setChecked(true);
+        feedback_settings.find('[data-testid=show_grade_buggy_impls_stderr]').setValue(true);
         expect(
             wrapper.vm.d_active_mutation_test_suite!.past_limit_submission_fdbk_config
                 .show_validity_check_stderr
@@ -738,7 +738,7 @@ test('Move up button disabled for first suite', async () => {
         data_ut.make_mutation_test_suite(project.pk),
         data_ut.make_mutation_test_suite(project.pk),
     ]);
-    let wrapper = managed_mount(MutationSuites, {propsData: {project}});
+    let wrapper = managed_mount(MutationSuites, {props: {project}});
     expect(await wait_for_load(wrapper)).toBe(true);
 
     expect(
@@ -756,7 +756,7 @@ test('Move down button disabled for last suite', async () => {
         data_ut.make_mutation_test_suite(project.pk),
         data_ut.make_mutation_test_suite(project.pk),
     ]);
-    let wrapper = managed_mount(MutationSuites, {propsData: {project}});
+    let wrapper = managed_mount(MutationSuites, {props: {project}});
     expect(await wait_for_load(wrapper)).toBe(true);
 
     expect(
@@ -787,7 +787,7 @@ describe('Move suite focus management', () => {
     test('Focus stays on move up button after moving suite up to non-boundary position',
          async () => {
         let wrapper = managed_mount(MutationSuites, {
-            propsData: {project},
+            props: {project},
             attachTo: document.body,
         });
         expect(await wait_for_load(wrapper)).toBe(true);
@@ -803,7 +803,7 @@ describe('Move suite focus management', () => {
 
     test('Focus falls back to move down when suite moves to first position', async () => {
         let wrapper = managed_mount(MutationSuites, {
-            propsData: {project},
+            props: {project},
             attachTo: document.body,
         });
         expect(await wait_for_load(wrapper)).toBe(true);
@@ -820,7 +820,7 @@ describe('Move suite focus management', () => {
     test('Focus stays on move down button after moving suite down to non-boundary position',
          async () => {
         let wrapper = managed_mount(MutationSuites, {
-            propsData: {project},
+            props: {project},
             attachTo: document.body,
         });
         expect(await wait_for_load(wrapper)).toBe(true);
@@ -836,7 +836,7 @@ describe('Move suite focus management', () => {
 
     test('Focus falls back to move up when suite moves to last position', async () => {
         let wrapper = managed_mount(MutationSuites, {
-            propsData: {project},
+            props: {project},
             attachTo: document.body,
         });
         expect(await wait_for_load(wrapper)).toBe(true);
@@ -859,7 +859,7 @@ test('Suite updates from other project ignored', async () => {
     let other_project = data_ut.make_project(course.pk);
     let new_suite = data_ut.make_mutation_test_suite(other_project.pk);
     let wrapper = managed_mount(MutationSuites, {
-        propsData: {
+        props: {
             project: project
         }
     });
@@ -910,7 +910,7 @@ describe('InstructorFile and ExpectedStudentFile observer tests', () => {
         sinon.stub(ag_cli.SandboxDockerImage, 'get_images').resolves([]);
 
         wrapper = managed_mount(MutationSuites, {
-            propsData: {
+            props: {
                 project: project
             }
         });

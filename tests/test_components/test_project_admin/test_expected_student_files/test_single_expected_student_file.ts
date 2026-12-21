@@ -41,7 +41,7 @@ describe('ExpectedStudentFiles tests', () => {
         });
 
         wrapper = mount(SingleExpectedStudentFile, {
-           propsData: {
+           props: {
                expected_student_file: file_with_wildcard
            }
         });
@@ -52,7 +52,7 @@ describe('ExpectedStudentFiles tests', () => {
         sinon.restore();
 
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 
@@ -132,7 +132,7 @@ describe('ExpectedStudentFiles tests', () => {
     test('Delete dialog focuses its heading', async () => {
         stub_layout_for_focus_trap();
         const attached = managed_mount(SingleExpectedStudentFile, {
-            propsData: {expected_student_file: file_with_wildcard},
+            props: {expected_student_file: file_with_wildcard},
             attachTo: document.body,
         });
         await attached.find('.delete-file').trigger('click');

@@ -33,7 +33,7 @@ describe('CriterionForm tests', () => {
 
     test('Non-default input', () => {
         let wrapper = mount(CriterionForm, {
-            propsData: {
+            props: {
                 criterion: criterion
             }
         });
@@ -66,7 +66,7 @@ describe('CriterionForm tests', () => {
     });
 
     test('short_description binding', () => {
-        let wrapper = mount(CriterionForm, {propsData: {criterion: criterion}});
+        let wrapper = mount(CriterionForm, {props: {criterion: criterion}});
         expect(
             get_validated_input_text(wrapper.findComponent({ref: 'short_description'}))
         ).toEqual(criterion.short_description);
@@ -76,7 +76,7 @@ describe('CriterionForm tests', () => {
     });
 
     test('Invalid short_description empty', () => {
-        let wrapper = mount(CriterionForm, {propsData: {criterion: criterion}});
+        let wrapper = mount(CriterionForm, {props: {criterion: criterion}});
         set_validated_input_text(wrapper.findComponent({ref: 'short_description'}), '');
         expect(
             validated_input_is_valid(wrapper.findComponent({ref: 'short_description'}))
@@ -84,7 +84,7 @@ describe('CriterionForm tests', () => {
     });
 
     test('points binding', () => {
-        let wrapper = mount(CriterionForm, {propsData: {criterion: criterion}});
+        let wrapper = mount(CriterionForm, {props: {criterion: criterion}});
         expect(
             get_validated_input_text(wrapper.findComponent({ref: 'points'}))
         ).toEqual(criterion.points.toString());
@@ -94,7 +94,7 @@ describe('CriterionForm tests', () => {
     });
 
     test('Invalid points empty or non integer', () => {
-        let wrapper = mount(CriterionForm, {propsData: {criterion: criterion}});
+        let wrapper = mount(CriterionForm, {props: {criterion: criterion}});
         set_validated_input_text(wrapper.findComponent({ref: 'points'}), '');
         expect(validated_input_is_valid(wrapper.findComponent({ref: 'points'}))).toEqual(false);
 
@@ -106,7 +106,7 @@ describe('CriterionForm tests', () => {
     });
 
     test('long_description binding', () => {
-        let wrapper = mount(CriterionForm, {propsData: {criterion: criterion}});
+        let wrapper = mount(CriterionForm, {props: {criterion: criterion}});
         expect(
             get_validated_input_text(wrapper.findComponent({ref: 'long_description'}))
         ).toEqual(criterion.long_description);

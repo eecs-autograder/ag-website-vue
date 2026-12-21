@@ -103,7 +103,7 @@ test('All, individuals, and group percentages', () => {
     let expected_groups_percentages = [20, 50, 60];
 
     let wrapper = managed_shallow_mount(SubmissionScoreHistogram, {
-        propsData: {
+        props: {
             ultimate_submission_entries: ultimate_submission_entries
         }
     });

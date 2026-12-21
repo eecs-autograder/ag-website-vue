@@ -80,7 +80,7 @@ describe('InstructorFiles.vue', () => {
 
         project.instructor_files = existing_instructor_files;
         wrapper = mount(InstructorFiles, {
-            propsData: {
+            props: {
                 project: project
             },
             attachTo: document.body
@@ -92,7 +92,7 @@ describe('InstructorFiles.vue', () => {
         sinon.restore();
 
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 
@@ -259,9 +259,9 @@ describe('InstructorFiles.vue', () => {
         delete_stub.callsFake(
             async () => InstructorFile.notify_instructor_file_deleted(instructor_file_1));
 
-        wrapper.findAll('.single-instructor-file-component input').at(0).setChecked(true);
+        wrapper.findAll('.single-instructor-file-component input').at(0).setValue(true);
         await wrapper.vm.$nextTick();
-        wrapper.findAll('.single-instructor-file-component input').at(1).setChecked(true);
+        wrapper.findAll('.single-instructor-file-component input').at(1).setValue(true);
         await wrapper.vm.$nextTick();
 
 
@@ -283,7 +283,7 @@ describe('InstructorFiles.vue', () => {
         delete_stub.callsFake(
             async () => InstructorFile.notify_instructor_file_deleted(instructor_file_1));
 
-        wrapper.findAll('.single-instructor-file-component input').at(0).setChecked(true);
+        wrapper.findAll('.single-instructor-file-component input').at(0).setValue(true);
         await wrapper.vm.$nextTick();
 
         expect(delete_stub.callCount).toEqual(0);
@@ -310,15 +310,15 @@ describe('InstructorFiles.vue', () => {
 
         expect(delete_stub1.callCount).toEqual(0);
         expect(delete_stub2.callCount).toEqual(0);
-        wrapper.findAll('.single-instructor-file-component input').at(0).setChecked(true);
+        wrapper.findAll('.single-instructor-file-component input').at(0).setValue(true);
         await wrapper.vm.$nextTick();
-        wrapper.findAll('.single-instructor-file-component input').at(1).setChecked(true);
+        wrapper.findAll('.single-instructor-file-component input').at(1).setValue(true);
         await wrapper.vm.$nextTick();
-        wrapper.findAll('.single-instructor-file-component input').at(2).setChecked(true);
+        wrapper.findAll('.single-instructor-file-component input').at(2).setValue(true);
         await wrapper.vm.$nextTick();
 
         // click again to test deselect behavior
-        wrapper.findAll('.single-instructor-file-component input').at(2).setChecked(false);
+        wrapper.findAll('.single-instructor-file-component input').at(2).setValue(false);
         await wrapper.vm.$nextTick();
 
         wrapper.find('.batch-delete-files-button').trigger('click');

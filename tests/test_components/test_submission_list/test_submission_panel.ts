@@ -18,7 +18,7 @@ beforeEach(() => {
 test('Submission timestamp displayed', async () => {
     let submission = data_ut.make_submission(group);
     let wrapper = mount(SubmissionPanel, {
-        propsData: {
+        props: {
             submission: submission
         }
     });
@@ -32,7 +32,7 @@ describe('Submission status icons', () => {
         let received = data_ut.make_submission_with_results(
             group, {status: ag_cli.GradingStatus.received});
         let wrapper = mount(SubmissionPanel, {
-            propsData: {
+            props: {
                 submission: received
             }
         });
@@ -44,7 +44,7 @@ describe('Submission status icons', () => {
         let queued = data_ut.make_submission_with_results(
             group, {status: ag_cli.GradingStatus.queued});
         let wrapper = mount(SubmissionPanel, {
-            propsData: {
+            props: {
                 submission: queued
             }
         });
@@ -57,7 +57,7 @@ describe('Submission status icons', () => {
         let being_graded = data_ut.make_submission_with_results(
             group, {status: ag_cli.GradingStatus.being_graded});
         let wrapper = mount(SubmissionPanel, {
-            propsData: {
+            props: {
                 submission: being_graded
             }
         });
@@ -70,7 +70,7 @@ describe('Submission status icons', () => {
         let waiting_for_deferred = data_ut.make_submission_with_results(
             group, {status: ag_cli.GradingStatus.waiting_for_deferred});
         let wrapper = mount(SubmissionPanel, {
-            propsData: {
+            props: {
                 submission: waiting_for_deferred
             }
         });
@@ -84,7 +84,7 @@ describe('Submission status icons', () => {
             group, {status: ag_cli.GradingStatus.waiting_for_deferred},
             {total_points: 1, total_points_possible: 4});
         let wrapper = mount(SubmissionPanel, {
-            propsData: {
+            props: {
                 submission: waiting_for_deferred_with_points
             }
         });
@@ -98,7 +98,7 @@ describe('Submission status icons', () => {
             group, {status: ag_cli.GradingStatus.waiting_for_deferred},
             {total_points_possible: '0.00'});
         let wrapper = mount(SubmissionPanel, {
-            propsData: {
+            props: {
                 submission: waiting_for_deferred
             }
         });
@@ -111,7 +111,7 @@ describe('Submission status icons', () => {
         let finished_grading = data_ut.make_submission_with_results(
             group, {status: ag_cli.GradingStatus.finished_grading});
         let wrapper = mount(SubmissionPanel, {
-            propsData: {
+            props: {
                 submission: finished_grading
             }
         });
@@ -125,7 +125,7 @@ describe('Submission status icons', () => {
             group, {status: ag_cli.GradingStatus.finished_grading},
             {total_points: 3, total_points_possible: 5});
         let wrapper = mount(SubmissionPanel, {
-            propsData: {
+            props: {
                 submission: finished_grading_with_points
             }
         });
@@ -139,7 +139,7 @@ describe('Submission status icons', () => {
             group, {status: ag_cli.GradingStatus.finished_grading},
             {total_points_possible: '0.00'});
         let wrapper = mount(SubmissionPanel, {
-            propsData: {
+            props: {
                 submission: finished_grading
             }
         });
@@ -152,7 +152,7 @@ describe('Submission status icons', () => {
         let removed_from_queue = data_ut.make_submission_with_results(
             group, {status: ag_cli.GradingStatus.removed_from_queue});
         let wrapper = mount(SubmissionPanel, {
-            propsData: {
+            props: {
                 submission: removed_from_queue
             }
         });
@@ -165,7 +165,7 @@ describe('Submission status icons', () => {
         let rejected = data_ut.make_submission_with_results(
             group, {status: ag_cli.GradingStatus.rejected});
         let wrapper = mount(SubmissionPanel, {
-            propsData: {
+            props: {
                 submission: rejected
             }
         });
@@ -178,7 +178,7 @@ describe('Submission status icons', () => {
         let error = data_ut.make_submission_with_results(
             group, {status: ag_cli.GradingStatus.error});
         let wrapper = mount(SubmissionPanel, {
-            propsData: {
+            props: {
                 submission: error
             }
         });

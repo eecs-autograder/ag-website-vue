@@ -65,7 +65,7 @@ test('Download tasks fetched, sorted, and displayed', async () => {
         project.pk, DownloadType.all_submission_files, {progress: 100});
 
     get_tasks_stub_resolves([download_1, download_2, with_error]);
-    let wrapper = managed_mount(DownloadGrades, {propsData: {project: project}});
+    let wrapper = managed_mount(DownloadGrades, {props: {project: project}});
     expect(await wait_for_load(wrapper)).toBe(true);
     expect(wrapper.vm.project).toEqual(project);
 
@@ -87,10 +87,10 @@ test('Download tasks fetched, sorted, and displayed', async () => {
 
 test('Radio groups are labeled by their question', async () => {
     get_tasks_stub_resolves([]);
-    let wrapper = managed_mount(DownloadGrades, {propsData: {project: project}});
+    let wrapper = managed_mount(DownloadGrades, {props: {project: project}});
     expect(await wait_for_load(wrapper)).toBe(true);
 
-    let radios = wrapper.findAll('input[type="radio"]').wrappers;
+    let radios = wrapper.findAll('input[type="radio"]');
     expect(radios.length).toBeGreaterThan(0);
     for (let radio of radios) {
         expect(radio.element.closest('fieldset')).toHaveAccessibleName();
@@ -117,7 +117,7 @@ describe('Create task tests', () => {
         );
 
         get_tasks_stub_resolves([]);
-        wrapper = managed_mount(DownloadGrades, {propsData: {project: project}});
+        wrapper = managed_mount(DownloadGrades, {props: {project: project}});
         expect(await wait_for_load(wrapper)).toBe(true);
     });
 
@@ -136,7 +136,7 @@ describe('Create task tests', () => {
     });
 
     test('Grades for all submissions', async () => {
-        wrapper.find('#all-choice').setChecked();
+        wrapper.find('#all-choice').setValue();
         await wrapper.find('.download-button').trigger('click');
         expect(await wait_until(wrapper, w => !w.vm.d_creating_download_task)).toBe(true);
         await wrapper.vm.$nextTick();
@@ -148,7 +148,7 @@ describe('Create task tests', () => {
     });
 
     test('Files for final graded submissions', async () => {
-        wrapper.find('#files-choice').setChecked();
+        wrapper.find('#files-choice').setValue();
         await wrapper.find('.download-button').trigger('click');
         expect(await wait_until(wrapper, w => !w.vm.d_creating_download_task)).toBe(true);
         await wrapper.vm.$nextTick();
@@ -162,8 +162,8 @@ describe('Create task tests', () => {
     });
 
     test('Files for all submissions', async () => {
-        wrapper.find('#files-choice').setChecked();
-        wrapper.find('#all-choice').setChecked();
+        wrapper.find('#files-choice').setValue();
+        wrapper.find('#all-choice').setValue();
         await wrapper.find('.download-button').trigger('click');
         expect(await wait_until(wrapper, w => !w.vm.d_creating_download_task)).toBe(true);
         await wrapper.vm.$nextTick();
@@ -176,7 +176,7 @@ describe('Create task tests', () => {
     });
 
     test('With staff', async () => {
-        wrapper.find('#include-staff').setChecked();
+        wrapper.find('#include-staff').setValue();
         await wrapper.find('.download-button').trigger('click');
         expect(await wait_until(wrapper, w => !w.vm.d_creating_download_task)).toBe(true);
         await wrapper.vm.$nextTick();
@@ -193,7 +193,7 @@ describe('Create task tests', () => {
     });
 
     test('With pending extensions', async () => {
-        wrapper.find('#include-pending-extensions').setChecked();
+        wrapper.find('#include-pending-extensions').setValue();
         await wrapper.find('.download-button').trigger('click');
         expect(await wait_until(wrapper, w => !w.vm.d_creating_download_task)).toBe(true);
         await wrapper.vm.$nextTick();
@@ -210,8 +210,8 @@ describe('Create task tests', () => {
     });
 
     test('With staff and pending extensions', async () => {
-        wrapper.find('#include-staff').setChecked();
-        wrapper.find('#include-pending-extensions').setChecked();
+        wrapper.find('#include-staff').setValue();
+        wrapper.find('#include-pending-extensions').setValue();
         await wrapper.find('.download-button').trigger('click');
         expect(await wait_until(wrapper, w => !w.vm.d_creating_download_task)).toBe(true);
         await wrapper.vm.$nextTick();
@@ -230,13 +230,13 @@ describe('Create task tests', () => {
 
     test('Include pending extensions hidden when not relevant', async () => {
         expect(wrapper.find('#include-pending-extensions').exists()).toBe(true);
-        await wrapper.find('#all-choice').setChecked();
+        await wrapper.find('#all-choice').setValue();
         expect(wrapper.find('#include-pending-extensions').exists()).toBe(false);
 
-        await wrapper.find('#final-graded-choice').setChecked();
+        await wrapper.find('#final-graded-choice').setValue();
         expect(wrapper.find('#include-pending-extensions').exists()).toBe(true);
 
-        await wrapper.find('#files-choice').setChecked();
+        await wrapper.find('#files-choice').setValue();
         expect(wrapper.find('#include-pending-extensions').exists()).toBe(false);
     });
 
@@ -260,7 +260,7 @@ test('Download task result', async () => {
         return Promise.resolve(new Blob(['this is some csv data']));
     });
 
-    let wrapper = managed_mount(DownloadGrades, {propsData: {project: project}});
+    let wrapper = managed_mount(DownloadGrades, {props: {project: project}});
     expect(await wait_for_load(wrapper)).toBe(true);
     await wrapper.findAll('.download-row').at(0).find('.file-name').trigger('click');
     expect(await wait_until(wrapper, w => !w.vm.d_creating_download_task)).toBe(true);

@@ -219,7 +219,7 @@ export function set_data<T extends Vue>(
     wrapper: Wrapper<T>, data: object, recursive = true
 ) {
     if (recursive) {
-        return wrapper.setData(data);
+        return set_data(wrapper, data);
     }
 
     for (let [key, value] of Object.entries(data)) {

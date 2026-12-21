@@ -27,7 +27,7 @@ test('Start new image build task course null', async () => {
         return Promise.resolve(new_build_task);
     });
     let wrapper = managed_mount(BuildSandboxImage, {
-        propsData: {
+        props: {
             course: null,
             sandbox_image: null,
         }
@@ -54,7 +54,7 @@ test('Start new image build task course not null', async () => {
     });
 
     let wrapper = managed_mount(BuildSandboxImage, {
-        propsData: {
+        props: {
             course: course,
             sandbox_image: null,
         }
@@ -80,7 +80,7 @@ test('Start rebuild image task', async () => {
         return Promise.resolve(new_build_task);
     });
     let wrapper = managed_mount(BuildSandboxImage, {
-        propsData: {
+        props: {
             course: null,
             sandbox_image: image,
         }
@@ -101,7 +101,7 @@ test('API errors handled', async () => {
     ).rejects(new ag_cli.HttpError(400, 'bad'));
 
     let wrapper = managed_mount(BuildSandboxImage, {
-        propsData: {
+        props: {
             course: null,
             sandbox_image: null,
         }

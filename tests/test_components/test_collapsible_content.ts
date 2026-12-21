@@ -5,7 +5,7 @@ import { set_props } from '@/tests/utils';
 
 test('start_open true', () => {
     let wrapper = managed_mount(CollapsibleContent, {
-        propsData: {
+        props: {
             start_open: true
         }
     });
@@ -26,7 +26,7 @@ test('include_caret default true', () => {
 
 test('include_caret false', () => {
     let wrapper = managed_mount(CollapsibleContent, {
-        propsData: {
+        props: {
             include_caret: false
         }
     });
@@ -35,7 +35,7 @@ test('include_caret false', () => {
 
 test('stay_open prevents closing when true', async () => {
     let wrapper = managed_mount(CollapsibleContent, {
-        propsData: {
+        props: {
             stay_open: true
         }
     });

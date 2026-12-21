@@ -29,7 +29,7 @@ beforeEach(() => {
 
 describe('SingleCriterion tests', () => {
     test('Input value and watcher', async () => {
-        const wrapper = mount(SingleCriterion, {propsData: {criterion: criterion}});
+        const wrapper = mount(SingleCriterion, {props: {criterion: criterion}});
         expect(wrapper.vm.d_criterion).not.toBe(criterion);
         expect(wrapper.vm.d_criterion).toEqual(criterion);
 
@@ -48,7 +48,7 @@ describe('SingleCriterion tests', () => {
     });
 
     test('Toggle edit mode', async () => {
-        const wrapper = mount(SingleCriterion, {propsData: {criterion: criterion}});
+        const wrapper = mount(SingleCriterion, {props: {criterion: criterion}});
         expect(wrapper.findComponent({ref: 'criterion_form'}).exists()).toEqual(false);
         wrapper.vm.d_edit_mode = true;
         await wrapper.vm.$nextTick();
@@ -56,12 +56,12 @@ describe('SingleCriterion tests', () => {
     });
 
     test('Short description displyed', () => {
-        const wrapper = mount(SingleCriterion, {propsData: {criterion: criterion}});
+        const wrapper = mount(SingleCriterion, {props: {criterion: criterion}});
         expect(wrapper.find('.short-description').text()).toEqual(criterion.short_description);
     });
 
     test('Points displayed', async () => {
-        const wrapper = mount(SingleCriterion, {propsData: {criterion: criterion}});
+        const wrapper = mount(SingleCriterion, {props: {criterion: criterion}});
         expect(wrapper.find('.points').text()).toEqual('4 points');
 
         wrapper.vm.d_criterion.points = 1;
@@ -70,7 +70,7 @@ describe('SingleCriterion tests', () => {
     });
 
     test('Long description displayed when not empty', async () => {
-        const wrapper = mount(SingleCriterion, {propsData: {criterion: criterion}});
+        const wrapper = mount(SingleCriterion, {props: {criterion: criterion}});
         expect(wrapper.find('.long-description').text()).toEqual(criterion.long_description);
 
         wrapper.vm.d_criterion.long_description = '';
@@ -84,7 +84,7 @@ describe('Save criterion tests', () => {
     let save_stub: sinon.SinonStub;
 
     beforeEach(async () => {
-        wrapper = mount(SingleCriterion, {propsData: {criterion: criterion}});
+        wrapper = mount(SingleCriterion, {props: {criterion: criterion}});
         wrapper.vm.d_edit_mode = true;
         await wrapper.vm.$nextTick();
         save_stub = sinon.stub(wrapper.vm.d_criterion, 'save').returns(Promise.resolve());
@@ -142,7 +142,7 @@ describe('Delete criterion tests', () => {
     let delete_stub: sinon.SinonStub;
 
     beforeEach(() => {
-        wrapper = mount(SingleCriterion, {propsData: {criterion: criterion}});
+        wrapper = mount(SingleCriterion, {props: {criterion: criterion}});
         delete_stub = sinon.stub(wrapper.vm.d_criterion, 'delete').returns(Promise.resolve());
     });
 
@@ -161,7 +161,7 @@ describe('Delete criterion tests', () => {
     test('Delete dialog focuses its heading', async () => {
         stub_layout_for_focus_trap();
         const attached = managed_mount(SingleCriterion, {
-            propsData: {criterion: criterion},
+            props: {criterion: criterion},
             attachTo: document.body,
         });
         await attached.find('.delete-icon').trigger('click');

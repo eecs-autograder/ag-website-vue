@@ -26,8 +26,8 @@ describe('MutationCommand tests', () => {
 
     beforeEach(() => {
         wrapper = managed_mount(MutationCommand, {
-            propsData: {
-                value: ag_command,
+            props: {
+                modelValue: ag_command,
                 command_label: "Setup"
             }
         });
@@ -39,7 +39,7 @@ describe('MutationCommand tests', () => {
         let command_name_input = wrapper.findComponent({ref: 'name'});
         await set_validated_input_text(command_name_input, 'Tim Hortons');
 
-        expect(emitted(wrapper, 'input').length).toEqual(1);
+        expect(emitted(wrapper, 'update:modelValue').length).toEqual(1);
         expect(wrapper.vm.d_ag_command!.name).toEqual('Tim Hortons');
         expect(validated_input_is_valid(command_name_input)).toEqual(true);
 
@@ -62,7 +62,7 @@ describe('MutationCommand tests', () => {
 
         expect(wrapper.vm.d_ag_command!.cmd).toEqual('Tim Hortons');
         expect(validated_input_is_valid(command_input)).toEqual(true);
-        expect(emitted(wrapper, 'input').length).toEqual(1);
+        expect(emitted(wrapper, 'update:modelValue').length).toEqual(1);
 
         await set_data(wrapper, {d_ag_command: {cmd: 'Starbucks'}});
         expect(get_validated_input_text(command_input)).toEqual('Starbucks');
@@ -85,7 +85,7 @@ describe('MutationCommand tests', () => {
         await wrapper.vm.$nextTick();
 
         expect(wrapper.vm.d_ag_command!.time_limit).toEqual(new_time_limit);
-        expect(emitted(wrapper, 'input').length).toEqual(1);
+        expect(emitted(wrapper, 'update:modelValue').length).toEqual(1);
     });
 
     test('value Watcher', async () => {

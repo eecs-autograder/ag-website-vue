@@ -31,7 +31,7 @@ beforeEach(() => {
 
 test('Cancel button emits request-cancel event', async () => {
     let wrapper = managed_mount(RerunTaskDetail, {
-        propsData: {
+        props: {
             task: task
         }
     });
@@ -46,7 +46,7 @@ test('Cancel button hidden when task is done', () => {
     task.progress = 100;
 
     let wrapper = managed_mount(RerunTaskDetail, {
-        propsData: {
+        props: {
             task: task
         }
     });
@@ -57,7 +57,7 @@ test('Cancel button hidden when task is cancelled', () => {
     task.is_cancelled = true;
 
     let wrapper = managed_mount(RerunTaskDetail, {
-        propsData: {
+        props: {
             task: task
         }
     });
@@ -68,7 +68,7 @@ test('Cancel button hidden when task has error', () => {
     task.has_error = true;
 
     let wrapper = managed_mount(RerunTaskDetail, {
-        propsData: {
+        props: {
             task: task
         }
     });

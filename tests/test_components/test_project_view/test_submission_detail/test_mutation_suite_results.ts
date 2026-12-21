@@ -115,7 +115,7 @@ describe('setup_return_code_correctness tests', () => {
         mutation_test_suite_results = [];
 
         wrapper = mount(MutationSuiteResults, {
-            propsData: {
+            props: {
                 mutation_test_suite_results: mutation_test_suite_results,
                 submission: submission,
                 fdbk_category: ag_cli.FeedbackCategory.past_limit_submission
@@ -171,7 +171,7 @@ describe('student_tests_correctness tests', () => {
         mutation_test_suite_results = [];
 
         wrapper = mount(MutationSuiteResults, {
-            propsData: {
+            props: {
                 mutation_test_suite_results: mutation_test_suite_results,
                 submission: submission,
                 fdbk_category: ag_cli.FeedbackCategory.past_limit_submission
@@ -244,7 +244,7 @@ describe('bugs_exposed_correctness tests', () => {
         mutation_test_suite_results = [];
 
         wrapper = mount(MutationSuiteResults, {
-            propsData: {
+            props: {
                 mutation_test_suite_results: mutation_test_suite_results,
                 submission: submission,
                 fdbk_category: ag_cli.FeedbackCategory.past_limit_submission
@@ -427,7 +427,7 @@ describe('mutation_suite_correctness tests', () => {
         mutation_test_suite_results = [];
 
         wrapper = mount(MutationSuiteResults, {
-            propsData: {
+            props: {
                 mutation_test_suite_results: mutation_test_suite_results,
                 submission: submission,
                 fdbk_category: ag_cli.FeedbackCategory.past_limit_submission
@@ -553,7 +553,7 @@ describe('MutationSuiteResults tests', () => {
         ];
 
         wrapper = mount(MutationSuiteResults, {
-            propsData: {
+            props: {
                 mutation_test_suite_results: mutation_test_suite_results,
                 submission: submission,
                 fdbk_category: ag_cli.FeedbackCategory.past_limit_submission

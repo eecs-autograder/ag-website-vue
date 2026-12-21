@@ -123,7 +123,7 @@ describe('Filter group summaries tests', () => {
         expect(wrapper.findAllComponents({name: 'GroupSummaryPanel'}).length).toBe(5);
         expect(summary_pks(wrapper).includes(staff_group.pk)).toBe(false);
 
-        wrapper.find('#include-staff').setChecked();
+        wrapper.find('#include-staff').setValue();
         await wrapper.vm.$nextTick();
         expect(wrapper.vm.d_include_staff).toBe(true);
         expect(wrapper.findAllComponents({name: 'GroupSummaryPanel'}).length).toBe(7);
@@ -141,22 +141,22 @@ describe('Filter group summaries tests', () => {
             graded_group.pk,
         ]);
 
-        wrapper.find('#graded').setChecked();
+        wrapper.find('#graded').setValue();
         await wrapper.vm.$nextTick();
         expect(wrapper.findAllComponents({name: 'GroupSummaryPanel'}).length).toBe(1);
         expect(summary_pks(wrapper)).toEqual([graded_group.pk]);
 
-        wrapper.find('#in-progress').setChecked();
+        wrapper.find('#in-progress').setValue();
         await wrapper.vm.$nextTick();
         expect(wrapper.findAllComponents({name: 'GroupSummaryPanel'}).length).toBe(1);
         expect(summary_pks(wrapper)).toEqual([in_progress_group.pk]);
 
-        wrapper.find('#ungraded').setChecked();
+        wrapper.find('#ungraded').setValue();
         await wrapper.vm.$nextTick();
         expect(wrapper.findAllComponents({name: 'GroupSummaryPanel'}).length).toBe(1);
         expect(summary_pks(wrapper)).toEqual([ungraded_group.pk]);
 
-        wrapper.find('#no-handgradeable-submission').setChecked();
+        wrapper.find('#no-handgradeable-submission').setValue();
         await wrapper.vm.$nextTick();
         expect(wrapper.findAllComponents({name: 'GroupSummaryPanel'}).length).toBe(2);
         expect(
@@ -180,21 +180,21 @@ describe('Filter group summaries tests', () => {
     test('Grading progress', async () => {
         expect(wrapper.vm.d_include_staff).toBe(false);
         expect(
-            compress_whitespace(wrapper.findComponent({ref: 'progress_text'}).text())
+            compress_whitespace(wrapper.find({ref: 'progress_text'}).text())
         ).toEqual('1/3 (5 total)');
 
         wrapper.vm.d_include_staff = true;
         await wrapper.vm.$nextTick();
 
         expect(
-            compress_whitespace(wrapper.findComponent({ref: 'progress_text'}).text())
+            compress_whitespace(wrapper.find({ref: 'progress_text'}).text())
         ).toEqual('3/5 (7 total)');
 
         // Filtering by status does NOT change the "total graded" display
         wrapper.vm.d_status_filter = HandgradingStatus.graded;
         await wrapper.vm.$nextTick();
         expect(
-            compress_whitespace(wrapper.findComponent({ref: 'progress_text'}).text())
+            compress_whitespace(wrapper.find({ref: 'progress_text'}).text())
         ).toEqual('3/5 (7 total)');
 
 
@@ -202,7 +202,7 @@ describe('Filter group summaries tests', () => {
         wrapper.vm.d_search_text = 'staff';
         await wrapper.vm.$nextTick();
         expect(
-            compress_whitespace(wrapper.findComponent({ref: 'progress_text'}).text())
+            compress_whitespace(wrapper.find({ref: 'progress_text'}).text())
         ).toEqual('3/5 (7 total)');
     });
 });
@@ -249,7 +249,7 @@ test('Load and display paginated group summaries', async () => {
 function summary_pks(wrapper_: Wrapper<HandgradingContainer>): number[] {
     return (<WrapperArray<GroupSummaryPanel>> wrapper_.findAllComponents({
         name: 'GroupSummaryPanel'
-    })).wrappers.map(w => w.vm.group_summary.pk);
+    }).map(w => w.vm.group_summary.pk);
 }
 
 async function expect_result_is_selected(
@@ -542,7 +542,7 @@ function set_summaries(summaries: ag_cli.GroupWithHandgradingResultSummary[]) {
 
 async function make_wrapper() {
     let wrapper = managed_mount(HandgradingContainer, {
-        propsData: {
+        props: {
             course: course,
             project: project,
             handgrading_rubric: rubric,

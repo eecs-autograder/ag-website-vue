@@ -29,17 +29,17 @@ describe('Modal.vue', () => {
         const wrapper = mount(component);
         expect(wrapper.findComponent({ref: 'modal'}).exists()).toBe(false);
 
-        wrapper.setData({show_modal: true});
+        set_data(wrapper, {show_modal: true});
         await wrapper.vm.$nextTick();
         expect(wrapper.findComponent({ref: 'modal'}).exists()).toBe(true);
-        wrapper.setData({show_modal: true});
+        set_data(wrapper, {show_modal: true});
         await wrapper.vm.$nextTick();
         expect(wrapper.findComponent({ref: 'modal'}).exists()).toBe(true);
 
-        wrapper.setData({show_modal: false});
+        set_data(wrapper, {show_modal: false});
         await wrapper.vm.$nextTick();
         expect(wrapper.findComponent({ref: 'modal'}).exists()).toBe(false);
-        wrapper.setData({show_modal: false});
+        set_data(wrapper, {show_modal: false});
         await wrapper.vm.$nextTick();
         expect(wrapper.findComponent({ref: 'modal'}).exists()).toBe(false);
     });
@@ -62,7 +62,7 @@ describe('Modal.vue', () => {
         };
 
         const wrapper = mount(component);
-        await wrapper.setData({show_modal: true});
+        await set_data(wrapper, {show_modal: true});
         expect(wrapper.findComponent({ref: 'modal'}).exists()).toBe(true);
 
         await wrapper.find('[data-testid=input]').trigger('keydown.esc');
@@ -92,7 +92,7 @@ describe('Modal.vue', () => {
         expect(wrapper.find('.modal-container').exists()).toBe(false);
         expect(wrapper.find('.close-button').exists()).toBe(false);
 
-        wrapper.setData({show_modal: true});
+        set_data(wrapper, {show_modal: true});
         await wrapper.vm.$nextTick();
         expect(wrapper.findComponent({ref: 'modal'}).exists()).toBe(true);
         expect(wrapper.find('.modal-mask').isVisible()).toBe(true);
@@ -112,7 +112,7 @@ describe('Modal.vue', () => {
 
     test('Modal container is labelled as a modal dialog', () => {
         const wrapper = mount(Modal, {
-            propsData: {
+            props: {
                 aria_label: "Clone course"
             }
         });
@@ -125,7 +125,7 @@ describe('Modal.vue', () => {
 
     test('Modal container is labelled and described by elements in its content', () => {
         const wrapper = mount(Modal, {
-            propsData: {
+            props: {
                 aria_labelledby: "modal-title",
                 aria_describedby: "modal-description",
             },
@@ -185,7 +185,7 @@ describe('Modal.vue', () => {
         };
         const wrapper = mount(component);
 
-        wrapper.setData({show_modal: true});
+        set_data(wrapper, {show_modal: true});
         await wrapper.vm.$nextTick();
         const modal_container = wrapper.find('.modal-container');
         expect(modal_container.text()).toContain("Look at me! Text inside the modal!");
@@ -193,7 +193,7 @@ describe('Modal.vue', () => {
 
     test('Modal resized according to size prop', () => {
         const wrapper = mount(Modal, {
-            propsData: {
+            props: {
                 size: "small"
             }
         });
@@ -204,7 +204,7 @@ describe('Modal.vue', () => {
 
     test('Modal changes width according to custom_width prop', () => {
         const wrapper = mount(Modal, {
-            propsData: {
+            props: {
                 custom_width: "50px"
             }
         });
@@ -215,7 +215,7 @@ describe('Modal.vue', () => {
 
     test('Modal does not show close button with remove_x flag', () => {
         const wrapper = mount(Modal, {
-            propsData: {
+            props: {
                 include_closing_x: false
             }
         });
@@ -242,7 +242,7 @@ describe('Modal.vue', () => {
             }
         };
         const wrapper = mount(component);
-        wrapper.setData({show_modal: true});
+        set_data(wrapper, {show_modal: true});
         await wrapper.vm.$nextTick();
         expect(wrapper.vm.$data.show_modal).toBe(true);
 
@@ -251,7 +251,7 @@ describe('Modal.vue', () => {
 
         expect(wrapper.vm.$data.show_modal).toBe(false);
 
-        wrapper.setData({show_modal: true});
+        set_data(wrapper, {show_modal: true});
         await wrapper.vm.$nextTick();
 
         const outside_modal = wrapper.find('.modal-mask');
@@ -307,18 +307,18 @@ describe('Modal.vue focus management', () => {
 
     test('Focus moves to the first tabbable element when the modal opens', async () => {
         const wrapper = mount(component, {attachTo: document.body});
-        await wrapper.setData({show_modal: true});
+        await set_data(wrapper, {show_modal: true});
         vi.runAllTimers();
 
         expect(document.activeElement).toBe(
             wrapper.find('[data-testid=first_input]').element);
 
-        wrapper.destroy();
+        wrapper.unmount();
     });
 
     test('Tab from the last tabbable element wraps to the first', async () => {
         const wrapper = mount(component, {attachTo: document.body});
-        await wrapper.setData({show_modal: true});
+        await set_data(wrapper, {show_modal: true});
         vi.runAllTimers();
 
         const close_button = wrapper.find('.close-button');
@@ -330,12 +330,12 @@ describe('Modal.vue focus management', () => {
         expect(document.activeElement).toBe(
             wrapper.find('[data-testid=first_input]').element);
 
-        wrapper.destroy();
+        wrapper.unmount();
     });
 
     test('Shift+Tab from the first tabbable element wraps to the last', async () => {
         const wrapper = mount(component, {attachTo: document.body});
-        await wrapper.setData({show_modal: true});
+        await set_data(wrapper, {show_modal: true});
         vi.runAllTimers();
 
         const first_input = wrapper.find('[data-testid=first_input]');
@@ -345,7 +345,7 @@ describe('Modal.vue focus management', () => {
 
         expect(document.activeElement).toBe(wrapper.find('.close-button').element);
 
-        wrapper.destroy();
+        wrapper.unmount();
     });
 
     test('Focus returns to the previously focused element when the modal closes',
@@ -358,11 +358,11 @@ describe('Modal.vue focus management', () => {
         vi.runAllTimers();
         expect(document.activeElement).not.toBe(trigger);
 
-        await wrapper.setData({show_modal: false});
+        await set_data(wrapper, {show_modal: false});
         vi.runAllTimers();
         expect(document.activeElement).toBe(trigger);
 
-        wrapper.destroy();
+        wrapper.unmount();
     });
 
     test('Focus moves to the initial_focus element when the modal opens', async () => {
@@ -379,6 +379,6 @@ describe('Modal.vue focus management', () => {
 
         expect(document.activeElement).toBe(wrapper.find('h2').element);
 
-        wrapper.destroy();
+        wrapper.unmount();
     });
 });

@@ -31,7 +31,7 @@ describe('AdminRoster tests', () => {
         get_admins_stub.onFirstCall().resolves(admins);
 
         wrapper = managed_mount(AdminRoster, {
-            propsData: {
+            props: {
                 course: course
             }
         });

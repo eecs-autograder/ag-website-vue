@@ -68,13 +68,13 @@ describe('commands_are_visible getter', () => {
 
     afterEach(() => {
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 
     test('Command in case is active', async () => {
         wrapper = mount(AGTestCasePanel, {
-            propsData: {
+            props: {
                 ag_test_case: ag_case_green,
                 ag_test_suite: ag_suite_colors,
                 active_ag_test_case: null,
@@ -89,7 +89,7 @@ describe('commands_are_visible getter', () => {
 
     test('Command in case is not active', async () => {
         wrapper = mount(AGTestCasePanel, {
-            propsData: {
+            props: {
                 ag_test_case: ag_case_green,
                 ag_test_suite: ag_suite_colors,
                 active_ag_test_case: null,
@@ -142,7 +142,7 @@ describe('AGTestCasePanel tests', () => {
         ];
 
         wrapper = mount(AGTestCasePanel, {
-            propsData: {
+            props: {
                 ag_test_case: ag_case_green,
                 ag_test_suite: ag_suite_colors,
                 active_ag_test_case: null,
@@ -157,7 +157,7 @@ describe('AGTestCasePanel tests', () => {
         sinon.restore();
 
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 
@@ -293,7 +293,7 @@ describe('AGTestCasePanel tests', () => {
         expect(wrapper.findComponent({ref: 'new_ag_test_command_modal'}).exists()).toBe(false);
         expect(wrapper.vm.d_show_new_ag_test_command_modal).toBe(false);
 
-        await wrapper.findComponent({ref: 'add_ag_test_command_menu_item'}).trigger('click');
+        await wrapper.find({ref: 'add_ag_test_command_menu_item'}).trigger('click');
         expect(wrapper.findComponent({ref: 'new_ag_test_command_modal'}).exists()).toBe(true);
         expect(wrapper.vm.d_show_new_ag_test_command_modal).toBe(true);
 
@@ -324,7 +324,7 @@ describe('AGTestCasePanel tests', () => {
         expect(wrapper.findComponent({ref: 'new_ag_test_command_modal'}).exists()).toBe(false);
         expect(wrapper.vm.d_show_new_ag_test_command_modal).toBe(false);
 
-        wrapper.findComponent({ref: 'add_ag_test_command_menu_item'}).trigger('click');
+        wrapper.find({ref: 'add_ag_test_command_menu_item'}).trigger('click');
         await wrapper.vm.$nextTick();
 
         expect(wrapper.findComponent({ref: 'new_ag_test_command_modal'}).exists()).toBe(true);
@@ -348,7 +348,7 @@ describe('AGTestCasePanel tests', () => {
 
     test('d_cloned_case_name binding', async () => {
         await wrapper.setProps({active_case: ag_case_green});
-        await wrapper.findComponent({ref: 'clone_ag_test_case_menu_item'}).trigger('click');
+        await wrapper.find({ref: 'clone_ag_test_case_menu_item'}).trigger('click');
 
         let ag_test_case_clone_name = wrapper.findComponent({ref: 'ag_test_case_clone_name'});
 
@@ -365,7 +365,7 @@ describe('AGTestCasePanel tests', () => {
         wrapper.setProps({active_case: ag_case_green});
         await wrapper.vm.$nextTick();
 
-        wrapper.findComponent({ref: 'clone_ag_test_case_menu_item'}).trigger('click');
+        wrapper.find({ref: 'clone_ag_test_case_menu_item'}).trigger('click');
         await wrapper.vm.$nextTick();
 
         expect(wrapper.vm.d_show_clone_ag_test_case_modal).toBe(true);
@@ -392,7 +392,7 @@ describe('AGTestCasePanel tests', () => {
         expect(wrapper.findComponent({ref: 'clone_ag_test_case_modal'}).exists()).toBe(false);
         expect(wrapper.vm.d_show_clone_ag_test_case_modal).toBe(false);
 
-        await wrapper.findComponent({ref: 'clone_ag_test_case_menu_item'}).trigger('click');
+        await wrapper.find({ref: 'clone_ag_test_case_menu_item'}).trigger('click');
 
         expect(wrapper.vm.d_show_clone_ag_test_case_modal).toBe(true);
         expect(wrapper.findComponent({ref: 'clone_ag_test_case_modal'}).exists()).toBe(true);
@@ -401,7 +401,7 @@ describe('AGTestCasePanel tests', () => {
         await set_validated_input_text(ag_test_case_clone_name, 'Water');
 
         expect(
-            wrapper.findComponent({ref: 'modal_clone_ag_test_case_button'}).element
+            wrapper.find({ref: 'modal_clone_ag_test_case_button'}).element
         ).not.toBeDisabled();
 
         await wrapper.findComponent({ref: 'clone_ag_test_case_form'}).trigger('submit');
@@ -416,7 +416,7 @@ describe('AGTestCasePanel tests', () => {
 
     test('d_cloned_case_name set to test name when clone modal opened', async () => {
         await wrapper.setProps({active_case: ag_case_green});
-        await wrapper.findComponent({ref: 'clone_ag_test_case_menu_item'}).trigger('click');
+        await wrapper.find({ref: 'clone_ag_test_case_menu_item'}).trigger('click');
 
         expect(wrapper.vm.d_show_clone_ag_test_case_modal).toBe(true);
         expect(wrapper.vm.d_cloned_case_name).toEqual(ag_case_green.name);
@@ -430,7 +430,7 @@ describe('AGTestCasePanel tests', () => {
 
         expect(wrapper.vm.d_show_clone_ag_test_case_modal).toBe(false);
 
-        await wrapper.findComponent({ref: 'clone_ag_test_case_menu_item'}).trigger('click');
+        await wrapper.find({ref: 'clone_ag_test_case_menu_item'}).trigger('click');
         expect(wrapper.vm.d_show_clone_ag_test_case_modal).toBe(true);
         expect(wrapper.vm.d_cloned_case_name).toEqual(ag_case_green.name);
 
@@ -443,7 +443,7 @@ describe('AGTestCasePanel tests', () => {
 
         expect(wrapper.vm.d_show_clone_ag_test_case_modal).toBe(false);
 
-        await wrapper.findComponent({ref: 'clone_ag_test_case_menu_item'}).trigger('click');
+        await wrapper.find({ref: 'clone_ag_test_case_menu_item'}).trigger('click');
         expect(wrapper.vm.d_show_clone_ag_test_case_modal).toBe(true);
         expect(wrapper.vm.d_cloned_case_name).toEqual(ag_case_green.name);
     });
@@ -465,7 +465,7 @@ describe('AGTestCasePanel tests', () => {
         expect(wrapper.findComponent({ref: 'clone_ag_test_case_modal'}).exists()).toBe(false);
         expect(wrapper.vm.d_show_clone_ag_test_case_modal).toBe(false);
 
-        await wrapper.findComponent({ref: 'clone_ag_test_case_menu_item'}).trigger('click');
+        await wrapper.find({ref: 'clone_ag_test_case_menu_item'}).trigger('click');
         expect(wrapper.vm.d_show_clone_ag_test_case_modal).toBe(true);
         expect(wrapper.findComponent({ref: 'clone_ag_test_case_modal'}).exists()).toBe(true);
 
@@ -473,7 +473,7 @@ describe('AGTestCasePanel tests', () => {
         await set_validated_input_text(ag_test_case_clone_name, 'Purple Case');
 
         expect(
-            wrapper.findComponent({ref: 'modal_clone_ag_test_case_button'}).element
+            wrapper.find({ref: 'modal_clone_ag_test_case_button'}).element
         ).not.toBeDisabled();
 
         await wrapper.findComponent({ref: 'clone_ag_test_case_form'}).trigger('submit');
@@ -495,7 +495,7 @@ describe('AGTestCasePanel tests', () => {
         expect(wrapper.vm.d_show_ag_test_case_settings_modal).toBe(false);
         expect(wrapper.findComponent({ref: 'ag_test_case_settings_modal'}).exists()).toBe(false);
 
-        wrapper.findComponent({ref: 'edit_ag_test_case_menu_item'}).trigger('click');
+        wrapper.find({ref: 'edit_ag_test_case_menu_item'}).trigger('click');
         await wrapper.vm.$nextTick();
 
         expect(wrapper.vm.d_show_ag_test_case_settings_modal).toBe(true);
@@ -505,7 +505,7 @@ describe('AGTestCasePanel tests', () => {
     test('Delete case dialog focuses its heading', async () => {
         stub_layout_for_focus_trap();
         const attached = managed_mount(AGTestCasePanel, {
-            propsData: {
+            props: {
                 ag_test_case: ag_case_green,
                 ag_test_suite: ag_suite_colors,
                 active_ag_test_case: null,
@@ -515,7 +515,7 @@ describe('AGTestCasePanel tests', () => {
             },
             attachTo: document.body,
         });
-        await attached.findComponent({ref: 'delete_ag_test_case_menu_item'}).trigger('click');
+        await attached.find({ref: 'delete_ag_test_case_menu_item'}).trigger('click');
         expect_dialog_focuses_heading(attached);
         expect(attached.get('[role=dialog]').element).toHaveAccessibleDescription(expect.stringContaining(ag_case_green.name));
     });
@@ -528,7 +528,7 @@ describe('AGTestCasePanel tests', () => {
         expect(wrapper.vm.d_show_delete_ag_test_case_modal).toBe(false);
         expect(wrapper.findComponent({ref: 'delete_ag_test_case_modal'}).exists()).toBe(false);
 
-        wrapper.findComponent({ref: 'delete_ag_test_case_menu_item'}).trigger('click');
+        wrapper.find({ref: 'delete_ag_test_case_menu_item'}).trigger('click');
         await wrapper.vm.$nextTick();
 
         expect(wrapper.vm.d_show_delete_ag_test_case_modal).toBe(true);
@@ -547,7 +547,7 @@ describe('AGTestCasePanel tests', () => {
         sinon.stub(wrapper.vm.ag_test_case, 'delete').rejects(new HttpError(403, 'err'));
         await wrapper.vm.$nextTick();
 
-        wrapper.findComponent({ref: 'delete_ag_test_case_menu_item'}).trigger('click');
+        wrapper.find({ref: 'delete_ag_test_case_menu_item'}).trigger('click');
         await wrapper.vm.$nextTick();
 
         await wrapper.find('.modal-delete-button').trigger('click');
@@ -578,7 +578,7 @@ describe('AGTestCasePanel tests', () => {
 
     test('d_new_command_name binding', async () => {
         await wrapper.setProps({active_ag_test_case: ag_case_green});
-        await wrapper.findComponent({ref: 'add_ag_test_command_menu_item'}).trigger('click');
+        await wrapper.find({ref: 'add_ag_test_command_menu_item'}).trigger('click');
 
         let new_ag_test_command_name_input
             = wrapper.findComponent({ref: 'new_ag_test_command_name'});
@@ -596,7 +596,7 @@ describe('AGTestCasePanel tests', () => {
         wrapper.setProps({active_ag_test_case: ag_case_green});
         await wrapper.vm.$nextTick();
 
-        wrapper.findComponent({ref: 'add_ag_test_command_menu_item'}).trigger('click');
+        wrapper.find({ref: 'add_ag_test_command_menu_item'}).trigger('click');
         await wrapper.vm.$nextTick();
 
         let new_command_name_input = wrapper.findComponent({ref: 'new_ag_test_command_name'});
@@ -615,7 +615,7 @@ describe('AGTestCasePanel tests', () => {
 
     test('d_new_command binding', async () => {
         await wrapper.setProps({active_ag_test_case: ag_case_green});
-        await wrapper.findComponent({ref: 'add_ag_test_command_menu_item'}).trigger('click');
+        await wrapper.find({ref: 'add_ag_test_command_menu_item'}).trigger('click');
 
         let new_ag_test_command_input = wrapper.findComponent({ref: 'new_ag_test_command'});
         await set_validated_input_text(new_ag_test_command_input, 'Moo');
@@ -632,7 +632,7 @@ describe('AGTestCasePanel tests', () => {
         wrapper.setProps({active_ag_test_case: ag_case_green});
         await wrapper.vm.$nextTick();
 
-        wrapper.findComponent({ref: 'add_ag_test_command_menu_item'}).trigger('click');
+        wrapper.find({ref: 'add_ag_test_command_menu_item'}).trigger('click');
         await wrapper.vm.$nextTick();
 
         let new_command_input = wrapper.findComponent({ref: 'new_ag_test_command'});
@@ -681,7 +681,7 @@ describe('Move up and down buttons', () => {
         let suite = data_ut.make_ag_test_suite(data_ut.make_project(data_ut.make_course().pk).pk);
         let test_case = data_ut.make_ag_test_case(suite.pk);
         let wrapper = managed_mount(AGTestCasePanel, {
-            propsData: {
+            props: {
                 ag_test_case: test_case,
                 ag_test_suite: suite,
                 active_ag_test_command: null,
@@ -697,7 +697,7 @@ describe('Move up and down buttons', () => {
         let suite = data_ut.make_ag_test_suite(data_ut.make_project(data_ut.make_course().pk).pk);
         let test_case = data_ut.make_ag_test_case(suite.pk);
         let wrapper = managed_mount(AGTestCasePanel, {
-            propsData: {
+            props: {
                 ag_test_case: test_case,
                 ag_test_suite: suite,
                 active_ag_test_command: null,
@@ -713,7 +713,7 @@ describe('Move up and down buttons', () => {
         let suite = data_ut.make_ag_test_suite(data_ut.make_project(data_ut.make_course().pk).pk);
         let test_case = data_ut.make_ag_test_case(suite.pk);
         let wrapper = managed_mount(AGTestCasePanel, {
-            propsData: {
+            props: {
                 ag_test_case: test_case,
                 ag_test_suite: suite,
                 active_ag_test_command: null,
@@ -730,7 +730,7 @@ describe('Move up and down buttons', () => {
         let suite = data_ut.make_ag_test_suite(data_ut.make_project(data_ut.make_course().pk).pk);
         let test_case = data_ut.make_ag_test_case(suite.pk);
         let wrapper = managed_mount(AGTestCasePanel, {
-            propsData: {
+            props: {
                 ag_test_case: test_case,
                 ag_test_suite: suite,
                 active_ag_test_command: null,
@@ -755,7 +755,7 @@ describe('Move up and down buttons', () => {
         ];
         test_case.ag_test_commands = cmds.slice();
         let wrapper = managed_mount(AGTestCasePanel, {
-            propsData: {
+            props: {
                 ag_test_case: test_case,
                 ag_test_suite: suite,
                 active_ag_test_command: null,
@@ -790,7 +790,7 @@ describe('Move up and down buttons', () => {
         ];
         test_case.ag_test_commands = cmds.slice();
         let wrapper = managed_mount(AGTestCasePanel, {
-            propsData: {
+            props: {
                 ag_test_case: test_case,
                 ag_test_suite: suite,
                 active_ag_test_command: null,
@@ -825,7 +825,7 @@ describe('Move up and down buttons', () => {
         ];
         test_case.ag_test_commands = cmds.slice();
         let wrapper = managed_mount(AGTestCasePanel, {
-            propsData: {
+            props: {
                 ag_test_case: test_case,
                 ag_test_suite: suite,
                 active_ag_test_command: null,
@@ -857,7 +857,7 @@ describe('Move up and down buttons', () => {
         ];
         test_case.ag_test_commands = cmds.slice();
         let wrapper = managed_mount(AGTestCasePanel, {
-            propsData: {
+            props: {
                 ag_test_case: test_case,
                 ag_test_suite: suite,
                 active_ag_test_command: null,
@@ -889,7 +889,7 @@ describe('Move up and down buttons', () => {
         ];
         test_case.ag_test_commands = cmds.slice();
         let wrapper = managed_mount(AGTestCasePanel, {
-            propsData: {
+            props: {
                 ag_test_case: test_case,
                 ag_test_suite: suite,
                 active_ag_test_command: null,
@@ -933,7 +933,7 @@ describe('Drag and drop test commands order', () => {
         test_case.ag_test_commands = cmds.slice();
 
         let wrapper = managed_mount(AGTestCasePanel, {
-                propsData: {
+                props: {
                     ag_test_case: test_case,
                     ag_test_suite: suite,
                     active_ag_test_command: null,

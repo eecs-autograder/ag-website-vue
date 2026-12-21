@@ -22,7 +22,7 @@ describe('ViewFile.vue', () => {
 
     beforeEach(async () => {
         wrapper = mount(ViewFile, {
-            propsData: {
+            props: {
                 filename: filename,
                 file_contents: content,
                 view_file_height: height_in
@@ -87,13 +87,13 @@ describe('ViewFile.vue', () => {
 
         expect(wrapper.findAll('.line-of-file-content').length).toEqual(1000);
 
-        await wrapper.findComponent({ref: 'show_more_button'}).trigger('click');
+        await wrapper.find({ref: 'show_more_button'}).trigger('click');
         expect(wrapper.findAll('.line-of-file-content').length).toEqual(2000);
 
-        await wrapper.findComponent({ref: 'show_more_button'}).trigger('click');
+        await wrapper.find({ref: 'show_more_button'}).trigger('click');
         expect(wrapper.findAll('.line-of-file-content').length).toEqual(2700);
 
-        expect(wrapper.findComponent({ref: 'show_more_button'}).exists()).toBe(false);
+        expect(wrapper.find({ref: 'show_more_button'}).exists()).toBe(false);
     });
 
     test('Progress bar', async () => {
@@ -170,7 +170,7 @@ describe('ViewFile.vue', () => {
             expect(wrapper.find('.viewing-container').classes()).toContain('hljs');
 
             const line_numbers = wrapper.findAll('.line-number');
-            for (const line_number of line_numbers.wrappers) {
+            for (const line_number of line_numbers) {
                 expect(line_number.classes()).toContain('line-number-code');
             }
         });
@@ -303,7 +303,7 @@ describe('ViewFile handgrading tests', () => {
         );
 
         wrapper = managed_mount(ViewFile, {
-            propsData: {
+            props: {
                 filename: filename,
                 file_contents: content,
                 handgrading_result: result,
@@ -365,7 +365,7 @@ describe('ViewFile handgrading tests', () => {
 
     test('Code lines describe keyboard shortcuts', async () => {
         let attached = managed_mount(ViewFile, {
-            propsData: {
+            props: {
                 filename: filename,
                 file_contents: content,
                 handgrading_result: result,
@@ -667,7 +667,7 @@ describe('ViewFile handgrading tests', () => {
         wrapper.findAll('[role=menuitem]').at(2).trigger('click');
         await wrapper.vm.$nextTick();
 
-        wrapper.findComponent({ref: 'comment_text'}).setValue(text);
+        wrapper.find({ref: 'comment_text'}).setValue(text);
         wrapper.find('.modal .green-button').trigger('click');
 
         expect(await wait_until(wrapper, w => !w.vm.state.d_saving)).toBe(true);
@@ -754,7 +754,7 @@ describe('ViewFile handgrading tests', () => {
     });
 
     test('Highlighting events ignored while saving', async () => {
-        await wrapper.setData({d_saving: true});
+        await set_data(wrapper, {d_saving: true});
         expect(wrapper.vm.d_selector).toBeNull();
 
         let code_lines = wrapper.findAll('[data-testid=code_line]');
@@ -767,7 +767,7 @@ describe('ViewFile handgrading tests', () => {
     });
 
     test('Deletion disabled while saving', async () => {
-        wrapper.setData({state: {d_saving: true}});
+        set_data(wrapper, {state: {d_saving: true}});
         await wrapper.vm.$nextTick();
         let delete_stubs = [
             sinon.stub(comment, 'delete'),
@@ -775,7 +775,7 @@ describe('ViewFile handgrading tests', () => {
             sinon.stub(applied_annotation_no_long_description, 'delete'),
         ];
 
-        for (let delete_button of wrapper.findAll('.delete').wrappers) {
+        for (let delete_button of wrapper.findAll('.delete')) {
             delete_button.trigger('click');
             await wrapper.vm.$nextTick();
         }
@@ -803,7 +803,7 @@ describe('ViewFile handgrading tests', () => {
     test('No annotations, custom comments not allowed', async () => {
         result.handgrading_rubric.annotations = [];
         wrapper = managed_mount(ViewFile, {
-            propsData: {
+            props: {
                 filename: filename,
                 file_contents: content,
                 handgrading_result: result,

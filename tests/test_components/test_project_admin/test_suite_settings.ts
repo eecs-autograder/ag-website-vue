@@ -117,7 +117,7 @@ describe('Field binding tests', () => {
 
     beforeEach(() => {
         wrapper = managed_mount(SuiteSettings, {
-            propsData: {
+            props: {
                 suite: ag_suite,
                 project: project,
                 docker_images: [
@@ -154,13 +154,13 @@ describe('Field binding tests', () => {
     test('deferred binding', async () => {
         let synchronous_checkbox = wrapper.find('[data-testid=synchronous_or_deferred]');
 
-        await synchronous_checkbox.setChecked(true);
+        await synchronous_checkbox.setValue(true);
         expect(wrapper.vm.d_suite!.deferred).toEqual(false);
 
-        await synchronous_checkbox.setChecked(false);
+        await synchronous_checkbox.setValue(false);
         expect(wrapper.vm.d_suite!.deferred).toEqual(true);
 
-        await synchronous_checkbox.setChecked(true);
+        await synchronous_checkbox.setValue(true);
         expect(wrapper.vm.d_suite!.deferred).toEqual(false);
 
         expect(checkbox_is_checked(synchronous_checkbox)).toEqual(true);
@@ -217,13 +217,13 @@ describe('Field binding tests', () => {
         let read_only_checkbox = wrapper.find('[data-testid=read_only_instructor_files]');
         expect(wrapper.vm.d_suite!.read_only_instructor_files).toEqual(true);
 
-        await read_only_checkbox.setChecked(false);
+        await read_only_checkbox.setValue(false);
         expect(wrapper.vm.d_suite!.read_only_instructor_files).toEqual(false);
 
-        await read_only_checkbox.setChecked(true);
+        await read_only_checkbox.setValue(true);
         expect(wrapper.vm.d_suite!.read_only_instructor_files).toEqual(true);
 
-        await read_only_checkbox.setChecked(false);
+        await read_only_checkbox.setValue(false);
         expect(wrapper.vm.d_suite!.read_only_instructor_files).toEqual(false);
 
         expect(checkbox_is_checked(read_only_checkbox)).toEqual(false);

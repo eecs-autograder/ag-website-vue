@@ -49,7 +49,7 @@ describe('GroupRegistration tests', () => {
         );
         project.max_group_size = 1;
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             }
@@ -64,7 +64,7 @@ describe('GroupRegistration tests', () => {
 
         project.min_group_size = 2;
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             }
@@ -87,7 +87,7 @@ describe('GroupRegistration tests', () => {
         project.min_group_size = 3
         project.max_group_size = 5
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             },
@@ -123,7 +123,7 @@ describe('GroupRegistration tests', () => {
         project.min_group_size = 1
         project.max_group_size = 3
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             },
@@ -151,7 +151,7 @@ describe('GroupRegistration tests', () => {
         project.disallow_group_registration = true;
 
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             }
@@ -168,7 +168,7 @@ describe('GroupRegistration tests', () => {
         sinon.stub(user, 'group_invitations_sent').returns(Promise.resolve([]));
 
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             }
@@ -197,7 +197,7 @@ describe('GroupRegistration tests', () => {
         sinon.stub(user, 'group_invitations_received').returns(Promise.resolve([]));
 
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             }
@@ -226,7 +226,7 @@ describe('GroupRegistration tests', () => {
         sinon.stub(user, 'group_invitations_received').returns(Promise.resolve([]));
 
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             }
@@ -266,7 +266,7 @@ describe('GroupRegistration tests', () => {
         ]));
 
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             }
@@ -316,7 +316,7 @@ describe('GroupRegistration tests', () => {
         ]));
 
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             }
@@ -331,7 +331,7 @@ describe('GroupRegistration tests', () => {
         sinon.stub(user, 'group_invitations_received').returns(Promise.resolve([]));
         sinon.stub(user, 'group_invitations_sent').returns(Promise.resolve([]));
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {project: project, course: course},
+            props: {project: project, course: course},
             attachTo: document.body,
         });
         expect(await wait_for_load(wrapper)).toBe(true);
@@ -346,7 +346,7 @@ describe('GroupRegistration tests', () => {
         sinon.stub(user, 'group_invitations_sent').returns(Promise.resolve([]));
 
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             }
@@ -373,7 +373,7 @@ describe('GroupRegistration tests', () => {
         sinon.stub(user, 'group_invitations_sent').returns(Promise.resolve([]));
 
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             }
@@ -411,7 +411,7 @@ describe('GroupRegistration tests', () => {
         sinon.stub(user, 'group_invitations_sent').returns(Promise.resolve([]));
 
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             }
@@ -455,7 +455,7 @@ describe('GroupRegistration tests', () => {
             group_invitation_sent
         ]));
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {project: project, course: course},
+            props: {project: project, course: course},
             attachTo: document.body,
         });
         expect(await wait_for_load(wrapper)).toBe(true);
@@ -479,7 +479,7 @@ describe('GroupRegistration tests', () => {
         ]));
 
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             }
@@ -518,7 +518,7 @@ describe('GroupRegistration tests', () => {
         ]));
 
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             }
@@ -565,7 +565,7 @@ describe('GroupRegistration tests', () => {
         ]));
 
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             }
@@ -601,7 +601,7 @@ describe('GroupRegistration tests', () => {
         sinon.stub(user, 'group_invitations_sent').returns(Promise.resolve([]));
 
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             }
@@ -639,7 +639,7 @@ describe('GroupRegistration tests', () => {
         sinon.stub(user, 'group_invitations_sent').returns(Promise.resolve([]));
 
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             }
@@ -681,7 +681,7 @@ describe('GroupRegistration tests', () => {
         sinon.stub(user, 'group_invitations_sent').returns(Promise.resolve([]));
 
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             }
@@ -751,7 +751,7 @@ describe('GroupRegistration tests', () => {
         sinon.stub(user, 'group_invitations_sent').returns(Promise.resolve([]));
 
         wrapper = managed_mount(GroupRegistration, {
-            propsData: {
+            props: {
                 project: project,
                 course: course
             }

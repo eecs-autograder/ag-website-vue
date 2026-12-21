@@ -62,15 +62,15 @@ describe('FeedbackConfigPanel tests', () => {
 
     afterEach(() => {
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 
     test('created with value = null', () => {
         wrapper = mount(FeedbackConfigPanel, {
-            propsData: {
+            props: {
                 preset_options: ag_test_suite_fdbk_presets,
-                value: null
+                modelValue: null
             }
         });
 
@@ -80,9 +80,9 @@ describe('FeedbackConfigPanel tests', () => {
 
     test('selected_preset_name binding', async () => {
         wrapper = mount(FeedbackConfigPanel, {
-            propsData: {
+            props: {
                 preset_options: ag_test_suite_fdbk_presets,
-                value: ag_test_suite_normal_feedback_config
+                modelValue: ag_test_suite_normal_feedback_config
             }
         });
 
@@ -112,9 +112,9 @@ describe('FeedbackConfigPanel tests', () => {
 
     test("Change preset", async () => {
         wrapper = mount(FeedbackConfigPanel, {
-            propsData: {
+            props: {
                 preset_options: ag_test_suite_fdbk_presets,
-                value: ag_test_suite_normal_feedback_config
+                modelValue: ag_test_suite_normal_feedback_config
             }
         });
 
@@ -129,19 +129,19 @@ describe('FeedbackConfigPanel tests', () => {
 
         config_preset_select_input.setValue(wrapper.vm.preset_names[2]);
         expect(
-            config_is_preset(emitted(wrapper, 'input')[0][0],
+            config_is_preset(emitted(wrapper, 'update:modelValue')[0][0],
                              ag_test_suite_fdbk_presets.get(wrapper.vm.preset_names[2]))
         ).toEqual(true);
 
         config_preset_select_input.setValue(wrapper.vm.preset_names[1]);
         expect(
-            config_is_preset(emitted(wrapper, 'input')[1][0],
+            config_is_preset(emitted(wrapper, 'update:modelValue')[1][0],
                              ag_test_suite_fdbk_presets.get(wrapper.vm.preset_names[1]))
         ).toEqual(true);
 
         config_preset_select_input.setValue(wrapper.vm.preset_names[0]);
         expect(
-            config_is_preset(emitted(wrapper, 'input')[2][0],
+            config_is_preset(emitted(wrapper, 'update:modelValue')[2][0],
                              ag_test_suite_fdbk_presets.get(wrapper.vm.preset_names[0]))
         ).toEqual(true);
     });
@@ -173,28 +173,28 @@ describe('FeedbackConfigPanel tests', () => {
         ));
 
         wrapper = mount(FeedbackConfigPanel, {
-            propsData: {
+            props: {
                 preset_options: ag_test_suite_fdbk_presets,
-                value: public_setup_fdbk_config
+                modelValue: public_setup_fdbk_config
             }
         });
 
         expect(wrapper.vm.d_configuration).toEqual(public_setup_fdbk_config);
         expect(wrapper.vm.selected_preset_name).toEqual("Public Setup");
 
-        wrapper.setProps({value: ag_test_suite_default_config});
+        wrapper.setProps({modelValue: ag_test_suite_default_config});
         await wrapper.vm.$nextTick();
 
         expect(wrapper.vm.d_configuration).toEqual(ag_test_suite_default_config);
         expect(wrapper.vm.selected_preset_name).toEqual("Custom");
 
-        wrapper.setProps({value: pass_fail_setup_fdbk_config});
+        wrapper.setProps({modelValue: pass_fail_setup_fdbk_config});
         await wrapper.vm.$nextTick();
 
         expect(wrapper.vm.d_configuration).toEqual(pass_fail_setup_fdbk_config);
         expect(wrapper.vm.selected_preset_name).toEqual("Pass/Fail Setup");
 
-        wrapper.setProps({value: private_setup_fdbk_config});
+        wrapper.setProps({modelValue: private_setup_fdbk_config});
         await wrapper.vm.$nextTick();
 
         expect(wrapper.vm.d_configuration).toEqual(private_setup_fdbk_config);
@@ -203,16 +203,16 @@ describe('FeedbackConfigPanel tests', () => {
 
     test('Preset selector hidden when input value is null', async () => {
         wrapper = mount(FeedbackConfigPanel, {
-            propsData: {
+            props: {
                 preset_options: ag_test_suite_fdbk_presets,
-                value: ag_test_suite_normal_feedback_config
+                modelValue: ag_test_suite_normal_feedback_config
             }
         });
 
         expect(wrapper.vm.d_configuration).toEqual(ag_test_suite_normal_feedback_config);
         expect(wrapper.find('[data-testid=preset_selection]').isVisible()).toBe(true);
 
-        wrapper.setProps({value: null});
+        wrapper.setProps({modelValue: null});
         await wrapper.vm.$nextTick();
 
         expect(wrapper.vm.d_configuration).toEqual(null);
@@ -221,8 +221,8 @@ describe('FeedbackConfigPanel tests', () => {
 
     test('Presets not provided, no preset dropdown', async () => {
         wrapper = mount(FeedbackConfigPanel, {
-            propsData: {
-                value: ag_test_suite_normal_feedback_config
+            props: {
+                modelValue: ag_test_suite_normal_feedback_config
             }
         });
 

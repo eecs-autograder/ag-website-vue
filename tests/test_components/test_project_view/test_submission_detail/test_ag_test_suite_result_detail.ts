@@ -88,17 +88,17 @@ function check_all_case_correctness_levels(wrapper: Wrapper<AGTestSuiteResultDet
 
 function make_wrapper(is_first_suite: boolean, user_roles: Partial<ag_cli.UserRoles> = {}) {
     let wrapper = managed_shallow_mount(AGTestSuiteResultDetail, {
-        propsData: {
+        props: {
             submission: submission,
             ag_test_suite_result: ag_test_suite_result,
             fdbk_category: ag_cli.FeedbackCategory.max,
             is_first_suite: is_first_suite
         },
-        provide: {
+        global: { provide: {
             globals: {
                 user_roles: data_ut.make_user_roles(user_roles),
             },
-        },
+        } },
     });
 
     return wrapper;

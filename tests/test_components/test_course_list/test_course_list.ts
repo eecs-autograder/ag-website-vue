@@ -27,12 +27,12 @@ describe('Create course tests', () => {
     });
 
     test('Page title', async () => {
-        managed_mount(CourseList, {stubs: ['router-link', 'router-view']});
+        managed_mount(CourseList, {global: { stubs: ['router-link', 'router-view'] }});
         expect(document.title).toMatch(/courses/i);
     });
 
     test('Create course button hidden', async () => {
-        let wrapper = managed_mount(CourseList, {stubs: ['router-link', 'router-view']});
+        let wrapper = managed_mount(CourseList, {global: { stubs: ['router-link', 'router-view'] }});
         expect(await wait_for_load(wrapper)).toBe(true);
         expect(wrapper.find('[data-testid=show_create_course_modal_button]').exists()).toBe(false);
     });
@@ -41,7 +41,7 @@ describe('Create course tests', () => {
         let create_course_stub = sinon.stub(Course, 'create');
         can_create_courses_stub.resolves(true);
 
-        let wrapper = managed_mount(CourseList, {stubs: ['router-link', 'router-view']});
+        let wrapper = managed_mount(CourseList, {global: { stubs: ['router-link', 'router-view'] }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         await wrapper.find('[data-testid=show_create_course_modal_button]').trigger('click');
@@ -66,7 +66,7 @@ describe('Create course tests', () => {
         sinon.stub(Course, 'create').rejects(new HttpError(403, 'noope'));
 
         can_create_courses_stub.resolves(true);
-        let wrapper = managed_mount(CourseList, {stubs: ['router-link', 'router-view']});
+        let wrapper = managed_mount(CourseList, {global: { stubs: ['router-link', 'router-view'] }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         await wrapper.find('[data-testid=show_create_course_modal_button]').trigger('click');
@@ -148,7 +148,7 @@ describe('CourseList tests', () => {
         };
         sinon.stub(Course, 'get_courses_for_user').returns(Promise.resolve(all_courses));
 
-        wrapper = managed_mount(CourseList, {stubs: ['router-link', 'router-view']});
+        wrapper = managed_mount(CourseList, {global: { stubs: ['router-link', 'router-view'] }});
         component = wrapper.vm;
         expect(await wait_for_load(wrapper)).toBe(true);
 
@@ -176,7 +176,7 @@ describe('CourseList tests', () => {
         sinon.stub(Course, 'get_courses_for_user').returns(Promise.resolve(all_courses));
 
         wrapper = managed_mount(CourseList, {
-            stubs: ['router-link', 'router-view']
+            global: { stubs: ['router-link', 'router-view'] }
         });
         component = wrapper.vm;
         expect(await wait_for_load(wrapper)).toBe(true);
@@ -203,7 +203,7 @@ describe('CourseList tests', () => {
         sinon.stub(Course, 'get_courses_for_user').returns(Promise.resolve(all_courses));
 
         wrapper = managed_mount(CourseList, {
-            stubs: ['router-link', 'router-view']
+            global: { stubs: ['router-link', 'router-view'] }
         });
         component = wrapper.vm;
         expect(await wait_for_load(wrapper)).toBe(true);
@@ -224,7 +224,7 @@ describe('CourseList tests', () => {
         sinon.stub(Course, 'get_courses_for_user').returns(Promise.resolve(all_courses));
 
         wrapper = managed_mount(CourseList, {
-         stubs: ['router-link', 'router-view']
+         global: { stubs: ['router-link', 'router-view'] }
         });
         component = wrapper.vm;
         expect(await wait_for_load(wrapper)).toBe(true);
@@ -246,7 +246,7 @@ describe('CourseList tests', () => {
         sinon.stub(Course, 'get_courses_for_user').returns(Promise.resolve(all_courses));
 
         wrapper = managed_mount(CourseList, {
-            stubs: ['router-link', 'router-view']
+            global: { stubs: ['router-link', 'router-view'] }
         });
         component = wrapper.vm;
         expect(await wait_for_load(wrapper)).toBe(true);
@@ -285,7 +285,7 @@ describe('CourseList tests', () => {
         sinon.stub(Course, 'get_courses_for_user').returns(Promise.resolve(all_courses));
 
         wrapper = managed_mount(CourseList, {
-            stubs: ['router-link', 'router-view']
+            global: { stubs: ['router-link', 'router-view'] }
         });
         component = wrapper.vm;
         expect(await wait_for_load(wrapper)).toBe(true);
@@ -304,7 +304,7 @@ describe('CourseList tests', () => {
         sinon.stub(Course, 'get_courses_for_user').returns(Promise.resolve(all_courses));
 
         wrapper = managed_mount(CourseList, {
-            stubs: ['router-link', 'router-view']
+            global: { stubs: ['router-link', 'router-view'] }
         });
         component = wrapper.vm;
         expect(await wait_for_load(wrapper)).toBe(true);
@@ -330,7 +330,7 @@ describe('CourseList tests', () => {
         sinon.stub(Course, 'get_courses_for_user').returns(Promise.resolve(all_courses));
 
         wrapper = managed_mount(CourseList, {
-            stubs: ['router-link', 'router-view']
+            global: { stubs: ['router-link', 'router-view'] }
         });
         component = wrapper.vm;
         expect(await wait_for_load(wrapper)).toBe(true);
@@ -354,7 +354,7 @@ describe('CourseList tests', () => {
         sinon.stub(Course, 'get_courses_for_user').returns(Promise.resolve(all_courses));
 
         wrapper = managed_mount(CourseList, {
-            stubs: ['router-link', 'router-view']
+            global: { stubs: ['router-link', 'router-view'] }
         });
         component = wrapper.vm;
         expect(await wait_for_load(wrapper)).toBe(true);
@@ -388,7 +388,7 @@ describe('CourseList tests', () => {
         sinon.stub(Course, 'get_courses_for_user').returns(Promise.resolve(all_courses));
 
         wrapper = managed_mount(CourseList, {
-            stubs: ['router-link', 'router-view']
+            global: { stubs: ['router-link', 'router-view'] }
         });
         component = wrapper.vm;
         expect(await wait_for_load(wrapper)).toBe(true);
@@ -413,7 +413,7 @@ describe('CourseList tests', () => {
         sinon.stub(Course, 'get_courses_for_user').returns(Promise.resolve(all_courses));
 
         wrapper = managed_mount(CourseList, {
-            stubs: ['router-link', 'router-view']
+            global: { stubs: ['router-link', 'router-view'] }
         });
         component = wrapper.vm;
         expect(await wait_for_load(wrapper)).toBe(true);

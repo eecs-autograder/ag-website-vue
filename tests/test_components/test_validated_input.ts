@@ -21,8 +21,8 @@ describe('ValidatedInput.vue', () => {
     test('Validated input uses default string conversion when to_string_fn not present',
          async () => {
         const wrapper = mount(ValidatedInput, {
-            propsData: {
-                value: 1,
+            props: {
+                modelValue: 1,
                 validators: [IS_NUMBER],
                 from_string_fn: (val: string) => parseInt(val, 10),
             }
@@ -35,8 +35,8 @@ describe('ValidatedInput.vue', () => {
 
     test('If placeholder text is specified, it appears when the input is empty', () => {
         const wrapper = mount(ValidatedInput, {
-            propsData: {
-                value: 1,
+            props: {
+                modelValue: 1,
                 validators: [IS_NUMBER],
                 placeholder: "Please enter a number",
                 from_string_fn: (val: string) => parseInt(val, 10),
@@ -77,7 +77,7 @@ describe('ValidatedInput.vue', () => {
         expect(validated_input_vm.d_input_value).toEqual("hello");
 
         // Changing variable in parent component should update variable in child component
-        await wrapper.setData({my_input: "hey"});
+        await set_data(wrapper, {my_input: "hey"});
         expect(validated_input_vm.is_valid).toBe(true);
 
         // Changing input in child component should update variable in parent component
@@ -230,8 +230,8 @@ describe('ValidatedInput.vue', () => {
 
     test('is_valid returns correct value on failure/success', () => {
         const wrapper = mount(ValidatedInput, {
-            propsData: {
-                value: 1,
+            props: {
+                modelValue: 1,
                 validators: [IS_NUMBER],
                 from_string_fn: (val: string) => parseInt(val, 10),
             }
@@ -258,9 +258,9 @@ describe('ValidatedInput.vue', () => {
 
     test('ValidatedInput displays input if num_rows prop === 1', () => {
         const wrapper = mount(ValidatedInput, {
-            propsData: {
+            props: {
                 num_rows: 1,
-                value: 1,
+                modelValue: 1,
                 validators: [IS_NUMBER],
                 from_string_fn: (val: string) => parseInt(val, 10),
             }
@@ -272,9 +272,9 @@ describe('ValidatedInput.vue', () => {
 
     test('ValidatedInput displays textarea if num_rows prop > 1', () => {
         const wrapper = mount(ValidatedInput, {
-            propsData: {
+            props: {
                 num_rows: 2,
-                value: 1,
+                modelValue: 1,
                 validators: [IS_NUMBER],
                 from_string_fn: (val: string) => parseInt(val, 10),
             }
@@ -286,9 +286,9 @@ describe('ValidatedInput.vue', () => {
 
     test('input_style prop modifies the style of input', () => {
         const wrapper = mount(ValidatedInput, {
-            propsData: {
+            props: {
                 input_style: "background-color: yellow;",
-                value: 1,
+                modelValue: 1,
                 validators: [IS_NUMBER],
                 from_string_fn: (val: string) => parseInt(val, 10),
             }
@@ -300,10 +300,10 @@ describe('ValidatedInput.vue', () => {
 
     test('input_style prop modifies the style of textarea', () => {
         const wrapper = mount(ValidatedInput, {
-            propsData: {
+            props: {
                 input_style: "background-color: yellow;",
                 num_rows: 3,
-                value: 1,
+                modelValue: 1,
                 validators: [IS_NUMBER],
                 from_string_fn: (val: string) => parseInt(val, 10),
             }
@@ -315,12 +315,12 @@ describe('ValidatedInput.vue', () => {
 
     test('input_style accepts object as prop', () => {
         const wrapper = mount(ValidatedInput, {
-            propsData: {
+            props: {
                 input_style: {
                     backgroundColor: "yellow"
                 },
                 num_rows: 3,
-                value: 1,
+                modelValue: 1,
                 validators: [IS_NUMBER],
                 from_string_fn: (val: string) => parseInt(val, 10),
             }
@@ -338,8 +338,8 @@ describe('ValidatedInput.vue', () => {
          * to_string_fn: not required
          */
         const wrapper = mount(ValidatedInput, {
-            propsData: {
-                value: 1,
+            props: {
+                modelValue: 1,
                 validators: [IS_NUMBER],
                 from_string_fn: (val: string) => parseInt(val, 10),
             }
@@ -423,8 +423,8 @@ describe('ValidatedInput.vue', () => {
 
     test('Error messages aren\'t displayed by default', async () => {
         const wrapper = mount(ValidatedInput, {
-            propsData: {
-                value: "hey",
+            props: {
+                modelValue: "hey",
                 validators: [IS_NUMBER],
                 from_string_fn: (val: string) => parseInt(val, 10),
             }
@@ -449,8 +449,8 @@ describe('ValidatedInput.vue', () => {
 
     test('enable_warnings shows warnings immediately', async () => {
         const wrapper = mount(ValidatedInput, {
-            propsData: {
-                value: "not number",
+            props: {
+                modelValue: "not number",
                 validators: [IS_NUMBER],
                 from_string_fn: (val: string) => parseInt(val, 10),
                 show_warnings_on_blur: true
@@ -475,8 +475,8 @@ describe('ValidatedInput.vue', () => {
 
     test('reset_warning_state hides warnings', async () => {
         const wrapper = mount(ValidatedInput, {
-            propsData: {
-                value: "1",
+            props: {
+                modelValue: "1",
                 validators: [IS_NUMBER],
                 from_string_fn: (val: string) => parseInt(val, 10),
             }
@@ -508,8 +508,8 @@ describe('ValidatedInput.vue', () => {
 
     test('show_warnings_on_blur', async () => {
         const wrapper = mount(ValidatedInput, {
-            propsData: {
-                value: "not number",
+            props: {
+                modelValue: "not number",
                 validators: [IS_NUMBER],
                 from_string_fn: (val: string) => parseInt(val, 10),
                 show_warnings_on_blur: true
@@ -558,8 +558,8 @@ describe('Custom from_string_fn and to_string_fn allow null tests', () => {
 
     beforeEach(() => {
         wrapper = mount(ValidatedInput, {
-            propsData: {
-                value: '42',
+            props: {
+                modelValue: '42',
                 validators: [is_number_or_null],
                 from_string_fn: (val: string) => val === '' ? null : parseInt(val, 10),
                 to_string_fn: (val: number | null) => val === null ? '' : val.toString()
@@ -572,13 +572,13 @@ describe('Custom from_string_fn and to_string_fn allow null tests', () => {
     test('Empty string converted to null', () => {
         set_validated_input_text(wrapper, '');
         expect(wrapper.vm.is_valid).toEqual(true);
-        expect(emitted(wrapper, 'input').length).toEqual(1);
-        expect(emitted(wrapper, 'input')[0][0]).toBeNull();
+        expect(emitted(wrapper, 'update:modelValue').length).toEqual(1);
+        expect(emitted(wrapper, 'update:modelValue')[0][0]).toBeNull();
     });
 
     test('null converted to empty string', () => {
         expect_html_element_has_value(wrapper.find('input'), '42');
-        wrapper.setProps({value: null});
+        wrapper.setProps({modelValue: null});
         expect(wrapper.vm.is_valid).toEqual(true);
         expect(wrapper.text()).toEqual('');
     });

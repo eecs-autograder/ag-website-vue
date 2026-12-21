@@ -29,7 +29,7 @@ test('Scoped slot can be used to specify custom menu item text', () => {
     const wrapper = mount(component);
     let expected_texts = ['steve', 'stove'];
     let menu_items = wrapper.find('[data-testid=dropdown]').findAll('.dropdown-row');
-    for (let [expected, menu_item] of zip(expected_texts, menu_items.wrappers)) {
+    for (let [expected, menu_item] of zip(expected_texts, menu_items)) {
         expect(menu_item.text()).toEqual(expected);
     }
 });
@@ -37,7 +37,7 @@ test('Scoped slot can be used to specify custom menu item text', () => {
 test('Error missing header slot', () => {
     sinon.stub(console, 'error');
     expect(() => {
-        mount(Dropdown, {propsData: {items: [1, 2]}});
+        mount(Dropdown, {props: {items: [1, 2]}});
     }).toThrowError('Missing required slot: "header"');
 });
 
@@ -51,7 +51,7 @@ describe('Dropdown tests', () => {
 
     beforeEach(() => {
         wrapper = mount(Dropdown, {
-            propsData: {
+            props: {
                 items: item_values,
                 dropdown_height: "100px"
             },
@@ -73,7 +73,7 @@ describe('Dropdown tests', () => {
 
     test('Input items are displayed as-is by default', () => {
         let menu_items = menu_wrapper.findAll('.dropdown-row');
-        for (let [expected, menu_item] of zip(item_values, menu_items.wrappers)) {
+        for (let [expected, menu_item] of zip(item_values, menu_items)) {
             expect(menu_item.text()).toEqual(expected);
         }
     });

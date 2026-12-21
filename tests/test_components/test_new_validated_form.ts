@@ -33,7 +33,7 @@ describe("NewValidatedForm", () => {
     const wrapper = make_form_wrapper(make_simple_slot_component(1));
     expect(wrapper.emitted("update:is_valid")?.[0]).toEqual([false]);
 
-    wrapper.findComponent(ValidatedTextInput).destroy();
+    wrapper.findComponent(ValidatedTextInput).unmount();
     expect(wrapper.emitted("update:is_valid")?.[1]).toEqual([true]);
   });
 

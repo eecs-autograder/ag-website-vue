@@ -28,7 +28,7 @@ let get_all_suites_from_project: sinon.SinonStub;
 
 function make_wrapper() {
     let wrapper = managed_mount(AGTestSuites, {
-        propsData: {
+        props: {
             project: project
         }
     });
@@ -164,7 +164,7 @@ describe('Changing ag_test_suite', () => {
         sinon.restore();
 
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 });
@@ -396,7 +396,7 @@ describe('Alter suite order', () => {
         ];
         get_all_suites_from_project.resolves(suites.slice());
         let wrapper = managed_mount(AGTestSuites, {
-            propsData: {project},
+            props: {project},
             attachTo: document.body,
         });
         expect(await wait_for_load(wrapper)).toBe(true);
@@ -419,7 +419,7 @@ describe('Alter suite order', () => {
         ];
         get_all_suites_from_project.resolves(suites.slice());
         let wrapper = managed_mount(AGTestSuites, {
-            propsData: {project},
+            props: {project},
             attachTo: document.body,
         });
         expect(await wait_for_load(wrapper)).toBe(true);
@@ -442,7 +442,7 @@ describe('Alter suite order', () => {
         ];
         get_all_suites_from_project.resolves(suites.slice());
         let wrapper = managed_mount(AGTestSuites, {
-            propsData: {project},
+            props: {project},
             attachTo: document.body,
         });
         expect(await wait_for_load(wrapper)).toBe(true);
@@ -665,7 +665,7 @@ describe('Changing ag_test_case', () => {
         sinon.restore();
 
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 });
@@ -702,7 +702,7 @@ describe('Deleting ag_test_case', () => {
         sinon.restore();
 
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 
@@ -855,7 +855,7 @@ describe('Creating ag_test_command', () => {
 
         sinon.restore();
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 });
@@ -903,7 +903,7 @@ describe('Changing ag_test_command', () => {
         );
         sinon.restore();
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 });
@@ -941,7 +941,7 @@ describe('Deleting ag_test_command', () => {
         sinon.restore();
 
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 
@@ -1097,7 +1097,7 @@ describe('Next/prev test buttons', () => {
         sinon.restore();
 
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 
@@ -1337,7 +1337,7 @@ describe('Active_level', () => {
         sinon.restore();
 
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 
@@ -1381,7 +1381,7 @@ describe('AGTestSuites getter functions', () => {
         sinon.restore();
 
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 

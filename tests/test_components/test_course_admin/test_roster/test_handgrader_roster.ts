@@ -31,7 +31,7 @@ describe('HandgraderRoster tests', () => {
         get_handgraders_stub.onFirstCall().resolves(handgraders);
 
         wrapper = managed_mount(HandgraderRoster, {
-            propsData: {
+            props: {
                 course: course
             }
         });

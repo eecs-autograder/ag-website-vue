@@ -132,7 +132,7 @@ describe('BatchSelect', () => {
         batch_select_wrapper.find('.modal-confirm-button').trigger('click');
         await batch_select_wrapper.vm.$nextTick();
 
-        expect(emitted(batch_select_wrapper, 'input')[0][0]).toEqual([obj1, obj2]);
+        expect(emitted(batch_select_wrapper, 'update:modelValue')[0][0]).toEqual([obj1, obj2]);
         expect(on_input_spy.calledWith([obj1, obj2])).toBe(true);
     });
 
@@ -146,7 +146,7 @@ describe('BatchSelect', () => {
         batch_select_wrapper.find('.modal-confirm-button').trigger('click');
         await batch_select_wrapper.vm.$nextTick();
 
-        expect(emitted(batch_select_wrapper, 'input')[0][0]).toEqual([]);
+        expect(emitted(batch_select_wrapper, 'update:modelValue')[0][0]).toEqual([]);
         expect(on_input_spy.calledWith([])).toBe(true);
     });
 
@@ -377,7 +377,7 @@ describe('Focus and keyboard navigation', () => {
             await wrapper.find('.modal-confirm-button').trigger('click');
 
             const batch_select = wrapper.findComponent({ref: 'batch_select'});
-            expect(emitted(batch_select, 'input')[0][0]).toEqual([obj1, obj3]);
+            expect(emitted(batch_select, 'update:modelValue')[0][0]).toEqual([obj1, obj3]);
         });
 
         test("Blurring the list clears the active descendant", async () => {
@@ -431,7 +431,7 @@ describe('Focus and keyboard navigation', () => {
             // Mark the first object as selected, but then we'll filter it out.
             // Make sure the focused element is the first visible one,
             // not coincidentally the first option.
-            await wrapper.setData({selected: [obj1]});
+            await set_data(wrapper, {selected: [obj1]});
 
             await wrapper.find('[aria-label="Open batch select"]').trigger('click');
             expect(await wait_until(wrapper, (w) => active_option_is(w, 0))).toBe(true);

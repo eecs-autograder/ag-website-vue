@@ -27,7 +27,7 @@ describe('CreateSingleGroup tests', () => {
         project = data_ut.make_project(course.pk, {min_group_size: 2, max_group_size: 3});
 
         wrapper = mount(CreateSingleGroup, {
-            propsData: {
+            props: {
                 course: course,
                 project: project
             }

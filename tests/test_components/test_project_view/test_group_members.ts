@@ -21,7 +21,7 @@ beforeEach(() => {
 
 test('Member names shown', async () => {
     const wrapper = managed_mount(GroupMembers, {
-        propsData: {
+        props: {
             group: group,
         }
     });
@@ -49,7 +49,7 @@ test('Late days shown and updated on group change', async () => {
 
     course.num_late_days = 1;
     const wrapper = managed_mount(GroupMembers, {
-        propsData: {
+        props: {
             group: group,
             include_late_day_totals: true
         }
@@ -79,7 +79,7 @@ test('Late days shown and updated on group change', async () => {
 test('Course has no late days, late days not shown', async () => {
     course.num_late_days = 0;
     const wrapper = managed_mount(GroupMembers, {
-        propsData: {
+        props: {
             group: group,
             include_late_day_totals: true
         }
@@ -87,13 +87,13 @@ test('Course has no late days, late days not shown', async () => {
 
     await wait_fixed(wrapper, 4);
     expect(wrapper.findAll('.header-cell').length).toEqual(1);
-    expect(wrapper.findComponent({ref: 'late_days'}).exists()).toBe(false);
+    expect(wrapper.find({ref: 'late_days'}).exists()).toBe(false);
 });
 
 test('Course has late days but include_late_days_false, late days not shown', async () => {
     course.num_late_days = 1;
     const wrapper = managed_mount(GroupMembers, {
-        propsData: {
+        props: {
             group: group,
             include_late_day_totals: false
         }
@@ -101,5 +101,5 @@ test('Course has late days but include_late_days_false, late days not shown', as
 
     await wait_fixed(wrapper, 4);
     expect(wrapper.findAll('.header-cell').length).toEqual(1);
-    expect(wrapper.findComponent({ref: 'late_days'}).exists()).toBe(false);
+    expect(wrapper.find({ref: 'late_days'}).exists()).toBe(false);
 });

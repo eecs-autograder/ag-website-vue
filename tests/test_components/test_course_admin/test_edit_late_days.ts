@@ -31,7 +31,7 @@ beforeEach(async () => {
     course = data_ut.make_course();
     sinon.stub(course, 'get_students').resolves(users);
 
-    wrapper = managed_mount(EditLateDays, {propsData: {course: course}});
+    wrapper = managed_mount(EditLateDays, {props: {course: course}});
     expect(await wait_for_load(wrapper)).toBe(true);
 });
 

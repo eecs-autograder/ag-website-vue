@@ -30,16 +30,16 @@ beforeEach(() => {
 
 function make_wrapper(user_roles: Partial<ag_cli.UserRoles> = {}) {
     let wrapper = managed_shallow_mount(AGTestCaseResultDetail, {
-        propsData: {
+        props: {
             submission: submission,
             ag_test_case_result: ag_test_case_result,
             fdbk_category: ag_cli.FeedbackCategory.max,
         },
-        provide: {
+        global: { provide: {
             globals: {
                 user_roles: data_ut.make_user_roles(user_roles),
             },
-        },
+        } },
     });
 
     return wrapper;
@@ -772,7 +772,7 @@ describe('AGTestCaseResult tests concerning props', () => {
         );
 
         wrapper = mount(AGTestCaseResultDetail, {
-            propsData: {
+            props: {
                 ag_test_case_result: ag_test_case_result,
                 fdbk_category: ag_cli.FeedbackCategory.max,
                 submission: submission,

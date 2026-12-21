@@ -69,7 +69,7 @@ describe('Roster tests', () => {
         });
 
         wrapper = mount(Roster, {
-            propsData: {
+            props: {
                 user_role: "admin",
                 roster: [user_1, user_2, user_3, user_4]
             }
@@ -90,7 +90,7 @@ describe('Roster tests', () => {
 
     afterEach(() => {
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 

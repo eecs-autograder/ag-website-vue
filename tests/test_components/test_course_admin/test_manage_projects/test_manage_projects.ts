@@ -44,10 +44,10 @@ describe('Manage projects tests', () => {
         sinon.stub(Project, 'get_all_from_course').returns(Promise.resolve(projects));
 
         wrapper = managed_mount(ManageProjects, {
-            propsData: {
+            props: {
                 course: current_course
             },
-            stubs: ['router-link']
+            global: { stubs: ['router-link'] }
         });
         component = wrapper.vm;
         await wrapper.vm.$nextTick();

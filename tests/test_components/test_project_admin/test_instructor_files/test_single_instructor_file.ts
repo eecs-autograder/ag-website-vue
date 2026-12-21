@@ -30,7 +30,7 @@ describe('SingleInstructorFile tests', () => {
         });
 
         wrapper = mount(SingleInstructorFile, {
-            propsData: {
+            props: {
                 file: file_1
             }
         });
@@ -41,7 +41,7 @@ describe('SingleInstructorFile tests', () => {
         sinon.restore();
 
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 

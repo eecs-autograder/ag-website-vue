@@ -31,7 +31,7 @@ describe('StaffRoster tests', () => {
         get_staff_stub.onFirstCall().resolves(staff);
 
         wrapper = managed_mount(StaffRoster, {
-            propsData: {
+            props: {
                 course: course
             }
         });

@@ -1783,12 +1783,12 @@ describe('MutationSuiteResult get_output tests', () => {
 
 async function make_wrapper() {
     let wrapper = mount(MutationSuiteResult, {
-        propsData: {
+        props: {
             mutation_test_suite_result: mutation_test_suite_result,
             submission: submission,
             fdbk_category: ag_cli.FeedbackCategory.max
         },
-        stubs: {MutantHints: true}
+        global: { stubs: {MutantHints: true} }
     });
 
 

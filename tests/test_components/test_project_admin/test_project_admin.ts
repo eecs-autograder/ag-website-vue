@@ -61,14 +61,14 @@ describe('Changing tabs in project admin', () => {
 
         const route = make_route(project.pk);
         wrapper = managed_shallow_mount(ProjectAdmin, {
-            mocks: {
+            global: { mocks: {
                 $route: route,
                 $router: {
                     replace: router_replace,
                     afterEach: () => {},
                     currentRoute: route,
                 }
-            },
+            } },
         });
         await wait_for_load(wrapper);
 
@@ -86,14 +86,14 @@ describe('Changing tabs in project admin', () => {
     test('Requested tab on load', async () => {
         const route = make_route(project.pk, 'handgrading');
         wrapper = managed_shallow_mount(ProjectAdmin, {
-            mocks: {
+            global: { mocks: {
                 $route: route,
                 $router: {
                     replace: router_replace,
                     afterEach: () => {},
                     currentRoute: route,
                 }
-            }
+            } }
         });
 
         expect(
@@ -248,13 +248,13 @@ test('Project observer', async () => {
     sinon.stub(Project, 'get_by_pk').withArgs(project.pk).returns(Promise.resolve(project));
     const route = make_route(project.pk);
     let wrapper = managed_mount(ProjectAdmin, {
-        mocks: {
+        global: { mocks: {
         $route: route,
             $router: {
                 afterEach: () => {},
                 currentRoute: route,
             }
-        }
+        } }
     });
     expect(await wait_for_load(wrapper)).toBe(true);
 
@@ -287,13 +287,13 @@ describe('InstructorFileObserver tests', () => {
         sinon.stub(Project, 'get_by_pk').withArgs(project.pk).resolves(project);
         const route = make_route(project.pk);
         wrapper = managed_mount(ProjectAdmin, {
-            mocks: {
+            global: { mocks: {
                 $route: make_route(project.pk),
                 $router: {
                     afterEach: () => {},
                     currentRoute: route,
                 }
-            }
+            } }
         });
         expect(await wait_for_load(wrapper)).toBe(true);
     });
@@ -342,13 +342,13 @@ describe('ExpectedStudentFileObserver tests', () => {
         sinon.stub(Project, 'get_by_pk').withArgs(project.pk).resolves(project);
         const route = make_route(project.pk);
         wrapper = managed_mount(ProjectAdmin, {
-            mocks: {
+            global: { mocks: {
                 $route: route,
                 $router: {
                     afterEach: () => {},
                     currentRoute: route,
                 }
-            }
+            } }
         });
         expect(await wait_for_load(wrapper)).toBe(true);
     });
@@ -387,13 +387,13 @@ test('Observer updates from other project ignored', async () => {
     sinon.stub(Project, 'get_by_pk').withArgs(project.pk).resolves(project);
     const route = make_route(project.pk);
     let wrapper = managed_mount(ProjectAdmin, {
-        mocks: {
+        global: { mocks: {
             $route: route,
             $router: {
                 afterEach: () => {},
                 currentRoute: route,
             }
-        }
+        } }
     });
     expect(await wait_for_load(wrapper)).toBe(true);
 
@@ -427,14 +427,14 @@ describe('Page title', () => {
             query: query
         };
         wrapper = managed_shallow_mount(ProjectAdmin, {
-            mocks: {
+            global: { mocks: {
                 $route: route,
                 $router: {
                     afterEach: () => {},
                     currentRoute: route,
                     replace: sinon.stub().resolves()
                 }
-            },
+            } },
         });
         expect(await wait_for_load(wrapper)).toBe(true);
     }

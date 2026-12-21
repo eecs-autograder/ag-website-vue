@@ -21,8 +21,8 @@ describe('MutationCommands tests', () => {
         mutation_test_suite = make_mutation_test_suite(make_course().pk);
 
         wrapper = mount(MutationCommands, {
-            propsData: {
-                value: mutation_test_suite
+            props: {
+                modelValue: mutation_test_suite
             }
         });
     });
@@ -31,27 +31,27 @@ describe('MutationCommands tests', () => {
         sinon.restore();
 
         if (wrapper.exists()) {
-            wrapper.destroy();
+            wrapper.unmount();
         }
     });
 
     test('use_setup_command binding', async () => {
         let checkbox = wrapper.find('#use-setup-command');
 
-        await checkbox.setChecked(true);
+        await checkbox.setValue(true);
         expect(wrapper.vm.d_mutation_test_suite!.use_setup_command).toEqual(true);
         expect(wrapper.findAll('#setup-command').length).toEqual(1);
-        expect(emitted(wrapper, 'input').length).toEqual(1);
+        expect(emitted(wrapper, 'update:modelValue').length).toEqual(1);
 
-        await checkbox.setChecked(false);
+        await checkbox.setValue(false);
         expect(wrapper.vm.d_mutation_test_suite!.use_setup_command).toEqual(false);
         expect(wrapper.findAll('#setup-command').length).toEqual(0);
-        expect(emitted(wrapper, 'input').length).toEqual(2);
+        expect(emitted(wrapper, 'update:modelValue').length).toEqual(2);
 
-        await checkbox.setChecked(true);
+        await checkbox.setValue(true);
         expect(wrapper.vm.d_mutation_test_suite!.use_setup_command).toEqual(true);
         expect(wrapper.findAll('#setup-command').length).toEqual(1);
-        expect(emitted(wrapper, 'input').length).toEqual(3);
+        expect(emitted(wrapper, 'update:modelValue').length).toEqual(3);
 
         await set_data(wrapper, {d_mutation_test_suite: {use_setup_command: false}});
         expect(checkbox_is_checked(checkbox)).toEqual(false);
@@ -67,7 +67,7 @@ describe('MutationCommands tests', () => {
 
         expect(wrapper.vm.d_mutation_test_suite).toEqual(mutation_test_suite);
 
-        wrapper.setProps({value: another_mutation_test_suite});
+        wrapper.setProps({modelValue: another_mutation_test_suite});
         await wrapper.vm.$nextTick();
 
         expect(wrapper.vm.d_mutation_test_suite).toEqual(another_mutation_test_suite);

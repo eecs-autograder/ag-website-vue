@@ -48,7 +48,7 @@ describe('AGTestSuitePanel tests', () => {
             data_ut.make_ag_test_suite(project.pk).pk);
 
         wrapper = managed_mount(AGTestSuitePanel, {
-            propsData: {
+            props: {
                 ag_test_suite: ag_suite,
                 active_ag_test_suite: null,
                 active_ag_test_command: null,
@@ -512,7 +512,7 @@ describe('AGTestSuitePanel tests', () => {
 test('Move up button emits move_up event', async () => {
     let suite = data_ut.make_ag_test_suite(data_ut.make_project(data_ut.make_course().pk).pk);
     let wrapper = managed_mount(AGTestSuitePanel, {
-        propsData: {
+        props: {
             ag_test_suite: suite,
             active_ag_test_suite: null,
             active_ag_test_command: null,
@@ -527,7 +527,7 @@ test('Move up button emits move_up event', async () => {
 test('Move down button emits move_down event', async () => {
     let suite = data_ut.make_ag_test_suite(data_ut.make_project(data_ut.make_course().pk).pk);
     let wrapper = managed_mount(AGTestSuitePanel, {
-        propsData: {
+        props: {
             ag_test_suite: suite,
             active_ag_test_suite: null,
             active_ag_test_command: null,
@@ -542,7 +542,7 @@ test('Move down button emits move_down event', async () => {
 test('Move up button disabled when suite is first', async () => {
     let suite = data_ut.make_ag_test_suite(data_ut.make_project(data_ut.make_course().pk).pk);
     let wrapper = managed_mount(AGTestSuitePanel, {
-        propsData: {
+        props: {
             ag_test_suite: suite,
             active_ag_test_suite: null,
             active_ag_test_command: null,
@@ -558,7 +558,7 @@ test('Move up button disabled when suite is first', async () => {
 test('Move down button disabled when suite is last', async () => {
     let suite = data_ut.make_ag_test_suite(data_ut.make_project(data_ut.make_course().pk).pk);
     let wrapper = managed_mount(AGTestSuitePanel, {
-        propsData: {
+        props: {
             ag_test_suite: suite,
             active_ag_test_suite: null,
             active_ag_test_command: null,
@@ -582,7 +582,7 @@ test('Move test case up', async () => {
     ];
     suite.ag_test_cases = test_cases.slice();
     let wrapper = managed_mount(AGTestSuitePanel, {
-        propsData: {
+        props: {
             ag_test_suite: suite,
             active_ag_test_suite: null,
             active_ag_test_command: null,
@@ -616,7 +616,7 @@ test('Move test case down', async () => {
     ];
     suite.ag_test_cases = test_cases.slice();
     let wrapper = managed_mount(AGTestSuitePanel, {
-        propsData: {
+        props: {
             ag_test_suite: suite,
             active_ag_test_suite: null,
             active_ag_test_command: null,
@@ -650,7 +650,7 @@ test('Focus stays on move up button after moving case up to non-boundary positio
     ];
     suite.ag_test_cases = test_cases.slice();
     let wrapper = managed_mount(AGTestSuitePanel, {
-        propsData: {
+        props: {
             ag_test_suite: suite,
             active_ag_test_suite: null,
             active_ag_test_command: null,
@@ -681,7 +681,7 @@ test('Focus falls back to move down when case moves to first position', async ()
     ];
     suite.ag_test_cases = test_cases.slice();
     let wrapper = managed_mount(AGTestSuitePanel, {
-        propsData: {
+        props: {
             ag_test_suite: suite,
             active_ag_test_suite: null,
             active_ag_test_command: null,
@@ -714,7 +714,7 @@ test('Focus stays on move down button after moving case down to non-boundary pos
     ];
     suite.ag_test_cases = test_cases.slice();
     let wrapper = managed_mount(AGTestSuitePanel, {
-        propsData: {
+        props: {
             ag_test_suite: suite,
             active_ag_test_suite: null,
             active_ag_test_command: null,
@@ -746,7 +746,7 @@ test('Focus falls back to move up when case moves to last position', async () =>
     ];
     suite.ag_test_cases = test_cases.slice();
     let wrapper = managed_mount(AGTestSuitePanel, {
-        propsData: {
+        props: {
             ag_test_suite: suite,
             active_ag_test_suite: null,
             active_ag_test_command: null,
@@ -787,7 +787,7 @@ describe('Drag and drop test cases order', () => {
         ];
         suite.ag_test_cases = test_cases.slice();
         let wrapper = managed_mount(AGTestSuitePanel, {
-            propsData: {
+            props: {
                 ag_test_suite: suite,
                 active_ag_test_suite: null,
                 active_ag_test_command: null,

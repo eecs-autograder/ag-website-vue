@@ -53,15 +53,15 @@ describe('ValidatedForm.vue', () => {
         expect(form_vm.d_validated_inputs.length).toBe(2);
         expect(form_vm.is_valid).toBe(false);
 
-        wrapper.setData({value2: 42});
+        set_data(wrapper, {value2: 42});
         await wrapper.vm.$nextTick();
         expect(form_vm.is_valid).toBe(true);
 
-        wrapper.setData({value1: "invalid"});
+        set_data(wrapper, {value1: "invalid"});
         await wrapper.vm.$nextTick();
         expect(form_vm.is_valid).toBe(false);
 
-        wrapper.setData({value2: "invalid"});
+        set_data(wrapper, {value2: "invalid"});
         await wrapper.vm.$nextTick();
         expect(form_vm.is_valid).toBe(false);
     });
@@ -166,19 +166,19 @@ describe('ValidatedForm.vue', () => {
         expect(form_vm.d_validated_inputs.length).toBe(3);
         expect(form_vm.is_valid).toBe(false);
 
-        wrapper.setData({value3: 42});
+        set_data(wrapper, {value3: 42});
         await wrapper.vm.$nextTick();
         expect(form_vm.is_valid).toBe(true);
 
-        wrapper.setData({value1: "invalid"});
+        set_data(wrapper, {value1: "invalid"});
         await wrapper.vm.$nextTick();
         expect(form_vm.is_valid).toBe(false);
 
-        wrapper.setData({value1: 23});
+        set_data(wrapper, {value1: 23});
         await wrapper.vm.$nextTick();
         expect(form_vm.is_valid).toBe(true);
 
-        wrapper.setData({value2: "invalid"});
+        set_data(wrapper, {value2: "invalid"});
         await wrapper.vm.$nextTick();
         expect(form_vm.is_valid).toBe(false);
     });
@@ -381,7 +381,7 @@ is_valid: (value: string) => {
         expect(form.vm.is_valid).toEqual(false);
 
         // Removing the input should make the form valid
-        wrapper.setData({include_invalid_input: false});
+        set_data(wrapper, {include_invalid_input: false});
         await wrapper.vm.$nextTick();
         expect(wrapper.findAll('.validated-input').length).toEqual(1);
         expect(form.vm.is_valid).toEqual(true);
@@ -426,7 +426,7 @@ is_valid: (value: string) => {
         form.find('form').trigger('submit');
         expect(submit_handler.calledOnce).toEqual(true);
 
-        wrapper.setData({value: 'not number'});
+        set_data(wrapper, {value: 'not number'});
         await wrapper.vm.$nextTick();
 
         expect(form.vm.is_valid).toEqual(false);

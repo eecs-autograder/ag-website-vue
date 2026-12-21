@@ -27,7 +27,7 @@ let save_as_stub: sinon.SinonStub;
 
 function make_wrapper(is_ultimate_submission: boolean = false, attach_to?: HTMLElement) {
     let wrapper = managed_mount(SubmissionDetail, {
-        propsData: {
+        props: {
             submission_with_results: submission_with_results,
             course: course,
             group: group,
@@ -97,7 +97,7 @@ describe('SubmissionDetail tests', () => {
 
         expect(wrapper.find('#does-not-count-for-user-message').exists()).toBe(false);
         let usernames = wrapper.findAll('#does-not-count-for-list .username');
-        expect(usernames.wrappers.map(w => w.text())).toEqual(
+        expect(usernames.map(w => w.text())).toEqual(
             [group.member_names[1], group.member_names[2]]);
     });
 
@@ -123,7 +123,7 @@ describe('SubmissionDetail tests', () => {
             expect(wrapper.find('#auto-update-message').text()).toContain(
                 'This page will update automatically');
         }
-        wrapper.destroy();
+        wrapper.unmount();
     }
 });
 
@@ -155,7 +155,7 @@ describe('Score and status display tests', () => {
         else {
             expect(compress_whitespace(status_wrapper.text())).toContain(status_message);
         }
-        wrapper.destroy();
+        wrapper.unmount();
     }
 
     test('Status received, no score shown', () => {
@@ -381,13 +381,13 @@ describe('Adjust feedback tests', () => {
 
         let wrapper = make_wrapper();
 
-        expect(wrapper.findComponent({ref: 'staff_viewer_feedback_option'}).exists()).toBe(true);
+        expect(wrapper.find({ref: 'staff_viewer_feedback_option'}).exists()).toBe(true);
         expect(
-            wrapper.findComponent({ref: 'ultimate_submission_feedback_option'}).exists()
+            wrapper.find({ref: 'ultimate_submission_feedback_option'}).exists()
         ).toBe(true);
-        expect(wrapper.findComponent({ref: 'normal_feedback_option'}).exists()).toBe(false);
-        expect(wrapper.findComponent({ref: 'past_limit_feedback_option'}).exists()).toBe(false);
-        expect(wrapper.findComponent({ref: 'max_feedback_option'}).exists()).toBe(false);
+        expect(wrapper.find({ref: 'normal_feedback_option'}).exists()).toBe(false);
+        expect(wrapper.find({ref: 'past_limit_feedback_option'}).exists()).toBe(false);
+        expect(wrapper.find({ref: 'max_feedback_option'}).exists()).toBe(false);
     });
 
     test('adjust_feedback - is_staff === true && is_group_member === true', () => {
@@ -395,13 +395,13 @@ describe('Adjust feedback tests', () => {
 
         let wrapper = make_wrapper();
 
-        expect(wrapper.findComponent({ref: 'staff_viewer_feedback_option'}).exists()).toBe(true);
+        expect(wrapper.find({ref: 'staff_viewer_feedback_option'}).exists()).toBe(true);
         expect(
-            wrapper.findComponent({ref: 'ultimate_submission_feedback_option'}).exists()
+            wrapper.find({ref: 'ultimate_submission_feedback_option'}).exists()
         ).toBe(true);
-        expect(wrapper.findComponent({ref: 'normal_feedback_option'}).exists()).toBe(true);
-        expect(wrapper.findComponent({ref: 'past_limit_feedback_option'}).exists()).toBe(true);
-        expect(wrapper.findComponent({ref: 'max_feedback_option'}).exists()).toBe(true);
+        expect(wrapper.find({ref: 'normal_feedback_option'}).exists()).toBe(true);
+        expect(wrapper.find({ref: 'past_limit_feedback_option'}).exists()).toBe(true);
+        expect(wrapper.find({ref: 'max_feedback_option'}).exists()).toBe(true);
     });
 
     test('adjust_feedback - is_admin === true && is_group_member === false', () => {
@@ -410,13 +410,13 @@ describe('Adjust feedback tests', () => {
 
         let wrapper = make_wrapper();
 
-        expect(wrapper.findComponent({ref: 'staff_viewer_feedback_option'}).exists()).toBe(true);
+        expect(wrapper.find({ref: 'staff_viewer_feedback_option'}).exists()).toBe(true);
         expect(
-            wrapper.findComponent({ref: 'ultimate_submission_feedback_option'}).exists()
+            wrapper.find({ref: 'ultimate_submission_feedback_option'}).exists()
         ).toBe(true);
-        expect(wrapper.findComponent({ref: 'normal_feedback_option'}).exists()).toBe(true);
-        expect(wrapper.findComponent({ref: 'past_limit_feedback_option'}).exists()).toBe(true);
-        expect(wrapper.findComponent({ref: 'max_feedback_option'}).exists()).toBe(true);
+        expect(wrapper.find({ref: 'normal_feedback_option'}).exists()).toBe(true);
+        expect(wrapper.find({ref: 'past_limit_feedback_option'}).exists()).toBe(true);
+        expect(wrapper.find({ref: 'max_feedback_option'}).exists()).toBe(true);
     });
 
     test('adjust_feedback - select different feedback category', async () => {
@@ -602,7 +602,7 @@ describe('Remove from queue tests', () => {
         submission_with_results.status = ag_cli.GradingStatus.being_graded;
         let wrapper = make_wrapper();
         expect(wrapper.find('#remove-submission-from-queue-button').exists()).toBe(false);
-        wrapper.destroy();
+        wrapper.unmount();
     }
 
     test('Remove from queue dialog focuses its heading', async () => {

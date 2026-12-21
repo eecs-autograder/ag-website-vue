@@ -8,7 +8,7 @@ describe('CorrectnessIcon tests', () => {
 
     test('Correctness_level = all_correct', async () => {
         wrapper = mount(CorrectnessIcon, {
-            propsData: {
+            props: {
                 correctness_level: CorrectnessLevel.all_correct
             }
         });
@@ -19,7 +19,7 @@ describe('CorrectnessIcon tests', () => {
 
     test('Correctness_level = some_correct', async () => {
         wrapper = mount(CorrectnessIcon, {
-            propsData: {
+            props: {
                 correctness_level: CorrectnessLevel.some_correct
             }
         });
@@ -31,7 +31,7 @@ describe('CorrectnessIcon tests', () => {
 
     test('Correctness_level = none_correct', async () => {
         wrapper = mount(CorrectnessIcon, {
-            propsData: {
+            props: {
                 correctness_level: CorrectnessLevel.none_correct
             }
         });
@@ -43,7 +43,7 @@ describe('CorrectnessIcon tests', () => {
 
     test('Correctness_level = not_available', async () => {
         wrapper = mount(CorrectnessIcon, {
-            propsData: {
+            props: {
                 correctness_level: CorrectnessLevel.not_available
             }
         });
@@ -55,7 +55,7 @@ describe('CorrectnessIcon tests', () => {
 
     test('Correctness_level = info_only', async () => {
         wrapper = mount(CorrectnessIcon, {
-            propsData: {
+            props: {
                 correctness_level: CorrectnessLevel.info_only
             }
         });
@@ -67,7 +67,7 @@ describe('CorrectnessIcon tests', () => {
 
     test('Change value assigned to correctness_level prop', async () => {
         wrapper = mount(CorrectnessIcon, {
-            propsData: {
+            props: {
                 correctness_level: CorrectnessLevel.not_available
             }
         });

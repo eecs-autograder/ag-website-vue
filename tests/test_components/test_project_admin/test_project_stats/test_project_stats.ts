@@ -33,7 +33,7 @@ test('Staff and admins loaded initially', async () => {
     get_admins_stub.resolves(admins);
 
     let wrapper = managed_mount(ProjectStats, {
-        propsData: {
+        props: {
             course: course,
             project: project,
         }
@@ -76,11 +76,11 @@ test('Data load for Summary', async () => {
     });
 
     let wrapper = managed_mount(ProjectStats, {
-        propsData: {
+        props: {
             course: course,
             project: project,
         },
-        stubs: ['submission-score-histogram']
+        global: { stubs: ['submission-score-histogram'] }
     });
     await wait_fixed(wrapper, 5);
 
@@ -112,11 +112,11 @@ test('Data load for Submissions over time', async () => {
     ).withArgs(groups[2].pk).resolves([]);
 
     let wrapper = managed_mount(ProjectStats, {
-        propsData: {
+        props: {
             course: course,
             project: project,
         },
-        stubs: ['submissions-over-time-graph']
+        global: { stubs: ['submissions-over-time-graph'] }
     });
     await wait_fixed(wrapper, 5);
 
@@ -144,11 +144,11 @@ test('Data load for Pass Fail Counts', async () => {
     });
 
     let wrapper = managed_mount(ProjectStats, {
-        propsData: {
+        props: {
             course: course,
             project: project,
         },
-        stubs: ['pass-fail-counts']
+        global: { stubs: ['pass-fail-counts'] }
     });
     await wait_fixed(wrapper, 5);
 
@@ -180,11 +180,11 @@ test('Data load for Final Score vs First Submission Time', async () => {
     });
 
     let wrapper = managed_mount(ProjectStats, {
-        propsData: {
+        props: {
             course: course,
             project: project,
         },
-        stubs: ['submission-score-histogram', 'pass-fail-counts']
+        global: { stubs: ['submission-score-histogram', 'pass-fail-counts'] }
     });
     await wait_fixed(wrapper, 5);
 
@@ -248,11 +248,11 @@ test('Include staff checkbox', async () => {
     });
 
     let wrapper = managed_mount(ProjectStats, {
-        propsData: {
+        props: {
             course: course,
             project: project,
         },
-        stubs: ['submission-score-histogram', 'pass-fail-counts']
+        global: { stubs: ['submission-score-histogram', 'pass-fail-counts'] }
     });
     await wait_fixed(wrapper, 5);
 
@@ -267,7 +267,7 @@ test('Include staff checkbox', async () => {
     expect(wrapper.vm.submission_results?.length).toEqual(3);
     expect(wrapper.vm.all_submissions?.length).toEqual(3);
 
-    await checkbox.setChecked(false);
+    await checkbox.setValue(false);
     expect(wrapper.vm.submission_results?.length).toEqual(1);
     expect(wrapper.vm.all_submissions?.length).toEqual(1);
 });

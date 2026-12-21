@@ -104,7 +104,7 @@ describe('ContextMenu tests', () => {
 
         expect(greeting.text()).toBe('Boo!');
 
-        wrapper.destroy();
+        wrapper.unmount();
     });
 
     test.skip("Clicking outside the context menu emits close event", async () => {
@@ -124,7 +124,7 @@ describe('ContextMenu tests', () => {
         expect(emitted(context_menu, 'close').length).not.toEqual(0);
         expect(context_menu.isVisible()).toBe(false);
 
-        wrapper.destroy();
+        wrapper.unmount();
     });
 
     test("Click event not emitted when disabled item clicked", async () => {
@@ -163,7 +163,7 @@ describe('ContextMenu tests', () => {
         expect(number_new_left).toBeLessThan(798);
 
         sinon.restore();
-        wrapper.destroy();
+        wrapper.unmount();
     });
 
     test.skip("Position adjusted when too close to bottom edge", async () => {
@@ -184,7 +184,7 @@ describe('ContextMenu tests', () => {
         expect(number_new_top).toBeLessThan(498);
 
         sinon.restore();
-        wrapper.destroy();
+        wrapper.unmount();
      });
 
     test('Arbitrary Context Menu Content', () => {
@@ -222,7 +222,7 @@ describe('ContextMenu tests', () => {
 
         expect(context_menu_wrapper.isVisible()).toBe(false);
 
-        wrapper.destroy();
+        wrapper.unmount();
     });
 
     // Regression: focus() is a no-op on a hidden element, so the menu must be
@@ -242,7 +242,7 @@ describe('ContextMenu tests', () => {
         expect(focus_stub.called).toBe(true);
         expect(display_when_focused).not.toEqual('none');
 
-        wrapper.destroy();
+        wrapper.unmount();
     });
 });
 
@@ -269,7 +269,7 @@ describe('ContextMenu keyboard navigation tests', () => {
     });
 
     afterEach(() => {
-        wrapper.destroy();
+        wrapper.unmount();
     });
 
     async function expect_cycle(key: string, expected_order: Wrapper<Vue>[]) {

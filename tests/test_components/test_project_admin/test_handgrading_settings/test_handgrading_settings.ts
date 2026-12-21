@@ -71,7 +71,7 @@ describe('Initialize handgrading tests', () => {
             Promise.resolve(rubric));
 
         wrapper = managed_mount(HandgradingSettings, {
-            propsData: {
+            props: {
                 course: course,
                 project: project
             },
@@ -116,7 +116,7 @@ describe('Initialize handgrading tests', () => {
             HandgradingRubric, 'import_from_project').returns(Promise.resolve(rubric));
 
         wrapper = managed_mount(HandgradingSettings, {
-            propsData: {
+            props: {
                 course: course,
                 project: current_project
             },
@@ -131,7 +131,7 @@ describe('Initialize handgrading tests', () => {
         let select_project_to_import_from
             = <Wrapper<SelectObject>> wrapper.findComponent({ref: 'project_to_import_from'});
         // "Select a project" is index 0, other_project is 1, project_to_import_from is 2
-        await select_project_to_import_from.findAll('option').at(2).setSelected();
+        await select_project_to_import_from.findAll('option').at(2).setValue();
 
         expect(wrapper.vm.d_project_to_import_from).toEqual(project_to_import_from);
 
@@ -180,7 +180,7 @@ describe('Initialize handgrading tests', () => {
             HandgradingRubric, 'import_from_project').returns(Promise.resolve(rubric));
 
         wrapper = managed_mount(HandgradingSettings, {
-            propsData: {
+            props: {
                 course: course,
                 project: current_project
             },
@@ -199,7 +199,7 @@ describe('Initialize handgrading tests', () => {
         let select_project_to_import_from
             = <Wrapper<SelectObject>> wrapper.findComponent({ref: 'project_to_import_from'});
         // "Select a project" is index 0, other_project is 1, project_to_import_from is 2
-        await select_project_to_import_from.findAll('option').at(2).setSelected();
+        await select_project_to_import_from.findAll('option').at(2).setValue();
 
         expect(wrapper.vm.d_project_to_import_from).toEqual(project_to_import_from);
 
@@ -225,7 +225,7 @@ describe('Initialize handgrading tests', () => {
         ]);
 
         wrapper = managed_mount(HandgradingSettings, {
-            propsData: {
+            props: {
                 course: course,
                 project: current_course_project
             }
@@ -282,7 +282,7 @@ describe('Handgrading settings tests', () => {
         sinon.stub(HandgradingRubric, 'get_from_project').returns(Promise.resolve(rubric));
 
         wrapper = managed_mount(HandgradingSettings, {
-            propsData: {
+            props: {
                 course: course,
                 project: current_project
             }
@@ -301,7 +301,7 @@ describe('Handgrading settings tests', () => {
             wrapper.find('#publish-grades'))
         ).toEqual(wrapper.vm.d_handgrading_rubric!.show_grades_and_rubric_to_students);
 
-        wrapper.find('#publish-grades').setChecked(true);
+        wrapper.find('#publish-grades').setValue(true);
 
         expect(wrapper.vm.d_handgrading_rubric!.show_grades_and_rubric_to_students).toEqual(true);
     });
@@ -311,7 +311,7 @@ describe('Handgrading settings tests', () => {
             wrapper.find('#show-only-applied-rubrics'))
         ).toEqual(wrapper.vm.d_handgrading_rubric!.show_only_applied_rubric_to_students);
 
-        wrapper.find('#show-only-applied-rubrics').setChecked(true);
+        wrapper.find('#show-only-applied-rubrics').setValue(true);
 
         expect(wrapper.vm.d_handgrading_rubric!.show_only_applied_rubric_to_students).toEqual(true);
     });
@@ -373,7 +373,7 @@ describe('Handgrading settings tests', () => {
             wrapper.find('#handgraders-can-leave-comments'))
         ).toEqual(wrapper.vm.d_handgrading_rubric!.handgraders_can_leave_comments);
 
-        wrapper.find('#handgraders-can-leave-comments').setChecked(true);
+        wrapper.find('#handgraders-can-leave-comments').setValue(true);
 
         expect(wrapper.vm.d_handgrading_rubric!.handgraders_can_leave_comments).toEqual(true);
     });
@@ -383,7 +383,7 @@ describe('Handgrading settings tests', () => {
             wrapper.find('#handgraders-can-adjust-points'))
         ).toEqual(wrapper.vm.d_handgrading_rubric!.handgraders_can_adjust_points);
 
-        wrapper.find('#handgraders-can-adjust-points').setChecked(true);
+        wrapper.find('#handgraders-can-adjust-points').setValue(true);
 
         expect(wrapper.vm.d_handgrading_rubric!.handgraders_can_adjust_points).toEqual(true);
     });
@@ -443,7 +443,7 @@ describe('Criteria and annotation tests', () => {
         sinon.stub(HandgradingRubric, 'get_from_project').returns(Promise.resolve(rubric));
 
         wrapper = managed_mount(HandgradingSettings, {
-            propsData: {
+            props: {
                 course: course,
                 project: current_project
             }
@@ -808,7 +808,7 @@ describe('Move button focus management', () => {
         sinon.stub(Annotation, 'update_order');
 
         wrapper = managed_mount(HandgradingSettings, {
-            propsData: {
+            props: {
                 course: course,
                 project: current_project
             },

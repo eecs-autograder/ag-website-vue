@@ -20,7 +20,7 @@ describe('CreateExpectedStudentFile tests', () => {
         project = make_project(make_course().pk);
 
         wrapper = mount(CreateExpectedStudentFile, {
-            propsData: {
+            props: {
                 project: project
             }
         });

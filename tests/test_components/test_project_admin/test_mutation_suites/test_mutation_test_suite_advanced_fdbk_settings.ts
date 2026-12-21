@@ -20,9 +20,9 @@ describe('MutationTestSuiteAdvancedFdbkSettings tests', () => {
         feedback_config = make_mutation_test_suite_fdbk_config();
 
         wrapper = managed_mount(MutationTestSuiteAdvancedFdbkSettings, {
-            propsData: {
+            props: {
                 config_name: "normal",
-                value: feedback_config
+                modelValue: feedback_config
             }
         });
     });
@@ -30,13 +30,13 @@ describe('MutationTestSuiteAdvancedFdbkSettings tests', () => {
     test('visible binding', async () => {
         let visible_input = wrapper.find('[data-testid=mutation_suite_is_visible]');
 
-        await visible_input.setChecked(true);
+        await visible_input.setValue(true);
         expect(wrapper.vm.d_feedback_config!.visible).toEqual(true);
 
-        await visible_input.setChecked(false);
+        await visible_input.setValue(false);
         expect(wrapper.vm.d_feedback_config!.visible).toEqual(false);
 
-        await visible_input.setChecked(true);
+        await visible_input.setValue(true);
         expect(wrapper.vm.d_feedback_config!.visible).toEqual(true);
 
         expect(checkbox_is_checked(visible_input)).toEqual(true);
@@ -79,14 +79,14 @@ describe('MutationTestSuiteAdvancedFdbkSettings tests', () => {
 
         let show_invalid_test_names = wrapper.find('[data-testid=show_invalid_test_names]');
 
-        await show_invalid_test_names.setChecked(true);
+        await show_invalid_test_names.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_invalid_test_names).toEqual(true);
-        expect(emitted(wrapper, 'input').length).toEqual(1);
+        expect(emitted(wrapper, 'update:modelValue').length).toEqual(1);
 
-        await show_invalid_test_names.setChecked(false);
+        await show_invalid_test_names.setValue(false);
         expect(wrapper.vm.d_feedback_config!.show_invalid_test_names).toEqual(false);
 
-        await show_invalid_test_names.setChecked(true);
+        await show_invalid_test_names.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_invalid_test_names).toEqual(true);
 
         expect(checkbox_is_checked(show_invalid_test_names)).toEqual(true);
@@ -103,13 +103,13 @@ describe('MutationTestSuiteAdvancedFdbkSettings tests', () => {
 
         let show_points = wrapper.find('[data-testid=show_points]');
 
-        await show_points.setChecked(true);
+        await show_points.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_points).toEqual(true);
 
-        await show_points.setChecked(false);
+        await show_points.setValue(false);
         expect(wrapper.vm.d_feedback_config!.show_points).toEqual(false);
 
-        await show_points.setChecked(true);
+        await show_points.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_points).toEqual(true);
 
         expect(checkbox_is_checked(show_points)).toEqual(true);
@@ -126,13 +126,13 @@ describe('MutationTestSuiteAdvancedFdbkSettings tests', () => {
 
         let show_setup_return_code = wrapper.find('[data-testid=show_setup_return_code]');
 
-        await show_setup_return_code.setChecked(true);
+        await show_setup_return_code.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_setup_return_code).toEqual(true);
 
-        await show_setup_return_code.setChecked(false);
+        await show_setup_return_code.setValue(false);
         expect(wrapper.vm.d_feedback_config!.show_setup_return_code).toEqual(false);
 
-        await show_setup_return_code.setChecked(true);
+        await show_setup_return_code.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_setup_return_code).toEqual(true);
 
         expect(checkbox_is_checked(show_setup_return_code)).toEqual(true);
@@ -149,13 +149,13 @@ describe('MutationTestSuiteAdvancedFdbkSettings tests', () => {
 
         let show_setup_stdout = wrapper.find('[data-testid=show_setup_stdout]');
 
-        await show_setup_stdout.setChecked(true);
+        await show_setup_stdout.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_setup_stdout).toEqual(true);
 
-        await show_setup_stdout.setChecked(false);
+        await show_setup_stdout.setValue(false);
         expect(wrapper.vm.d_feedback_config!.show_setup_stdout).toEqual(false);
 
-        await show_setup_stdout.setChecked(true);
+        await show_setup_stdout.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_setup_stdout).toEqual(true);
 
         expect(checkbox_is_checked(show_setup_stdout)).toEqual(true);
@@ -172,13 +172,13 @@ describe('MutationTestSuiteAdvancedFdbkSettings tests', () => {
 
         let show_setup_stderr = wrapper.find('[data-testid=show_setup_stderr]');
 
-        await show_setup_stderr.setChecked(true);
+        await show_setup_stderr.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_setup_stderr).toEqual(true);
 
-        await show_setup_stderr.setChecked(false);
+        await show_setup_stderr.setValue(false);
         expect(wrapper.vm.d_feedback_config!.show_setup_stderr).toEqual(false);
 
-        await show_setup_stderr.setChecked(true);
+        await show_setup_stderr.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_setup_stderr).toEqual(true);
 
         expect(checkbox_is_checked(show_setup_stderr)).toEqual(true);
@@ -197,13 +197,13 @@ describe('MutationTestSuiteAdvancedFdbkSettings tests', () => {
             '[data-testid=show_test_name_discovery_return_code]'
         );
 
-        await show_get_test_names_return_code.setChecked(true);
+        await show_get_test_names_return_code.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_get_test_names_return_code).toEqual(true);
 
-        await show_get_test_names_return_code.setChecked(false);
+        await show_get_test_names_return_code.setValue(false);
         expect(wrapper.vm.d_feedback_config!.show_get_test_names_return_code).toEqual(false);
 
-        await show_get_test_names_return_code.setChecked(true);
+        await show_get_test_names_return_code.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_get_test_names_return_code).toEqual(true);
 
         expect(checkbox_is_checked(show_get_test_names_return_code)).toEqual(true);
@@ -221,13 +221,13 @@ describe('MutationTestSuiteAdvancedFdbkSettings tests', () => {
         let show_get_test_names_stdout = wrapper.find(
             '[data-testid=show_test_name_discovery_stdout]');
 
-        await show_get_test_names_stdout.setChecked(true);
+        await show_get_test_names_stdout.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_get_test_names_stdout).toEqual(true);
 
-        await show_get_test_names_stdout.setChecked(false);
+        await show_get_test_names_stdout.setValue(false);
         expect(wrapper.vm.d_feedback_config!.show_get_test_names_stdout).toEqual(false);
 
-        await show_get_test_names_stdout.setChecked(true);
+        await show_get_test_names_stdout.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_get_test_names_stdout).toEqual(true);
 
         expect(checkbox_is_checked(show_get_test_names_stdout)).toEqual(true);
@@ -245,13 +245,13 @@ describe('MutationTestSuiteAdvancedFdbkSettings tests', () => {
         let show_get_test_names_stderr = wrapper.find(
             '[data-testid=show_test_name_discovery_stderr]');
 
-        await show_get_test_names_stderr.setChecked(true);
+        await show_get_test_names_stderr.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_get_test_names_stderr).toEqual(true);
 
-        await show_get_test_names_stderr.setChecked(false);
+        await show_get_test_names_stderr.setValue(false);
         expect(wrapper.vm.d_feedback_config!.show_get_test_names_stderr).toEqual(false);
 
-        await show_get_test_names_stderr.setChecked(true);
+        await show_get_test_names_stderr.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_get_test_names_stderr).toEqual(true);
 
         expect(checkbox_is_checked(show_get_test_names_stderr)).toEqual(true);
@@ -268,13 +268,13 @@ describe('MutationTestSuiteAdvancedFdbkSettings tests', () => {
 
         let show_validity_check_stdout = wrapper.find('[data-testid=show_validity_check_stdout]');
 
-        await show_validity_check_stdout.setChecked(true);
+        await show_validity_check_stdout.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_validity_check_stdout).toEqual(true);
 
-        await show_validity_check_stdout.setChecked(false);
+        await show_validity_check_stdout.setValue(false);
         expect(wrapper.vm.d_feedback_config!.show_validity_check_stdout).toEqual(false);
 
-        await show_validity_check_stdout.setChecked(true);
+        await show_validity_check_stdout.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_validity_check_stdout).toEqual(true);
 
         expect(checkbox_is_checked(show_validity_check_stdout)).toEqual(true);
@@ -291,13 +291,13 @@ describe('MutationTestSuiteAdvancedFdbkSettings tests', () => {
 
         let show_validity_check_stderr = wrapper.find('[data-testid=show_validity_check_stderr]');
 
-        await show_validity_check_stderr.setChecked(true);
+        await show_validity_check_stderr.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_validity_check_stderr).toEqual(true);
 
-        await show_validity_check_stderr.setChecked(false);
+        await show_validity_check_stderr.setValue(false);
         expect(wrapper.vm.d_feedback_config!.show_validity_check_stderr).toEqual(false);
 
-        await show_validity_check_stderr.setChecked(true);
+        await show_validity_check_stderr.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_validity_check_stderr).toEqual(true);
 
         expect(checkbox_is_checked(show_validity_check_stderr)).toEqual(true);
@@ -315,13 +315,13 @@ describe('MutationTestSuiteAdvancedFdbkSettings tests', () => {
         let show_grade_buggy_impls_stdout = wrapper.find(
             '[data-testid=show_grade_buggy_impls_stdout]');
 
-        await show_grade_buggy_impls_stdout.setChecked(true);
+        await show_grade_buggy_impls_stdout.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_grade_buggy_impls_stdout).toEqual(true);
 
-        await show_grade_buggy_impls_stdout.setChecked(false);
+        await show_grade_buggy_impls_stdout.setValue(false);
         expect(wrapper.vm.d_feedback_config!.show_grade_buggy_impls_stdout).toEqual(false);
 
-        await show_grade_buggy_impls_stdout.setChecked(true);
+        await show_grade_buggy_impls_stdout.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_grade_buggy_impls_stdout).toEqual(true);
 
         expect(checkbox_is_checked(show_grade_buggy_impls_stdout)).toEqual(true);
@@ -339,13 +339,13 @@ describe('MutationTestSuiteAdvancedFdbkSettings tests', () => {
         let show_grade_buggy_impls_stderr = wrapper.find(
             '[data-testid=show_grade_buggy_impls_stderr]');
 
-        await show_grade_buggy_impls_stderr.setChecked(true);
+        await show_grade_buggy_impls_stderr.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_grade_buggy_impls_stderr).toEqual(true);
 
-        await show_grade_buggy_impls_stderr.setChecked(false);
+        await show_grade_buggy_impls_stderr.setValue(false);
         expect(wrapper.vm.d_feedback_config!.show_grade_buggy_impls_stderr).toEqual(false);
 
-        await show_grade_buggy_impls_stderr.setChecked(true);
+        await show_grade_buggy_impls_stderr.setValue(true);
         expect(wrapper.vm.d_feedback_config!.show_grade_buggy_impls_stderr).toEqual(true);
 
         expect(checkbox_is_checked(show_grade_buggy_impls_stderr)).toEqual(true);

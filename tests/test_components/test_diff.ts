@@ -8,7 +8,7 @@ import { wait_for_load } from '../utils';
 describe('Diff tests', () => {
     test('Diff rendering no whitespace', async () => {
         const wrapper = mount(Diff, {
-            propsData: {
+            props: {
                 diff_contents: Promise.resolve([
                     '  one\r\n',
                     '  two\n',
@@ -62,7 +62,7 @@ describe('Diff tests', () => {
 
     test('Diff rendering with whitespace', async () => {
         const wrapper = mount(Diff, {
-            propsData: {
+            props: {
                 diff_contents: Promise.resolve([
                     '  line \tone\r\n',
                     '- line \tone\r\n',
@@ -96,7 +96,7 @@ describe('Diff tests', () => {
 describe('Diff test edge cases', () => {
     test('Empty diff input', async () => {
         const wrapper = mount(Diff, {
-            propsData: {
+            props: {
                 diff_contents: Promise.resolve([]),
             }
         });
@@ -108,7 +108,7 @@ describe('Diff test edge cases', () => {
 
     test('Right side only', async () => {
         const wrapper = mount(Diff, {
-            propsData: {
+            props: {
                 diff_contents: Promise.resolve([
                     '+ one\n',
                     '+ two\n',
@@ -136,7 +136,7 @@ describe('Diff test edge cases', () => {
 
     test('Left side only', async () => {
         const wrapper = mount(Diff, {
-            propsData: {
+            props: {
                 diff_contents: Promise.resolve([
                     '- one\n',
                     '- two\n',
@@ -163,7 +163,7 @@ describe('Diff test edge cases', () => {
 
     test('Invalid prefix treated as +', async () => {
         let wrapper = mount(Diff, {
-            propsData: {
+            props: {
                 diff_contents: Promise.resolve([
                     'spam\n',
                     '- two\n',
@@ -190,7 +190,7 @@ describe('Diff test edge cases', () => {
 test('1000 lines initially rendered, show more button used', async () => {
     let diff_contents = Promise.resolve(Array(2700).fill('  spam'));
     let wrapper = mount(Diff, {
-        propsData: {
+        props: {
             diff_contents: diff_contents
         }
     });
@@ -224,7 +224,7 @@ function do_diff_render_test(
     let visible_selector = show_whitespace ? '.content.with-whitespace' : '.content.no-whitespace';
     let hidden_selector = show_whitespace ? '.content.no-whitespace' : '.content.with-whitespace';
 
-    for (let [i, row] of rows.wrappers.entries()) {
+    for (let [i, row] of rows.entries()) {
         let cells = row.findAll('td');
 
         expect(cells.at(0).text()).toEqual(expected_left[i].line_number.toString());

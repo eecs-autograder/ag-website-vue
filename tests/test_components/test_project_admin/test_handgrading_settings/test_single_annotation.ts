@@ -30,7 +30,7 @@ beforeEach(() => {
 
 describe('SingleAnnotation tests', () => {
     test('Input value and watcher', async () => {
-        const wrapper = mount(SingleAnnotation, {propsData: {annotation: annotation}});
+        const wrapper = mount(SingleAnnotation, {props: {annotation: annotation}});
         expect(wrapper.vm.d_annotation).not.toBe(annotation);
         expect(wrapper.vm.d_annotation).toEqual(annotation);
 
@@ -50,7 +50,7 @@ describe('SingleAnnotation tests', () => {
     });
 
     test('Toggle edit mode', async () => {
-        const wrapper = mount(SingleAnnotation, {propsData: {annotation: annotation}});
+        const wrapper = mount(SingleAnnotation, {props: {annotation: annotation}});
         expect(wrapper.findComponent({ref: 'annotation_form'}).exists()).toEqual(false);
         wrapper.vm.d_edit_mode = true;
         await wrapper.vm.$nextTick();
@@ -58,13 +58,13 @@ describe('SingleAnnotation tests', () => {
     });
 
     test('Short description displyed', () => {
-        const wrapper = mount(SingleAnnotation, {propsData: {annotation: annotation}});
+        const wrapper = mount(SingleAnnotation, {props: {annotation: annotation}});
         expect(wrapper.find('.short-description').text()).toEqual(annotation.short_description);
     });
 
     test('Deduction and max_deduction displayed', async () => {
         annotation.max_deduction = null;
-        const wrapper = mount(SingleAnnotation, {propsData: {annotation: annotation}});
+        const wrapper = mount(SingleAnnotation, {props: {annotation: annotation}});
         expect(wrapper.find('.deduction').text()).toEqual('-4 points');
 
         wrapper.vm.d_annotation.deduction = -1;
@@ -79,7 +79,7 @@ describe('SingleAnnotation tests', () => {
     });
 
     test('Long description displayed when not empty', async () => {
-        const wrapper = mount(SingleAnnotation, {propsData: {annotation: annotation}});
+        const wrapper = mount(SingleAnnotation, {props: {annotation: annotation}});
         expect(wrapper.find('.long-description').text()).toEqual(annotation.long_description);
 
         wrapper.vm.d_annotation.long_description = '';
@@ -93,7 +93,7 @@ describe('Save annotation tests', () => {
     let save_stub: sinon.SinonStub;
 
     beforeEach(async () => {
-        wrapper = mount(SingleAnnotation, {propsData: {annotation: annotation}});
+        wrapper = mount(SingleAnnotation, {props: {annotation: annotation}});
         wrapper.vm.d_edit_mode = true;
         await wrapper.vm.$nextTick();
         save_stub = sinon.stub(wrapper.vm.d_annotation, 'save').returns(Promise.resolve());
@@ -152,7 +152,7 @@ describe('Delete annotation tests', () => {
     let delete_stub: sinon.SinonStub;
 
     beforeEach(() => {
-        wrapper = mount(SingleAnnotation, {propsData: {annotation: annotation}});
+        wrapper = mount(SingleAnnotation, {props: {annotation: annotation}});
         delete_stub = sinon.stub(wrapper.vm.d_annotation, 'delete').returns(Promise.resolve());
     });
 
@@ -171,7 +171,7 @@ describe('Delete annotation tests', () => {
     test('Delete dialog focuses its heading', async () => {
         stub_layout_for_focus_trap();
         const attached = managed_mount(SingleAnnotation, {
-            propsData: {annotation: annotation},
+            props: {annotation: annotation},
             attachTo: document.body,
         });
         await attached.find('.delete-icon').trigger('click');

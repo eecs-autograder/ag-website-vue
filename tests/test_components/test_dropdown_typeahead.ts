@@ -663,7 +663,7 @@ add_item_3(item: object) {
         ];
 
         let wrapper = mount(DropdownTypeahead, {
-            propsData: {
+            props: {
                 choices: choices,
                 filter_fn: () => true,
                 placeholder_text: 'Spam'

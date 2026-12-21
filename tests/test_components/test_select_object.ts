@@ -24,8 +24,8 @@ describe('select-object tests', () => {
 
     beforeEach(() => {
         wrapper = managed_mount(SelectObject, {
-            propsData: {
-                value: things[1],
+            props: {
+                modelValue: things[1],
                 items: things,
                 id_field: 'id'
             }
@@ -44,7 +44,7 @@ describe('select-object tests', () => {
     test('Input value changed', async () => {
         expect_html_element_has_value(wrapper.find('select'), things[1].id.toString());
 
-        await wrapper.setProps({value: things[0]});
+        await wrapper.setProps({modelValue: things[0]});
         expect_html_element_has_value(wrapper.find('select'), things[0].id.toString());
     });
 
@@ -53,14 +53,14 @@ describe('select-object tests', () => {
             {id: 5, name: 'Thing 5'},
             {id: 6, name: 'Thing 6'},
         ];
-        await wrapper.setProps({items: new_things, value: new_things[1]});
+        await wrapper.setProps({items: new_things, modelValue: new_things[1]});
 
         expect(wrapper.findAll('option').length).toBe(2);
         expect_html_element_has_value(wrapper.find('select'), new_things[1].id.toString());
     });
 
     test('New option selected', async () => {
-        await wrapper.findAll('option').at(3).setSelected();
+        await wrapper.findAll('option').at(3).setValue();
         expect_html_element_has_value(wrapper.find('select'), things[3].id.toString());
         expect(emitted(wrapper, 'change')[0][0]).toEqual(things[3]);
     });
@@ -68,7 +68,7 @@ describe('select-object tests', () => {
 
 test('Override body slot, no initial value', () => {
     let wrapper = managed_mount(SelectObject, {
-        propsData: {
+        props: {
             items: things,
             id_field: 'id'
         },
@@ -85,10 +85,10 @@ test('Override body slot, no initial value', () => {
 
 test('Null option', async () => {
     let wrapper = managed_mount(SelectObject, {
-        propsData: {
+        props: {
             items: things,
             id_field: 'id',
-            value: null,
+            modelValue: null,
         },
         slots: {
             default: '<option :value="null">-- None --</option>'
@@ -97,19 +97,19 @@ test('Null option', async () => {
 
     expect_html_element_has_value(wrapper.find('select'), '');
 
-    await wrapper.setProps({value: things[1]});
+    await wrapper.setProps({modelValue: things[1]});
     expect(wrapper.findAll('option').length).toBe(things.length + 1);
     expect(wrapper.findAll('option').at(0).element).not.toHaveAttribute('selected');
     expect_html_element_has_value(wrapper.find('select'), things[1].id.toString());
 
-    await wrapper.setProps({value: null});
+    await wrapper.setProps({modelValue: null});
     expect_html_element_has_value(wrapper.find('select'), '');
 });
 
 test('Default option-text slot', () => {
     let wrapper = managed_mount(SelectObject, {
-        propsData: {
-            value: things[1],
+        props: {
+            modelValue: things[1],
             items: things,
             id_field: 'id'
         }
@@ -122,8 +122,8 @@ test('Default option-text slot', () => {
 
 test('Override option-text slot', () => {
     let wrapper = managed_mount(SelectObject, {
-        propsData: {
-            value: things[1],
+        props: {
+            modelValue: things[1],
             items: things,
             id_field: 'id'
         },
@@ -160,13 +160,13 @@ selected: things[1]
     await set_data(wrapper, {selected: things[2]}, false);
     expect_html_element_has_value(select_object.find('select'), things[2].id.toString());
 
-    await select_object.findAll('option').at(0).setSelected();
+    await select_object.findAll('option').at(0).setValue();
     expect(wrapper.vm.selected).toEqual(things[0]);
 });
 
 test('Initially selected disabled option', async () => {
     let wrapper = managed_mount(SelectObject, {
-        propsData: {
+        props: {
             items: things,
             id_field: 'id',
         },

@@ -25,20 +25,20 @@ describe('SingleCourse.vue', () => {
 
     function make_wrapper(course_ = course, is_admin = true) {
         return managed_mount(SingleCourse, {
-            propsData: {
+            props: {
                 course: course_,
                 is_admin: is_admin
             },
-            stubs: ['router-link', 'router-view']
+            global: { stubs: ['router-link', 'router-view'] }
         });
     }
 
     test('SingleCourse data members are initialized from input course', async () => {
         let wrapper = managed_mount(SingleCourse, {
-            propsData: {
+            props: {
                 course: course
             },
-            stubs: ['router-link', 'router-view']
+            global: { stubs: ['router-link', 'router-view'] }
         });
 
         expect(wrapper.vm.course).toEqual(course);

@@ -26,7 +26,7 @@ describe('Course settings', () => {
         });
 
         wrapper = mount(CourseSettings, {
-            propsData: {
+            props: {
                 course: course,
             }
         });
@@ -83,16 +83,16 @@ describe('Delete project tests', () => {
         router_push_stub = sinon.stub();
 
         wrapper = mount(CourseSettings, {
-            propsData: {
+            props: {
                 course: course,
             },
-            mocks: {
+            global: { mocks: {
                 $router: {
                     push: router_push_stub,
                     afterEach: () => {},
                     currentRoute: sinon.stub(),
                 }
-            }
+            } }
         });
     });
 
@@ -111,8 +111,8 @@ describe('Delete project tests', () => {
     test('Delete course dialog focuses its heading', async () => {
         stub_layout_for_focus_trap();
         const attached = managed_mount(CourseSettings, {
-            propsData: {course: course},
-            mocks: {$router: {push: router_push_stub}},
+            props: {course: course},
+            global: { mocks: {$router: {push: router_push_stub}} },
             attachTo: document.body,
         });
         await attached.find('[data-testid=show_delete_course_modal_button]').trigger('click');

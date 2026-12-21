@@ -38,7 +38,7 @@ describe("use_validation", () => {
 
     expect(register).toHaveBeenCalledTimes(1);
 
-    wrapper.destroy();
+    wrapper.unmount();
     expect(unregister).toHaveBeenCalledWith(uid);
   });
 
@@ -63,7 +63,7 @@ describe("use_validation", () => {
     input.value = "valid!";
 
     await nextTick();
-    expect(wrapper.emitted("input")).toEqual(
+    expect(wrapper.emitted("update:modelValue")).toEqual(
       expect.arrayContaining([["valid!"]]),
     );
   });
@@ -79,7 +79,7 @@ describe("use_validation", () => {
     input.value = "invalid!";
 
     await nextTick();
-    expect(wrapper.emitted("input")).toBeUndefined();
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
   });
 
   test("updates return values when input is changed to an invalid value", async () => {
@@ -259,7 +259,7 @@ describe("use_validation_group", () => {
     // sanity check -- make sure the child actually mounted
     expect(wrapper.findComponent(child).exists()).toBe(true);
 
-    wrapper.destroy();
+    wrapper.unmount();
   });
 
   test("emits update:is_valid with initial validity", () => {
@@ -383,7 +383,7 @@ describe("use_validation_group", () => {
     const vm = wrapper.vm as unknown as UseValidationGroupCompInstance;
 
     // destroy child, which should unregister
-    wrapper.findComponent(child).destroy();
+    wrapper.findComponent(child).unmount();
     await nextTick();
     expect(vm.all_valid).toBe(true);
   });
