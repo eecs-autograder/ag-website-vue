@@ -1,4 +1,3 @@
-import { mount } from "@vue/test-utils";
 import Vue, { nextTick, ref, DefineComponent, CSSProperties } from "vue";
 import { vi } from "vitest";
 
@@ -11,9 +10,10 @@ import {
   make_min_validator,
   make_min_length_validator,
 } from "@/new_validators";
+import { managed_mount } from "@/tests/setup";
 
 type CommonProps<T> = {
-  value: T;
+  modelValue: T;
   validators: ValidatorFuncType<T>[];
   placeholder?: string;
   force_show_errors?: boolean;
@@ -74,9 +74,9 @@ function runCommonTests<T>(params: {
     });
 
     test("displays placeholder text if specified when input is empty", () => {
-      const wrapper = mount(Component, {
+      const wrapper = managed_mount(Component, {
         props: {
-          value: ref(valid_input),
+          modelValue: valid_input,
           validators: [],
           placeholder: "hello",
         },
@@ -88,9 +88,12 @@ function runCommonTests<T>(params: {
 
     test("doesn't update v-model value when input is invalid", async () => {
       const input = ref(valid_input);
-      const wrapper = mount(Component, {
+      const wrapper = managed_mount(Component, {
         props: {
-          value: input,
+          modelValue: input.value as T,
+          "onUpdate:modelValue": (value: T) => {
+            input.value = value;
+          },
           validators: [validator],
         },
       });
@@ -103,9 +106,9 @@ function runCommonTests<T>(params: {
     });
 
     test("does not display error messages initially", async () => {
-      const wrapper = mount(Component, {
+      const wrapper = managed_mount(Component, {
         props: {
-          value: ref(invalid_input),
+          modelValue: invalid_input,
           validators: [validator],
         },
       });
@@ -117,9 +120,9 @@ function runCommonTests<T>(params: {
     });
 
     test("removes errors immediately as they are corrected", async () => {
-      const wrapper = mount(Component, {
+      const wrapper = managed_mount(Component, {
         props: {
-          value: ref(invalid_input),
+          modelValue: invalid_input,
           validators: [validator],
           force_show_errors: true,
         },
@@ -135,9 +138,9 @@ function runCommonTests<T>(params: {
     });
 
     test("shows errors shortly after they are found", async () => {
-      const wrapper = mount(Component, {
+      const wrapper = managed_mount(Component, {
         props: {
-          value: ref(valid_input),
+          modelValue: valid_input,
           validators: [validator],
           force_show_errors: true,
         },
@@ -155,21 +158,21 @@ function runCommonTests<T>(params: {
     });
 
     test("uses modified input style when input_style prop is provided", () => {
-      const wrapper = mount(Component, {
+      const wrapper = managed_mount(Component, {
         props: {
-          value: ref(valid_input),
+          modelValue: valid_input,
           validators: [],
           input_style: { backgroundColor: "yellow" },
         },
       });
       const style = getComputedStyle(wrapper.find(input_type).element);
-      expect(style.backgroundColor).toBe("yellow");
+      expect(style.backgroundColor).toBe("rgb(255, 255, 0)");
     });
 
     test("only renders one error", async () => {
-      const wrapper = mount(Component, {
+      const wrapper = managed_mount(Component, {
         props: {
-          value: ref(valid_input),
+          modelValue: valid_input,
           validators: [validator, validator, validator],
           force_show_errors: true,
         },
@@ -185,9 +188,9 @@ function runCommonTests<T>(params: {
     });
 
     test("emits update:is_valid event when validity changes", async () => {
-      const wrapper = mount(Component, {
+      const wrapper = managed_mount(Component, {
         props: {
-          value: ref(invalid_input),
+          modelValue: invalid_input,
           validators: [validator],
           input_style: { backgroundColor: "yellow" },
         },

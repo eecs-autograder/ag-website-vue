@@ -1,6 +1,4 @@
-import Vue from 'vue';
-
-import { config, mount, shallowMount, VueClass, Wrapper } from '@vue/test-utils';
+import { config, enableAutoUnmount, mount, shallowMount } from '@vue/test-utils';
 
 import '@testing-library/jest-dom';
 import { HttpClient } from "ag-client-typescript";
@@ -12,7 +10,10 @@ import {
     set_global_current_user
 } from '@/tests/data_utils';
 import { vi } from 'vitest';
-import { Route } from 'vue-router';
+import { routeLocationKey, routerKey } from 'vue-router';
+
+// Render slot content in stubs, e.g. the text of a stubbed <router-link>.
+config.global.renderStubDefaultSlot = true;
 
 beforeAll(() => {
     // IMPORTANT: The port in this url must be the same as the port being listened to
@@ -28,57 +29,47 @@ window.IntersectionObserver = class {
     takeRecords() { return []; }
 } as unknown as typeof IntersectionObserver;
 
-let wrappers: Wrapper<Vue>[] = [];
+// Unmounts everything that was mounted during a test case at the end of it.
+enableAutoUnmount(afterEach);
 
-// Creates a vue-test-utils wrapper and ensures that the wrapper is destroyed
-// at the end of the test case.
-export function managed_mount<V extends Vue, U>(component: VueClass<V>, options?: U) {
-    let wrapper = mount(component, options);
-    wrappers.push(wrapper);
-    return wrapper;
+// Like mount(), but attaches the component to the document. Computed styles (and
+// therefore isVisible()) and focus only work for elements that are in the document.
+export const managed_mount: typeof mount = (component: any, options?: any) => {
+    return mount(component, {attachTo: document.body, ...options});
+};
+
+// Like managed_mount(), but uses shallowMount().
+export const managed_shallow_mount: typeof shallowMount = (component: any, options?: any) => {
+    return shallowMount(component, {attachTo: document.body, ...options});
+};
+
+// Returns a value for the "global.provide" mounting option that makes useRoute() and useRouter()
+// return the given objects.
+export function provide_router({route = {}, router = {}}: {route?: object, router?: object}) {
+    return {[routeLocationKey]: route, [routerKey]: router};
 }
-
-// Like managed_mount, but uses shallowMount.
-export function managed_shallow_mount<V extends Vue, U>(component: VueClass<V>, options?: U) {
-    let wrapper = shallowMount(component, options);
-    wrappers.push(wrapper);
-    return wrapper;
-}
-
 
 beforeEach(() => {
     set_global_current_user(make_user());
     vi.useFakeTimers();
 
-    const route: Route = {
+    const route = {
         path: '',
         hash: '',
         query: {},
         params: {},
         fullPath: '',
         matched: [],
-    }
-    config.mocks = {
-        $route: route,
-        $router: {
-            replace: sinon.stub(),
-            afterEach: () => {},
-            currentRoute: route,
-        }
-    }
+    };
+    Object.assign(
+        config.global.provide,
+        provide_router({route, router: {replace: sinon.stub().resolves()}})
+    );
 });
 
 afterEach(() => {
-    for (let wrapper of wrappers) {
-        if (wrapper.exists()) {
-            wrapper.unmount();
-        }
-    }
-    wrappers = [];
     sinon.restore();
     vi.useRealTimers();
 
     reset_provided_global_data();
-
-    config.mocks = {};
 });

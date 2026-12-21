@@ -1,3 +1,4 @@
+import { toRaw } from 'vue';
 import { mount, Wrapper } from '@vue/test-utils';
 
 import { Course, HttpError, Project, User } from 'ag-client-typescript';
@@ -84,7 +85,7 @@ describe('SingleProject.vue', () => {
         await set_validated_input_text(
             wrapper.findComponent({ref: 'cloned_project_name_input'}), same_course_project_clone.name);
 
-        expect(wrapper.vm.course_to_clone_to).toBe(course_1);
+        expect(toRaw(wrapper.vm.course_to_clone_to)).toBe(course_1);
         expect(validated_input_is_valid(name_input)).toBe(true);
         expect(wrapper.find('.clone-project-button').element).not.toBeDisabled();
 
@@ -114,7 +115,7 @@ describe('SingleProject.vue', () => {
         await set_select_object_value(
             wrapper.findComponent({ref: 'cloning_destinations_dropdown'}), course_2.pk);
 
-        expect(wrapper.vm.course_to_clone_to).toBe(course_2);
+        expect(toRaw(wrapper.vm.course_to_clone_to)).toBe(course_2);
         expect(validated_input_is_valid(name_input)).toBe(true);
         expect(wrapper.find('.clone-project-button').element).not.toBeDisabled();
 
@@ -140,7 +141,7 @@ describe('SingleProject.vue', () => {
         await set_validated_input_text(
             wrapper.findComponent({ref: 'cloned_project_name_input'}), project_1.name);
 
-        expect(wrapper.vm.course_to_clone_to).toBe(course_1);
+        expect(toRaw(wrapper.vm.course_to_clone_to)).toBe(course_1);
         expect(validated_input_is_valid(name_input)).toBe(true);
         expect(wrapper.find('.clone-project-button').element).not.toBeDisabled();
 

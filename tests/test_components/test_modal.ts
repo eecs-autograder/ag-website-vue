@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils';
 
 import Modal from '@/components/modal.vue';
 
-import { emitted } from '@/tests/utils';
+import { set_data, emitted } from '@/tests/utils';
 import { vi } from 'vitest';
 
 describe('Modal.vue', () => {

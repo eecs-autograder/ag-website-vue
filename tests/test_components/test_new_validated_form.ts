@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { defineComponent, DefineComponent, h, VNode } from "vue";
+import { defineComponent, DefineComponent, h, nextTick, ref } from "vue";
 
 import NewValidatedForm from "@/components/validated_input/NewValidatedForm.vue";
 import ValidatedTextInput from "@/components/validated_input/ValidatedTextInput.vue";
@@ -29,11 +29,17 @@ describe("NewValidatedForm", () => {
     expect(wrapper.emitted("update:is_valid")?.[1]).toEqual([true]);
   });
 
-  test("emits valid value when only invalid child input is destroyed", () => {
-    const wrapper = make_form_wrapper(make_simple_slot_component(1));
+  test("emits valid value when only invalid child input is destroyed", async () => {
+    const show_input = ref(true);
+    const wrapper = make_form_wrapper(
+      defineComponent({
+        render: () => (show_input.value ? make_validated_input_VNode() : null),
+      }),
+    );
     expect(wrapper.emitted("update:is_valid")?.[0]).toEqual([false]);
 
-    wrapper.findComponent(ValidatedTextInput).unmount();
+    show_input.value = false;
+    await nextTick();
     expect(wrapper.emitted("update:is_valid")?.[1]).toEqual([true]);
   });
 
@@ -63,10 +69,8 @@ describe("NewValidatedForm", () => {
  */
 function make_validated_input_VNode() {
   return h(ValidatedTextInput, {
-    props: {
-      value: "",
-      validators: [make_min_length_validator(1)],
-    },
+    modelValue: "",
+    validators: [make_min_length_validator(1)],
   });
 }
 
@@ -78,11 +82,11 @@ function make_validated_input_VNode() {
 function make_simple_slot_component(num_inputs: number) {
   return defineComponent({
     setup() {
-      const inputs: VNode[] = Array(num_inputs).fill(
-        make_validated_input_VNode(),
-      ) as VNode[];
       return () =>
-        h("div", [...inputs, h("button", { attrs: { type: "submit" } })]);
+        h("div", [
+          ...Array.from({ length: num_inputs }, make_validated_input_VNode),
+          h("button", { type: "submit" }),
+        ]);
     },
   });
 }

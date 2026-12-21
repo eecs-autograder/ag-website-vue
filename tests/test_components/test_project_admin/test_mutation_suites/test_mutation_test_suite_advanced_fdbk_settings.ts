@@ -364,7 +364,7 @@ describe('MutationTestSuiteAdvancedFdbkSettings tests', () => {
             show_grade_buggy_impls_stderr: true,
             show_grade_buggy_impls_stdout: true
         });
-        await set_props(wrapper, {'value': new_val});
+        await set_props(wrapper, {'modelValue': new_val});
 
         expect(wrapper.vm.d_feedback_config!).toEqual(new_val);
     });

@@ -249,7 +249,7 @@ test('Load and display paginated group summaries', async () => {
 function summary_pks(wrapper_: Wrapper<HandgradingContainer>): number[] {
     return (<WrapperArray<GroupSummaryPanel>> wrapper_.findAllComponents({
         name: 'GroupSummaryPanel'
-    }).map(w => w.vm.group_summary.pk);
+    })).map(w => w.vm.group_summary.pk);
 }
 
 async function expect_result_is_selected(

@@ -1,3 +1,4 @@
+import { toRaw } from 'vue';
 import Vue from "vue";
 
 import { Wrapper, WrapperArray } from '@vue/test-utils';
@@ -21,6 +22,7 @@ import {
     validated_input_is_valid,
     wait_for_load,
     wait_until,
+    find_all_by_ref
 } from '@/tests/utils';
 
 beforeEach(() => {
@@ -49,7 +51,7 @@ test('Build tasks displayed in sidebar sections', async () => {
     let wrapper = managed_mount(SandboxImages);
     expect(await wait_for_load(wrapper)).toBe(true);
 
-    let in_progress_panels = wrapper.findAllComponents({ref: 'in_progress_build_panel'});
+    let in_progress_panels = find_all_by_ref(wrapper, 'in_progress_build_panel');
     expect(in_progress_panels.length).toEqual(2);
     expect(in_progress_panels.at(0).text()).toContain(image.display_name);
     expect(panel_has_status(in_progress_panels.at(0), ag_cli.BuildImageStatus.in_progress)).toBe(true);
@@ -57,18 +59,18 @@ test('Build tasks displayed in sidebar sections', async () => {
     expect(in_progress_panels.at(1).text()).toContain('New Image');
     expect(panel_has_status(in_progress_panels.at(1), ag_cli.BuildImageStatus.queued)).toBe(true);
 
-    let image_panels = wrapper.findAllComponents({ref: 'image_panel'});
+    let image_panels = find_all_by_ref(wrapper, 'image_panel');
     expect(image_panels.length).toEqual(2);
     expect(image_panels.at(0).text()).toContain(image2.display_name);
     expect(image_panels.at(1).text()).toContain(image.display_name);
 
     await image_panels.at(1).trigger('click');
-    let image_history_panels = wrapper.findAllComponents({ref: 'image_build_history_panel'});
+    let image_history_panels = find_all_by_ref(wrapper, 'image_build_history_panel');
     expect(image_history_panels.length).toEqual(2);
     expect(panel_has_status(image_history_panels.at(0), ag_cli.BuildImageStatus.done)).toBe(true);
     expect(panel_has_status(image_history_panels.at(1), ag_cli.BuildImageStatus.in_progress)).toBe(true);
 
-    let full_history_panels = wrapper.findAllComponents({ref: 'full_build_history_panel'});
+    let full_history_panels = find_all_by_ref(wrapper, 'full_build_history_panel');
     expect(full_history_panels.length).toEqual(4);
     expect(full_history_panels.at(0).text()).toContain(image.display_name);
     expect(panel_has_status(full_history_panels.at(0), ag_cli.BuildImageStatus.done)).toBe(true);
@@ -119,7 +121,7 @@ test('Select image', async () => {
     let wrapper = managed_mount(SandboxImages);
     expect(await wait_for_load(wrapper)).toBe(true);
 
-    let panels = <WrapperArray<Collapsible>> wrapper.findAllComponents({ref: 'image_panel'});
+    let panels = <WrapperArray<Collapsible>> find_all_by_ref(wrapper, 'image_panel');
     for (let panel of panels) {
         expect(panel.vm.is_active).toBe(false);
     }
@@ -148,7 +150,7 @@ test('Select build task', async () => {
     expect(await wait_for_load(wrapper)).toBe(true);
 
     let panels
-        = <WrapperArray<Collapsible>> wrapper.findAllComponents({ref: 'in_progress_build_panel'});
+        = <WrapperArray<Collapsible>> find_all_by_ref(wrapper, 'in_progress_build_panel');
     for (let panel of panels) {
         expect(panel.vm.is_active).toBe(false);
     }
@@ -161,13 +163,13 @@ test('Select build task', async () => {
     expect(wrapper.vm.selected_build_task).toEqual(task2);
     let build_task_detail
         = <Wrapper<BuildImageTaskDetail>> wrapper.findComponent(BuildImageTaskDetail);
-    expect(build_task_detail.vm.build_task).toBe(task2);
+    expect(toRaw(build_task_detail.vm.build_task)).toBe(task2);
 
     await panels.at(2).trigger('click');
     expect(panels.at(2).vm.is_active).toBe(true);
     expect(panels.filter(panel => panel.vm.is_active).length).toEqual(1);
     expect(wrapper.vm.selected_build_task).toEqual(task3);
-    expect(build_task_detail.vm.build_task).toBe(task3);
+    expect(toRaw(build_task_detail.vm.build_task)).toBe(task3);
 });
 
 test('Selecting image or build task deselects the other', async () => {

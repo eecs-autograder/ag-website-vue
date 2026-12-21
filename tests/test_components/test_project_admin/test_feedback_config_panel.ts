@@ -1,4 +1,4 @@
-import { mount, Wrapper } from '@vue/test-utils';
+import { Wrapper } from '@vue/test-utils';
 
 import { AGTestSuiteFeedbackConfig } from 'ag-client-typescript';
 
@@ -12,6 +12,7 @@ import {
     make_ag_test_suite_fdbk_config
 } from '@/tests/data_utils';
 import { emitted } from '@/tests/utils';
+import { managed_mount } from '@/tests/setup';
 
 
 describe('FeedbackConfigPanel tests', () => {
@@ -67,7 +68,7 @@ describe('FeedbackConfigPanel tests', () => {
     });
 
     test('created with value = null', () => {
-        wrapper = mount(FeedbackConfigPanel, {
+        wrapper = managed_mount(FeedbackConfigPanel, {
             props: {
                 preset_options: ag_test_suite_fdbk_presets,
                 modelValue: null
@@ -79,7 +80,7 @@ describe('FeedbackConfigPanel tests', () => {
     });
 
     test('selected_preset_name binding', async () => {
-        wrapper = mount(FeedbackConfigPanel, {
+        wrapper = managed_mount(FeedbackConfigPanel, {
             props: {
                 preset_options: ag_test_suite_fdbk_presets,
                 modelValue: ag_test_suite_normal_feedback_config
@@ -111,7 +112,7 @@ describe('FeedbackConfigPanel tests', () => {
     });
 
     test("Change preset", async () => {
-        wrapper = mount(FeedbackConfigPanel, {
+        wrapper = managed_mount(FeedbackConfigPanel, {
             props: {
                 preset_options: ag_test_suite_fdbk_presets,
                 modelValue: ag_test_suite_normal_feedback_config
@@ -172,7 +173,7 @@ describe('FeedbackConfigPanel tests', () => {
             ag_test_suite_fdbk_presets.get("Private Setup")
         ));
 
-        wrapper = mount(FeedbackConfigPanel, {
+        wrapper = managed_mount(FeedbackConfigPanel, {
             props: {
                 preset_options: ag_test_suite_fdbk_presets,
                 modelValue: public_setup_fdbk_config
@@ -202,7 +203,7 @@ describe('FeedbackConfigPanel tests', () => {
     });
 
     test('Preset selector hidden when input value is null', async () => {
-        wrapper = mount(FeedbackConfigPanel, {
+        wrapper = managed_mount(FeedbackConfigPanel, {
             props: {
                 preset_options: ag_test_suite_fdbk_presets,
                 modelValue: ag_test_suite_normal_feedback_config
@@ -220,7 +221,7 @@ describe('FeedbackConfigPanel tests', () => {
     });
 
     test('Presets not provided, no preset dropdown', async () => {
-        wrapper = mount(FeedbackConfigPanel, {
+        wrapper = managed_mount(FeedbackConfigPanel, {
             props: {
                 modelValue: ag_test_suite_normal_feedback_config
             }

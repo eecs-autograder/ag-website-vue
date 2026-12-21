@@ -7,7 +7,7 @@ import APIErrors from '@/components/api_errors.vue';
 import CourseSettings from '@/components/course_admin/course_settings.vue';
 
 import { make_course } from '@/tests/data_utils';
-import { managed_mount } from '@/tests/setup';
+import { managed_mount, provide_router } from '@/tests/setup';
 import {
     api_error_count,
     expect_dialog_focuses_heading,
@@ -86,13 +86,13 @@ describe('Delete project tests', () => {
             props: {
                 course: course,
             },
-            global: { mocks: {
-                $router: {
+            global: { provide: provide_router({
+                router: {
                     push: router_push_stub,
                     afterEach: () => {},
                     currentRoute: sinon.stub(),
                 }
-            } }
+            }) }
         });
     });
 
@@ -112,7 +112,7 @@ describe('Delete project tests', () => {
         stub_layout_for_focus_trap();
         const attached = managed_mount(CourseSettings, {
             props: {course: course},
-            global: { mocks: {$router: {push: router_push_stub}} },
+            global: { provide: provide_router({router: {push: router_push_stub}}) },
             attachTo: document.body,
         });
         await attached.find('[data-testid=show_delete_course_modal_button]').trigger('click');

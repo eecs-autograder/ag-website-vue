@@ -8,6 +8,7 @@ import * as sinon from 'sinon';
 import CourseView from '@/components/course_view.vue';
 
 import * as data_ut from '@/tests/data_utils';
+import { provide_router } from '@/tests/setup';
 
 import { wait_for_load } from '../utils';
 
@@ -18,7 +19,7 @@ describe('CourseView tests', () => {
     let project1: Project;
     let project2: Project;
 
-    let $route: Location;
+    let route: any;
 
     let user_roles_stub: sinon.SinonStub;
     let get_projects_stub: sinon.SinonStub;
@@ -26,7 +27,7 @@ describe('CourseView tests', () => {
     beforeEach(() => {
         course = data_ut.make_course();
 
-        $route = {
+        route = {
             path: '/web/course/:course_id',
             params: {
                 course_id: course.pk.toString()
@@ -60,13 +61,13 @@ describe('CourseView tests', () => {
     test('Page title', async () => {
         wrapper = mount(CourseView, {
             global: { stubs: ['router-link', 'router-view'],
-            mocks: {
-                $route,
-                $router: {
+            provide: provide_router({
+                route,
+                router: {
                     afterEach: () => {},
-                    currentRoute: $route,
+                    currentRoute: route,
                 }
-            } }
+            }) }
         });
         expect(await wait_for_load(wrapper)).toBe(true);
         expect(document.title).toContain(course.name);
@@ -75,13 +76,13 @@ describe('CourseView tests', () => {
     test('User is NOT an admin for the course whose projects they are viewing', async () => {
         wrapper = mount(CourseView, {
             global: { stubs: ['router-link', 'router-view'],
-            mocks: {
-                $route,
-                $router: {
+            provide: provide_router({
+                route,
+                router: {
                     afterEach: () => {},
-                    currentRoute: $route,
+                    currentRoute: route,
                 }
-            } }
+            }) }
         });
         await wrapper.vm.$nextTick();
         await wrapper.vm.$nextTick();
@@ -102,13 +103,13 @@ describe('CourseView tests', () => {
 
         wrapper = mount(CourseView, {
             global: { stubs: ['router-link', 'router-view'],
-            mocks: {
-                $route,
-                $router: {
+            provide: provide_router({
+                route,
+                router: {
                     afterEach: () => {},
-                    currentRoute: $route,
+                    currentRoute: route,
                 }
-            } }
+            }) }
         });
         expect(await wait_for_load(wrapper)).toBe(true);
 
@@ -121,13 +122,13 @@ describe('CourseView tests', () => {
 
         wrapper = mount(CourseView, {
             global: { stubs: ['router-link', 'router-view'],
-            mocks: {
-                $route,
-                $router: {
+            provide: provide_router({
+                route,
+                router: {
                     afterEach: () => {},
-                    currentRoute: $route,
+                    currentRoute: route,
                 }
-            } }
+            }) }
         });
         expect(await wait_for_load(wrapper)).toBe(true);
 
@@ -141,13 +142,13 @@ describe('CourseView tests', () => {
 
         wrapper = mount(CourseView, {
             global: { stubs: ['router-link', 'router-view'],
-            mocks: {
-                $route,
-                $router: {
+            provide: provide_router({
+                route,
+                router: {
                     afterEach: () => {},
-                    currentRoute: $route,
+                    currentRoute: route,
                 }
-            } }
+            }) }
         });
         expect(await wait_for_load(wrapper)).toBe(true);
 
@@ -163,13 +164,13 @@ describe('CourseView tests', () => {
 
         wrapper = mount(CourseView, {
             global: { stubs: ['router-link', 'router-view'],
-            mocks: {
-                $route,
-                $router: {
+            provide: provide_router({
+                route,
+                router: {
                     afterEach: () => {},
-                    currentRoute: $route,
+                    currentRoute: route,
                 }
-            } }
+            }) }
         });
         expect(await wait_for_load(wrapper)).toBe(true);
 

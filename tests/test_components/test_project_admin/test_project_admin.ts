@@ -20,7 +20,7 @@ import ProjectSettings from '@/components/project_admin/project_settings.vue';
 import { deep_copy } from '@/utils';
 
 import * as data_ut from '@/tests/data_utils';
-import { managed_mount, managed_shallow_mount } from '@/tests/setup';
+import { managed_mount, managed_shallow_mount, provide_router } from '@/tests/setup';
 import { wait_for_load, wait_until } from '@/tests/utils';
 
 
@@ -61,14 +61,14 @@ describe('Changing tabs in project admin', () => {
 
         const route = make_route(project.pk);
         wrapper = managed_shallow_mount(ProjectAdmin, {
-            global: { mocks: {
-                $route: route,
-                $router: {
+            global: { provide: provide_router({
+                route,
+                router: {
                     replace: router_replace,
                     afterEach: () => {},
                     currentRoute: route,
                 }
-            } },
+            }) },
         });
         await wait_for_load(wrapper);
 
@@ -77,7 +77,7 @@ describe('Changing tabs in project admin', () => {
         ).toBe(true);
         expect(wrapper.findComponent({name: 'InstructorFiles'}).exists()).toBe(false);
         expect(wrapper.findComponent({name: 'ExpectedStudentFiles'}).exists()).toBe(false);
-        expect(wrapper.findComponent({name: 'AGTestSuites'}).exists()).toBe(false);
+        expect(wrapper.findComponent(AGTestSuites).exists()).toBe(false);
         expect(wrapper.findComponent({name: 'MutationSuites'}).exists()).toBe(false);
         expect(wrapper.findComponent({name: 'EditGroups'}).exists()).toBe(false);
         expect(wrapper.findComponent({name: 'HandgradingSettings'}).exists()).toBe(false);
@@ -86,14 +86,14 @@ describe('Changing tabs in project admin', () => {
     test('Requested tab on load', async () => {
         const route = make_route(project.pk, 'handgrading');
         wrapper = managed_shallow_mount(ProjectAdmin, {
-            global: { mocks: {
-                $route: route,
-                $router: {
+            global: { provide: provide_router({
+                route,
+                router: {
                     replace: router_replace,
                     afterEach: () => {},
                     currentRoute: route,
                 }
-            } }
+            }) }
         });
 
         expect(
@@ -164,9 +164,9 @@ describe('Changing tabs in project admin', () => {
         let tabs = wrapper.findAll('.nav-link');
         tabs.at(3).trigger('click');
         expect(
-            await wait_until(wrapper, w => w.findComponent({name: 'AGTestSuites'}).exists())
+            await wait_until(wrapper, w => w.findComponent(AGTestSuites).exists())
         ).toBe(true);
-        expect(wrapper.findComponent({name: 'AGTestSuites'}).isVisible()).toBe(true);
+        expect(wrapper.findComponent(AGTestSuites).isVisible()).toBe(true);
 
         expect(wrapper.vm.current_tab).toEqual('test_cases');
         expect(router_replace.firstCall.calledWith(
@@ -248,13 +248,13 @@ test('Project observer', async () => {
     sinon.stub(Project, 'get_by_pk').withArgs(project.pk).returns(Promise.resolve(project));
     const route = make_route(project.pk);
     let wrapper = managed_mount(ProjectAdmin, {
-        global: { mocks: {
-        $route: route,
-            $router: {
+        global: { provide: provide_router({
+        route,
+            router: {
                 afterEach: () => {},
                 currentRoute: route,
             }
-        } }
+        }) }
     });
     expect(await wait_for_load(wrapper)).toBe(true);
 
@@ -287,13 +287,13 @@ describe('InstructorFileObserver tests', () => {
         sinon.stub(Project, 'get_by_pk').withArgs(project.pk).resolves(project);
         const route = make_route(project.pk);
         wrapper = managed_mount(ProjectAdmin, {
-            global: { mocks: {
-                $route: make_route(project.pk),
-                $router: {
+            global: { provide: provide_router({
+                route: make_route(project.pk),
+                router: {
                     afterEach: () => {},
                     currentRoute: route,
                 }
-            } }
+            }) }
         });
         expect(await wait_for_load(wrapper)).toBe(true);
     });
@@ -342,13 +342,13 @@ describe('ExpectedStudentFileObserver tests', () => {
         sinon.stub(Project, 'get_by_pk').withArgs(project.pk).resolves(project);
         const route = make_route(project.pk);
         wrapper = managed_mount(ProjectAdmin, {
-            global: { mocks: {
-                $route: route,
-                $router: {
+            global: { provide: provide_router({
+                route,
+                router: {
                     afterEach: () => {},
                     currentRoute: route,
                 }
-            } }
+            }) }
         });
         expect(await wait_for_load(wrapper)).toBe(true);
     });
@@ -387,13 +387,13 @@ test('Observer updates from other project ignored', async () => {
     sinon.stub(Project, 'get_by_pk').withArgs(project.pk).resolves(project);
     const route = make_route(project.pk);
     let wrapper = managed_mount(ProjectAdmin, {
-        global: { mocks: {
-            $route: route,
-            $router: {
+        global: { provide: provide_router({
+            route,
+            router: {
                 afterEach: () => {},
                 currentRoute: route,
             }
-        } }
+        }) }
     });
     expect(await wait_for_load(wrapper)).toBe(true);
 
@@ -427,14 +427,14 @@ describe('Page title', () => {
             query: query
         };
         wrapper = managed_shallow_mount(ProjectAdmin, {
-            global: { mocks: {
-                $route: route,
-                $router: {
+            global: { provide: provide_router({
+                route,
+                router: {
                     afterEach: () => {},
                     currentRoute: route,
                     replace: sinon.stub().resolves()
                 }
-            } },
+            }) },
         });
         expect(await wait_for_load(wrapper)).toBe(true);
     }

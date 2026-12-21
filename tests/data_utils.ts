@@ -81,14 +81,14 @@ export function set_global_current_project(project: Project) {
 }
 
 export function reset_provided_global_data() {
-    vue_test_utils.config.provide!['globals'] = undefined;
+    vue_test_utils.config.global.provide['globals'] = undefined;
 }
 
 function provided_global_data(): GlobalData {
-    if (vue_test_utils.config.provide!['globals'] === undefined) {
-        vue_test_utils.config.provide!['globals'] = reactive(new GlobalData());
+    if (vue_test_utils.config.global.provide['globals'] === undefined) {
+        vue_test_utils.config.global.provide['globals'] = reactive(new GlobalData());
     }
-    return vue_test_utils.config.provide!['globals'];
+    return vue_test_utils.config.global.provide['globals'];
 }
 
 const USER_PKS = counter();

@@ -1,6 +1,6 @@
 import Vue, { defineComponent } from 'vue';
 
-import { mount, Wrapper } from '@vue/test-utils';
+import { VueWrapper } from '@vue/test-utils';
 
 import * as sinon from 'sinon';
 
@@ -8,6 +8,7 @@ import ContextMenu from '@/components/context_menu/context_menu.vue';
 import ContextMenuItem from '@/components/context_menu/context_menu_item.vue';
 
 import { emitted, wait_until } from '@/tests/utils';
+import { managed_mount } from '@/tests/setup';
 
 
 const WrapperComponent = defineComponent({
@@ -16,7 +17,7 @@ template: `<div class="outermost">
                   <div class="context-menu-area"
                        @click="show_menu">
                     <p class="greeting"
-                       :style="[{color: color, font: font}]"> {{ text }} </p>
+                       :style="[{color: color, fontFamily: font}]"> {{ text }} </p>
                   </div>
                   <context-menu ref="context_menu" :is_open="is_open" :coordinates="coordinates"
                                 @close="is_open = false">
@@ -66,14 +67,14 @@ show_menu(event: MouseEvent) {
 
 describe('ContextMenu tests', () => {
     test("Context Menu Item click handlers", async () => {
-        let wrapper = mount(WrapperComponent);
+        let wrapper = managed_mount(WrapperComponent);
         let context_menu = <ContextMenu> wrapper.findComponent({ref: 'context_menu'}).vm;
 
         let context_menu_area = wrapper.find('.context-menu-area');
         let greeting = wrapper.find('.greeting');
 
         expect(greeting.element.style.color).toBe("black");
-        expect(greeting.element.style.font).toBe("Arial");
+        expect(greeting.element.style.fontFamily).toBe("Arial");
         expect(greeting.text()).toBe("Happy Halloween");
 
         context_menu_area.trigger('click');
@@ -92,7 +93,7 @@ describe('ContextMenu tests', () => {
         context_menu_item_2.trigger('click');
         await context_menu.$nextTick();
 
-        expect(greeting.element.style.font).toBe('cursive');
+        expect(greeting.element.style.fontFamily).toBe('cursive');
 
         context_menu_area.trigger('click');
         await context_menu.$nextTick();
@@ -108,7 +109,7 @@ describe('ContextMenu tests', () => {
     });
 
     test.skip("Clicking outside the context menu emits close event", async () => {
-        let wrapper = mount(WrapperComponent);
+        let wrapper = managed_mount(WrapperComponent);
         let context_menu = <Wrapper<ContextMenu>> wrapper.findComponent({ref: 'context_menu'});
         let context_menu_area = wrapper.find('.context-menu-area');
         context_menu_area.trigger('click');
@@ -128,7 +129,7 @@ describe('ContextMenu tests', () => {
     });
 
     test("Click event not emitted when disabled item clicked", async () => {
-        let wrapper = mount(WrapperComponent);
+        let wrapper = managed_mount(WrapperComponent);
         let menu_wrapper = wrapper.findComponent(ContextMenu);
         await wrapper.find('.context-menu-area').trigger('click');
         await menu_wrapper.vm.$nextTick();
@@ -145,7 +146,7 @@ describe('ContextMenu tests', () => {
     });
 
     test.skip("Position adjusted when too near right edge", async () => {
-        let wrapper = mount(WrapperComponent);
+        let wrapper = managed_mount(WrapperComponent);
         let context_menu = <ContextMenu> wrapper.findComponent({ref: 'context_menu'}).vm;
 
         sinon.stub(document.body, 'clientWidth').value(800);
@@ -167,7 +168,7 @@ describe('ContextMenu tests', () => {
     });
 
     test.skip("Position adjusted when too close to bottom edge", async () => {
-        let wrapper = mount(WrapperComponent);
+        let wrapper = managed_mount(WrapperComponent);
         let context_menu = <ContextMenu> wrapper.findComponent({ref: 'context_menu'}).vm;
 
         sinon.stub(document.body, 'clientWidth').value(800);
@@ -204,12 +205,12 @@ describe('ContextMenu tests', () => {
             }
         };
 
-        let wrapper = mount(component);
+        let wrapper = managed_mount(component);
         expect(wrapper.findComponent({ref: 'context_menu'}).text()).toContain('Hello');
     });
 
     test("Pressing esc closes the context menu", async () => {
-        let wrapper = mount(WrapperComponent);
+        let wrapper = managed_mount(WrapperComponent);
         let context_menu_area = wrapper.find('.context-menu-area');
         let context_menu_wrapper = wrapper.find('.context-menu-container');
 
@@ -228,7 +229,7 @@ describe('ContextMenu tests', () => {
     // Regression: focus() is a no-op on a hidden element, so the menu must be
     // visible by the time it's focused, else ESC-to-close never works.
     test("Menu is visible at the moment it is focused on open", async () => {
-        let wrapper = mount(WrapperComponent);
+        let wrapper = managed_mount(WrapperComponent);
         let container = <HTMLElement> wrapper.find('.context-menu-container').element;
 
         let display_when_focused: string | null = null;
@@ -255,7 +256,7 @@ describe('ContextMenu keyboard navigation tests', () => {
     let disabled_item: Wrapper<Vue>;
 
     beforeEach(async () => {
-        wrapper = mount(WrapperComponent);
+        wrapper = managed_mount(WrapperComponent);
 
         await wrapper.find('.context-menu-area').trigger('click');
         container = wrapper.find('.context-menu-container');
@@ -301,6 +302,11 @@ describe('ContextMenu keyboard navigation tests', () => {
     });
 });
 
+// wrapper.emitted() also includes native events that bubbled up to the root element.
+function emitted_items(wrapper: VueWrapper<any>) {
+    return Object.keys(wrapper.emitted()).filter(name => name.startsWith('item'));
+}
+
 describe('Keyboard item activation', () => {
     const TestComponent = defineComponent({
         template: `<div>
@@ -315,62 +321,62 @@ describe('Keyboard item activation', () => {
     });
 
     test("Activate item with enter", async () => {
-        const wrapper = mount(TestComponent);
+        const wrapper = managed_mount(TestComponent);
         let context_menu_wrapper = wrapper.find('.context-menu-container');
-        expect(wrapper.emitted()).toEqual({});
+        expect(emitted_items(wrapper)).toEqual([]);
 
         await context_menu_wrapper.trigger('keydown.enter');
-        expect(Object.keys(wrapper.emitted())).toHaveLength(1);
+        expect(emitted_items(wrapper)).toHaveLength(1);
         expect(wrapper.emitted()).toHaveProperty('item1');
 
         await context_menu_wrapper.trigger('keydown.down');
         await context_menu_wrapper.trigger('keydown.enter');
-        expect(Object.keys(wrapper.emitted())).toHaveLength(2);
+        expect(emitted_items(wrapper)).toHaveLength(2);
         expect(wrapper.emitted()).toHaveProperty('item2');
     });
 
     test("Activate item with space", async () => {
-        const wrapper = mount(TestComponent);
+        const wrapper = managed_mount(TestComponent);
         let context_menu_wrapper = wrapper.find('.context-menu-container');
-        expect(wrapper.emitted()).toEqual({});
+        expect(emitted_items(wrapper)).toEqual([]);
 
         await context_menu_wrapper.trigger('keydown.enter');
-        expect(Object.keys(wrapper.emitted())).toHaveLength(1);
+        expect(emitted_items(wrapper)).toHaveLength(1);
         expect(wrapper.emitted()).toHaveProperty('item1');
 
         await context_menu_wrapper.trigger('keydown.down');
         await context_menu_wrapper.trigger('keydown.enter');
-        expect(Object.keys(wrapper.emitted())).toHaveLength(2);
+        expect(emitted_items(wrapper)).toHaveLength(2);
         expect(wrapper.emitted()).toHaveProperty('item2');
     });
 
     test("Disabled item can't be activated with keyboard", async () => {
-        const wrapper = mount(TestComponent);
+        const wrapper = managed_mount(TestComponent);
         let context_menu_wrapper = wrapper.find('.context-menu-container');
-        expect(wrapper.emitted()).toEqual({});
+        expect(emitted_items(wrapper)).toEqual([]);
 
         // Navigate to disabled item
         await context_menu_wrapper.trigger('keydown.down');
-        expect(wrapper.emitted()).toEqual({});
+        expect(emitted_items(wrapper)).toEqual([]);
         await context_menu_wrapper.trigger('keydown.down');
-        expect(wrapper.emitted()).toEqual({});
+        expect(emitted_items(wrapper)).toEqual([]);
 
         await context_menu_wrapper.trigger('keydown.enter');
-        expect(wrapper.emitted()).toEqual({});
+        expect(emitted_items(wrapper)).toEqual([]);
         await context_menu_wrapper.trigger('keydown.space');
 
-        expect(wrapper.emitted()).toEqual({});
+        expect(emitted_items(wrapper)).toEqual([]);
 
         // Wrap around to first item and select
         await context_menu_wrapper.trigger('keydown.down');
 
         await context_menu_wrapper.trigger('keydown.enter');
-        expect(Object.keys(wrapper.emitted())).toHaveLength(1);
+        expect(emitted_items(wrapper)).toHaveLength(1);
         expect(wrapper.emitted()).toHaveProperty('item1');
     });
 
     test("Default action prevented for enter, space, and arrow key shortcuts", async () => {
-        const wrapper = mount(TestComponent);
+        const wrapper = managed_mount(TestComponent);
         let context_menu_wrapper = wrapper.find('.context-menu-container');
 
         let captured_event: KeyboardEvent | null = null;

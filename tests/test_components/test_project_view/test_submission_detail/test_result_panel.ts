@@ -92,7 +92,7 @@ describe('ResultPanel tests', () => {
                 points_possible: 0
             }
         });
-        expect(wrapper.findAll('.display-points').exists()).toBe(false);
+        expect(wrapper.find('.display-points').exists()).toBe(false);
     });
 
     test('points possible !== 0 - score is displayed', async () => {

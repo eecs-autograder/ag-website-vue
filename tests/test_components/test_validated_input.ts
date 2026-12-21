@@ -2,7 +2,7 @@ import {  mount, Wrapper } from '@vue/test-utils';
 
 import ValidatedInput, { ValidatorResponse } from '@/components/validated_input.vue';
 
-import { emitted, expect_html_element_has_value, set_validated_input_text, sleep } from '@/tests/utils';
+import { set_data, emitted, expect_html_element_has_value, set_validated_input_text, sleep } from '@/tests/utils';
 import { vi } from 'vitest';
 
 
@@ -350,7 +350,7 @@ describe('ValidatedInput.vue', () => {
         };
 
         type ValidatedInputPropsObj = {
-            value: ValidatedInputProp,
+            modelValue: ValidatedInputProp,
             validators: ValidatedInputProp,
             from_string_fn: ValidatedInputProp,
             to_string_fn: ValidatedInputProp,
@@ -358,7 +358,7 @@ describe('ValidatedInput.vue', () => {
             input_style: ValidatedInputProp
         };
 
-        expect((<ValidatedInputPropsObj> wrapper.vm.$options.props).value.required).toBe(true);
+        expect((<ValidatedInputPropsObj> wrapper.vm.$options.props).modelValue.required).toBe(true);
         expect((<ValidatedInputPropsObj> wrapper.vm.$options.props).validators.required).toBe(
             true);
         expect((<ValidatedInputPropsObj> wrapper.vm.$options.props).from_string_fn.required).toBe(

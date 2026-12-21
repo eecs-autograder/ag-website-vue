@@ -1414,12 +1414,12 @@ describe('AG test command feedback tests', () => {
 
         let normal_config_panel
             = <Wrapper<FeedbackConfigPanel>> wrapper.findComponent({ref: 'normal_config_panel'});
-        expect(normal_config_panel.vm.value).toEqual(ag_test_command.normal_fdbk_config);
+        expect(normal_config_panel.vm.modelValue).toEqual(ag_test_command.normal_fdbk_config);
 
         let normal_advanced_settings
             = <Wrapper<AGTestCommandAdvancedFdbkSettings>> wrapper.findComponent(
                 {ref: 'normal_edit_feedback_settings'});
-        expect(normal_advanced_settings.vm.value).toEqual(ag_test_command.normal_fdbk_config);
+        expect(normal_advanced_settings.vm.modelValue).toEqual(ag_test_command.normal_fdbk_config);
 
         let new_val = data_ut.make_ag_test_command_fdbk_config({
             show_actual_return_code: false,
@@ -1455,13 +1455,13 @@ describe('AG test command feedback tests', () => {
         let first_failure_config_panel = <Wrapper<FeedbackConfigPanel>> wrapper.findComponent({
             ref: 'first_failure_config_panel'
         });
-        expect(first_failure_config_panel.vm.value).toEqual(
+        expect(first_failure_config_panel.vm.modelValue).toEqual(
             ag_test_command.first_failed_test_normal_fdbk_config);
 
         let first_failure_advanced_settings
             = <Wrapper<AGTestCommandAdvancedFdbkSettings>> wrapper.findComponent(
                 {ref: 'first_failure_edit_feedback_settings'});
-        expect(first_failure_advanced_settings.vm.value).toEqual(
+        expect(first_failure_advanced_settings.vm.modelValue).toEqual(
             ag_test_command.first_failed_test_normal_fdbk_config);
 
         let new_val = data_ut.make_ag_test_command_fdbk_config({
@@ -1496,13 +1496,13 @@ describe('AG test command feedback tests', () => {
         let final_graded_config_panel = <Wrapper<FeedbackConfigPanel>> wrapper.findComponent({
             ref: 'final_graded_config_panel'
         });
-        expect(final_graded_config_panel.vm.value).toEqual(
+        expect(final_graded_config_panel.vm.modelValue).toEqual(
             ag_test_command.ultimate_submission_fdbk_config);
 
         let final_graded_advanced_settings
             = <Wrapper<AGTestCommandAdvancedFdbkSettings>> wrapper.findComponent(
                 {ref: 'final_graded_edit_feedback_settings'});
-        expect(final_graded_advanced_settings.vm.value).toEqual(
+        expect(final_graded_advanced_settings.vm.modelValue).toEqual(
             ag_test_command.ultimate_submission_fdbk_config);
 
         let new_val = data_ut.make_ag_test_command_fdbk_config({
@@ -1539,13 +1539,13 @@ describe('AG test command feedback tests', () => {
         let past_limit_config_panel = <Wrapper<FeedbackConfigPanel>> wrapper.findComponent({
             ref: 'past_limit_config_panel'
         });
-        expect(past_limit_config_panel.vm.value).toEqual(
+        expect(past_limit_config_panel.vm.modelValue).toEqual(
             ag_test_command.past_limit_submission_fdbk_config);
 
         let past_limit_advanced_settings
             = <Wrapper<AGTestCommandAdvancedFdbkSettings>> wrapper.findComponent(
                 {ref: 'past_limit_edit_feedback_settings'});
-        expect(past_limit_advanced_settings.vm.value).toEqual(
+        expect(past_limit_advanced_settings.vm.modelValue).toEqual(
             ag_test_command.past_limit_submission_fdbk_config);
 
         let new_val = data_ut.make_ag_test_command_fdbk_config({
@@ -1580,13 +1580,13 @@ describe('AG test command feedback tests', () => {
         let student_lookup_config_panel = <Wrapper<FeedbackConfigPanel>> wrapper.findComponent({
             ref: 'student_lookup_config_panel'
         });
-        expect(student_lookup_config_panel.vm.value).toEqual(
+        expect(student_lookup_config_panel.vm.modelValue).toEqual(
             ag_test_command.staff_viewer_fdbk_config);
 
         let student_lookup_advanced_settings
             = <Wrapper<AGTestCommandAdvancedFdbkSettings>> wrapper.findComponent(
                 {ref: 'student_lookup_edit_feedback_settings'});
-        expect(student_lookup_advanced_settings.vm.value).toEqual(
+        expect(student_lookup_advanced_settings.vm.modelValue).toEqual(
             ag_test_command.staff_viewer_fdbk_config);
 
         let new_val = data_ut.make_ag_test_command_fdbk_config({

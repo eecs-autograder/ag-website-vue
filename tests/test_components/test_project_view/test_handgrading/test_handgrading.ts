@@ -1,3 +1,4 @@
+import { reactive } from 'vue';
 import Vue from 'vue';
 
 import { Wrapper, WrapperArray } from '@vue/test-utils';
@@ -31,7 +32,7 @@ let submission: ag_cli.Submission;
 let has_correct_submission_stub: sinon.SinonStub;
 
 beforeEach(() => {
-    project = data_ut.make_project(data_ut.make_course().pk);
+    project = reactive(data_ut.make_project(data_ut.make_course().pk)) as ag_cli.Project;
     data_ut.set_global_current_project(project);
     let group = data_ut.make_group(project.pk);
     submission = data_ut.make_submission(

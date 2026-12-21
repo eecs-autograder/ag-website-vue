@@ -1,3 +1,4 @@
+import { toRaw } from 'vue';
 import { Wrapper } from '@vue/test-utils';
 
 import * as ag_cli from 'ag-client-typescript';
@@ -48,7 +49,7 @@ test('Group lookup and submission list input and event bindings', async () => {
 
     submission_list = find_by_name<SubmissionList>(wrapper, 'SubmissionList');
     expect(submission_list.exists()).toBe(true);
-    expect(submission_list.vm.group).toBe(groups[1]);
+    expect(toRaw(submission_list.vm.group)).toBe(groups[1]);
 });
 
 test('New group created', () => {

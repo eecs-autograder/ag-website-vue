@@ -1,5 +1,6 @@
 import { mount, Wrapper } from '@vue/test-utils';
 
+import { find_all_by_ref } from '@/tests/utils';
 import * as ag_cli from 'ag-client-typescript';
 
 import {
@@ -572,7 +573,7 @@ describe('MutationSuiteResults tests', () => {
         expect(wrapper.vm.fdbk_category).toEqual(ag_cli.FeedbackCategory.past_limit_submission);
         expect(wrapper.vm.mutation_test_suite_results.length).toEqual(2);
         expect(
-            wrapper.findAllComponents({ref: 'mutation_test_suite_detail_panel'}).length
+            find_all_by_ref(wrapper, 'mutation_test_suite_detail_panel').length
         ).toEqual(2);
     });
 
@@ -584,14 +585,14 @@ describe('MutationSuiteResults tests', () => {
         ];
 
         expect(
-            wrapper.findAllComponents({ref: 'mutation_test_suite_detail_panel'}).length
+            find_all_by_ref(wrapper, 'mutation_test_suite_detail_panel').length
         ).toEqual(2);
 
         wrapper.setProps({mutation_test_suite_results: updated_mutation_test_suite_results});
         await wrapper.vm.$nextTick();
 
         expect(
-            wrapper.findAllComponents({ref: 'mutation_test_suite_detail_panel'}).length
+            find_all_by_ref(wrapper, 'mutation_test_suite_detail_panel').length
         ).toEqual(3);
     });
 });

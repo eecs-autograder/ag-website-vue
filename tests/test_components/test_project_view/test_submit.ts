@@ -415,7 +415,7 @@ describe('Submit button text tests', () => {
         let file_upload = wrapper.findComponent({ref: 'submit_file_upload'});
         await file_upload.vm.$nextTick();
         expect(
-            file_upload.vm.$slots.upload_button_text![0].text!.trim()
+            file_upload.find('.upload-files-button').text()
         ).toEqual('Submit (Use late day)');
     });
 
@@ -437,7 +437,7 @@ describe('Submit button text tests', () => {
         let file_upload = wrapper.findComponent({ref: 'submit_file_upload'});
         await file_upload.vm.$nextTick();
         expect(
-            file_upload.vm.$slots.upload_button_text![0].text!.trim()
+            file_upload.find('.upload-files-button').text()
         ).toEqual('Submit (Use late day)');
     });
 
@@ -460,7 +460,7 @@ describe('Submit button text tests', () => {
         let file_upload = wrapper.findComponent({ref: 'submit_file_upload'});
         await file_upload.vm.$nextTick();
         expect(
-            file_upload.vm.$slots.upload_button_text![0].text!.trim()
+            file_upload.find('.upload-files-button').text()
         ).toEqual('Submit (Use late day)');
     });
 
@@ -482,7 +482,7 @@ describe('Submit button text tests', () => {
         let file_upload = wrapper.findComponent({ref: 'submit_file_upload'});
         await file_upload.vm.$nextTick();
         expect(
-            file_upload.vm.$slots.upload_button_text![0].text!.trim()
+            file_upload.find('.upload-files-button').text()
         ).toEqual('Submit');
     });
 
@@ -502,7 +502,7 @@ describe('Submit button text tests', () => {
         let file_upload = wrapper.findComponent({ref: 'submit_file_upload'});
         await file_upload.vm.$nextTick();
         expect(
-            file_upload.vm.$slots.upload_button_text![0].text!.trim()
+            file_upload.find('.upload-files-button').text()
         ).toEqual('Submit');
     });
 
@@ -520,7 +520,7 @@ describe('Submit button text tests', () => {
         let file_upload = wrapper.findComponent({ref: 'submit_file_upload'});
         await file_upload.vm.$nextTick();
         expect(
-            file_upload.vm.$slots.upload_button_text![0].text!.trim()
+            file_upload.find('.upload-files-button').text()
         ).toEqual('Submit');
     });
 });

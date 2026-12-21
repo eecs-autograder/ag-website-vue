@@ -1,3 +1,4 @@
+import { reactive } from 'vue';
 import { mount, Wrapper, WrapperArray } from '@vue/test-utils';
 
 import * as ag_cli from 'ag-client-typescript';
@@ -9,7 +10,7 @@ import ViewFile from '@/components/view_file/view_file.vue';
 
 import * as data_ut from '@/tests/data_utils';
 import { managed_mount } from '@/tests/setup';
-import { compress_whitespace, new_wait_for_load, wait_until } from '@/tests/utils';
+import { compress_whitespace, new_wait_for_load, wait_until, set_data } from '@/tests/utils';
 import ProgressBar from '@/components/progress_bar.vue';
 import { vi } from 'vitest';
 
@@ -286,8 +287,8 @@ describe('ViewFile handgrading tests', () => {
         rubric.annotations = [annotation_no_long_description, annotation_with_long_description];
 
         let group = data_ut.make_group(project.pk);
-        result = data_ut.make_handgrading_result(
-            rubric, group.pk, data_ut.make_submission(group).pk);
+        result = reactive(data_ut.make_handgrading_result(
+            rubric, group.pk, data_ut.make_submission(group).pk)) as ag_cli.HandgradingResult;
 
         // The comment with no location should get filtered out
         data_ut.make_comment(result, null, 'No');

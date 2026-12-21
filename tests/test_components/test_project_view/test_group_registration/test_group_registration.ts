@@ -8,6 +8,7 @@ import {
 } from 'ag-client-typescript';
 import * as sinon from 'sinon';
 
+import ValidatedTextInput from '@/components/validated_input/ValidatedTextInput.vue';
 import APIErrors from '@/components/api_errors.vue';
 import GroupRegistration from '@/components/project_view/group_registration/group_registration.vue';
 import InvitationReceived from '@/components/project_view/group_registration/invitation_received.vue';
@@ -20,6 +21,7 @@ import {
     wait_fixed,
     wait_for_load,
     wait_until,
+    find_all_by_ref
 } from '@/tests/utils';
 
 describe('GroupRegistration tests', () => {
@@ -109,7 +111,7 @@ describe('GroupRegistration tests', () => {
         expect(invitation_form.vm.max_num_inputs).toEqual(4);
 
         // make sure default number of inputs is the min group size, and neither can be removed
-        const username_inputs = invitation_form.findAllComponents({ref: 'username_input'});
+        const username_inputs = invitation_form.findAllComponents(ValidatedTextInput);
         expect(username_inputs.length).toEqual(2);
     });
 
@@ -758,14 +760,14 @@ describe('GroupRegistration tests', () => {
         });
         expect(await wait_for_load(wrapper)).toBe(true);
 
-        expect(wrapper.findAllComponents({ref: 'invitation_received'}).length).toEqual(4);
+        expect(find_all_by_ref(wrapper, 'invitation_received').length).toEqual(4);
         expect(wrapper.vm.invitations_received.length).toEqual(4);
         expect(wrapper.vm.invitations_received[0]).toEqual(invitation_received_1);
         expect(wrapper.vm.invitations_received[1]).toEqual(invitation_received_2);
         expect(wrapper.vm.invitations_received[2]).toEqual(invitation_received_3);
         expect(wrapper.vm.invitations_received[3]).toEqual(invitation_received_4);
 
-        let invitation_to_reject = wrapper.findAllComponents({ref: 'invitation_received'}).at(0);
+        let invitation_to_reject = find_all_by_ref(wrapper, 'invitation_received').at(0);
         let invitation_received_component = <InvitationReceived> invitation_to_reject.vm;
         await invitation_to_reject.get('[data-testid=reject_invitation_button]').trigger('click');
 
@@ -778,7 +780,7 @@ describe('GroupRegistration tests', () => {
         expect(wrapper.vm.invitations_received[1]).toEqual(invitation_received_3);
         expect(wrapper.vm.invitations_received[2]).toEqual(invitation_received_4);
 
-        invitation_to_reject = wrapper.findAllComponents({ref: 'invitation_received'}).at(1);
+        invitation_to_reject = find_all_by_ref(wrapper, 'invitation_received').at(1);
         invitation_received_component = <InvitationReceived> invitation_to_reject.vm;
         await invitation_to_reject.find('[data-testid=reject_invitation_button]').trigger('click');
 
@@ -790,7 +792,7 @@ describe('GroupRegistration tests', () => {
         expect(wrapper.vm.invitations_received[0]).toEqual(invitation_received_2);
         expect(wrapper.vm.invitations_received[1]).toEqual(invitation_received_4);
 
-        invitation_to_reject = wrapper.findAllComponents({ref: 'invitation_received'}).at(1);
+        invitation_to_reject = find_all_by_ref(wrapper, 'invitation_received').at(1);
         invitation_received_component = <InvitationReceived> invitation_to_reject.vm;
         await invitation_to_reject.find('[data-testid=reject_invitation_button]').trigger('click');
 
@@ -801,7 +803,7 @@ describe('GroupRegistration tests', () => {
         expect(wrapper.vm.invitations_received.length).toEqual(1);
         expect(wrapper.vm.invitations_received[0]).toEqual(invitation_received_2);
 
-        invitation_to_reject = wrapper.findAllComponents({ref: 'invitation_received'}).at(0);
+        invitation_to_reject = find_all_by_ref(wrapper, 'invitation_received').at(0);
         invitation_received_component = <InvitationReceived> invitation_to_reject.vm;
         await invitation_to_reject.find('[data-testid=reject_invitation_button]').trigger('click');
 

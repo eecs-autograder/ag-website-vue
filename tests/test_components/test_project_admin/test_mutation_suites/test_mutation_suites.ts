@@ -529,7 +529,7 @@ describe('MutationSuites tests', () => {
         await wrapper.vm.$nextTick();
 
         let buggy_impl_form = find_by_name<BuggyImplementations>(wrapper, 'BuggyImplementations');
-        expect(buggy_impl_form.vm.value).toEqual(mutation_test_suite_2);
+        expect(buggy_impl_form.vm.modelValue).toEqual(mutation_test_suite_2);
 
         let to_emit = new MutationTestSuite(mutation_test_suite_2);
         let new_name = 'yet a new name';
@@ -544,7 +544,7 @@ describe('MutationSuites tests', () => {
         await wrapper.vm.$nextTick();
 
         let mutation_commands = find_by_name<MutationCommands>(wrapper, 'MutationCommands');
-        expect(mutation_commands.vm.value).toBe(wrapper.vm.d_active_mutation_test_suite);
+        expect(mutation_commands.vm.modelValue).toBe(wrapper.vm.d_active_mutation_test_suite);
 
         let to_emit = deep_copy(wrapper.vm.d_active_mutation_test_suite!, MutationTestSuite);
         to_emit.setup_command.time_limit = 44;

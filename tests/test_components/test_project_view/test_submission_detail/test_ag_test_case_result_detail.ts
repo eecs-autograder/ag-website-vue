@@ -8,7 +8,7 @@ import { CorrectnessLevel } from '@/components/project_view/submission_detail/co
 
 import * as data_ut from '@/tests/data_utils';
 import { managed_shallow_mount } from '@/tests/setup';
-import { wait_fixed, wait_until } from '@/tests/utils';
+import { wait_fixed, wait_until, find_all_by_ref } from '@/tests/utils';
 
 let group: ag_cli.Group;
 let project: ag_cli.Project;
@@ -779,7 +779,7 @@ describe('AGTestCaseResult tests concerning props', () => {
             }
         });
 
-        expect(wrapper.findAllComponents({ref: 'ag_test_command_panel'}).length).toEqual(2);
+        expect(find_all_by_ref(wrapper, 'ag_test_command_panel').length).toEqual(2);
         expect(wrapper.vm.command_result_correctness(
             wrapper.vm.ag_test_case_result.ag_test_command_results[0]
         )).toEqual(CorrectnessLevel.not_available);

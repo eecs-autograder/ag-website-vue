@@ -1,3 +1,4 @@
+import { reactive } from 'vue';
 import { Wrapper } from '@vue/test-utils';
 
 import {
@@ -21,7 +22,8 @@ import {
     get_validated_input_text,
     set_validated_input_text,
     validated_input_is_valid,
-    wait_until
+    wait_until,
+    find_all_by_ref
 } from '@/tests/utils';
 
 
@@ -386,7 +388,7 @@ describe('AGTestSuitePanel tests', () => {
         await wrapper.find('.icons .fa-plus').trigger('click');
         await wrapper.find('.add-ag-test-command-button').trigger('click');
 
-        let first_new_command_name_input = wrapper.findAllComponents({ref: 'command_name'}).at(0);
+        let first_new_command_name_input = find_all_by_ref(wrapper, 'command_name').at(0);
 
         await set_validated_input_text(first_new_command_name_input, "Pasta");
         expect(validated_input_is_valid(first_new_command_name_input)).toBe(true);
@@ -402,10 +404,8 @@ describe('AGTestSuitePanel tests', () => {
         await wrapper.find('.icons .fa-plus').trigger('click');
         await wrapper.find('.add-ag-test-command-button').trigger('click');
 
-        let new_command_name_input = wrapper.findAllComponents({ref: 'command_name'}).at(0);
-        let new_command_name_validator = <ValidatedInput> wrapper.findAllComponents({
-            ref: 'command_name'
-        }).at(0).vm;
+        let new_command_name_input = find_all_by_ref(wrapper, 'command_name').at(0);
+        let new_command_name_validator = <ValidatedInput> find_all_by_ref(wrapper, 'command_name').at(0).vm;
 
         expect(new_command_name_validator.is_valid).toBe(false);
 
@@ -651,7 +651,7 @@ test('Focus stays on move up button after moving case up to non-boundary positio
     suite.ag_test_cases = test_cases.slice();
     let wrapper = managed_mount(AGTestSuitePanel, {
         props: {
-            ag_test_suite: suite,
+            ag_test_suite: reactive(suite),
             active_ag_test_suite: null,
             active_ag_test_command: null,
             index: 0,
@@ -682,7 +682,7 @@ test('Focus falls back to move down when case moves to first position', async ()
     suite.ag_test_cases = test_cases.slice();
     let wrapper = managed_mount(AGTestSuitePanel, {
         props: {
-            ag_test_suite: suite,
+            ag_test_suite: reactive(suite),
             active_ag_test_suite: null,
             active_ag_test_command: null,
             index: 0,
@@ -715,7 +715,7 @@ test('Focus stays on move down button after moving case down to non-boundary pos
     suite.ag_test_cases = test_cases.slice();
     let wrapper = managed_mount(AGTestSuitePanel, {
         props: {
-            ag_test_suite: suite,
+            ag_test_suite: reactive(suite),
             active_ag_test_suite: null,
             active_ag_test_command: null,
             index: 0,
@@ -747,7 +747,7 @@ test('Focus falls back to move up when case moves to last position', async () =>
     suite.ag_test_cases = test_cases.slice();
     let wrapper = managed_mount(AGTestSuitePanel, {
         props: {
-            ag_test_suite: suite,
+            ag_test_suite: reactive(suite),
             active_ag_test_suite: null,
             active_ag_test_command: null,
             index: 0,
@@ -788,7 +788,7 @@ describe('Drag and drop test cases order', () => {
         suite.ag_test_cases = test_cases.slice();
         let wrapper = managed_mount(AGTestSuitePanel, {
             props: {
-                ag_test_suite: suite,
+                ag_test_suite: reactive(suite),
                 active_ag_test_suite: null,
                 active_ag_test_command: null,
                 index: 0,

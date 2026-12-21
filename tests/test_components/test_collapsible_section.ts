@@ -1,13 +1,14 @@
-import { mount, Wrapper } from "@vue/test-utils";
+import { VueWrapper } from "@vue/test-utils";
 
 import CollapsibleSection from "@/components/CollapsibleSection.vue";
 import { find_collapsible_section_header } from "@/tests/utils";
+import { managed_mount } from "@/tests/setup";
 
 describe("CollapsibleSection", () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let wrapper: Wrapper<Vue>;
+  let wrapper: VueWrapper;
   beforeEach(() => {
-    wrapper = mount(CollapsibleSection, {
+    wrapper = managed_mount(CollapsibleSection, {
       props: { section_id: "test" },
       slots: {
         header: "Foo",

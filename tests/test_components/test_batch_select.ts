@@ -8,7 +8,7 @@ import * as sinon from 'sinon';
 import BatchSelect from "@/components/batch_select.vue";
 
 import { managed_mount } from '@/tests/setup';
-import { emitted, wait_until } from '@/tests/utils';
+import { set_data, emitted, wait_until } from '@/tests/utils';
 
 
 interface TestObj {
@@ -36,7 +36,7 @@ template: `<div>
                      :choices="objects"
                      :are_items_equal="are_items_equal"
                      :filter_fn="filter_fn"
-                     @input="on_input($event)"
+                     @update:model-value="on_input($event)"
                      v-slot="{ item }"
                      ref="batch_select"
                      aria_label="test"

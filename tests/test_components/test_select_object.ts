@@ -62,7 +62,7 @@ describe('select-object tests', () => {
     test('New option selected', async () => {
         await wrapper.findAll('option').at(3).setValue();
         expect_html_element_has_value(wrapper.find('select'), things[3].id.toString());
-        expect(emitted(wrapper, 'change')[0][0]).toEqual(things[3]);
+        expect(emitted(wrapper, 'update:modelValue')[0][0]).toEqual(things[3]);
     });
 });
 
@@ -95,7 +95,7 @@ test('Null option', async () => {
         }
     });
 
-    expect_html_element_has_value(wrapper.find('select'), '');
+    expect(wrapper.find<HTMLSelectElement>('select').element.selectedIndex).toEqual(0);
 
     await wrapper.setProps({modelValue: things[1]});
     expect(wrapper.findAll('option').length).toBe(things.length + 1);
@@ -103,7 +103,7 @@ test('Null option', async () => {
     expect_html_element_has_value(wrapper.find('select'), things[1].id.toString());
 
     await wrapper.setProps({modelValue: null});
-    expect_html_element_has_value(wrapper.find('select'), '');
+    expect(wrapper.find<HTMLSelectElement>('select').element.selectedIndex).toEqual(0);
 });
 
 test('Default option-text slot', () => {
@@ -127,8 +127,8 @@ test('Override option-text slot', () => {
             items: things,
             id_field: 'id'
         },
-        scopedSlots: {
-            "option-text": '<template>{{props.item.name}}</template>'
+        slots: {
+            "option-text": '<template #option-text="{ item }">{{ item.name }}</template>'
         }
     });
 
@@ -175,6 +175,6 @@ test('Initially selected disabled option', async () => {
         }
     });
 
-    expect_html_element_has_value(wrapper.find('select'), '');
+    expect(wrapper.find<HTMLSelectElement>('select').element.selectedIndex).toEqual(0);
     expect(wrapper.findAll('option').at(0).element).toHaveAttribute('selected');
 });

@@ -33,15 +33,15 @@ beforeEach(() => {
 
 test('Show and hide file list', async () => {
     expect(wrapper.find('.file-list').isVisible()).toBe(false);
-    expect(wrapper.findAll('.file-list-item').isVisible()).toBe(false);
+    expect(wrapper.findAll('.file-list-item').every(item => item.isVisible())).toBe(false);
 
     await wrapper.find('.show-all').trigger('click');
     expect(wrapper.find('.file-list').isVisible()).toBe(true);
-    expect(wrapper.findAll('.file-list-item').isVisible()).toBe(true);
+    expect(wrapper.findAll('.file-list-item').every(item => item.isVisible())).toBe(true);
 
     await wrapper.find('.show-all').trigger('click');
     expect(wrapper.find('.file-list').isVisible()).toBe(false);
-    expect(wrapper.findAll('.file-list-item').isVisible()).toBe(false);
+    expect(wrapper.findAll('.file-list-item').every(item => item.isVisible())).toBe(false);
 });
 
 test('Filenames and num matches displayed appropriately', async () => {

@@ -1,3 +1,4 @@
+import { toRaw } from 'vue';
 import { Wrapper } from '@vue/test-utils';
 
 import * as ag_cli from 'ag-client-typescript';
@@ -609,7 +610,7 @@ describe('Creating ag_test_case', () => {
         expect(wrapper.vm.d_ag_test_suites[0].ag_test_cases.length).toEqual(1);
         expect(wrapper.vm.d_ag_test_suites[0].ag_test_cases[0]).toEqual(new_ag_test_case);
         expect(wrapper.vm.d_active_ag_test_suite).toBe(null);
-        expect(wrapper.vm.d_active_ag_test_command).toBe(new_active_command);
+        expect(toRaw(wrapper.vm.d_active_ag_test_command)).toBe(new_active_command);
     });
 
     // Regression test for bug introduced with first attempt at
@@ -630,7 +631,7 @@ describe('Creating ag_test_case', () => {
         await wrapper.vm.$nextTick();
 
         expect(wrapper.vm.d_ag_test_suites[0].ag_test_cases[0]).toEqual(new_ag_test_case);
-        expect(wrapper.vm.d_active_ag_test_suite).toBe(suite);
+        expect(toRaw(wrapper.vm.d_active_ag_test_suite)).toBe(suite);
         expect(wrapper.vm.d_active_ag_test_command).toBeNull();
     });
 });

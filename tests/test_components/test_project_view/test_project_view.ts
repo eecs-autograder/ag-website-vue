@@ -16,7 +16,7 @@ import * as sinon from 'sinon';
 import ProjectView from '@/components/project_view/project_view.vue';
 
 import * as data_ut from '@/tests/data_utils';
-import { managed_mount, managed_shallow_mount } from '@/tests/setup';
+import { managed_mount, managed_shallow_mount, provide_router } from '@/tests/setup';
 import { wait_for_load, wait_until } from '@/tests/utils';
 
 
@@ -73,8 +73,8 @@ function get_router_mocks(query = {}) {
         query: query
     };
     return {
-        $route: route,
-        $router: {
+        route,
+        router: {
             replace: router_replace,
             afterEach: () => {},
             currentRoute: route,
@@ -92,7 +92,7 @@ describe('Submit tab tests', () => {
         groups_is_member_of_stub.resolves([
             data_ut.make_group(other_project.pk, 1, {member_names: [user.username]})
         ]);
-        wrapper = managed_mount(ProjectView, {global: { mocks: get_router_mocks() }});
+        wrapper = managed_mount(ProjectView, {global: { provide: provide_router(get_router_mocks()) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         expect(wrapper.findComponent({name: 'Submit'}).exists()).toBe(false);
@@ -101,7 +101,7 @@ describe('Submit tab tests', () => {
 
     test('Current user is in new group', async () => {
         groups_is_member_of_stub.resolves([]);
-        wrapper = managed_mount(ProjectView, {global: { mocks: get_router_mocks() }});
+        wrapper = managed_mount(ProjectView, {global: { provide: provide_router(get_router_mocks()) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         expect(wrapper.findComponent({name: 'Submit'}).exists()).toBe(false);
@@ -119,7 +119,7 @@ describe('Submit tab tests', () => {
 
     test('Current user not in new group', async () => {
         groups_is_member_of_stub.resolves([]);
-        wrapper = managed_mount(ProjectView, {global: { mocks: get_router_mocks() }});
+        wrapper = managed_mount(ProjectView, {global: { provide: provide_router(get_router_mocks()) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         Group.notify_group_created(
@@ -135,7 +135,7 @@ describe('Submit tab tests', () => {
 
     test('New group is for different project', async () => {
         groups_is_member_of_stub.resolves([]);
-        wrapper = managed_mount(ProjectView, {global: { mocks: get_router_mocks() }});
+        wrapper = managed_mount(ProjectView, {global: { provide: provide_router(get_router_mocks()) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         let other_project = data_ut.make_project(course.pk);
@@ -152,7 +152,7 @@ describe('Submit tab tests', () => {
 
     test('Submit tab hidden from handgraders', async () => {
         user_roles_stub.resolves(data_ut.make_user_roles({is_handgrader: true}));
-        wrapper = managed_mount(ProjectView, {global: { mocks: get_router_mocks() }});
+        wrapper = managed_mount(ProjectView, {global: { provide: provide_router(get_router_mocks()) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         expect(wrapper.findComponent({name: 'Submit'}).exists()).toBe(false);
@@ -161,7 +161,7 @@ describe('Submit tab tests', () => {
 
     test('Guests can see submit tab', async () => {
         user_roles_stub.resolves(data_ut.make_user_roles());
-        wrapper = managed_mount(ProjectView, {global: { mocks: get_router_mocks() }});
+        wrapper = managed_mount(ProjectView, {global: { provide: provide_router(get_router_mocks()) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         expect(wrapper.findComponent({name: 'Submit'}).exists()).toBe(true);
@@ -170,7 +170,7 @@ describe('Submit tab tests', () => {
 
     test('My Submissions tab selected after submission', async () => {
         let refresh_stub = sinon.stub(group, 'refresh');
-        wrapper = managed_mount(ProjectView, {global: { mocks: get_router_mocks() }});
+        wrapper = managed_mount(ProjectView, {global: { provide: provide_router(get_router_mocks()) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         expect(refresh_stub.callCount).toEqual(0);
@@ -185,7 +185,7 @@ describe('My submissions tab tests', () => {
     test('my_submissions tab unavailable if no group', async () => {
         groups_is_member_of_stub.resolves([]);
         wrapper = managed_mount(ProjectView, {
-            global: { mocks: get_router_mocks({current_tab: 'my_submissions'}) }
+            global: { provide: provide_router(get_router_mocks({current_tab: 'my_submissions'})) }
         });
         expect(await wait_for_load(wrapper)).toBe(true);
 
@@ -202,7 +202,7 @@ describe('My submissions tab tests', () => {
     test('My submissions tab hidden from handgraders', async () => {
         user_roles_stub.resolves(data_ut.make_user_roles({is_handgrader: true}));
         wrapper = managed_mount(
-            ProjectView, {global: { mocks: get_router_mocks({current_tab: 'my_submissions'}) }});
+            ProjectView, {global: { provide: provide_router(get_router_mocks({current_tab: 'my_submissions'})) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         expect(wrapper.findComponent({name: 'SubmissionList'}).exists()).toBe(false);
@@ -212,7 +212,7 @@ describe('My submissions tab tests', () => {
     test('Guests can see my submissions tab', async () => {
         user_roles_stub.resolves(data_ut.make_user_roles());
         wrapper = managed_mount(
-            ProjectView, {global: { mocks: get_router_mocks({current_tab: 'my_submissions'}) }});
+            ProjectView, {global: { provide: provide_router(get_router_mocks({current_tab: 'my_submissions'})) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         expect(wrapper.findComponent({name: 'SubmissionList'}).exists()).toBe(true);
@@ -224,7 +224,7 @@ describe('Student lookup tab tests', () => {
     test('Student lookup tab hidden from students', async () => {
         user_roles_stub.resolves(data_ut.make_user_roles({is_student: true}));
         wrapper = managed_shallow_mount(
-            ProjectView, {global: { mocks: get_router_mocks({current_tab: 'student_lookup'}) }});
+            ProjectView, {global: { provide: provide_router(get_router_mocks({current_tab: 'student_lookup'})) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         expect(wrapper.find({ref: 'student_lookup_tab'}).exists()).toBe(false);
@@ -233,7 +233,7 @@ describe('Student lookup tab tests', () => {
     test('Student lookup tab hidden from handgraders', async () => {
         user_roles_stub.resolves(data_ut.make_user_roles({is_handgrader: true}));
         wrapper = managed_shallow_mount(
-            ProjectView, {global: { mocks: get_router_mocks({current_tab: 'student_lookup'}) }});
+            ProjectView, {global: { provide: provide_router(get_router_mocks({current_tab: 'student_lookup'})) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         expect(wrapper.find({ref: 'student_lookup_tab'}).exists()).toBe(false);
@@ -242,7 +242,7 @@ describe('Student lookup tab tests', () => {
     test('Staff can see student lookup tab', async () => {
         user_roles_stub.resolves(data_ut.make_user_roles({is_staff: true}));
         wrapper = managed_shallow_mount(
-            ProjectView, {global: { mocks: get_router_mocks({current_tab: 'student_lookup'}) }});
+            ProjectView, {global: { provide: provide_router(get_router_mocks({current_tab: 'student_lookup'})) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         expect(wrapper.find({ref: 'student_lookup_tab'}).exists()).toBe(true);
@@ -253,7 +253,7 @@ describe('Student lookup tab tests', () => {
 describe('Handgrading tab tests', () => {
     test('No handgrading rubric, handgrading tab not shown', async () => {
         wrapper = managed_shallow_mount(
-            ProjectView, {global: { mocks: get_router_mocks({current_tab: 'handgrading'}) }});
+            ProjectView, {global: { provide: provide_router(get_router_mocks({current_tab: 'handgrading'})) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         expect(wrapper.findComponent({name: 'HandgradingContainer'}).exists()).toBe(false);
@@ -265,7 +265,7 @@ describe('Handgrading tab tests', () => {
         user_roles_stub.resolves(data_ut.make_user_roles({is_staff: true}));
         handgrading_rubric_stub.resolves(data_ut.make_handgrading_rubric(project.pk));
         wrapper = managed_shallow_mount(
-            ProjectView, {global: { mocks: get_router_mocks({current_tab: 'handgrading'}) }});
+            ProjectView, {global: { provide: provide_router(get_router_mocks({current_tab: 'handgrading'})) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         expect(wrapper.findComponent({name: 'HandgradingContainer'}).exists()).toBe(true);
@@ -277,7 +277,7 @@ describe('Handgrading tab tests', () => {
         user_roles_stub.resolves(data_ut.make_user_roles({is_handgrader: true}));
         handgrading_rubric_stub.resolves(data_ut.make_handgrading_rubric(project.pk));
         wrapper = managed_shallow_mount(
-            ProjectView, {global: { mocks: get_router_mocks({current_tab: 'handgrading'}) }});
+            ProjectView, {global: { provide: provide_router(get_router_mocks({current_tab: 'handgrading'})) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         expect(wrapper.findComponent({name: 'HandgradingContainer'}).exists()).toBe(true);
@@ -289,7 +289,7 @@ describe('Handgrading tab tests', () => {
         user_roles_stub.resolves(data_ut.make_user_roles({is_student: true}));
         handgrading_rubric_stub.resolves(data_ut.make_handgrading_rubric(project.pk));
         wrapper = managed_shallow_mount(
-            ProjectView, {global: { mocks: get_router_mocks({current_tab: 'handgrading'}) }});
+            ProjectView, {global: { provide: provide_router(get_router_mocks({current_tab: 'handgrading'})) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         expect(wrapper.findComponent({name: 'HandgradingContainer'}).exists()).toBe(false);
@@ -300,7 +300,7 @@ describe('Handgrading tab tests', () => {
         project.has_handgrading_rubric = true;
         user_roles_stub.resolves(data_ut.make_user_roles({is_handgrader: true}));
         handgrading_rubric_stub.resolves(data_ut.make_handgrading_rubric(project.pk));
-        wrapper = managed_shallow_mount(ProjectView, {global: { mocks: get_router_mocks() }});
+        wrapper = managed_shallow_mount(ProjectView, {global: { provide: provide_router(get_router_mocks()) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         expect(wrapper.findComponent({name: 'HandgradingContainer'}).exists()).toBe(true);
@@ -314,7 +314,7 @@ describe('Handgrading result tab tests', () => {
         // User roles don't matter here
         user_roles_stub.resolves(data_ut.make_user_roles({is_admin: true}));
         wrapper = managed_mount(
-            ProjectView, {global: { mocks: get_router_mocks({current_tab: 'handgrading_result'}) }});
+            ProjectView, {global: { provide: provide_router(get_router_mocks({current_tab: 'handgrading_result'})) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         expect(wrapper.findComponent({name: 'Handgrading'}).exists()).toBe(false);
@@ -325,7 +325,7 @@ describe('Handgrading result tab tests', () => {
         groups_is_member_of_stub.resolves([]);
         handgrading_result_stub.rejects(new Error("This shouldn't happen"));
         wrapper = managed_mount(
-            ProjectView, {global: { mocks: get_router_mocks({current_tab: 'handgrading_result'}) }});
+            ProjectView, {global: { provide: provide_router(get_router_mocks({current_tab: 'handgrading_result'})) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         expect(wrapper.findComponent({name: 'Handgrading'}).exists()).toBe(false);
@@ -337,7 +337,7 @@ describe('Handgrading result tab tests', () => {
         handgrading_result_stub.withArgs(group.pk).resolves(
             data_ut.make_handgrading_result(rubric, group.pk, 2));
         wrapper = managed_mount(
-            ProjectView, {global: { mocks: get_router_mocks({current_tab: 'handgrading_result'}) }});
+            ProjectView, {global: { provide: provide_router(get_router_mocks({current_tab: 'handgrading_result'})) }});
         expect(await wait_for_load(wrapper)).toBe(true);
 
         expect(wrapper.findComponent({name: 'Handgrading'}).exists()).toBe(true);
@@ -354,7 +354,7 @@ describe('Tab selection and lazy loading tests', ()  => {
         handgrading_result_stub.withArgs(group.pk).resolves(
         data_ut.make_handgrading_result(rubric, group.pk, 2));
 
-        wrapper = managed_shallow_mount(ProjectView, {global: { mocks: get_router_mocks() }});
+        wrapper = managed_shallow_mount(ProjectView, {global: { provide: provide_router(get_router_mocks()) }});
         expect(await wait_for_load(wrapper)).toBe(true);
         expect(wrapper.findComponent({name: 'Submit'}).exists()).toBe(true);
         expect(wrapper.findComponent({name: 'SubmissionList'}).exists()).toBe(false);
@@ -365,7 +365,7 @@ describe('Tab selection and lazy loading tests', ()  => {
 
     test('Requested tab on load', async () => {
         wrapper = managed_mount(ProjectView, {
-            global: { mocks: get_router_mocks({current_tab: 'my_submissions'}) }
+            global: { provide: provide_router(get_router_mocks({current_tab: 'my_submissions'})) }
         });
 
         expect(
@@ -482,7 +482,7 @@ describe('Page title', () => {
     }
 
     test('Title includes project, course, and active tab label', async () => {
-        wrapper = managed_shallow_mount(ProjectView, {global: { mocks: get_router_mocks() }});
+        wrapper = managed_shallow_mount(ProjectView, {global: { provide: provide_router(get_router_mocks()) }});
         expect(await wait_for_load(wrapper)).toBe(true);
         expect_title_matches_page();
 
@@ -496,7 +496,7 @@ describe('Page title', () => {
         handgrading_rubric_stub.resolves(data_ut.make_handgrading_rubric(project.pk));
 
         wrapper = managed_shallow_mount(ProjectView, {
-            global: { mocks: get_router_mocks({current_tab: 'handgrading'}) }
+            global: { provide: provide_router(get_router_mocks({current_tab: 'handgrading'})) }
         });
         expect(await wait_for_load(wrapper)).toBe(true);
         expect_title_matches_page();

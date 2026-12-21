@@ -1,4 +1,4 @@
-import { mount, Wrapper } from '@vue/test-utils';
+import { Wrapper } from '@vue/test-utils';
 
 import * as ag_cli from 'ag-client-typescript';
 import * as sinon from 'sinon';
@@ -8,6 +8,7 @@ import MutationSuiteResult from '@/components/project_view/submission_detail/mut
 import * as data_ut from '@/tests/data_utils';
 import { wait_fixed } from '@/tests/utils';
 import { vi } from 'vitest';
+import { managed_mount } from '@/tests/setup';
 let group: ag_cli.Group;
 let mutation_test_suite_result: ag_cli.MutationTestSuiteResultFeedback;
 let submission: ag_cli.Submission;
@@ -1782,7 +1783,7 @@ describe('MutationSuiteResult get_output tests', () => {
 });
 
 async function make_wrapper() {
-    let wrapper = mount(MutationSuiteResult, {
+    let wrapper = managed_mount(MutationSuiteResult, {
         props: {
             mutation_test_suite_result: mutation_test_suite_result,
             submission: submission,

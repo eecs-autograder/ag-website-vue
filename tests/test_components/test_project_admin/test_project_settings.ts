@@ -12,7 +12,7 @@ import ProjectSettings from "@/components/project_admin/project_settings.vue";
 import { assert_not_null } from "@/utils";
 
 import * as data_ut from "@/tests/data_utils";
-import { managed_mount } from "@/tests/setup";
+import { managed_mount, provide_router } from "@/tests/setup";
 import {
   api_error_count,
   checkbox_is_checked,
@@ -36,13 +36,13 @@ beforeEach(() => {
     props: {
       project: project,
     },
-    global: { mocks: {
-      $router: {
+    global: { provide: provide_router({
+      router: {
         push: router_push_stub,
         afterEach: () => {},
         currentRoute: sinon.stub(),
       },
-    } },
+    }) },
   });
 });
 
@@ -303,7 +303,7 @@ describe("ProjectSettings tests", () => {
     assert_not_null(wrapper.vm.state.project);
     wrapper.vm.state.project.submission_limit_per_day = 42;
     await wrapper.vm.$nextTick();
-    const daily_submission_limit_input = wrapper.find(
+    const daily_submission_limit_input = wrapper.findComponent(
       "[data-testid=submission_limit_per_day]",
     );
     expect(get_validated_input_text(daily_submission_limit_input)).toEqual(
@@ -338,7 +338,7 @@ describe("ProjectSettings tests", () => {
     expect(wrapper.vm.state.project?.submission_limit_per_day).toBeNull();
     expect(allow_past_limit_checkbox.element).toBeDisabled();
 
-    const daily_submission_limit_input = wrapper.find(
+    const daily_submission_limit_input = wrapper.findComponent(
       "[data-testid=submission_limit_per_day]",
     );
     await set_validated_input_text(daily_submission_limit_input, "7");
@@ -695,7 +695,7 @@ describe("Delete project tests", () => {
     stub_layout_for_focus_trap();
     const attached = managed_mount(ProjectSettings, {
       props: { project: project },
-      global: { mocks: { $router: { push: router_push_stub } } },
+      global: { provide: provide_router({ router: { push: router_push_stub } }) },
       attachTo: document.body,
     });
     await attached
@@ -730,14 +730,13 @@ describe("Invalid input tests", () => {
     );
 
     await set_validated_input_text(project_name_input, "   ");
-    console.log(project_name_input.emitted("update:is_valid"));
     expect(project_name_input.emitted("update:is_valid")?.at(-1)).toStrictEqual(
       [false],
     );
   });
 
   test("min_group_size is blank or not a number", async () => {
-    const min_num_matches_input = wrapper.find("[data-testid=min_group_size]");
+    const min_num_matches_input = wrapper.findComponent("[data-testid=min_group_size]");
     expect(
       min_num_matches_input.emitted("update:is_valid")?.at(-1),
     ).toStrictEqual([true]);
@@ -754,7 +753,7 @@ describe("Invalid input tests", () => {
   });
 
   test("min_group_size is zero or negative", async () => {
-    const min_num_matches_input = wrapper.find("[data-testid=min_group_size]");
+    const min_num_matches_input = wrapper.findComponent("[data-testid=min_group_size]");
     expect(
       min_num_matches_input.emitted("update:is_valid")?.at(-1),
     ).toStrictEqual([true]);
@@ -776,7 +775,7 @@ describe("Invalid input tests", () => {
   });
 
   test("max_group_size is blank or not a number", async () => {
-    const max_num_matches_input = wrapper.find("[data-testid=max_group_size]");
+    const max_num_matches_input = wrapper.findComponent("[data-testid=max_group_size]");
     expect(
       max_num_matches_input.emitted("update:is_valid")?.at(-1),
     ).toStrictEqual([true]);
@@ -793,7 +792,7 @@ describe("Invalid input tests", () => {
   });
 
   test("max_group_size is zero or negative", async () => {
-    const max_num_matches_input = wrapper.find("[data-testid=max_group_size]");
+    const max_num_matches_input = wrapper.findComponent("[data-testid=max_group_size]");
     expect(
       max_num_matches_input.emitted("update:is_valid")?.at(-1),
     ).toStrictEqual([true]);
@@ -815,7 +814,7 @@ describe("Invalid input tests", () => {
   });
 
   test("submission_limit_per_day less than 1 or not a number", async () => {
-    const daily_submission_limit_input = wrapper.find(
+    const daily_submission_limit_input = wrapper.findComponent(
       "[data-testid=submission_limit_per_day]",
     );
     await set_validated_input_text(daily_submission_limit_input, "");

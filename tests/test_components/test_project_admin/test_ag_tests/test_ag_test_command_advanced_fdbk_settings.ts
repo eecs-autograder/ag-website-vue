@@ -264,7 +264,7 @@ describe('AGTestCommandAdvancedFdbkSettings tests', () => {
             show_actual_stdout: !feedback_config.show_actual_stdout,
             show_actual_stderr: !feedback_config.show_actual_stderr
         });
-        await set_props(wrapper, {'value': new_config});
+        await set_props(wrapper, {'modelValue': new_config});
         expect(wrapper.vm.d_feedback_config).toEqual(new_config);
     });
 });

@@ -95,7 +95,7 @@ describe('MutationCommand tests', () => {
         });
         expect(wrapper.vm.d_ag_command).toEqual(ag_command);
 
-        await set_props(wrapper, {value: another_ag_command});
+        await set_props(wrapper, {modelValue: another_ag_command});
         expect(wrapper.vm.d_ag_command).toEqual(another_ag_command);
     });
 

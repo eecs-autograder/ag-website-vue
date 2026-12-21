@@ -1,6 +1,6 @@
-import VueRouter from 'vue-router';
+import { createMemoryHistory, createRouter } from 'vue-router';
 
-import { createLocalVue, Wrapper } from "@vue/test-utils";
+import { Wrapper } from "@vue/test-utils";
 
 import { Course, HttpClient, HttpError, User } from 'ag-client-typescript';
 import * as sinon from 'sinon';
@@ -16,15 +16,10 @@ import { compress_whitespace, wait_for_load } from '@/tests/utils';
 
 
 function make_wrapper() {
-    const local_vue = createLocalVue();
-    local_vue.use(VueRouter);
-
     return managed_mount(App, {
-        localVue: local_vue,
-        router: new VueRouter ({
-            routes: [],
-            mode: 'history'
-        })
+        global: {
+            plugins: [createRouter({ history: createMemoryHistory(), routes: [] })],
+        },
     });
 }
 

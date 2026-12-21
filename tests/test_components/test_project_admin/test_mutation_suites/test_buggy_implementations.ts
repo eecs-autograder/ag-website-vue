@@ -352,7 +352,7 @@ describe('BuggyImplementation tests', () => {
 
         expect(wrapper.vm.d_mutation_test_suite!.pk).toEqual(mutation_test_suite.pk);
 
-        await set_props(wrapper, {value: another_mutation_suite});
+        await set_props(wrapper, {modelValue: another_mutation_suite});
         expect(wrapper.vm.d_mutation_test_suite!.pk).toEqual(another_mutation_suite.pk);
     });
 });

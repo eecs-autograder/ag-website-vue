@@ -19,7 +19,9 @@ exports[`Progress bar tests > Partial progress 1`] = `
     class="progress-text"
     data-v-a22d59b9=""
   >
+    
     51%
+    
   </div>
 </div>
 `;
@@ -43,7 +45,9 @@ exports[`Progress bar tests > Progress > 100% custom slot 1`] = `
     class="progress-text"
     data-v-a22d59b9=""
   >
+    
     Finishing request
+    
   </div>
 </div>
 `;
@@ -67,7 +71,9 @@ exports[`Progress bar tests > Progress > 100% default slot 1`] = `
     class="progress-text"
     data-v-a22d59b9=""
   >
+    
      Please wait... 
+    
   </div>
 </div>
 `;
@@ -91,7 +97,9 @@ exports[`Progress bar tests > Progress 0 1`] = `
     class="progress-text"
     data-v-a22d59b9=""
   >
+    
     0%
+    
   </div>
 </div>
 `;
@@ -115,7 +123,9 @@ exports[`Progress bar tests > Progress 100% custom slot 1`] = `
     class="progress-text"
     data-v-a22d59b9=""
   >
+    
     Finishing request
+    
   </div>
 </div>
 `;
@@ -139,7 +149,9 @@ exports[`Progress bar tests > Progress 100% default slot 1`] = `
     class="progress-text"
     data-v-a22d59b9=""
   >
+    
      Please wait... 
+    
   </div>
 </div>
 `;

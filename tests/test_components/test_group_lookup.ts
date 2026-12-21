@@ -1,4 +1,4 @@
-import { Route, VueRouter } from 'vue-router/types/router';
+import { RouteLocationNormalizedLoaded as Route, Router } from 'vue-router';
 
 import { Wrapper } from '@vue/test-utils';
 
@@ -9,7 +9,7 @@ import DropdownTypeahead from '@/components/dropdown_typeahead.vue';
 import GroupLookup from '@/components/group_lookup.vue';
 
 import * as data_ut from '@/tests/data_utils';
-import { managed_mount } from '@/tests/setup';
+import { managed_mount, provide_router } from '@/tests/setup';
 import { emitted } from '@/tests/utils';
 
 
@@ -37,7 +37,7 @@ describe('GroupLookup tests', () => {
             props: {
                 groups: groups
             },
-            global: { mocks: get_router_mocks() },
+            global: { provide: provide_router(get_router_mocks()) },
         });
         component = wrapper.vm;
     });
@@ -82,7 +82,7 @@ test('Group selected initially from query param', () => {
             groups: groups,
             initialize_from_url: true,
         },
-        global: { mocks: get_router_mocks(groups[2].pk) },
+        global: { provide: provide_router(get_router_mocks(groups[2].pk)) },
     });
     expect(emitted(wrapper, 'update_group_selected').length).toEqual(1);
     expect(emitted(wrapper, 'update_group_selected')[0][0]).toEqual(groups[2]);
@@ -95,7 +95,7 @@ test('Group not selected from query param by default', async () => {
             groups: groups,
             initialize_from_url: false,
         },
-        global: { mocks: get_router_mocks(groups[2].pk) },
+        global: { provide: provide_router(get_router_mocks(groups[2].pk)) },
     });
     expect(wrapper.emitted('update_group_selected')).toBeUndefined();
     expect(router_replace.notCalled).toBe(true);
@@ -108,9 +108,9 @@ function get_router_mocks(group_pk?: number) {
     if (group_pk !== undefined) {
         route.query.current_student_lookup = group_pk.toString()
     }
-    let mocks: {$route: Route, $router: VueRouter} = {
-        $route: route,
-        $router: <VueRouter> <unknown> {
+    return {
+        route,
+        router: <Router> <unknown> {
             replace: router_replace,
             afterEach: () => {},
             get currentRoute() {
@@ -118,7 +118,6 @@ function get_router_mocks(group_pk?: number) {
             },
         }
     };
-    return mocks;
 }
 
 function check_replace_call(expected_group_pk: number, call_index = 0) {

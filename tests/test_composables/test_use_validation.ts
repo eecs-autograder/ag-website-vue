@@ -1,6 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { vi } from "vitest";
-import Vue, {
+import {
+  defineComponent,
   ComponentPublicInstance,
   h,
   inject,
@@ -379,11 +380,19 @@ describe("use_validation_group", () => {
   test("isn't affected by unregistered children", async () => {
     const child_is_valid = ref(false);
     const child = make_use_validation_group_child(child_is_valid);
-    const wrapper = mount(make_use_validation_group_comp(child));
+    const show_child = ref(true);
+    const wrapper = mount(
+      make_use_validation_group_comp(
+        defineComponent({
+          render: () => (show_child.value ? h(child) : null),
+        }) as unknown as typeof child,
+      ),
+    );
     const vm = wrapper.vm as unknown as UseValidationGroupCompInstance;
+    expect(vm.all_valid).toBe(false);
 
     // destroy child, which should unregister
-    wrapper.findComponent(child).unmount();
+    show_child.value = false;
     await nextTick();
     expect(vm.all_valid).toBe(true);
   });
@@ -413,7 +422,7 @@ function make_use_validation_parent(
     provided_funcs.unregister = lifecycle_funcs.unregister;
   }
 
-  return Vue.extend({
+  return defineComponent({
     provide: provided_funcs,
     render() {
       return h("div", [h(use_validation_comp)]);
@@ -424,7 +433,7 @@ function make_use_validation_parent(
 function make_use_validation_comp<Input = string>(
   params: Omit<UseValidationParams<Input, string>, "emit">,
 ) {
-  return Vue.extend({
+  return defineComponent({
     name: "UseValidationComp",
     setup(_, { emit }) {
       const { is_valid, errors } = use_validation<Input, string>({
@@ -468,7 +477,7 @@ type UseValidationGroupCompInstance = ComponentPublicInstance & {
 function make_use_validation_group_comp(
   ...children: ReturnType<typeof make_use_validation_group_child>[]
 ) {
-  return Vue.extend({
+  return defineComponent({
     setup(_, { emit }) {
       const all_valid = use_validation_group(emit);
       return { all_valid };
@@ -484,7 +493,7 @@ function make_use_validation_group_comp(
 }
 
 function make_use_validation_group_child(is_valid?: Ref) {
-  return Vue.extend({
+  return defineComponent({
     name: "ValidationChild",
     setup() {
       // Inject `register` and `unregister`. If they're not provided, it should throw.

@@ -9,7 +9,7 @@ import ResultPanel from '@/components/project_view/submission_detail/result_pane
 
 import * as data_ut from '@/tests/data_utils';
 import { managed_shallow_mount } from '@/tests/setup';
-import { wait_fixed, wait_until } from '@/tests/utils';
+import { wait_fixed, wait_until, find_all_by_ref } from '@/tests/utils';
 
 let group: ag_cli.Group;
 let submission: ag_cli.Submission;
@@ -824,7 +824,7 @@ describe('Setup panel open initially tests', () => {
 
 describe('First failed test case result panel open initially tests', () => {
     function get_test_result_panel(wrapper: Wrapper<AGTestSuiteResultDetail>, index: number) {
-        return <ResultPanel> wrapper.findAllComponents({ref: 'test_result_panel'}).at(index).vm;
+        return <ResultPanel> find_all_by_ref(wrapper, 'test_result_panel').at(index).vm;
     }
 
     let case_1: ag_cli.AGTestCaseResultFeedback;

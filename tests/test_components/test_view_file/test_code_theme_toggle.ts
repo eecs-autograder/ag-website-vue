@@ -33,7 +33,7 @@ describe('CodeThemeToggle tests', () => {
     });
 
     afterEach(() => {
-        wrapper?.destroy();
+        wrapper?.unmount();
     });
 
     test('Checkbox reflects the current theme', () => {

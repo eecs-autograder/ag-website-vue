@@ -1,3 +1,4 @@
+import { reactive } from 'vue';
 import { mount, Wrapper } from '@vue/test-utils';
 
 import {
@@ -826,8 +827,8 @@ describe('Move up and down buttons', () => {
         test_case.ag_test_commands = cmds.slice();
         let wrapper = managed_mount(AGTestCasePanel, {
             props: {
-                ag_test_case: test_case,
-                ag_test_suite: suite,
+                ag_test_case: reactive(test_case),
+                ag_test_suite: reactive(suite),
                 active_ag_test_command: null,
                 index: 0,
                 case_count: 1,
@@ -858,8 +859,8 @@ describe('Move up and down buttons', () => {
         test_case.ag_test_commands = cmds.slice();
         let wrapper = managed_mount(AGTestCasePanel, {
             props: {
-                ag_test_case: test_case,
-                ag_test_suite: suite,
+                ag_test_case: reactive(test_case),
+                ag_test_suite: reactive(suite),
                 active_ag_test_command: null,
                 index: 0,
                 case_count: 1,
@@ -890,8 +891,8 @@ describe('Move up and down buttons', () => {
         test_case.ag_test_commands = cmds.slice();
         let wrapper = managed_mount(AGTestCasePanel, {
             props: {
-                ag_test_case: test_case,
-                ag_test_suite: suite,
+                ag_test_case: reactive(test_case),
+                ag_test_suite: reactive(suite),
                 active_ag_test_command: null,
                 index: 0,
                 case_count: 1,
@@ -934,8 +935,8 @@ describe('Drag and drop test commands order', () => {
 
         let wrapper = managed_mount(AGTestCasePanel, {
                 props: {
-                    ag_test_case: test_case,
-                    ag_test_suite: suite,
+                    ag_test_case: reactive(test_case),
+                    ag_test_suite: reactive(suite),
                     active_ag_test_command: null,
                     index: 0,
                     case_count: 1,
