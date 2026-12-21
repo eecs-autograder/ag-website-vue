@@ -187,7 +187,6 @@ import {
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import Modal from "@/components/modal.vue";
-import AGTestCaseSettings from "@/components/project_admin/ag_tests/ag_test_case_settings.vue";
 import AGTestCommandSettings from "@/components/project_admin/ag_tests/ag_test_command_settings.vue";
 import AGTestSuitePanel from "@/components/project_admin/ag_tests/ag_test_suite_panel.vue";
 import AGTestSuiteSettings from "@/components/project_admin/ag_tests/ag_test_suite_settings.vue";

@@ -289,8 +289,6 @@ import Draggable from "vuedraggable";
 import { AGTestCase, AGTestCommand, AGTestSuite } from "ag-client-typescript";
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
-import ContextMenu from "@/components/context_menu/context_menu.vue";
-import ContextMenuItem from "@/components/context_menu/context_menu_item.vue";
 import Modal from "@/components/modal.vue";
 import MoveButtons from "@/components/MoveButtons.vue";
 import AGTestCaseSettings from "@/components/project_admin/ag_tests/ag_test_case_settings.vue";

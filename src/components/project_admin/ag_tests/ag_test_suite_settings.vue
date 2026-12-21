@@ -325,7 +325,6 @@
 <script lang="ts">
 import { AGTestSuite, Project, SandboxDockerImage } from "ag-client-typescript";
 import APIErrors from "@/components/api_errors.vue";
-import DropdownTypeahead from "@/components/dropdown_typeahead.vue";
 import LastSaved from "@/components/last_saved.vue";
 import Modal from "@/components/modal.vue";
 import AGTestSuiteAdvancedFdbkSettings from "@/components/project_admin/ag_tests/ag_test_suite_advanced_fdbk_settings.vue";
@@ -335,8 +334,6 @@ import {
   FeedbackDescriptions,
 } from "@/components/project_admin/feedback_config_panel/feedback_config_utils";
 import SuiteSettings from "@/components/project_admin/suite_settings.vue";
-import SelectObject from "@/components/select_object.vue";
-import Toggle from "@/components/toggle.vue";
 import Tooltip from "@/components/tooltip.vue";
 import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput from "@/components/validated_input.vue";

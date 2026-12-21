@@ -420,7 +420,6 @@ import {
   MutationTestSuiteFeedbackPreset,
 } from "@/components/project_admin/feedback_config_panel/feedback_config_utils";
 import BuggyImplementations from "@/components/project_admin/mutation_suites/buggy_implementations.vue";
-import MutationCommand from "@/components/project_admin/mutation_suites/mutation_command.vue";
 import MutationCommands from "@/components/project_admin/mutation_suites/mutation_commands.vue";
 import MutationTestSuiteAdvancedFdbkSettings from "@/components/project_admin/mutation_suites/mutation_test_suite_advanced_fdbk_settings.vue";
 import SuiteSettings from "@/components/project_admin/suite_settings.vue";

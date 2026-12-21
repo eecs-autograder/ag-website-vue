@@ -98,9 +98,6 @@
 import { Course, Semester } from "ag-client-typescript";
 import APIErrors from "@/components/api_errors.vue";
 import Modal from "@/components/modal.vue";
-import Tooltip from "@/components/tooltip.vue";
-import ValidatedForm from "@/components/validated_form.vue";
-import ValidatedInput from "@/components/validated_input.vue";
 import {
   handle_api_errors_async,
   make_error_handler_func,

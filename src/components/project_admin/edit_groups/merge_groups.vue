@@ -61,7 +61,6 @@ import { Group, Project } from "ag-client-typescript";
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import GroupLookup from "@/components/group_lookup.vue";
-import ValidatedForm from "@/components/validated_form.vue";
 import {
   handle_api_errors_async,
   make_error_handler_func,

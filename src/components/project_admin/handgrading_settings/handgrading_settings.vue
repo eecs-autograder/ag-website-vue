@@ -449,7 +449,6 @@ import { CriterionFormData } from "@/components/project_admin/handgrading_settin
 import SingleAnnotation from "@/components/project_admin/handgrading_settings/single_annotation.vue";
 import SingleCriterion from "@/components/project_admin/handgrading_settings/single_criterion.vue";
 import SelectObject from "@/components/select_object.vue";
-import Toggle from "@/components/toggle.vue";
 import Tooltip from "@/components/tooltip.vue";
 import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput, {

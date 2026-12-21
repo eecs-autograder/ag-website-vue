@@ -1145,7 +1145,6 @@ import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import CollapsibleSection from "@/components/CollapsibleSection.vue";
 import CopyButton from "@/components/CopyButton.vue";
-import Dropdown from "@/components/dropdown.vue";
 import InfoBlurb from "@/components/InfoBlurb.vue";
 import Modal from "@/components/modal.vue";
 import AGTestCommandAdvancedFdbkSettings from "@/components/project_admin/ag_tests/ag_test_command_advanced_fdbk_settings.vue";
@@ -1159,7 +1158,6 @@ import SelectObject from "@/components/select_object.vue";
 import Tooltip from "@/components/tooltip.vue";
 import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput from "@/components/validated_input.vue";
-import ViewFile from "@/components/view_file/view_file.vue";
 import {
   handle_api_errors_async,
   make_error_handler_func,

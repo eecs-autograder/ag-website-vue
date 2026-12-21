@@ -156,7 +156,6 @@ import AdminRoster from "@/components/course_admin/roster/admin_roster.vue";
 import HandgraderRoster from "@/components/course_admin/roster/handgrader_roster.vue";
 import StaffRoster from "@/components/course_admin/roster/staff_roster.vue";
 import StudentRoster from "@/components/course_admin/roster/student_roster.vue";
-import Dropdown from "@/components/dropdown.vue";
 import SandboxImages from "@/components/sandbox_images/sandbox_images.vue";
 import { use_title } from "@/composables/use_title";
 import { handle_global_errors_async } from "@/error_handling";

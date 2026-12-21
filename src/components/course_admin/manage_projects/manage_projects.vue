@@ -67,7 +67,6 @@ import moment from "moment-timezone";
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import SingleProject from "@/components/course_admin/manage_projects/single_project.vue";
-import Tooltip from "@/components/tooltip.vue";
 import ValidatedForm, {
   ValidatedFormExposed,
 } from "@/components/validated_form.vue";

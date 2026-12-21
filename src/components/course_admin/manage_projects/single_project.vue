@@ -119,8 +119,6 @@ import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import Modal from "@/components/modal.vue";
 import SelectObject from "@/components/select_object.vue";
-import Tooltip from "@/components/tooltip.vue";
-import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput, {
   ValidatedInputExposed,
 } from "@/components/validated_input.vue";

@@ -208,7 +208,6 @@ import BatchSelect from "@/components/batch_select.vue";
 import DropdownTypeahead from "@/components/dropdown_typeahead.vue";
 import SelectObject from "@/components/select_object.vue";
 import Toggle from "@/components/toggle.vue";
-import Tooltip from "@/components/tooltip.vue";
 import ValidatedInput from "@/components/validated_input.vue";
 import { is_not_empty } from "@/validators";
 import { deep_copy } from "@/utils";

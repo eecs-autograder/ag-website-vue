@@ -628,7 +628,6 @@ import {
   Submission,
 } from "ag-client-typescript";
 import { CorrectnessLevel } from "@/components/project_view/submission_detail/correctness";
-import CorrectnessIcon from "@/components/project_view/submission_detail/correctness_icon.vue";
 import ViewFile from "@/components/view_file/view_file.vue";
 import { handle_global_errors_async } from "@/error_handling";
 import MutantHints from "./mutant_hints/mutant_hints.vue";

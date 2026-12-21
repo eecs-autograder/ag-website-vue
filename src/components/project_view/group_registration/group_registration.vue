@@ -235,8 +235,6 @@ import GroupMembersForm from "@/components/group_members_form.vue";
 import Modal from "@/components/modal.vue";
 import { GroupMember } from "@/components/project_admin/edit_groups/create_single_group.vue";
 import InvitationReceived from "@/components/project_view/group_registration/invitation_received.vue";
-import ValidatedForm from "@/components/validated_form.vue";
-import ValidatedInput from "@/components/validated_input.vue";
 import {
   handle_api_errors_async,
   handle_global_errors_async,

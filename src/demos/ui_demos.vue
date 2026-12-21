@@ -172,9 +172,6 @@
 </template>
 
 <script lang="ts">
-import Dropdown from "@/components/dropdown.vue";
-import Toggle from "@/components/toggle.vue";
-import ViewFile from "@/components/view_file/view_file.vue";
 import { use_title } from "@/composables/use_title";
 import ButtonDemo from "./button_demo.vue";
 import ColorPaletteDemo from "./color_palette_demo.vue";

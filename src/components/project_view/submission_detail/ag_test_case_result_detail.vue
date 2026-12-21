@@ -80,7 +80,6 @@ import {
 import { GlobalData } from "@/app.vue";
 import AGTestCommandResultDetail from "@/components/project_view/submission_detail/ag_test_command_result_detail.vue";
 import { CorrectnessLevel } from "@/components/project_view/submission_detail/correctness";
-import CorrectnessIcon from "@/components/project_view/submission_detail/correctness_icon.vue";
 import DescriptionRenderer from "@/components/project_view/submission_detail/description_renderer.vue";
 import ResultPanel from "@/components/project_view/submission_detail/result_panel.vue";
 import { PropType, inject, ref, defineComponent } from "vue";

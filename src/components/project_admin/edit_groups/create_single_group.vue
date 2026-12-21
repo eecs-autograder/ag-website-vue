@@ -30,7 +30,6 @@ import { Course, Group, Project } from "ag-client-typescript";
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import GroupMembersForm from "@/components/group_members_form.vue";
-import ValidatedForm from "@/components/validated_form.vue";
 import {
   handle_api_errors_async,
   make_error_handler_func,

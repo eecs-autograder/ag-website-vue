@@ -95,7 +95,6 @@ import { InstructorFile } from "ag-client-typescript";
 import * as FileSaver from "file-saver";
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
-import Modal from "@/components/modal.vue";
 import ProgressOverlay from "@/components/progress_overlay.vue";
 import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput, {

@@ -280,7 +280,6 @@ import { FileUploadExposed } from "@/exposed_component_types/file_upload_exposed
 import Modal from "@/components/modal.vue";
 import ProgressBar from "@/components/progress_bar.vue";
 import GroupMembers from "@/components/project_view/group_members.vue";
-import Tooltip from "@/components/tooltip.vue";
 import {
   handle_api_errors_async,
   handle_global_errors_async,

@@ -315,7 +315,6 @@ import {
 } from "ag-client-typescript";
 import APIErrors from "@/components/api_errors.vue";
 import CollapsibleContent from "@/components/CollapsibleContent.vue";
-import FileUpload from "@/components/file_upload.vue";
 import Modal from "@/components/modal.vue";
 import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput from "@/components/validated_input.vue";

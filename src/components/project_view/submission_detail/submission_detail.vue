@@ -363,7 +363,6 @@ import ProgressOverlay from "@/components/progress_overlay.vue";
 import AGTestSuiteResultDetail from "@/components/project_view/submission_detail/ag_test_suite_result_detail.vue";
 import { CorrectnessLevel } from "@/components/project_view/submission_detail/correctness";
 import MutationSuiteResults from "@/components/project_view/submission_detail/mutation_suite_results.vue";
-import ResultPanel from "@/components/project_view/submission_detail/result_panel.vue";
 import CodeThemeToggle from "@/components/view_file/code_theme_toggle.vue";
 import ViewFile from "@/components/view_file/view_file.vue";
 import { SYSADMIN_CONTACT } from "@/constants";

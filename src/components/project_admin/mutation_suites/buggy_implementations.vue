@@ -126,8 +126,6 @@
 
 <script lang="ts">
 import { MutationTestSuite } from "ag-client-typescript";
-import APIErrors from "@/components/api_errors.vue";
-import Toggle from "@/components/toggle.vue";
 import ValidatedInput from "@/components/validated_input.vue";
 import { deep_copy, format_datetime } from "@/utils";
 import {
