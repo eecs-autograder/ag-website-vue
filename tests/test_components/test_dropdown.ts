@@ -17,11 +17,9 @@ test('Scoped slot can be used to specify custom menu item text', () => {
                 <template #header>
                     <p ref="header">Hello</p>
                 </template>
-                <template #default="{item}">
-<div>
+                <template #default="{item}"><div>
                     {{item.name}}
-                </div>
-</template>
+                </div></template>
             </dropdown>`,
         components: {
             'dropdown': Dropdown

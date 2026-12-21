@@ -1,7 +1,7 @@
 <template>
   <div class="outermost-dropdown-container">
     <div class="dropdown-container" @keydown="move_highlighted($event)">
-      <div class="header-container">
+      <div ref="header_container" class="header-container">
         <slot name="header"> </slot>
       </div>
 
@@ -31,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, computed, watch, onMounted, getCurrentInstance } from "vue";
+import { reactive, computed, watch, onMounted, ref } from "vue";
 
 // Props
 type PropTypes = {
@@ -50,8 +50,7 @@ const emit = defineEmits<{
   item_selected: [item: unknown];
 }>();
 
-// Get current instance to access $slots
-const instance = getCurrentInstance();
+const header_container = ref<HTMLElement | null>(null);
 
 // Reactive state object
 const state = reactive({
@@ -134,17 +133,11 @@ state.highlighted_index = props.initial_highlighted_index;
 
 // Lifecycle - equivalent to mounted()
 onMounted(() => {
-  if (!instance || !instance.proxy || !instance.proxy.$slots.header) {
+  // Blur events don't bubble, so we need the slot's root element.
+  const header_slot_content = header_container.value?.firstElementChild;
+  if (!header_slot_content) {
     throw Error('Missing required slot: "header"');
   }
-
-  // Access slots through the instance proxy (Vue 2.7 style)
-  const headerSlot = instance.proxy.$slots.header;
-  if (!headerSlot || !headerSlot[0] || !headerSlot[0].elm) {
-    throw Error("Header slot element not found");
-  }
-
-  const header_slot_content = headerSlot[0].elm as HTMLElement;
 
   header_slot_content.addEventListener("blur", () => {
     hide();

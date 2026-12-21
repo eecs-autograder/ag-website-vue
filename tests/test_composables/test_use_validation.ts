@@ -4,6 +4,7 @@ import Vue, {
   ComponentPublicInstance,
   h,
   inject,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -61,7 +62,7 @@ describe("use_validation", () => {
     const wrapper = mount(comp);
     input.value = "valid!";
 
-    await Vue.nextTick();
+    await nextTick();
     expect(wrapper.emitted("input")).toEqual(
       expect.arrayContaining([["valid!"]]),
     );
@@ -77,7 +78,7 @@ describe("use_validation", () => {
     const wrapper = mount(comp);
     input.value = "invalid!";
 
-    await Vue.nextTick();
+    await nextTick();
     expect(wrapper.emitted("input")).toBeUndefined();
   });
 
@@ -95,7 +96,7 @@ describe("use_validation", () => {
     expect(vm.errors).toEqual([]);
 
     input.value = "invalid!";
-    await Vue.nextTick();
+    await nextTick();
 
     expect(vm.is_valid).toBe(false);
     expect(vm.errors).toEqual(["invalid!"]);
@@ -115,7 +116,7 @@ describe("use_validation", () => {
     expect(vm.errors).toEqual(["invalid!"]);
 
     input.value = "";
-    await Vue.nextTick();
+    await nextTick();
 
     expect(vm.is_valid).toBe(true);
     expect(vm.errors).toEqual([]);
@@ -157,7 +158,7 @@ describe("use_validation", () => {
     expect(vm.errors).toEqual(["empty string"]);
 
     input.value = "invalid!";
-    await Vue.nextTick();
+    await nextTick();
 
     expect(vm.is_valid).toBe(false);
     expect(vm.errors).toEqual(
@@ -165,13 +166,13 @@ describe("use_validation", () => {
     );
 
     input.value = "!";
-    await Vue.nextTick();
+    await nextTick();
 
     expect(vm.is_valid).toBe(false);
     expect(vm.errors).toEqual(["includes !"]);
 
     input.value = "valid";
-    await Vue.nextTick();
+    await nextTick();
 
     expect(vm.is_valid).toBe(true);
     expect(vm.errors).toEqual([]);
@@ -203,7 +204,7 @@ describe("use_validation", () => {
     expect(vm.errors).toEqual([]);
 
     input.value = ["hello", "beautiful", "world"];
-    await Vue.nextTick();
+    await nextTick();
 
     expect(vm.is_valid).toBe(false);
     expect(vm.errors).toEqual(["more than 2"]);
@@ -235,7 +236,7 @@ describe("use_validation", () => {
     expect(vm.errors).toEqual(["less than 3"]);
 
     input.value = ["hello", "beautiful", "world"];
-    await Vue.nextTick();
+    await nextTick();
 
     expect(vm.is_valid).toBe(true);
     expect(vm.errors).toEqual([]);
@@ -279,11 +280,11 @@ describe("use_validation_group", () => {
     const wrapper = mount(make_use_validation_group_comp(child));
 
     child_is_valid.value = false;
-    await Vue.nextTick();
+    await nextTick();
     expect(wrapper.emitted("update:is_valid")?.[1]).toEqual([false]);
 
     child_is_valid.value = true;
-    await Vue.nextTick();
+    await nextTick();
     expect(wrapper.emitted("update:is_valid")?.[2]).toEqual([true]);
   });
 
@@ -295,11 +296,11 @@ describe("use_validation_group", () => {
     const wrapper = mount(make_use_validation_group_comp(child_1, child_2));
 
     child_1_is_valid.value = true;
-    await Vue.nextTick();
+    await nextTick();
     expect(wrapper.emitted("update:is_valid")?.length).toEqual(1);
 
     child_1_is_valid.value = false;
-    await Vue.nextTick();
+    await nextTick();
     expect(wrapper.emitted("update:is_valid")?.length).toEqual(1);
   });
 
@@ -331,7 +332,7 @@ describe("use_validation_group", () => {
     const wrapper = mount(make_use_validation_group_comp(child));
 
     child_is_valid.value = false;
-    await Vue.nextTick();
+    await nextTick();
     const vm = wrapper.vm as unknown as UseValidationGroupCompInstance;
     expect(vm.all_valid).toBe(false);
   });
@@ -342,7 +343,7 @@ describe("use_validation_group", () => {
     const wrapper = mount(make_use_validation_group_comp(child));
 
     child_is_valid.value = true;
-    await Vue.nextTick();
+    await nextTick();
     const vm = wrapper.vm as unknown as UseValidationGroupCompInstance;
     expect(vm.all_valid).toBe(true);
   });
@@ -362,16 +363,16 @@ describe("use_validation_group", () => {
     expect(vm.all_valid).toBe(false); // true, false, true
 
     child_2_is_valid.value = true; // true, true, true
-    await Vue.nextTick();
+    await nextTick();
     expect(vm.all_valid).toBe(true);
 
     child_1_is_valid.value = false;
     child_3_is_valid.value = false; // false, true, false
-    await Vue.nextTick();
+    await nextTick();
     expect(vm.all_valid).toBe(false);
 
     child_1_is_valid.value = true; // true, true, false
-    await Vue.nextTick();
+    await nextTick();
     expect(vm.all_valid).toBe(false);
   });
 
@@ -383,7 +384,7 @@ describe("use_validation_group", () => {
 
     // destroy child, which should unregister
     wrapper.findComponent(child).destroy();
-    await Vue.nextTick();
+    await nextTick();
     expect(vm.all_valid).toBe(true);
   });
 });

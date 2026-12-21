@@ -223,7 +223,7 @@ export function set_data<T extends Vue>(
     }
 
     for (let [key, value] of Object.entries(data)) {
-        Vue.set(wrapper.vm, key, value);
+        (wrapper.vm as unknown as Record<string, unknown>)[key] = value;
     }
     return wrapper.vm.$nextTick();
 }

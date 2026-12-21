@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import Vue, { ref, DefineComponent, CSSProperties } from "vue";
+import Vue, { nextTick, ref, DefineComponent, CSSProperties } from "vue";
 import { vi } from "vitest";
 
 import { ValidatorFuncType } from "@/composables/use_validation";
@@ -94,11 +94,11 @@ function runCommonTests<T>(params: {
           validators: [validator],
         },
       });
-      await Vue.nextTick();
+      await nextTick();
       expect(input.value).toEqual(valid_input);
 
       await wrapper.find(input_type).setValue(invalid_input);
-      await Vue.nextTick();
+      await nextTick();
       expect(input.value).toEqual(valid_input);
     });
 
@@ -112,7 +112,7 @@ function runCommonTests<T>(params: {
 
       // wait for error to display (it shouldn't)
       vi.runAllTimers();
-      await Vue.nextTick();
+      await nextTick();
       expect(wrapper.text()).not.toContain(error_contains);
     });
 
@@ -127,10 +127,10 @@ function runCommonTests<T>(params: {
 
       // wait for initial error to render
       vi.runAllTimers();
-      await Vue.nextTick();
+      await nextTick();
 
       await wrapper.find(input_type).setValue(valid_input);
-      await Vue.nextTick();
+      await nextTick();
       expect(wrapper.text()).not.toContain(error_contains);
     });
 
@@ -145,12 +145,12 @@ function runCommonTests<T>(params: {
 
       // don't show error immediately
       await wrapper.find(input_type).setValue(invalid_input);
-      await Vue.nextTick();
+      await nextTick();
       expect(wrapper.text()).not.toContain(error_contains);
 
       // show after debounce timer
       vi.runAllTimers();
-      await Vue.nextTick();
+      await nextTick();
       expect(wrapper.text()).toContain(error_contains);
     });
 
@@ -177,7 +177,7 @@ function runCommonTests<T>(params: {
 
       await wrapper.find(input_type).setValue(invalid_input);
       vi.runAllTimers();
-      await Vue.nextTick();
+      await nextTick();
 
       const regex = new RegExp(error_contains, "g");
       const error_occurrences = wrapper.text().match(regex) || [];
@@ -193,19 +193,19 @@ function runCommonTests<T>(params: {
         },
       });
 
-      await Vue.nextTick();
+      await nextTick();
       console.log(wrapper.emitted("update:is_valid"));
       expect(wrapper.emitted("update:is_valid")?.length).toBe(1);
       expect(wrapper.emitted("update:is_valid")?.[0]).toStrictEqual([false]);
 
       await wrapper.find(input_type).setValue(valid_input);
-      await Vue.nextTick();
+      await nextTick();
       console.log(wrapper.emitted("update:is_valid"));
       expect(wrapper.emitted("update:is_valid")?.length).toBe(2);
       expect(wrapper.emitted("update:is_valid")?.[1]).toStrictEqual([true]);
 
       await wrapper.find(input_type).setValue(invalid_input);
-      await Vue.nextTick();
+      await nextTick();
       console.log(wrapper.emitted("update:is_valid"));
       expect(wrapper.emitted("update:is_valid")?.length).toBe(3);
       expect(wrapper.emitted("update:is_valid")?.[2]).toStrictEqual([false]);
