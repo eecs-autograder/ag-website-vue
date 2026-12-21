@@ -198,7 +198,7 @@ use_focus_trap(container, {
 }
 
 /* Transition styles */
-.modal-enter,
+.modal-enter-from,
 .modal-leave-active {
   opacity: 0;
 }

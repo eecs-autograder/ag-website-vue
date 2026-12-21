@@ -38,7 +38,7 @@ interface Message {
 }
 
 const props = withDefaults(defineProps<PropTypes>(), {
-  messages: [] as ReadonlyArray<Readonly<Message>>,
+  messages: () => [],
 });
 
 const state = reactive<{ to_display: Message[] }>({

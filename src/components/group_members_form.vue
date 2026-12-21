@@ -65,7 +65,7 @@ type PropTypes = {
   course: Course;
   max_num_inputs: number;
   min_num_inputs: number;
-  value?: string[];
+  modelValue?: string[];
 };
 
 const props = withDefaults(defineProps<PropTypes>(), {

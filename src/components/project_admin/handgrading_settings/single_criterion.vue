@@ -80,7 +80,7 @@
       >
       <div :id="`delete-criterion-modal-description-${modal_uid}`">
         Are you sure you want to delete the checkbox "<b>{{
-          this.d_criterion.short_description
+          d_criterion.short_description
         }}</b
         >"? <br /><br />
         This will delete all associated results. <br />

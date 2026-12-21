@@ -28,7 +28,7 @@ import { reactive, watch } from "vue";
 
 // Props
 type PropTypes = {
-  value?: boolean;
+  modelValue?: boolean;
   active_background_color?: string;
 };
 
@@ -73,7 +73,8 @@ defineExpose({
 <style scoped lang="scss">
 @import "@/styles/colors.scss";
 
-* {
+*,
+:slotted(*) {
   box-sizing: border-box;
   margin: 0;
   padding: 0;

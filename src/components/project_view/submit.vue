@@ -370,7 +370,7 @@ export default defineComponent({
       if (d_now.value.isAfter(deadline)) {
         return "";
       }
-      return _format_time_until_deadline({
+      return format_time_until_deadline({
         deadline: deadline,
         now: d_now.value,
       });
@@ -382,7 +382,7 @@ export default defineComponent({
       if (d_now.value.isAfter(extension)) {
         return "";
       }
-      return _format_time_until_deadline({
+      return format_time_until_deadline({
         deadline: extension,
         now: d_now.value,
       });
@@ -491,7 +491,7 @@ export default defineComponent({
       }
     });
 
-    const _format_time_until_deadline = (params: {
+    const format_time_until_deadline = (params: {
       deadline: moment.Moment;
       now: moment.Moment;
     }): string => {
@@ -641,7 +641,7 @@ export default defineComponent({
       file_mismatches_present,
       honor_pledged_signed,
       expected_honor_pledge_signature,
-      _format_time_until_deadline,
+      format_time_until_deadline,
       process_files,
       validate_files,
       check_for_unexpected_files,

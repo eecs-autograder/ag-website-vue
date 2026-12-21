@@ -9,8 +9,8 @@
         </tr>
       </thead>
       <tbody>
-        <template v-for="suite of d_ag_test_suites">
-          <tr :key="`suite-${suite.pk}`" class="suite-row">
+        <template v-for="suite of d_ag_test_suites" :key="suite.pk">
+          <tr class="suite-row">
             <td class="suite-name">{{ suite.name }}</td>
             <td></td><td></td>
           </tr>
@@ -32,7 +32,10 @@
       </tbody>
     </table>
 
-    <template v-for="mutation_suite of d_mutation_suites">
+    <template
+      v-for="mutation_suite of d_mutation_suites"
+      :key="mutation_suite.pk"
+    >
       <h3>{{ mutation_suite.name }}: # Bugs Exposed</h3>
       <descriptive-stats-table
         :values="

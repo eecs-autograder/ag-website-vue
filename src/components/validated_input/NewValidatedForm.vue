@@ -1,12 +1,10 @@
 <template>
-  <form v-bind="$props" v-on="event_listeners">
+  <form @submit.prevent.stop="handle_submit">
     <slot></slot>
   </form>
 </template>
 
 <script setup lang="ts">
-import { computed, getCurrentInstance } from "vue";
-
 import { use_validation_group } from "@/composables/use_validation";
 
 // TODO: when we upgrade to Vue>=3.3, components using use_validation_group can
@@ -24,15 +22,7 @@ type EmitTypes = {
 const emit = defineEmits<EmitTypes>();
 const all_valid = use_validation_group(emit);
 
-const event_listeners = computed(() => {
-  let listeners = { ...getCurrentInstance()?.proxy.$listeners };
-  listeners.submit = handle_submit;
-  return listeners;
-});
-
-const handle_submit = (e: Event) => {
-  e.preventDefault();
-  e.stopPropagation();
+const handle_submit = () => {
   if (all_valid.value) {
     emit("submit");
   }

@@ -1,8 +1,8 @@
-import Vue from "vue";
+import { reactive } from "vue";
 
 type CodeTheme = "light" | "dark";
 
-export const CODE_THEME_STORE = Vue.observable({
+export const CODE_THEME_STORE = reactive({
   current_code_theme: "light" as CodeTheme, // default
   initialized: false,
 });

@@ -25,8 +25,8 @@
     <div
       v-if="
         filtered_choices.length === 0 &&
-        d_mounted_called &&
-        $refs.dropdown_component.state.is_open
+        dropdown_component !== null &&
+        dropdown_component.state.is_open
       "
       class="no-matching-results"
     >
@@ -42,7 +42,7 @@
 <script lang="ts">
 import Dropdown from "@/components/dropdown.vue";
 import { DropdownExposed } from "@/exposed_component_types/dropdown_exposed";
-import { PropType, Ref, ref, computed, onMounted, defineComponent } from "vue";
+import { PropType, Ref, ref, computed, defineComponent } from "vue";
 
 export default defineComponent({
   name: "DropdownTypeahead",
@@ -77,23 +77,13 @@ export default defineComponent({
 
     const filter_text = ref<string>("");
 
-    const _filtered_choices = ref([]) as Ref<object[]>;
-
-    const d_mounted_called = ref(false);
-
     const filtered_choices = computed(() => {
       if (filter_text.value === "") {
         return props.choices;
       }
-      _filtered_choices.value = props.choices.filter((item) =>
+      return props.choices.filter((item) =>
         props.filter_fn(item, filter_text.value),
       );
-      return _filtered_choices.value;
-    });
-
-    onMounted(() => {
-      // When this is true, we can safely access $refs in the template.
-      d_mounted_called.value = true;
     });
 
     const resume_search = (key: KeyboardEvent) => {
@@ -112,8 +102,6 @@ export default defineComponent({
 
     return {
       filter_text,
-      _filtered_choices,
-      d_mounted_called,
       filtered_choices,
       resume_search,
       clear_filter_text,

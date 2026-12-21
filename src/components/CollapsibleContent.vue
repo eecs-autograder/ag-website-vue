@@ -1,5 +1,5 @@
 <template>
-  <div class="collapsible" v-on="$listeners">
+  <div class="collapsible">
     <div
       class="panel"
       :class="[`level-${indentation_level}`, { active: is_active }]"

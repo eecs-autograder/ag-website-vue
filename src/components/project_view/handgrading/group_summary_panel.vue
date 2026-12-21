@@ -8,7 +8,6 @@
       'no-handgradeable-submission':
         handgrading_status === HandgradingStatus.no_handgradeable_submission,
     }"
-    v-on="$listeners"
   >
     <div class="member-names">
       <div

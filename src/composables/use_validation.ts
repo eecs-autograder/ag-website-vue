@@ -55,7 +55,7 @@ export function use_validation<Input, Output = Input>(
   // parser, and validators.
   watch(parsed_value, (new_parsed_value) => {
     if (new_parsed_value.is_valid && is_valid.value) {
-      emit("input", new_parsed_value.output);
+      emit("update:modelValue", new_parsed_value.output);
     }
   });
 
@@ -191,7 +191,7 @@ export type ParserFuncType<Input, Output> = (
 ) => ParserResponse<Output>;
 
 export type ValidatedInputEmitTypes<Output> = {
-  (e: "input", value: Output): void;
+  (e: "update:modelValue", value: Output): void;
   (e: "update:is_valid", value: boolean): void;
 };
 

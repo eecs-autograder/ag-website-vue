@@ -49,7 +49,7 @@ const pair = computed<NumberPair>(() => ({
 
 type EmitTypes = {
   (e: "update:is_valid", value: boolean): void;
-  (e: "input", value: number): void;
+  (e: "update:modelValue", value: number): void;
 };
 const emit = defineEmits<EmitTypes>();
 

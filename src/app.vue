@@ -1,5 +1,5 @@
 <template>
-  <div id="app">
+  <div class="app">
     <dev-to-user-messages :messages="[]" />
     <div id="global-error-banner" v-show="d_global_error_count !== 0">
       <APIErrors
@@ -538,12 +538,6 @@ a {
   &:visited {
     color: revert;
   }
-}
-
-// Prevent overlay from interfering with e2e tests
-// https://github.com/electron/forge/issues/3265#issuecomment-2016495554
-#webpack-dev-server-client-overlay {
-  display: none;
 }
 
 // Hides content visually while keeping it available to screen readers.

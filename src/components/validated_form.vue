@@ -1,11 +1,11 @@
 <template>
-  <form v-bind="$props" v-on="event_listeners">
+  <form @submit.prevent.stop="handle_submit">
     <slot></slot>
   </form>
 </template>
 
 <script lang="ts">
-import Vue from "vue";
+import { ComponentPublicInstance } from "vue";
 
 import { RegisteredValidatedInput } from "@/components/validated_input.vue";
 
@@ -13,7 +13,7 @@ export default {
   name: "ValidatedForm",
 };
 
-export interface ValidatedFormExposed extends Vue {
+export interface ValidatedFormExposed extends ComponentPublicInstance {
   d_validated_inputs: RegisteredValidatedInput[];
   is_valid: boolean;
   enable_warnings(): void;
@@ -22,16 +22,7 @@ export interface ValidatedFormExposed extends Vue {
 </script>
 
 <script setup lang="ts">
-import {
-  computed,
-  getCurrentInstance,
-  markRaw,
-  onMounted,
-  provide,
-  ref,
-  Ref,
-  watch,
-} from "vue";
+import { computed, markRaw, onMounted, provide, ref, Ref, watch } from "vue";
 
 const d_validated_inputs: Ref<RegisteredValidatedInput[]> = ref([]);
 let d_emitted_is_valid = false;
@@ -85,19 +76,12 @@ provide("unregister", (validated_input: RegisteredValidatedInput): void => {
   d_validated_inputs.value.splice(index, 1);
 });
 
-const instance = getCurrentInstance()!;
-
-const event_listeners = computed(() => ({
-  ...instance.proxy.$listeners,
-  submit: (event: Event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    enable_warnings();
-    if (is_valid.value) {
-      emit("submit");
-    }
-  },
-}));
+function handle_submit() {
+  enable_warnings();
+  if (is_valid.value) {
+    emit("submit");
+  }
+}
 
 defineExpose({
   d_validated_inputs,

@@ -62,17 +62,14 @@
             ></i>
           </button>
         </div>
-        <table :class="{ saving: state.d_saving }">
+        <table ref="line_table" :class="{ saving: state.d_saving }">
           <!-- For some reason, adding a key to this loop makes the loop
                not render any children. Since we don't have anything
                to gain from Vue's re-rendering optimization, we
                won't set a key here. -->
           <!-- eslint-disable vue/require-v-for-key -->
           <tbody>
-            <template
-              v-for="(line_num, index) of num_lines_to_show"
-              :key="comment.vue_key"
-            >
+            <template v-for="(line_num, index) of num_lines_to_show">
               <!-- eslint-enable -->
               <tr
                 :class="{
@@ -103,7 +100,7 @@
                 :aria-describedby="
                   can_edit_handgrading ? `line-shortcuts-${uid}` : undefined
                 "
-                ref="code_lines"
+                :data-line-index="index"
                 data-testid="code_line"
               >
                 <td
@@ -142,7 +139,10 @@
                   </span>
                 </td>
               </tr>
-              <tr v-for="comment of handgrading_comments.get(index, [])">
+              <tr
+                v-for="comment of handgrading_comments.get(index, [])"
+                :key="comment.vue_key"
+              >
                 <td></td>
                 <td>
                   <div
@@ -763,10 +763,14 @@ function focus_line(line_index: number) {
   get_line_element_at(line_index)?.focus();
 }
 
-const code_lines = ref<HTMLElement[]>([]);
+const line_table = ref<HTMLElement | null>(null);
 
 function get_line_element_at(line_index: number) {
-  return code_lines.value[line_index];
+  // Don't replace this with a template ref in the v-for loop. Vue searches the
+  // array of refs once per element on every render, which is slow for large files.
+  return line_table.value?.querySelector<HTMLElement>(
+    `[data-line-index="${line_index}"]`,
+  );
 }
 
 defineExpose({

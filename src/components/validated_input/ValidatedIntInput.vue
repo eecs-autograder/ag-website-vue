@@ -54,7 +54,7 @@ import InputErrors from "@/components/validated_input/InputErrors.vue";
 import { generate_uid } from "@/utils";
 
 type PropTypes = {
-  value: number;
+  modelValue: number;
   validators: ValidatorFuncType<number>[];
   input_style?: CSSProperties;
   placeholder?: string;

@@ -28,25 +28,30 @@
           <tr>
             <th class="section-title" colspan="2">Extensions Granted</th>
           </tr>
-          <tr
+          <template
             v-for="(group, index) of groups_with_extensions"
-            :class="index % 2 === 0 ? 'even-row' : 'odd-row'"
-            v-if="group.extended_due_date !== null"
+            :key="group.pk"
           >
-            <td class="group-members">
-              <div
-                v-for="(member_name, index) of group.member_names"
-                :class="{
-                  'space-out-members': index !== group.member_names.length - 1,
-                }"
-              >
-                {{ member_name }}
-              </div>
-            </td>
-            <td class="extension-date">
-              {{ format_datetime(group.extended_due_date) }}
-            </td>
-          </tr>
+            <tr
+              :class="index % 2 === 0 ? 'even-row' : 'odd-row'"
+              v-if="group.extended_due_date !== null"
+            >
+              <td class="group-members">
+                <div
+                  v-for="(member_name, index) of group.member_names"
+                  :class="{
+                    'space-out-members':
+                      index !== group.member_names.length - 1,
+                  }"
+                >
+                  {{ member_name }}
+                </div>
+              </td>
+              <td class="extension-date">
+                {{ format_datetime(group.extended_due_date) }}
+              </td>
+            </tr></template
+          >
         </tbody>
       </table>
       <div v-if="groups_with_extensions.length === 0">

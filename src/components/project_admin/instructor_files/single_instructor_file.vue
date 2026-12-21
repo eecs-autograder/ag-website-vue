@@ -1,5 +1,5 @@
 <template>
-  <div class="single-instructor-file-component" v-on="$listeners">
+  <div class="single-instructor-file-component">
     <div v-if="editing">
       <validated-form
         autocomplete="off"
