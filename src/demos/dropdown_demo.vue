@@ -27,7 +27,9 @@
       </dropdown>
     </div>
 
-    <p v-for="item of chosen_items_1"> {{ item.option }}</p>
+    <p v-for="(item, index) of chosen_items_1" :key="index">
+      {{ item.option }}</p
+    >
 
     <div class="surround-2">
       <dropdown
@@ -48,7 +50,7 @@
       </dropdown>
     </div>
 
-    <p v-for="item of chosen_items_2">
+    <p v-for="(item, index) of chosen_items_2" :key="index">
       {{ item.last_name }}, {{ item.first_name }}</p
     >
 
@@ -70,7 +72,7 @@
       </dropdown>
     </div>
 
-    <p v-for="item of chosen_items_3">
+    <p v-for="(item, index) of chosen_items_3" :key="index">
       {{ item.last_name }}, {{ item.first_name }}</p
     >
 

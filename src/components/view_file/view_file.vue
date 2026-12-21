@@ -69,7 +69,10 @@
                won't set a key here. -->
           <!-- eslint-disable vue/require-v-for-key -->
           <tbody>
-            <template v-for="(line_num, index) of num_lines_to_show">
+            <template
+              v-for="(line_num, index) of num_lines_to_show"
+              :key="index"
+            >
               <!-- eslint-enable -->
               <tr
                 :class="{

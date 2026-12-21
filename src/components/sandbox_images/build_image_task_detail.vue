@@ -81,9 +81,12 @@
         data-testid="download_files_icon"
       ></i>
       <ul class="file-list">
-        <li class="filename" v-for="filename of build_task.filenames">{{
-          filename
-        }}</li>
+        <li
+          class="filename"
+          v-for="(filename, index) of build_task.filenames"
+          :key="index"
+          >{{ filename }}</li
+        >
       </ul>
     </div>
 

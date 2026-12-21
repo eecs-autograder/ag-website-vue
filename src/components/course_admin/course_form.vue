@@ -50,9 +50,12 @@
           class="select"
           :id="`semester-${label_uuid}`"
         >
-          <option v-for="semester of semesters" :value="semester">{{
-            semester
-          }}</option>
+          <option
+            v-for="(semester, index) of semesters"
+            :key="index"
+            :value="semester"
+            >{{ semester }}</option
+          >
         </select>
       </div>
     </div>

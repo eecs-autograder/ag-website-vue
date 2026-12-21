@@ -60,6 +60,7 @@
           </tr>
           <tr
             v-for="(person, index) in d_roster"
+            :key="index"
             :class="index % 2 ? 'odd-row' : 'even-row'"
           >
             <td class="email-column email">{{ person.username }}</td>

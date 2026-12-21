@@ -56,7 +56,8 @@
     </div>
     <div v-else id="all-semesters">
       <div
-        v-for="current_term of courses_by_term"
+        v-for="(current_term, index) of courses_by_term"
+        :key="index"
         class="single-semester-container"
       >
         <div class="semester-name" role="heading" aria-level="1">

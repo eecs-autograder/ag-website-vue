@@ -18,7 +18,11 @@
         aria-hidden="true"
       ></i>
       <div class="member-names">
-        <div class="member-name" v-for="(member, index) of group.member_names">
+        <div
+          class="member-name"
+          v-for="(member, index) of group.member_names"
+          :key="index"
+        >
           {{ member
           }}<span class="separator" v-if="index < group.member_names.length - 1"
             >,</span

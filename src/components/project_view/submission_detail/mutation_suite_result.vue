@@ -168,7 +168,10 @@
           <div class="feedback test-names-feedback">
             <div class="list" data-testid="discarded_tests" role="list">
               <div
-                v-for="discarded_test_name of mutation_test_suite_result.discarded_tests"
+                v-for="(
+                  discarded_test_name, index
+                ) of mutation_test_suite_result.discarded_tests"
+                :key="index"
                 class="list-item"
                 role="listitem"
               >
@@ -204,7 +207,10 @@
           <div class="feedback test-names-feedback">
             <div class="list" data-testid="false_positives" role="list">
               <div
-                v-for="false_positive_test of mutation_test_suite_result.invalid_tests"
+                v-for="(
+                  false_positive_test, index
+                ) of mutation_test_suite_result.invalid_tests"
+                :key="index"
                 class="list-item"
                 role="listitem"
               >
@@ -245,7 +251,8 @@
           <div class="feedback test-names-feedback">
             <div class="list" data-testid="valid_tests" role="list">
               <div
-                v-for="valid_test of valid_tests"
+                v-for="(valid_test, index) of valid_tests"
+                :key="index"
                 class="list-item"
                 role="listitem"
               >
@@ -497,7 +504,8 @@
           <div class="feedback buggy-impl-feedback">
             <div class="list" data-testid="bugs_exposed" role="list">
               <div
-                v-for="bug_name of bug_names_to_show"
+                v-for="(bug_name, index) of bug_names_to_show"
+                :key="index"
                 class="list-item"
                 :class="{ 'unexposed-bug': !exposed_bug_set.has(bug_name) }"
                 role="listitem"

@@ -39,6 +39,7 @@
               <td class="group-members">
                 <div
                   v-for="(member_name, index) of group.member_names"
+                  :key="index"
                   :class="{
                     'space-out-members':
                       index !== group.member_names.length - 1,

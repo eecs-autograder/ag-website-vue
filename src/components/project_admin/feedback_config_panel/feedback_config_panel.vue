@@ -18,7 +18,11 @@
           @change="change_preset"
         >
           <option hidden>Custom</option>
-          <option v-for="preset_name of preset_names" :value="preset_name">
+          <option
+            v-for="(preset_name, index) of preset_names"
+            :key="index"
+            :value="preset_name"
+          >
             {{ preset_name }}
           </option>
         </select>

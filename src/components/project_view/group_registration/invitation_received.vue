@@ -12,7 +12,7 @@
               <th class="table-cell"> Member Name </th>
               <th class="table-cell"> Status </th>
             </tr>
-            <tr v-for="(username, index) of other_group_members">
+            <tr v-for="(username, index) of other_group_members" :key="index">
               <td class="table-cell">{{ username }}</td>
               <td class="table-cell">{{
                 member_acceptance_status(username)
@@ -57,7 +57,11 @@
       <div id="accept-invitation-modal-description">
         Are you sure you want to <b>accept</b> the invitation for a group with:
         <ul class="list-of-usernames">
-          <li v-for="(username, index) of other_group_members" class="username">
+          <li
+            v-for="(username, index) of other_group_members"
+            :key="index"
+            class="username"
+          >
             {{ username }}
           </li>
         </ul>
@@ -102,6 +106,7 @@
           <ul class="list-of-usernames">
             <li
               v-for="(username, index) of other_group_members"
+              :key="index"
               class="username"
             >
               {{ username }}

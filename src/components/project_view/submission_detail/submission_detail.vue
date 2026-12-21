@@ -131,6 +131,7 @@
       <div id="does-not-count-for-list" role="list">
         <div
           v-for="(username, index) of submission.does_not_count_for"
+          :key="index"
           class="does-not-count-for-list-item"
           role="listitem"
         >
@@ -147,7 +148,8 @@
 
     <div class="submitted-files" role="list">
       <div
-        v-for="filename of submission.submitted_filenames"
+        v-for="(filename, index) of submission.submitted_filenames"
+        :key="index"
         class="submitted-file"
         role="listitem"
       >
@@ -197,7 +199,8 @@
       The following unexpected files were <b>discarded</b>:
       <div role="list">
         <div
-          v-for="filename of submission.discarded_files"
+          v-for="(filename, index) of submission.discarded_files"
+          :key="index"
           class="discarded-file"
           role="listitem"
         >

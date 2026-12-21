@@ -34,7 +34,7 @@
     >
       <table class="diff-body" cellpadding="0" cellspacing="0">
         <tbody>
-          <tr v-for="(n, i) in num_lines_to_show">
+          <tr v-for="(n, i) in num_lines_to_show" :key="i">
             <td
               :class="['line-num', line_num_highlighting[left[i].prefix]]"
               :style="{ width: line_num_width }"

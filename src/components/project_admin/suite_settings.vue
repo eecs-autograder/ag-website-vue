@@ -123,6 +123,7 @@
       <div class="instructor-files">
         <div
           v-for="(file, index) of d_suite!.instructor_files_needed"
+          :key="index"
           :class="['file', { 'odd-index': index % 2 !== 0 }]"
         >
           <span class="file-name"> {{ file.name }} </span>
@@ -174,6 +175,7 @@
       <div class="student-files">
         <div
           v-for="(file, index) of d_suite!.student_files_needed"
+          :key="index"
           :class="['file', { 'odd-index': index % 2 !== 0 }]"
         >
           <span class="file-name"> {{ file.pattern }} </span>

@@ -101,6 +101,7 @@
     >
       <div
         v-for="(buggy_name, index) of d_mutation_test_suite.buggy_impl_names"
+        :key="index"
         :class="[
           'buggy-implementation-row',
           { 'odd-buggy-implementation-row': index % 2 !== 0 },

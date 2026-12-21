@@ -101,6 +101,7 @@
         <fieldset
           class="fieldset"
           v-for="(new_command, index) of d_new_commands"
+          :key="index"
         >
           <legend v-if="d_new_commands.length > 1" class="legend">{{
             format_ordinal_num(index)

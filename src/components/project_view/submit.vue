@@ -159,9 +159,12 @@
       </p>
       <div class="file-list-header">Files to submit</div>
       <ul class="file-list">
-        <li v-for="filename of submitted_filenames" class="list-item">{{
-          filename
-        }}</li>
+        <li
+          v-for="(filename, index) of submitted_filenames"
+          :key="index"
+          class="list-item"
+          >{{ filename }}</li
+        >
       </ul>
 
       <template
@@ -176,11 +179,16 @@
           <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
         </div>
         <ul class="file-list">
-          <li v-for="filename of missing_files" class="list-item">
+          <li
+            v-for="(filename, index) of missing_files"
+            :key="index"
+            class="list-item"
+          >
             <div class="filename">{{ filename }}</div>
           </li>
           <li
-            v-for="mismatch of patterns_with_too_few_matches"
+            v-for="(mismatch, index) of patterns_with_too_few_matches"
+            :key="index"
             class="list-item"
           >
             Expected at least
@@ -204,11 +212,15 @@
           <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
         </div>
         <ul class="file-list">
-          <li v-for="filename of unexpected_files" class="list-item filename"
+          <li
+            v-for="(filename, index) of unexpected_files"
+            :key="index"
+            class="list-item filename"
             >"{{ filename }}"</li
           >
           <li
-            v-for="mismatch of patterns_with_too_many_matches"
+            v-for="(mismatch, index) of patterns_with_too_many_matches"
+            :key="index"
             class="list-item"
           >
             Expected no more than

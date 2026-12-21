@@ -105,7 +105,8 @@
       @close="menu_2_is_open = false"
     >
       <context-menu-item
-        v-for="item of items"
+        v-for="(item, index) of items"
+        :key="index"
         :disabled="item.disabled"
         @click="
           choice_alert(item.name);

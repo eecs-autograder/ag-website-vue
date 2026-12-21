@@ -127,7 +127,8 @@
         <div class="label"> Choose suites to rerun </div>
         <div
           class="checkbox-input-container"
-          v-for="mutation_test_suite of d_mutation_test_suites"
+          v-for="(mutation_test_suite, index) of d_mutation_test_suites"
+          :key="index"
         >
           <label>
             <input

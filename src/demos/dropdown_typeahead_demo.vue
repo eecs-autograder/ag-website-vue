@@ -24,7 +24,9 @@
 
     <div class="typeahead-1-selections">
       <h3> Chosen from Typeahead: </h3>
-      <p v-for="item of chosen_items_1"> {{ item.state }} </p>
+      <p v-for="(item, index) of chosen_items_1" :key="index">
+        {{ item.state }}
+      </p>
     </div>
 
     <p class="typeahead-label"
@@ -48,7 +50,7 @@
 
     <div class="typeahead-2-selections">
       <h3> Chosen from Typeahead: </h3>
-      <p v-for="item of chosen_items_2">
+      <p v-for="(item, index) of chosen_items_2" :key="index">
         {{ item.last_name }}, {{ item.first_name }}
       </p>
     </div>
@@ -76,7 +78,7 @@
 
     <div class="typeahead-3-selections">
       <h3> Chosen from Typeahead: </h3>
-      <p v-for="item of chosen_items_3"> {{ item }} </p>
+      <p v-for="(item, index) of chosen_items_3" :key="index"> {{ item }} </p>
     </div>
 
     <div class="typeahead-example">

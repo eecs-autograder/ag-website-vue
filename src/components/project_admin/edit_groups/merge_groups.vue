@@ -11,7 +11,11 @@
         >
         </group-lookup>
         <div class="group-members" v-if="group_1 !== null">
-          <div v-for="member of group_1.member_names" class="group-member">
+          <div
+            v-for="(member, index) of group_1.member_names"
+            :key="index"
+            class="group-member"
+          >
             {{ member }}
           </div>
         </div>
@@ -27,7 +31,11 @@
         >
         </group-lookup>
         <div class="group-members" v-if="group_2 !== null">
-          <div v-for="member of group_2.member_names" class="group-member">
+          <div
+            v-for="(member, index) of group_2.member_names"
+            :key="index"
+            class="group-member"
+          >
             {{ member }}
           </div>
         </div>

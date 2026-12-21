@@ -10,7 +10,7 @@
         :filter_fn="group_filter_fn"
       >
         <template #default="{ item }">
-          <span v-for="(member, index) of item.member_names">
+          <span v-for="(member, index) of item.member_names" :key="index">
             <span class="typeahead-row">
               {{ member
               }}{{ index === item.member_names.length - 1 ? "" : ", " }}

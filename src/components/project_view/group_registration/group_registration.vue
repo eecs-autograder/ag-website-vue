@@ -61,6 +61,7 @@
               </tr>
               <tr
                 v-for="(username, index) of invitation_sent.recipient_usernames"
+                :key="index"
               >
                 <td class="table-cell">{{ username }}</td>
                 <td class="table-cell">{{
@@ -196,6 +197,7 @@
         <ul v-if="invitation_sent !== null" class="list-of-usernames">
           <li
             v-for="(username, index) of invitation_sent.recipient_usernames"
+            :key="index"
             class="username"
           >
             {{ username }}

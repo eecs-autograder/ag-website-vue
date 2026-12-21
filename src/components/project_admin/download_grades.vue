@@ -117,6 +117,7 @@
 
         <div
           v-for="(download, index) of d_downloads"
+          :key="index"
           :class="['download-row', { 'even-row': index % 2 == 0 }]"
         >
           <div class="started-at">{{
