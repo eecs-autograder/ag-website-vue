@@ -57,36 +57,40 @@
             "
             @end="$event.item.style.transform = 'none'"
             handle=".handle"
+            item-key="pk"
           >
-            <div
-              v-for="(
-                mutation_test_suite, suite_index
-              ) of d_mutation_test_suites"
-              class="mutation-test-suite-panel panel level-1"
-              :class="{
-                active:
-                  d_active_mutation_test_suite !== null &&
-                  d_active_mutation_test_suite.pk === mutation_test_suite.pk,
-              }"
-              :key="mutation_test_suite.pk"
+            <template
+              #item="{ element: mutation_test_suite, index: suite_index }"
             >
-              <button
-                type="button"
-                class="unstyled-button panel-toggle"
-                @click="set_active_mutation_test_suite(mutation_test_suite)"
+              <div
+                class="mutation-test-suite-panel panel level-1"
+                :class="{
+                  active:
+                    d_active_mutation_test_suite !== null &&
+                    d_active_mutation_test_suite.pk === mutation_test_suite.pk,
+                }"
               >
-                <div class="text">{{ mutation_test_suite.name }}</div>
-              </button>
-              <div class="icons">
-                <i class="icon handle fas fa-arrows-alt" aria-hidden="true"></i>
-                <MoveButtons
-                  :index="suite_index"
-                  :count="d_mutation_test_suites.length"
-                  @move_up="move_mutation_test_suite(suite_index, -1)"
-                  @move_down="move_mutation_test_suite(suite_index, 1)"
-                />
+                <button
+                  type="button"
+                  class="unstyled-button panel-toggle"
+                  @click="set_active_mutation_test_suite(mutation_test_suite)"
+                >
+                  <div class="text">{{ mutation_test_suite.name }}</div>
+                </button>
+                <div class="icons">
+                  <i
+                    class="icon handle fas fa-arrows-alt"
+                    aria-hidden="true"
+                  ></i>
+                  <MoveButtons
+                    :index="suite_index"
+                    :count="d_mutation_test_suites.length"
+                    @move_up="move_mutation_test_suite(suite_index, -1)"
+                    @move_down="move_mutation_test_suite(suite_index, 1)"
+                  />
+                </div>
               </div>
-            </div>
+            </template>
           </draggable>
         </div>
       </div>

@@ -286,17 +286,18 @@
             @end="$event.item.style.transform = 'none'"
             handle=".handle"
             ghost-class="ghost"
+            item-key="pk"
           >
-            <single-criterion
-              v-for="(criterion, index) of d_handgrading_rubric.criteria"
-              :key="criterion.pk"
-              :class="{ 'criterion-border': index !== 0 }"
-              :criterion="criterion"
-              :index="index"
-              :count="d_handgrading_rubric.criteria.length"
-              @move_up="move_criterion(index, -1)"
-              @move_down="move_criterion(index, 1)"
-            ></single-criterion>
+            <template #item="{ element: criterion, index: index }">
+              <single-criterion
+                :class="{ 'criterion-border': index !== 0 }"
+                :criterion="criterion"
+                :index="index"
+                :count="d_handgrading_rubric.criteria.length"
+                @move_up="move_criterion(index, -1)"
+                @move_down="move_criterion(index, 1)"
+              ></single-criterion>
+            </template>
           </draggable>
         </div>
 
@@ -337,17 +338,18 @@
             @end="$event.item.style.transform = 'none'"
             handle=".handle"
             ghost-class="ghost"
+            item-key="pk"
           >
-            <single-annotation
-              v-for="(annotation, index) of d_handgrading_rubric.annotations"
-              :key="annotation.pk"
-              :class="{ 'criterion-border': index !== 0 }"
-              :annotation="annotation"
-              :index="index"
-              :count="d_handgrading_rubric.annotations.length"
-              @move_up="move_annotation(index, -1)"
-              @move_down="move_annotation(index, 1)"
-            ></single-annotation>
+            <template #item="{ element: annotation, index: index }">
+              <single-annotation
+                :class="{ 'criterion-border': index !== 0 }"
+                :annotation="annotation"
+                :index="index"
+                :count="d_handgrading_rubric.annotations.length"
+                @move_up="move_annotation(index, -1)"
+                @move_down="move_annotation(index, 1)"
+              ></single-annotation>
+            </template>
           </draggable>
         </div>
       </div>

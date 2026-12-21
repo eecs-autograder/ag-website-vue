@@ -110,19 +110,20 @@
         "
         @end="$event.item.style.transform = 'none'"
         handle=".handle"
+        item-key="pk"
       >
-        <AGTestCommandPanel
-          v-for="(ag_test_command, cmd_index) of ag_test_case.ag_test_commands"
-          :key="ag_test_command.pk"
-          :ag_test_command="ag_test_command"
-          :active_ag_test_command="active_ag_test_command"
-          :index="cmd_index"
-          :command_count="ag_test_case.ag_test_commands.length"
-          @update_active_item="$emit('update_active_item', $event)"
-          @move_up="move_command(cmd_index, -1)"
-          @move_down="move_command(cmd_index, 1)"
-        >
-        </AGTestCommandPanel>
+        <template #item="{ element: ag_test_command, index: cmd_index }">
+          <AGTestCommandPanel
+            :ag_test_command="ag_test_command"
+            :active_ag_test_command="active_ag_test_command"
+            :index="cmd_index"
+            :command_count="ag_test_case.ag_test_commands.length"
+            @update_active_item="$emit('update_active_item', $event)"
+            @move_up="move_command(cmd_index, -1)"
+            @move_down="move_command(cmd_index, 1)"
+          >
+          </AGTestCommandPanel>
+        </template>
       </draggable>
     </div>
 

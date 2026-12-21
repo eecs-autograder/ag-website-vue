@@ -50,20 +50,21 @@
         "
         @end="$event.item.style.transform = 'none'"
         handle=".handle"
+        item-key="pk"
       >
-        <AGTestCasePanel
-          v-for="(test_case, case_index) of ag_test_suite.ag_test_cases"
-          :key="test_case.pk"
-          :ag_test_case="test_case"
-          :ag_test_suite="ag_test_suite"
-          :index="case_index"
-          :case_count="ag_test_suite.ag_test_cases.length"
-          :active_ag_test_command="active_ag_test_command"
-          @update_active_item="$emit('update_active_item', $event)"
-          @move_up="move_ag_test_case(case_index, -1)"
-          @move_down="move_ag_test_case(case_index, 1)"
-        >
-        </AGTestCasePanel>
+        <template #item="{ element: test_case, index: case_index }">
+          <AGTestCasePanel
+            :ag_test_case="test_case"
+            :ag_test_suite="ag_test_suite"
+            :index="case_index"
+            :case_count="ag_test_suite.ag_test_cases.length"
+            :active_ag_test_command="active_ag_test_command"
+            @update_active_item="$emit('update_active_item', $event)"
+            @move_up="move_ag_test_case(case_index, -1)"
+            @move_down="move_ag_test_case(case_index, 1)"
+          >
+          </AGTestCasePanel>
+        </template>
       </draggable>
     </div>
 

@@ -52,20 +52,21 @@
             "
             @end="$event.item.style.transform = 'none'"
             handle=".handle"
+            item-key="pk"
           >
-            <AGTestSuitePanel
-              v-for="(ag_test_suite, index) of d_ag_test_suites"
-              :key="ag_test_suite.pk"
-              :ag_test_suite="ag_test_suite"
-              :index="index"
-              :suite_count="d_ag_test_suites.length"
-              :active_ag_test_suite="d_active_ag_test_suite"
-              :active_ag_test_command="d_active_ag_test_command"
-              @update_active_item="update_active_item($event)"
-              @move_up="move_ag_test_suite(index, -1)"
-              @move_down="move_ag_test_suite(index, 1)"
-            >
-            </AGTestSuitePanel>
+            <template #item="{ element: ag_test_suite, index: index }">
+              <AGTestSuitePanel
+                :ag_test_suite="ag_test_suite"
+                :index="index"
+                :suite_count="d_ag_test_suites.length"
+                :active_ag_test_suite="d_active_ag_test_suite"
+                :active_ag_test_command="d_active_ag_test_command"
+                @update_active_item="update_active_item($event)"
+                @move_up="move_ag_test_suite(index, -1)"
+                @move_down="move_ag_test_suite(index, 1)"
+              >
+              </AGTestSuitePanel>
+            </template>
           </draggable>
         </div>
       </div>
