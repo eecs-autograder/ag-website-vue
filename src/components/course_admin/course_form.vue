@@ -53,7 +53,7 @@
                       input_style="width: 65px;"
                       :validators="[is_not_empty, is_number, is_integer, is_valid_course_year]"
                       :from_string_fn="string_to_num"
-                      :input_id="`course-year-${label_uuid}`"> Year </label>
+                      :input_id="`course-year-${label_uuid}`">
       </ValidatedInput>
     </div>
 
