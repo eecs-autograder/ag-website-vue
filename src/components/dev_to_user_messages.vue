@@ -77,6 +77,7 @@ function get_message_id(message: Message) {
 </script>
 
 <style scoped lang="scss">
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/colors.scss" as *;
 
@@ -114,8 +115,8 @@ function get_message_id(message: Message) {
   display: flex;
   align-items: center;
 
-  background-color: lighten($light-blue, 4%);
-  border: 1px solid darken($light-blue, 10%);
+  background-color: color.adjust($light-blue, $lightness: 4%);
+  border: 1px solid color.adjust($light-blue, $lightness: -10%);
 
   padding: 0.5rem;
   border-radius: 2px;

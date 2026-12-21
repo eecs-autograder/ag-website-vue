@@ -208,6 +208,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 
 $border-radius-value: 3px;
@@ -240,8 +241,8 @@ $border-radius-value: 3px;
     cursor: pointer;
     &:hover > th,
     &:hover > td {
-      background-color: darken($background-color, 5);
-      border-color: darken($background-color, 10);
+      background-color: color.adjust($background-color, $lightness: -5%);
+      border-color: color.adjust($background-color, $lightness: -10%);
     }
   }
 }
@@ -327,19 +328,19 @@ tr:has(> th > .toggle-button:focus-visible) {
   padding: 20px 20px 15px 20px !important;
   background: linear-gradient(
     30deg,
-    darken(white, 1),
-    darken(white, 2)
+    color.adjust(white, $lightness: -1%),
+    color.adjust(white, $lightness: -2%)
   ) !important;
 }
 
 /* ---------------- Not Available Panel ---------------- */
 
-$not-available-color: darken($white-gray, 5);
+$not-available-color: color.adjust($white-gray, $lightness: -5%);
 
 .not-available-panel-header {
   @include panel_header(
     $not-available-color,
-    darken($not-available-color, 5),
+    color.adjust($not-available-color, $lightness: -5%),
     true
   );
   color: $stormy-gray-dark;
@@ -347,10 +348,13 @@ $not-available-color: darken($white-gray, 5);
 
 /* ---------------- None Correct Panel ---------------- */
 
-$none-correct-color: lighten($warning-red, 20);
+$none-correct-color: color.adjust($warning-red, $lightness: 20%);
 
 .none-correct-panel-header {
-  @include panel_header($none-correct-color, darken($none-correct-color, 5));
+  @include panel_header(
+    $none-correct-color,
+    color.adjust($none-correct-color, $lightness: -5%)
+  );
 }
 
 .none-correct-panel-body {
@@ -359,10 +363,13 @@ $none-correct-color: lighten($warning-red, 20);
 
 /* ---------------- Some Correct Panel ---------------- */
 
-$some-correct-color: lighten($orange, 5);
+$some-correct-color: color.adjust($orange, $lightness: 5%);
 
 .some-correct-panel-header {
-  @include panel_header($some-correct-color, darken($some-correct-color, 5));
+  @include panel_header(
+    $some-correct-color,
+    color.adjust($some-correct-color, $lightness: -5%)
+  );
 }
 
 .some-correct-panel-body {
@@ -371,10 +378,13 @@ $some-correct-color: lighten($orange, 5);
 
 /* ---------------- All Correct Panel ---------------- */
 
-$all-correct-color: darken($light-blue, 2);
+$all-correct-color: color.adjust($light-blue, $lightness: -2%);
 
 .all-correct-panel-header {
-  @include panel_header($all-correct-color, darken($all-correct-color, 5));
+  @include panel_header(
+    $all-correct-color,
+    color.adjust($all-correct-color, $lightness: -5%)
+  );
 }
 
 .all-correct-panel-body {
@@ -383,10 +393,13 @@ $all-correct-color: darken($light-blue, 2);
 
 /* ---------------- Info Only Panel ---------------- */
 
-$info-only-color: desaturate($all-correct-color, 50%);
+$info-only-color: color.adjust($all-correct-color, $saturation: -50%);
 
 .info-only-panel-header {
-  @include panel_header($info-only-color, darken($info-only-color, 5));
+  @include panel_header(
+    $info-only-color,
+    color.adjust($info-only-color, $lightness: -5%)
+  );
 }
 
 .info-only-panel-body {

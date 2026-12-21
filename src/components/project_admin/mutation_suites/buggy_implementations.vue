@@ -263,6 +263,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/forms.scss" as *;
 
@@ -282,7 +283,7 @@ $periwinkle: hsl(220, 30%, 56%);
 }
 
 #all-buggy-implementation-names {
-  border: 1px solid lighten($periwinkle, 20);
+  border: 1px solid color.adjust($periwinkle, $lightness: 20%);
   display: inline-block;
 }
 
@@ -298,16 +299,16 @@ $periwinkle: hsl(220, 30%, 56%);
   }
 
   .remove-buggy-impl-name-icon {
-    color: darken($periwinkle, 20);
+    color: color.adjust($periwinkle, $lightness: -20%);
   }
 }
 
 .odd-buggy-implementation-row {
-  background-color: lighten($periwinkle, 40);
+  background-color: color.adjust($periwinkle, $lightness: 40%);
 }
 
 .buggy-implementation-name {
-  color: lighten(black, 40);
+  color: color.adjust(black, $lightness: 40%);
   padding-right: 1.875rem;
 }
 </style>

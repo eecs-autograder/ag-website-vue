@@ -657,6 +657,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 @use "@/styles/components/submission_detail.scss" as *;
 
@@ -672,7 +673,7 @@ export default defineComponent({
 }
 
 .actual-return-code-incorrect {
-  color: lighten($warning-red, 5);
+  color: color.adjust($warning-red, $lightness: 5%);
 }
 
 .diff-container {

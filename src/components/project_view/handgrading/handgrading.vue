@@ -790,6 +790,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/colors.scss" as *;
 @use "@/styles/forms.scss" as *;
@@ -819,7 +820,7 @@ export default defineComponent({
 
 .has-wrong-submission {
   .fa-exclamation-triangle {
-    color: darken($light-yellow, 25%);
+    color: color.adjust($light-yellow, $lightness: -25%);
   }
 
   margin: 0.375rem;
@@ -832,7 +833,7 @@ export default defineComponent({
 
   min-width: $sidebar-width;
   max-width: $sidebar-width;
-  background-color: lighten($pebble-dark, 10%);
+  background-color: color.adjust($pebble-dark, $lightness: 10%);
 
   // Don't pad the top, or it will mess up the sticky caclulations.
   padding: 0 0.25rem;
@@ -886,7 +887,7 @@ export default defineComponent({
     right: 0;
     width: $sidebar-width;
     height: $footer-height;
-    border: 1px solid lighten($pebble-dark, 10%);
+    border: 1px solid color.adjust($pebble-dark, $lightness: 10%);
     border-bottom: none;
     border-right: none;
 
@@ -904,7 +905,7 @@ export default defineComponent({
 
       background-color: white;
 
-      border: 1px solid lighten($pebble-dark, 10%);
+      border: 1px solid color.adjust($pebble-dark, $lightness: 10%);
       border-top: none;
       border-bottom: none;
     }
@@ -921,9 +922,9 @@ export default defineComponent({
     }
 
     .green {
-      background-color: lighten($green, 20%);
+      background-color: color.adjust($green, $lightness: 20%);
       &:hover:not([disabled]) {
-        background-color: lighten($green, 15%);
+        background-color: color.adjust($green, $lightness: 15%);
       }
     }
   }
@@ -970,7 +971,7 @@ export default defineComponent({
   .long-description {
     white-space: pre-wrap;
     font-size: 0.75rem;
-    color: darken($stormy-gray-dark, 15%);
+    color: color.adjust($stormy-gray-dark, $lightness: -15%);
     padding: 0.125rem 0.25rem 0;
   }
 
@@ -1022,7 +1023,7 @@ export default defineComponent({
 
   .deduction {
     padding-left: 0.25rem;
-    color: darken($ocean-blue, 15%);
+    color: color.adjust($ocean-blue, $lightness: -15%);
     font-weight: bold;
   }
 

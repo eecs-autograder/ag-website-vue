@@ -106,6 +106,7 @@ function on_move_down(event: MouseEvent) {
 </script>
 
 <style scoped lang="scss">
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 
 .move-buttons {
@@ -120,7 +121,7 @@ function on_move_down(event: MouseEvent) {
   color: inherit;
 
   &:hover {
-    color: darken($stormy-gray-dark, 20%);
+    color: color.adjust($stormy-gray-dark, $lightness: -20%);
   }
 
   &:disabled {

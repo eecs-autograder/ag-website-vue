@@ -1,3 +1,4 @@
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 
 // Common styling for links to courses and projects together with
@@ -64,7 +65,7 @@ $border-radius: 3px;
 
       color: black;
       &:hover {
-        color: darken($stormy-gray-dark, 15%);
+        color: color.adjust($stormy-gray-dark, $lightness: -15%);
       }
     }
 

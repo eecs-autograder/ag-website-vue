@@ -49,6 +49,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 
 $border-radius: 4px;
@@ -70,7 +71,7 @@ $border-radius: 4px;
   top: 0;
   bottom: 0;
   left: 0;
-  background-color: lighten(teal, 20%);
+  background-color: color.adjust(teal, $lightness: 20%);
 
   border-top-left-radius: $border-radius;
   border-bottom-left-radius: $border-radius;

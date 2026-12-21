@@ -669,6 +669,7 @@ function num_glob_matches(names: string[], pattern: string): number {
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/colors.scss" as *;
 @use "@/styles/forms.scss" as *;
@@ -720,7 +721,7 @@ function num_glob_matches(names: string[], pattern: string): number {
 }
 
 .allotment {
-  color: darken($green, 5%);
+  color: color.adjust($green, $lightness: -5%);
   font-weight: bold;
 }
 

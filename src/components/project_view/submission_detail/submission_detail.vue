@@ -603,6 +603,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/colors.scss" as *;
 @use "@/styles/forms.scss" as *;
@@ -622,11 +623,11 @@ export default defineComponent({
 }
 
 #submitter {
-  color: darken($ocean-blue, 10%);
+  color: color.adjust($ocean-blue, $lightness: -10%);
 }
 
 #submission-timestamp {
-  color: darken($green, 20%);
+  color: color.adjust($green, $lightness: -20%);
 }
 
 #submission-score {
@@ -635,11 +636,11 @@ export default defineComponent({
 }
 
 .grading-status {
-  color: darken($stormy-gray-dark, 15);
+  color: color.adjust($stormy-gray-dark, $lightness: -15%);
 
   .queued-symbol {
     font-weight: bold;
-    color: darken($sky-blue, 10%);
+    color: color.adjust($sky-blue, $lightness: -10%);
   }
 
   .being-graded-symbol {
@@ -661,7 +662,7 @@ export default defineComponent({
 }
 
 .bonus-icon {
-  color: darken($light-blue, 10);
+  color: color.adjust($light-blue, $lightness: -10%);
   padding-right: 0.375rem;
 }
 
@@ -680,7 +681,7 @@ export default defineComponent({
 
   .submitted-file {
     margin: 0.25rem 0;
-    color: darken($ocean-blue, 10%);
+    color: color.adjust($ocean-blue, $lightness: -10%);
   }
 
   .current-file {
@@ -719,7 +720,7 @@ export default defineComponent({
   }
 
   .fa-exclamation-triangle {
-    color: darken($light-yellow, 25%);
+    color: color.adjust($light-yellow, $lightness: -25%);
   }
 
   .fa-trash-alt {

@@ -171,6 +171,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/forms.scss" as *;
@@ -184,7 +185,7 @@ export default defineComponent({
 
 .no-projects-message {
   padding: 0.5rem 0;
-  color: darken($stormy-gray-dark, 10%);
+  color: color.adjust($stormy-gray-dark, $lightness: -10%);
 }
 
 #manage-projects-component {

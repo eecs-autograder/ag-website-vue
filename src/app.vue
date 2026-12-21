@@ -328,6 +328,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/colors.scss" as *;
 @use "@/styles/global.scss" as *;
@@ -403,7 +404,7 @@ $breadcrumb-font-size: 1.5rem;
     padding: 0.5rem;
 
     &:hover {
-      background-color: darken($banner-background-color, 5%);
+      background-color: color.adjust($banner-background-color, $lightness: -5%);
     }
   }
 }
@@ -423,7 +424,7 @@ $breadcrumb-font-size: 1.5rem;
   @include static-dropdown($open-on-hover: true, $orient-right: true);
 
   &:hover {
-    background-color: darken($banner-background-color, 5%);
+    background-color: color.adjust($banner-background-color, $lightness: -5%);
   }
 
   .dropdown-header {
@@ -501,7 +502,10 @@ $breadcrumb-font-size: 1.5rem;
 
   padding: 0.25rem 0.5rem;
 
-  background-color: lighten(desaturate($light-yellow, 20%), 10%);
+  background-color: color.adjust(
+    color.adjust($light-yellow, $saturation: -20%),
+    $lightness: 10%
+  );
   border: 1px solid $pebble-dark;
   border-top: none;
 }
@@ -511,6 +515,7 @@ $breadcrumb-font-size: 1.5rem;
 }
 </style>
 <style lang="scss">
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 @use "@/styles/global.scss" as *;
 
@@ -544,7 +549,7 @@ textarea {
 }
 
 a {
-  color: darken($ocean-blue, 10%);
+  color: color.adjust($ocean-blue, $lightness: -10%);
   text-decoration: none;
 
   &:visited {

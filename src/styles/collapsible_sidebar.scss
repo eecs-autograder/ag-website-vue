@@ -1,3 +1,4 @@
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/colors.scss" as *;
 
@@ -92,7 +93,7 @@
           color: $ocean-blue;
 
           &:hover {
-            color: darken($ocean-blue, 10);
+            color: color.adjust($ocean-blue, $lightness: -10%);
             cursor: pointer;
           }
         }
@@ -112,7 +113,7 @@
           font-size: 0.875em;
           padding: 0.25em 0.625em;
 
-          color: darken($green, 20%);
+          color: color.adjust($green, $lightness: -20%);
 
           .sidebar-plus {
             padding-right: 0.25rem;

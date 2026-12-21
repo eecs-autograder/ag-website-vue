@@ -236,6 +236,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 @use "@/styles/collapsible_sidebar.scss" as *;
 
@@ -248,14 +249,14 @@ export default defineComponent({
 @include collapsible-sidebar(
   $sidebar-width: 220px,
   $sidebar-header-height: 30px,
-  $border-color: lighten($stormy-gray-light, 20%),
+  $border-color: color.adjust($stormy-gray-light, $lightness: 20%),
   $background-color: $pebble-light,
-  $active-color: lighten($stormy-gray-light, 10%),
+  $active-color: color.adjust($stormy-gray-light, $lightness: 10%),
   $overlap-breakpoint: 750px
 );
 
 .sidebar-header {
-  border-bottom: 1px solid lighten($stormy-gray-light, 20%);
+  border-bottom: 1px solid color.adjust($stormy-gray-light, $lightness: 20%);
 
   font-size: 20px;
   padding: 3px 0;
@@ -275,7 +276,7 @@ export default defineComponent({
   font-size: 1.2em;
 
   &:not(.active):hover {
-    background-color: lighten($stormy-gray-light, 20%);
+    background-color: color.adjust($stormy-gray-light, $lightness: 20%);
     cursor: pointer;
   }
 }

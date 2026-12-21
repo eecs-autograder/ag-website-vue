@@ -403,6 +403,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/forms.scss" as *;
@@ -463,7 +464,10 @@ $teal: hsl(180, 100%, 24%);
 }
 
 .invitation-sent {
-  @include invitation(lighten($gray-blue-1, 5%), lighten($gray-blue-1, 5%));
+  @include invitation(
+    color.adjust($gray-blue-1, $lightness: 5%),
+    color.adjust($gray-blue-1, $lightness: 5%)
+  );
 
   .invitation-footer {
     justify-content: flex-end;

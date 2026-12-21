@@ -108,6 +108,7 @@ use_focus_trap(container, {
 
 <!-- Add "scoped" attribute to limit CSS to this component only -->
 <style scoped lang="scss">
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/colors.scss" as *;
 
@@ -193,7 +194,7 @@ use_focus_trap(container, {
   line-height: 1;
 
   &:hover {
-    color: darken($stormy-gray-dark, 15%);
+    color: color.adjust($stormy-gray-dark, $lightness: -15%);
   }
 }
 

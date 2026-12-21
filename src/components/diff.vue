@@ -325,6 +325,7 @@ defineExpose({
 </script>
 
 <style scoped lang="scss">
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/colors.scss" as *;
 @use "@/styles/loading.scss" as *;
@@ -433,11 +434,11 @@ $positive-color: hsl(120, 100%, 95%);
 }
 
 .negative-line-num {
-  background-color: darken($negative-color, 5%);
+  background-color: color.adjust($negative-color, $lightness: -5%);
 }
 
 .positive-line-num {
-  background-color: darken($positive-color, 5%);
+  background-color: color.adjust($positive-color, $lightness: -5%);
 }
 
 .show-more-button-container {

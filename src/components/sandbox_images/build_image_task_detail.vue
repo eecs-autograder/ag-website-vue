@@ -257,6 +257,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/colors.scss" as *;
 
@@ -274,14 +275,14 @@ export default defineComponent({
     margin: 0.5rem 0 0.625rem;
 
     .fa-exclamation-triangle {
-      color: darken($light-yellow, 25%);
+      color: color.adjust($light-yellow, $lightness: -25%);
     }
   }
 }
 
 .started-at {
   margin: 0.5rem 0;
-  color: darken($stormy-gray-dark, 7%);
+  color: color.adjust($stormy-gray-dark, $lightness: -7%);
 }
 
 .output-header {
@@ -304,14 +305,14 @@ export default defineComponent({
 .files {
   margin: 0.75rem 0 0;
   font-size: 1.125rem;
-  color: darken($stormy-gray-dark, 20%);
+  color: color.adjust($stormy-gray-dark, $lightness: -20%);
 
   .fa-file-download {
     margin-left: 0.125rem;
     color: $ocean-blue;
 
     &:hover {
-      color: darken($ocean-blue, 10%);
+      color: color.adjust($ocean-blue, $lightness: -10%);
       cursor: pointer;
     }
   }

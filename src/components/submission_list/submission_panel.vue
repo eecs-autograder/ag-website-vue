@@ -88,6 +88,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 
 * {
@@ -110,7 +111,7 @@ export default defineComponent({
   .submission-status {
     .queued-symbol {
       font-weight: bold;
-      color: darken($sky-blue, 10%);
+      color: color.adjust($sky-blue, $lightness: -10%);
     }
 
     .fa-list {

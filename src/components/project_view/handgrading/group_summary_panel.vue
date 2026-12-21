@@ -64,6 +64,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 
 * {
@@ -88,15 +89,15 @@ export default defineComponent({
 }
 
 .graded {
-  color: darken($green, 35%);
+  color: color.adjust($green, $lightness: -35%);
 }
 
 .ungraded {
-  color: darken($orange, 35%);
+  color: color.adjust($orange, $lightness: -35%);
 }
 
 .in-progress {
-  color: darken($ocean-blue, 10%);
+  color: color.adjust($ocean-blue, $lightness: -10%);
 }
 
 .no-handgradeable-submission {

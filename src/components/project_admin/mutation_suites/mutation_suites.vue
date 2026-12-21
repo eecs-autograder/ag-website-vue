@@ -887,6 +887,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/collapsible_sidebar.scss" as *;
 @use "@/styles/colors.scss" as *;
@@ -922,7 +923,7 @@ $border-color: $gray-blue-1;
   padding: 0.375rem;
 
   &:hover {
-    color: darken($stormy-gray-dark, 20%);
+    color: color.adjust($stormy-gray-dark, $lightness: -20%);
   }
 }
 
@@ -939,7 +940,7 @@ $border-color: $gray-blue-1;
 }
 
 .item-to-delete {
-  color: darken($ocean-blue, 10%);
+  color: color.adjust($ocean-blue, $lightness: -10%);
 }
 
 .sticky-save-button {

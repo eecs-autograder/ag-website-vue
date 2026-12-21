@@ -133,6 +133,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 @use "@/styles/loading.scss" as *;
 
@@ -149,7 +150,7 @@ export default defineComponent({
 }
 
 .extension {
-  color: darken($ocean-blue, 10%);
+  color: color.adjust($ocean-blue, $lightness: -10%);
 }
 
 .extension-text {
@@ -162,7 +163,7 @@ export default defineComponent({
 }
 
 .num-bonus-submissions {
-  color: darken($green, 5%);
+  color: color.adjust($green, $lightness: -5%);
   font-weight: bold;
 }
 

@@ -232,6 +232,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss">
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 
 .custom-typeahead {
@@ -240,13 +241,13 @@ export default defineComponent({
   border-radius: 3px;
   border: 1px solid plum;
   width: 200px;
-  color: darken(plum, 50);
+  color: color.adjust(plum, $lightness: -50%);
 
   font-size: 4px;
 }
 
 .custom-typeahead::placeholder {
-  color: darken(plum, 50);
+  color: color.adjust(plum, $lightness: -50%);
 }
 </style>
 <style lang="scss" scoped>

@@ -380,6 +380,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/colors.scss" as *;
 @use "@/styles/forms.scss" as *;
@@ -430,7 +431,7 @@ export default defineComponent({
 }
 
 .download-row:hover {
-  background-color: darken($white-gray, 5);
+  background-color: color.adjust($white-gray, $lightness: -5%);
 }
 
 $started-at-column-width: 30%;
@@ -471,7 +472,7 @@ $progress-column-width: 20%;
 }
 
 .file-name {
-  color: darken($ocean-blue, 10%);
+  color: color.adjust($ocean-blue, $lightness: -10%);
   word-break: break-word;
 }
 

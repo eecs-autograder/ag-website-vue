@@ -387,6 +387,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 @use "@/styles/forms.scss" as *;
 @use "@/styles/button_styles.scss" as *;
@@ -437,7 +438,7 @@ export default defineComponent({
 
 .num-hints-unlocked,
 .num-hints-remaining {
-  color: darken($green, 5%);
+  color: color.adjust($green, $lightness: -5%);
   font-weight: bold;
 }
 

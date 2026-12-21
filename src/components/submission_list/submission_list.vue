@@ -431,6 +431,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 @use "@/styles/collapsible_sidebar.scss" as *;
 @use "@/styles/loading.scss" as *;
@@ -456,7 +457,7 @@ export default defineComponent({
   padding: $padding-y $padding-x;
 }
 
-$active-color: lighten($light-blue, 3%);
+$active-color: color.adjust($light-blue, $lightness: 3%);
 $border-color: $pebble-medium;
 
 @include collapsible-sidebar(
@@ -507,7 +508,7 @@ $border-color: $pebble-medium;
 
 .no-submissions {
   padding: 0.375rem 0.5rem;
-  color: darken($stormy-gray-dark, 15%);
+  color: color.adjust($stormy-gray-dark, $lightness: -15%);
 }
 
 .screen-too-small-msg {
@@ -515,7 +516,7 @@ $border-color: $pebble-medium;
   margin-left: 0.5rem;
   font-size: 1.125rem;
   .fa-exclamation-triangle {
-    color: darken($light-yellow, 20%);
+    color: color.adjust($light-yellow, $lightness: -20%);
   }
 
   @media only screen and (min-width: 500px) {

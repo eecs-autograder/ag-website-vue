@@ -238,6 +238,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/forms.scss" as *;
@@ -276,19 +277,19 @@ export default defineComponent({
   }
 
   .edit-icon {
-    color: darken($gray-blue-2, 15%);
+    color: color.adjust($gray-blue-2, $lightness: -15%);
   }
 
   .edit-annotation-button:hover .edit-icon {
-    color: darken($gray-blue-2, 8%);
+    color: color.adjust($gray-blue-2, $lightness: -8%);
   }
 
   .delete-icon {
-    color: lighten($cherry, 10%);
+    color: color.adjust($cherry, $lightness: 10%);
   }
 
   .delete-annotation-button:hover .delete-icon {
-    color: lighten($cherry, 17%);
+    color: color.adjust($cherry, $lightness: 17%);
   }
 }
 

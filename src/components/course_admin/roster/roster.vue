@@ -241,6 +241,7 @@ function parse_emails(to_parse: string): {
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/colors.scss" as *;
 @use "@/styles/forms.scss" as *;
@@ -253,7 +254,7 @@ function parse_emails(to_parse: string): {
 }
 
 .empty-roster-message {
-  color: darken($stormy-gray-dark, 10%);
+  color: color.adjust($stormy-gray-dark, $lightness: -10%);
 }
 
 .enrollment-add-label {
@@ -310,7 +311,7 @@ function parse_emails(to_parse: string): {
 }
 
 .name {
-  color: lighten(black, 20);
+  color: color.adjust(black, $lightness: 20%);
 }
 
 .remove-user-column {

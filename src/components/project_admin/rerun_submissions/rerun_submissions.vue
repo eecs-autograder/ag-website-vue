@@ -742,6 +742,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/colors.scss" as *;
 @use "@/styles/forms.scss" as *;
@@ -764,7 +765,7 @@ export default defineComponent({
 }
 
 .fa-exclamation-triangle {
-  color: darken($light-yellow, 25%);
+  color: color.adjust($light-yellow, $lightness: -25%);
 }
 
 .msg-spacing {
@@ -772,7 +773,7 @@ export default defineComponent({
 }
 
 .emphasize {
-  color: darken($ocean-blue, 5%);
+  color: color.adjust($ocean-blue, $lightness: -5%);
   font-weight: bold;
 }
 

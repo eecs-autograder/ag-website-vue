@@ -346,6 +346,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/colors.scss" as *;
 @use "@/styles/forms.scss" as *;
@@ -376,7 +377,7 @@ export default defineComponent({
 }
 
 .file-name {
-  color: lighten(black, 40);
+  color: color.adjust(black, $lightness: 40%);
   padding-right: 1.875rem;
 }
 

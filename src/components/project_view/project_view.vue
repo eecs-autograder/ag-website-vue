@@ -390,6 +390,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 @use "@/styles/global.scss" as *;
 @use "@/styles/loading.scss" as *;
@@ -409,6 +410,6 @@ export default defineComponent({
 }
 
 #edit-handgrading-link:hover {
-  color: lighten($ocean-blue, 5%);
+  color: color.adjust($ocean-blue, $lightness: 5%);
 }
 </style>

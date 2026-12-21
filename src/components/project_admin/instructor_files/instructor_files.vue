@@ -389,6 +389,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/collapsible_sidebar.scss" as *;
@@ -454,7 +455,7 @@ $border-color: hsl(220, 40%, 94%);
       outline: none;
 
       &:hover {
-        color: darken($ocean-blue, 10);
+        color: color.adjust($ocean-blue, $lightness: -10%);
       }
     }
   }
@@ -467,7 +468,7 @@ $border-color: hsl(220, 40%, 94%);
   padding-left: 40px;
 
   .filename {
-    color: darken($ocean-blue, 5%);
+    color: color.adjust($ocean-blue, $lightness: -5%);
     font-weight: bold;
   }
 }

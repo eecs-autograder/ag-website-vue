@@ -1,3 +1,4 @@
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 
 .results-table {
@@ -43,11 +44,11 @@
 }
 
 .suite-result {
-  border: 2px solid darken($white-gray, 5);
+  border: 2px solid color.adjust($white-gray, $lightness: -5%);
   padding: 10px 10px 4px 10px;
   margin: 15px 0;
   border-radius: 2px;
-  box-shadow: 3px 4px 5px lighten($white-gray, 1);
+  box-shadow: 3px 4px 5px color.adjust($white-gray, $lightness: 1%);
 }
 
 .fieldset {
@@ -118,7 +119,7 @@
 }
 
 .not-available-icon {
-  color: darken($pebble-dark, 5);
+  color: color.adjust($pebble-dark, $lightness: -5%);
 }
 
 .correct-icon {
@@ -126,11 +127,11 @@
 }
 
 .incorrect-icon {
-  color: lighten($warning-red, 10);
+  color: color.adjust($warning-red, $lightness: 10%);
 }
 
 .timed-out-icon {
-  color: lighten($warning-red, 10);
+  color: color.adjust($warning-red, $lightness: 10%);
 }
 
 @media only screen and (min-width: 700px) {

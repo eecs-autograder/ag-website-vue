@@ -124,6 +124,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/forms.scss" as *;
 
@@ -142,7 +143,7 @@ export default defineComponent({
 }
 
 .group-members {
-  border: 1px solid darken(lavender, 3);
+  border: 1px solid color.adjust(lavender, $lightness: -3%);
   background-color: lavender;
   margin: 0.625rem 0;
   padding-top: 0.5rem;

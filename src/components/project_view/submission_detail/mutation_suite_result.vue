@@ -1058,13 +1058,14 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 @use "@/styles/forms.scss" as *;
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/components/submission_detail.scss" as *;
 
 $discarded-test-color: #b53389;
-$false-positive-test-color: lighten($warning-red, 10);
+$false-positive-test-color: color.adjust($warning-red, $lightness: 10%);
 $valid-test-color: $ocean-blue;
 $bug-color: $navy-blue;
 

@@ -784,6 +784,7 @@ defineExpose({
 </script>
 
 <style scoped lang="scss">
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/colors.scss" as *;
 @use "@/styles/forms.scss" as *;
@@ -910,7 +911,7 @@ $light-green: hsl(97, 42%, 79%);
     box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.3);
 
     .comment-header {
-      background-color: lighten($light-green, 4%);
+      background-color: color.adjust($light-green, $lightness: 4%);
     }
   }
 }

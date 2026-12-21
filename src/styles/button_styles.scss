@@ -1,3 +1,4 @@
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 
 .button {
@@ -25,7 +26,8 @@
   background-color: $darker-color;
   background-image: linear-gradient($lighter-color, $darker-color);
   border-color: $darker-color;
-  text-shadow: 0 -0.5px 0.5px darken($darker-color, $text-shadow-darken-value);
+  text-shadow: 0 -0.5px 0.5px
+    color.adjust($darker-color, $lightness: -$text-shadow-darken-value);
 }
 
 @mixin hover_state($lighter-color: white, $darker-color: white) {
@@ -63,25 +65,32 @@ $base-red: hsl(0, 80%, 46%);
 
 .red-button {
   @extend .button;
-  @include enabled_state(lighten($base-red, 4), $base-red, 22);
+  @include enabled_state(
+    color.adjust($base-red, $lightness: 4%),
+    $base-red,
+    22
+  );
 }
 
 .red-button:hover:enabled {
-  @include hover_state(lighten($base-red, 8), lighten($base-red, 4));
+  @include hover_state(
+    color.adjust($base-red, $lightness: 8%),
+    color.adjust($base-red, $lightness: 4%)
+  );
 }
 
 .red-button:active:enabled {
-  @include active_state($base-red, darken($base-red, 4));
+  @include active_state($base-red, color.adjust($base-red, $lightness: -4%));
 }
 
 .red-button:focus-visible {
-  @include focus_state(lighten($base-red, 10));
+  @include focus_state(color.adjust($base-red, $lightness: 10%));
 }
 
 .red-button:disabled {
   @include disabled_state(
-    rgba(lighten($base-red, 24), 0.9),
-    rgba(lighten($base-red, 22), 0.9),
+    rgba(color.adjust($base-red, $lightness: 24%), 0.9),
+    rgba(color.adjust($base-red, $lightness: 22%), 0.9),
     rgba($base-red, 0.1)
   );
 }
@@ -92,55 +101,75 @@ $base-orange: hsl(20, 100%, 51%);
 
 .orange-button {
   @extend .button;
-  @include enabled_state(lighten($base-orange, 4), $base-orange, 13);
+  @include enabled_state(
+    color.adjust($base-orange, $lightness: 4%),
+    $base-orange,
+    13
+  );
 }
 
 .orange-button:hover:enabled {
-  @include hover_state(lighten($base-orange, 8), lighten($base-orange, 4));
+  @include hover_state(
+    color.adjust($base-orange, $lightness: 8%),
+    color.adjust($base-orange, $lightness: 4%)
+  );
 }
 
 .orange-button:active:enabled {
-  @include active_state($base-orange, darken($base-orange, 4));
+  @include active_state(
+    $base-orange,
+    color.adjust($base-orange, $lightness: -4%)
+  );
 }
 
 .orange-button:focus-visible {
-  @include focus_state(lighten($base-orange, 10));
+  @include focus_state(color.adjust($base-orange, $lightness: 10%));
 }
 
 .orange-button:disabled {
   @include disabled_state(
-    rgba(lighten($base-orange, 19), 0.6),
-    rgba(lighten($base-orange, 17), 0.6),
-    rgba(lighten($base-orange, 4), 0.1)
+    rgba(color.adjust($base-orange, $lightness: 19%), 0.6),
+    rgba(color.adjust($base-orange, $lightness: 17%), 0.6),
+    rgba(color.adjust($base-orange, $lightness: 4%), 0.1)
   );
 }
 
 // Green Button --------------------------------------------------------------------
 
-$base-green: darken($save-green, 4);
+$base-green: color.adjust($save-green, $lightness: -4%);
 
 .green-button {
   @extend .button;
-  @include enabled_state(lighten($base-green, 4), $base-green, 20);
+  @include enabled_state(
+    color.adjust($base-green, $lightness: 4%),
+    $base-green,
+    20
+  );
 }
 
 .green-button:hover:enabled {
-  @include hover_state(lighten($base-green, 6), lighten($base-green, 2));
+  @include hover_state(
+    color.adjust($base-green, $lightness: 6%),
+    color.adjust($base-green, $lightness: 2%)
+  );
 }
 
 .green-button:active:enabled {
-  @include active_state($base-green, darken($base-green, 4));
+  @include active_state(
+    $base-green,
+    color.adjust($base-green, $lightness: -4%)
+  );
 }
 
 .green-button:focus-visible {
-  @include focus_state(lighten($base-green, 10));
+  @include focus_state(color.adjust($base-green, $lightness: 10%));
 }
 
 .green-button:disabled {
   @include disabled_state(
-    rgba(lighten($base-green, 44), 0.4),
-    rgba(lighten($base-green, 42), 0.4),
-    rgba(lighten($base-green, 4), 0.2)
+    rgba(color.adjust($base-green, $lightness: 44%), 0.4),
+    rgba(color.adjust($base-green, $lightness: 42%), 0.4),
+    rgba(color.adjust($base-green, $lightness: 4%), 0.2)
   );
 }
 
@@ -150,26 +179,33 @@ $base-blue: hsl(208, 59%, 45%);
 
 .blue-button {
   @extend .button;
-  @include enabled_state(lighten($base-blue, 4), $base-blue, 25);
+  @include enabled_state(
+    color.adjust($base-blue, $lightness: 4%),
+    $base-blue,
+    25
+  );
 }
 
 .blue-button:hover:enabled {
-  @include hover_state(lighten($base-blue, 6), lighten($base-blue, 2));
+  @include hover_state(
+    color.adjust($base-blue, $lightness: 6%),
+    color.adjust($base-blue, $lightness: 2%)
+  );
 }
 
 .blue-button:active:enabled {
-  @include active_state($base-blue, darken($base-blue, 4));
+  @include active_state($base-blue, color.adjust($base-blue, $lightness: -4%));
 }
 
 .blue-button:focus-visible {
-  @include focus_state(lighten($base-blue, 10));
+  @include focus_state(color.adjust($base-blue, $lightness: 10%));
 }
 
 .blue-button:disabled {
   @include disabled_state(
-    rgba(lighten($base-blue, 45), 0.2),
-    rgba(lighten($base-blue, 43), 0.2),
-    rgba(lighten($base-blue, 9), 0.2)
+    rgba(color.adjust($base-blue, $lightness: 45%), 0.2),
+    rgba(color.adjust($base-blue, $lightness: 43%), 0.2),
+    rgba(color.adjust($base-blue, $lightness: 9%), 0.2)
   );
 }
 
@@ -179,26 +215,33 @@ $base-teal: hsl(180, 100%, 24%);
 
 .teal-button {
   @extend .button;
-  @include enabled_state(lighten($base-teal, 4), $base-teal, 10);
+  @include enabled_state(
+    color.adjust($base-teal, $lightness: 4%),
+    $base-teal,
+    10
+  );
 }
 
 .teal-button:hover:enabled {
-  @include hover_state(lighten($base-teal, 6), lighten($base-teal, 2));
+  @include hover_state(
+    color.adjust($base-teal, $lightness: 6%),
+    color.adjust($base-teal, $lightness: 2%)
+  );
 }
 
 .teal-button:active:enabled {
-  @include active_state($base-teal, darken($base-teal, 4));
+  @include active_state($base-teal, color.adjust($base-teal, $lightness: -4%));
 }
 
 .teal-button:focus-visible {
-  @include focus_state(lighten($base-teal, 10));
+  @include focus_state(color.adjust($base-teal, $lightness: 10%));
 }
 
 .teal-button:disabled {
   @include disabled_state(
-    rgba(lighten($base-teal, 56), 0.4),
-    rgba(lighten($base-teal, 54), 0.4),
-    rgba(lighten($base-teal, 54), 0.2)
+    rgba(color.adjust($base-teal, $lightness: 56%), 0.4),
+    rgba(color.adjust($base-teal, $lightness: 54%), 0.4),
+    rgba(color.adjust($base-teal, $lightness: 54%), 0.2)
   );
 }
 
@@ -208,26 +251,36 @@ $base-purple: hsl(275, 48%, 56%);
 
 .purple-button {
   @extend .button;
-  @include enabled_state(lighten($base-purple, 4), $base-purple, 14);
+  @include enabled_state(
+    color.adjust($base-purple, $lightness: 4%),
+    $base-purple,
+    14
+  );
 }
 
 .purple-button:hover:enabled {
-  @include hover_state(lighten($base-purple, 6), lighten($base-purple, 2));
+  @include hover_state(
+    color.adjust($base-purple, $lightness: 6%),
+    color.adjust($base-purple, $lightness: 2%)
+  );
 }
 
 .purple-button:active:enabled {
-  @include active_state($base-purple, darken($base-purple, 4));
+  @include active_state(
+    $base-purple,
+    color.adjust($base-purple, $lightness: -4%)
+  );
 }
 
 .purple-button:focus-visible {
-  @include focus_state(lighten($base-purple, 10));
+  @include focus_state(color.adjust($base-purple, $lightness: 10%));
 }
 
 .purple-button:disabled {
   @include disabled_state(
-    rgba(lighten($base-purple, 21), 0.5),
-    rgba(lighten($base-purple, 19), 0.5),
-    rgba(lighten($base-purple, 4), 0.1)
+    rgba(color.adjust($base-purple, $lightness: 21%), 0.5),
+    rgba(color.adjust($base-purple, $lightness: 19%), 0.5),
+    rgba(color.adjust($base-purple, $lightness: 4%), 0.1)
   );
 }
 
@@ -237,48 +290,62 @@ $base-periwinkle: hsl(220, 30%, 56%);
 
 .periwinkle-button {
   @extend .button;
-  @include enabled_state(lighten($base-periwinkle, 4), $base-periwinkle, 16);
+  @include enabled_state(
+    color.adjust($base-periwinkle, $lightness: 4%),
+    $base-periwinkle,
+    16
+  );
 }
 
 .periwinkle-button:hover:enabled {
   @include hover_state(
-    lighten($base-periwinkle, 6),
-    lighten($base-periwinkle, 2)
+    color.adjust($base-periwinkle, $lightness: 6%),
+    color.adjust($base-periwinkle, $lightness: 2%)
   );
 }
 
 .periwinkle-button:active:enabled {
-  @include active_state($base-periwinkle, darken($base-periwinkle, 4));
+  @include active_state(
+    $base-periwinkle,
+    color.adjust($base-periwinkle, $lightness: -4%)
+  );
 }
 
 .periwinkle-button:focus-visible {
-  @include focus_state(lighten($base-periwinkle, 10));
+  @include focus_state(color.adjust($base-periwinkle, $lightness: 10%));
 }
 
 .periwinkle-button:disabled {
   @include disabled_state(
-    rgba(lighten($base-periwinkle, 40), 0.2),
-    rgba(lighten($base-periwinkle, 36), 0.2),
-    rgba(lighten($base-periwinkle, 6), 0.1)
+    rgba(color.adjust($base-periwinkle, $lightness: 40%), 0.2),
+    rgba(color.adjust($base-periwinkle, $lightness: 36%), 0.2),
+    rgba(color.adjust($base-periwinkle, $lightness: 6%), 0.1)
   );
 }
 
 // Gray Button ---------------------------------------------------------------------
 
-$base-gray: darken($stormy-gray-light, 10);
+$base-gray: color.adjust($stormy-gray-light, $lightness: -10%);
 $blue-outline: hsl(208, 59%, 50%);
 
 .gray-button {
   @extend .button;
-  @include enabled_state(lighten($base-gray, 4), $base-gray, 10);
+  @include enabled_state(
+    color.adjust($base-gray, $lightness: 4%),
+    $base-gray,
+    10
+  );
 }
 
 .gray-button:hover:enabled {
-  @include hover_state(lighten($base-gray, 6), lighten($base-gray, 2));
+  @include hover_state(
+    color.adjust($base-gray, $lightness: 6%),
+    color.adjust($base-gray, $lightness: 2%)
+  );
 }
 
 .gray-button:active:enabled {
-  @include active_state($base-gray, darken($base-gray, 4));
+  @include active_state($base-gray, color.adjust($base-gray, $lightness: -4%));
 }
 
 .gray-button:focus-visible {
@@ -287,9 +354,9 @@ $blue-outline: hsl(208, 59%, 50%);
 
 .gray-button:disabled {
   @include disabled_state(
-    rgba(lighten($base-gray, 14), 0.2),
-    rgba(lighten($base-gray, 10), 0.2),
-    rgba(lighten($base-gray, 4), 0.1)
+    rgba(color.adjust($base-gray, $lightness: 14%), 0.2),
+    rgba(color.adjust($base-gray, $lightness: 10%), 0.2),
+    rgba(color.adjust($base-gray, $lightness: 4%), 0.1)
   );
 }
 
@@ -299,7 +366,10 @@ $base-light-gray: hsl(220, 30%, 85%);
 
 .light-gray-button {
   @extend .button;
-  @include enabled_state(lighten($base-light-gray, 5), $base-light-gray);
+  @include enabled_state(
+    color.adjust($base-light-gray, $lightness: 5%),
+    $base-light-gray
+  );
   color: hsl(220, 30%, 25%);
   text-shadow: 0 -0.5px 0.5px hsl(220, 100%, 90%);
   box-shadow: 0 1px 5px $pebble-medium;
@@ -307,15 +377,15 @@ $base-light-gray: hsl(220, 30%, 85%);
 
 .light-gray-button:hover:enabled {
   @include hover_state(
-    lighten($base-light-gray, 5),
-    lighten($base-light-gray, 3)
+    color.adjust($base-light-gray, $lightness: 5%),
+    color.adjust($base-light-gray, $lightness: 3%)
   );
 }
 
 .light-gray-button:active:enabled {
   @include active_state(
-    lighten($base-light-gray, 1),
-    darken($base-light-gray, 3)
+    color.adjust($base-light-gray, $lightness: 1%),
+    color.adjust($base-light-gray, $lightness: -3%)
   );
 }
 
@@ -325,9 +395,9 @@ $base-light-gray: hsl(220, 30%, 85%);
 
 .light-gray-button:disabled {
   @include disabled_state(
-    rgba(lighten($base-light-gray, 11), 0.4),
-    rgba(lighten($base-light-gray, 7), 0.4),
-    rgba(darken($base-light-gray, 5), 0.1),
+    rgba(color.adjust($base-light-gray, $lightness: 11%), 0.4),
+    rgba(color.adjust($base-light-gray, $lightness: 7%), 0.4),
+    rgba(color.adjust($base-light-gray, $lightness: -5%), 0.1),
     hsla(220, 40%, 60%, 0.75)
   );
 }
@@ -340,7 +410,10 @@ $white-button-text: hsl(220, 12%, 20%);
 
 .white-button {
   @extend .button;
-  @include enabled_state(lighten($base-white, 1), $base-white);
+  @include enabled_state(
+    color.adjust($base-white, $lightness: 1%),
+    $base-white
+  );
   border-color: hsl(220, 30%, 90%);
   color: $white-button-text;
   text-shadow: 0 -0.5px 0.5px $white-shadow;
@@ -356,9 +429,9 @@ $white-button-text: hsl(220, 12%, 20%);
 
 .white-button:disabled {
   @include disabled_state(
-    rgba(lighten($base-white, 1), 0.4),
+    rgba(color.adjust($base-white, $lightness: 1%), 0.4),
     rgba($base-white, 0.4),
-    rgba(darken($white-shadow, 1), 1),
+    rgba(color.adjust($white-shadow, $lightness: -1%), 1),
     rgba($white-button-text, 0.4)
   );
   text-shadow: 0 -0.5px 0.5px $white-shadow;

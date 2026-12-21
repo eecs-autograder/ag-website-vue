@@ -40,6 +40,7 @@ const show = ref(false);
 </script>
 
 <style scoped lang="scss">
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/colors.scss" as *;
 
@@ -70,10 +71,10 @@ const show = ref(false);
 }
 
 .show-all {
-  color: darken($ocean-blue, 10%);
+  color: color.adjust($ocean-blue, $lightness: -10%);
 
   &:hover {
-    color: darken($ocean-blue, 20%);
+    color: color.adjust($ocean-blue, $lightness: -20%);
   }
 }
 </style>

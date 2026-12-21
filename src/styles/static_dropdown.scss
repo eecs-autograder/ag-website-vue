@@ -1,3 +1,4 @@
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 
 @mixin static-dropdown($open-on-hover, $orient-right: false) {
@@ -18,7 +19,8 @@
     }
 
     border: 1px solid $pebble-light;
-    box-shadow: 0 8px 15px opacify(lighten($baking-pan, 50%), 0.2);
+    box-shadow: 0 8px 15px
+      color.adjust(color.adjust($baking-pan, $lightness: 50%), $alpha: 0.2);
 
     min-width: 150px;
   }

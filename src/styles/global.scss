@@ -1,3 +1,4 @@
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 
 // This file is for SCSS variables, mixins, etc. that need to be available globally.
@@ -6,8 +7,14 @@
 $font-family: "Helvetica Neue", Helvetica;
 $line-height: 1.2;
 
-$banner-background-color: lighten(desaturate($gray-blue-2, 50%), 5%);
+$banner-background-color: color.adjust(
+  color.adjust($gray-blue-2, $saturation: -50%),
+  $lightness: 5%
+);
 
-$navbar-background-color: lighten($banner-background-color, 4%);
-$navbar-active-color: darken($navbar-background-color, 15%);
-$navbar-hover-color: lighten($navbar-active-color, 5%);
+$navbar-background-color: color.adjust(
+  $banner-background-color,
+  $lightness: 4%
+);
+$navbar-active-color: color.adjust($navbar-background-color, $lightness: -15%);
+$navbar-hover-color: color.adjust($navbar-active-color, $lightness: 5%);

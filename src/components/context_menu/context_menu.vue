@@ -127,6 +127,7 @@ watch(
 </script>
 
 <style scoped lang="scss">
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 
 .context-menu-mask {
@@ -141,9 +142,10 @@ watch(
 
 .context-menu-container {
   background-color: white;
-  border: 1px solid lighten($baking-pan, 50%);
+  border: 1px solid color.adjust($baking-pan, $lightness: 50%);
   border-radius: 2px;
-  box-shadow: 0 0 15px opacify(lighten($baking-pan, 50%), 0.2);
+  box-shadow: 0 0 15px
+    color.adjust(color.adjust($baking-pan, $lightness: 50%), $alpha: 0.2);
   position: absolute;
   z-index: 1;
   min-width: 100px;

@@ -431,6 +431,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/colors.scss" as *;
 @use "@/styles/collapsible_sidebar.scss" as *;
@@ -461,7 +462,7 @@ $active-color: $light-blue;
   $sidebar-header-height: 2.5rem,
   $border-color: $border-color,
   $background-color: white,
-  $hover-color: lighten($active-color, 5%),
+  $hover-color: color.adjust($active-color, $lightness: 5%),
   $active-color: $active-color,
   $sidebar-footer-height: $sidebar-footer-height,
   $stretch: true

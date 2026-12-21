@@ -267,6 +267,7 @@ defineExpose({
 </script>
 
 <style scoped lang="scss">
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/forms.scss" as *;
@@ -359,7 +360,7 @@ defineExpose({
 }
 
 .file-not-empty-row-even {
-  background-color: darken($pebble-medium, 5%);
+  background-color: color.adjust($pebble-medium, $lightness: -5%);
 }
 
 .remove-button-icon-empty-file,

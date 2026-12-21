@@ -59,13 +59,14 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 @use "@/styles/global.scss" as *;
 
 // Using px in this component is acceptable due to the placement calculations
 // required.
 
-$background-color: darken($stormy-gray-dark, 3%);
+$background-color: color.adjust($stormy-gray-dark, $lightness: -3%);
 
 $padding: 8px;
 $caret-size: 5px;
@@ -81,7 +82,7 @@ $line-height: 1.2;
 $text-position: calc(100% + #{$caret-size});
 
 .default-icon {
-  color: darken($ocean-blue, 10%);
+  color: color.adjust($ocean-blue, $lightness: -10%);
 }
 
 .tooltip {

@@ -567,6 +567,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/collapsible_sidebar.scss" as *;
@@ -611,8 +612,8 @@ $border-color: $gray-blue-1;
 
 .edit-image-header {
   @include section_header(
-    $line-color: lighten($ocean-blue, 5%),
-    $text-color: darken($ocean-blue, 5%)
+    $line-color: color.adjust($ocean-blue, $lightness: 5%),
+    $text-color: color.adjust($ocean-blue, $lightness: -5%)
   );
   font-size: 1.5rem;
   margin-bottom: 0.5rem;

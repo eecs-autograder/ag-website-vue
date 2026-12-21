@@ -1,3 +1,4 @@
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/colors.scss" as *;
 
@@ -22,7 +23,7 @@
 input[type="datetime-local"] {
   margin: 0 0.25rem 0.25rem 0;
   background-color: $white-gray;
-  border: 1px solid darken($white-gray, 2);
+  border: 1px solid color.adjust($white-gray, $lightness: -2%);
   border-radius: 2px;
   padding: 0.5rem;
   display: inline-block;
@@ -38,7 +39,7 @@ input[type="time"] {
   margin: 0.25rem 0.25rem 0.25rem 0;
 
   background-color: $white-gray;
-  border: 1px solid darken($white-gray, 2);
+  border: 1px solid color.adjust($white-gray, $lightness: -2%);
   border-radius: 2px;
 
   font: inherit;

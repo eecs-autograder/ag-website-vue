@@ -280,6 +280,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/button_styles.scss" as *;
 @use "@/styles/colors.scss" as *;
 @use "@/styles/forms.scss" as *;
@@ -299,7 +300,7 @@ export default defineComponent({
 
 .matches-label {
   margin: 0.25rem 0;
-  color: lighten(black, 20);
+  color: color.adjust(black, $lightness: 20%);
 }
 
 .editing-file,
@@ -392,7 +393,7 @@ export default defineComponent({
 /* ---------------- MODAL ---------------- */
 
 .file-to-delete {
-  color: darken($ocean-blue, 5%);
+  color: color.adjust($ocean-blue, $lightness: -5%);
 }
 
 .modal-cancel-button {

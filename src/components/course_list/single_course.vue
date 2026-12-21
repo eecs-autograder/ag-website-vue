@@ -248,6 +248,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use "@/styles/colors.scss" as *;
 @use "@/styles/components/entity_with_toolbox.scss" as *;
 @use "@/styles/button_styles.scss" as *;
@@ -260,7 +261,7 @@ export default defineComponent({
 }
 
 .course-subtitle {
-  color: darken($stormy-gray-dark, 15%);
+  color: color.adjust($stormy-gray-dark, $lightness: -15%);
 
   font-size: 1rem;
   padding-top: 0.25rem;
