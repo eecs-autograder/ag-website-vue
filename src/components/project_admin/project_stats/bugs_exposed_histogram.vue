@@ -25,6 +25,7 @@ import {
   PropType,
   Ref,
   ref,
+  shallowRef,
   onMounted,
   onUnmounted,
   watch,
@@ -52,7 +53,8 @@ export default defineComponent({
       null,
     ) as Ref<HTMLCanvasElement | null>;
 
-    const d_chart = ref(null) as Ref<Chart | null>;
+    // Chart.js doesn't work with reactive proxies of its objects.
+    const d_chart = shallowRef(null) as Ref<Chart | null>;
 
     onMounted(() => {
       create_chart();

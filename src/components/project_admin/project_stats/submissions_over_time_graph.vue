@@ -58,6 +58,7 @@ import {
   PropType,
   Ref,
   ref,
+  shallowRef,
   computed,
   onMounted,
   onUnmounted,
@@ -84,7 +85,8 @@ export default defineComponent({
 
     const d_timezone = ref<string>(moment.tz.guess());
 
-    const d_chart = ref(null) as Ref<Chart<
+    // Chart.js doesn't work with reactive proxies of its objects.
+    const d_chart = shallowRef(null) as Ref<Chart<
       "bar",
       {
         x: moment.Moment;

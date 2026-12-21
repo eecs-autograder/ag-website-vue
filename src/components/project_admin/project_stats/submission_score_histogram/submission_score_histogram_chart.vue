@@ -23,6 +23,7 @@ import {
   PropType,
   Ref,
   ref,
+  shallowRef,
   computed,
   onMounted,
   onUnmounted,
@@ -59,7 +60,8 @@ export default defineComponent({
       null,
     ) as Ref<HTMLCanvasElement | null>;
 
-    const d_chart = ref(null) as Ref<Chart | null>;
+    // Chart.js doesn't work with reactive proxies of its objects.
+    const d_chart = shallowRef(null) as Ref<Chart | null>;
 
     const label_increment = computed(() => {
       return 100 / props.num_buckets;
