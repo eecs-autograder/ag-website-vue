@@ -1,0 +1,15 @@
+{
+  "name": "vue3-migration",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@babel/parser": "7.28.5",
+    "@babel/traverse": "7.28.5",
+    "@vue/compiler-dom": "3.5.25",
+    "@vue/shared": "3.5.25",
+    "magic-string": "0.30.21",
+    "postcss-scss": "4.0.9",
+    "postcss-value-parser": "4.2.0",
+    "prettier": "3.10.3"
+  }
+}
