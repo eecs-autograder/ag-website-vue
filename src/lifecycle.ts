@@ -3,33 +3,33 @@
 // tslint:disable:naming-convention
 
 export interface BeforeCreate {
-    beforeCreate(): void;
+  beforeCreate(): void;
 }
 
 export interface Created {
-    created(): void;
+  created(): void;
 }
 
 export interface BeforeMount {
-    beforeMount(): void;
+  beforeMount(): void;
 }
 
 export interface Mounted {
-    mounted(): void;
+  mounted(): void;
 }
 
 export interface BeforeUpdate {
-    beforeUpdate(): void;
+  beforeUpdate(): void;
 }
 
 export interface Updated {
-    updated(): void;
+  updated(): void;
 }
 
 export interface BeforeDestroy {
-    beforeDestroy(): void;
+  beforeDestroy(): void;
 }
 
 export interface Destroyed {
-    destroyed(): void;
+  destroyed(): void;
 }

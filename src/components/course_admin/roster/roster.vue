@@ -1,35 +1,47 @@
 <template>
   <div class="roster-container">
-    <validated-form ref="add_users_form"
-                    autocomplete="off"
-                    @submit="add_users"
-                    @form_validity_changed="d_form_is_valid = $event">
-      <label :for="`add-users-label-${label_uuid}`" class="enrollment-add-label"> Add {{user_role}}
+    <validated-form
+      ref="add_users_form"
+      autocomplete="off"
+      @submit="add_users"
+      @form_validity_changed="d_form_is_valid = $event"
+    >
+      <label
+        :for="`add-users-label-${label_uuid}`"
+        class="enrollment-add-label"
+      >
+        Add {{ user_role }}
         <tooltip width="medium" placement="bottom">
           Enter a comma-separated list of email addresses.
         </tooltip>
       </label>
-      <ValidatedInput ref="add_users_textarea"
-                      :input_id="`add-users-label-${label_uuid}`"
-                      v-model="d_form_text"
-                      :validators="[email_list_validator]"
-                      :num_rows="7">
+      <ValidatedInput
+        ref="add_users_textarea"
+        :input_id="`add-users-label-${label_uuid}`"
+        v-model="d_form_text"
+        :validators="[email_list_validator]"
+        :num_rows="7"
+      >
       </ValidatedInput>
       <slot name="before_save_button"></slot>
       <div class="button-footer">
-        <button type="submit"
-                data-testid="add_users_button"
-                class="save-button"
-                :disabled="!d_form_is_valid">
+        <button
+          type="submit"
+          data-testid="add_users_button"
+          class="save-button"
+          :disabled="!d_form_is_valid"
+        >
           Add to Roster
         </button>
 
-        <button v-if="include_replace_button"
-                type="button"
-                data-testid="replace_users_button"
-                @click="replace_users"
-                class="orange-button"
-                :disabled="!d_form_is_valid">
+        <button
+          v-if="include_replace_button"
+          type="button"
+          data-testid="replace_users_button"
+          @click="replace_users"
+          class="orange-button"
+          :disabled="!d_form_is_valid"
+        >
           Replace Roster
         </button>
       </div>
@@ -45,15 +57,21 @@
           <th class="name-column"> Name </th>
           <th class="remove-user-column"> Remove </th>
         </tr>
-        <tr v-for="(person, index) in d_roster"
-            :class="index % 2 ? 'odd-row' : 'even-row'">
-          <td class="email-column email">{{person.username}}</td>
-          <td class="name-column name">{{person.first_name}} {{person.last_name}}</td>
+        <tr
+          v-for="(person, index) in d_roster"
+          :class="index % 2 ? 'odd-row' : 'even-row'"
+        >
+          <td class="email-column email">{{ person.username }}</td>
+          <td class="name-column name"
+            >{{ person.first_name }} {{ person.last_name }}</td
+          >
           <td class="remove-user-column">
-            <button type="button"
-                    class="unstyled-button"
-                    :aria-label="'Remove ' + person.username"
-                    @click="remove_person_from_roster([person], index)">
+            <button
+              type="button"
+              class="unstyled-button"
+              :aria-label="'Remove ' + person.username"
+              @click="remove_person_from_roster([person], index)"
+            >
               <i class="fas fa-user-times remove-user" aria-hidden="true"></i>
             </button>
           </td>
@@ -61,48 +79,54 @@
       </table>
     </div>
     <div v-else class="empty-roster-message">
-      The {{user_role}} roster is currently empty
+      The {{ user_role }} roster is currently empty
     </div>
   </div>
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
+import { Component, Prop, Vue, Watch } from "vue-property-decorator";
 
-import { User } from 'ag-client-typescript';
+import { User } from "ag-client-typescript";
 
-import Tooltip from '@/components/tooltip.vue';
-import ValidatedForm from '@/components/validated_form.vue';
-import ValidatedInput, { ValidatedInputExposed, ValidatorResponse } from '@/components/validated_input.vue';
-import { generate_uid, is_email } from '@/utils';
+import Tooltip from "@/components/tooltip.vue";
+import ValidatedForm from "@/components/validated_form.vue";
+import ValidatedInput, {
+  ValidatedInputExposed,
+  ValidatorResponse,
+} from "@/components/validated_input.vue";
+import { generate_uid, is_email } from "@/utils";
 
 @Component({
   components: {
     Tooltip,
     ValidatedForm,
-    ValidatedInput
-  }
+    ValidatedInput,
+  },
 })
 export default class Roster extends Vue {
-  @Prop({required: true, type: String})
+  @Prop({ required: true, type: String })
   user_role!: string;
 
-  @Prop({required: true, validator: prop => prop instanceof Array || prop === null})
+  @Prop({
+    required: true,
+    validator: (prop) => prop instanceof Array || prop === null,
+  })
   roster!: User[];
 
-  @Prop({default: false, type: Boolean})
+  @Prop({ default: false, type: Boolean })
   include_replace_button!: boolean;
 
   d_form_is_valid = false;
 
-  d_form_text = '';
+  d_form_text = "";
   d_roster: User[] | null = null;
 
   async created() {
     this.initialize_roster(this.roster);
   }
 
-  @Watch('roster')
+  @Watch("roster")
   on_roster_change(new_users: User[] | null, old_users: User[] | null) {
     this.initialize_roster(new_users);
   }
@@ -122,10 +146,12 @@ export default class Roster extends Vue {
   }
 
   email_list_validator(value: string): ValidatorResponse {
-    let {valid_emails, invalid_emails} = parse_emails(value);
+    let { valid_emails, invalid_emails } = parse_emails(value);
 
     let is_valid = invalid_emails.length === 0;
-    let error_msg = is_valid ? '' : invalid_emails[0] + " is not a valid email.";
+    let error_msg = is_valid
+      ? ""
+      : invalid_emails[0] + " is not a valid email.";
     return {
       is_valid: is_valid,
       error_msg: error_msg,
@@ -133,22 +159,22 @@ export default class Roster extends Vue {
   }
 
   add_users() {
-    let {valid_emails} = parse_emails(this.d_form_text);
-    this.$emit('add_users', valid_emails);
+    let { valid_emails } = parse_emails(this.d_form_text);
+    this.$emit("add_users", valid_emails);
   }
 
   replace_users() {
-    let {valid_emails} = parse_emails(this.d_form_text);
-    this.$emit('replace_users', valid_emails);
+    let { valid_emails } = parse_emails(this.d_form_text);
+    this.$emit("replace_users", valid_emails);
   }
 
   remove_person_from_roster(person_to_delete: User[], index: number) {
-    this.$emit('remove_user', person_to_delete);
+    this.$emit("remove_user", person_to_delete);
   }
 
   reset_form() {
     this.d_form_text = "";
-    let validated_input = <ValidatedInputExposed> this.$refs.add_users_textarea;
+    let validated_input = <ValidatedInputExposed>this.$refs.add_users_textarea;
     validated_input.reset_warning_state();
     this.d_form_is_valid = false;
   }
@@ -160,7 +186,10 @@ export default class Roster extends Vue {
   }
 }
 
-function parse_emails(to_parse: string): {valid_emails: string[], invalid_emails: string[]} {
+function parse_emails(to_parse: string): {
+  valid_emails: string[];
+  invalid_emails: string[];
+} {
   let valid_emails = [];
   let invalid_emails = [];
 
@@ -172,22 +201,20 @@ function parse_emails(to_parse: string): {valid_emails: string[], invalid_emails
   for (let username of usernames) {
     if (is_email(username)) {
       valid_emails.push(username);
-    }
-    else {
+    } else {
       invalid_emails.push(username);
     }
   }
 
-  return {valid_emails: valid_emails, invalid_emails: invalid_emails};
+  return { valid_emails: valid_emails, invalid_emails: invalid_emails };
 }
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/button_styles.scss';
-@import '@/styles/colors.scss';
-@import '@/styles/forms.scss';
-@import '@/styles/loading.scss';
-
+@import "@/styles/button_styles.scss";
+@import "@/styles/colors.scss";
+@import "@/styles/forms.scss";
+@import "@/styles/loading.scss";
 
 * {
   box-sizing: border-box;
@@ -219,8 +246,9 @@ function parse_emails(to_parse: string): {valid_emails: string[], invalid_emails
     color: black;
   }
 
-  th, td {
-    padding: .625rem .872rem;
+  th,
+  td {
+    padding: 0.625rem 0.872rem;
     font-size: 1rem;
   }
 
@@ -268,5 +296,4 @@ function parse_emails(to_parse: string): {valid_emails: string[], invalid_emails
     color: $navy-blue;
   }
 }
-
 </style>

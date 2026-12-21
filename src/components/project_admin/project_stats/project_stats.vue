@@ -1,9 +1,12 @@
 <template>
   <div class="project-stats">
     <div class="beta-msg">
-      This page is still in an experimental phase. If you encounter a bug
-      or have an idea for a new graph, please post a comment in
-      <a href="https://github.com/eecs-autograder/autograder.io/issues/4" target="_blank">
+      This page is still in an experimental phase. If you encounter a bug or
+      have an idea for a new graph, please post a comment in
+      <a
+        href="https://github.com/eecs-autograder/autograder.io/issues/4"
+        target="_blank"
+      >
         this issue on GitHub.
       </a>
     </div>
@@ -14,10 +17,11 @@
         <template v-else>{{ d_num_queued_submissions }}</template>
       </span>
       submission(s) currently in the queue
-      <button type="button"
-              class="unstyled-button"
-              aria-label="Refresh queue count"
-              @click="load_num_queued_submissions"
+      <button
+        type="button"
+        class="unstyled-button"
+        aria-label="Refresh queue count"
+        @click="load_num_queued_submissions"
       >
         <i class="fas fa-sync-alt" aria-hidden="true"></i>
       </button>
@@ -30,7 +34,7 @@
           type="checkbox"
           class="checkbox"
           v-model="d_include_staff"
-        >
+        />
         Include staff
       </label>
     </div>
@@ -45,9 +49,7 @@
         ref="histogram_collapsible"
       >
         <template v-slot:header_text>
-          <div class="stats-header-text">
-            Summary
-          </div>
+          <div class="stats-header-text"> Summary </div>
         </template>
         <!-- Lazy slot evaluation.
              See https://github.com/vuejs/vue/issues/8578#issuecomment-488183335 -->
@@ -90,9 +92,7 @@
         ref="submissions_over_time_collapsible"
       >
         <template v-slot:header_text>
-          <div class="stats-header-text">
-            Submissions Over Time
-          </div>
+          <div class="stats-header-text"> Submissions Over Time </div>
         </template>
 
         <template #default>
@@ -128,9 +128,7 @@
         ref="pass_fail_counts_collapsible"
       >
         <template v-slot:header_text>
-          <div class="stats-header-text">
-            Pass/Fail Counts Per Test Case
-          </div>
+          <div class="stats-header-text"> Pass/Fail Counts Per Test Case </div>
         </template>
 
         <template #default>
@@ -179,7 +177,9 @@
               type="button"
               class="blue-button"
               @click="reload_final_score_vs_first_submission"
-              :disabled="d_loading_submission_results || d_loading_all_submissions"
+              :disabled="
+                d_loading_submission_results || d_loading_all_submissions
+              "
               data-testid="reload_final_score_vs_first_submission_button"
             >
               Reload Data
@@ -187,7 +187,9 @@
           </div>
           <progress-bar
             v-if="d_loading_first_submissions_by_group"
-            :progress="(d_submission_results_progress + d_all_submissions_progress) / 2"
+            :progress="
+              (d_submission_results_progress + d_all_submissions_progress) / 2
+            "
           />
 
           <first-submission-time-vs-final-score
@@ -204,21 +206,21 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from 'vue-property-decorator';
+import { Component, Prop, Vue } from "vue-property-decorator";
 
-import * as ag_cli from 'ag-client-typescript';
+import * as ag_cli from "ag-client-typescript";
 
-import CollapsibleContent from '@/components/CollapsibleContent.vue';
-import ProgressBar from '@/components/progress_bar.vue';
-import { handle_global_errors_async } from '@/error_handling';
-import { SafeMap } from '@/safe_map';
-import { assert_not_null, toggle } from '@/utils';
+import CollapsibleContent from "@/components/CollapsibleContent.vue";
+import ProgressBar from "@/components/progress_bar.vue";
+import { handle_global_errors_async } from "@/error_handling";
+import { SafeMap } from "@/safe_map";
+import { assert_not_null, toggle } from "@/utils";
 
-import FirstSubmissionTimeVsFinalScore from './first_submission_time_vs_final_score.vue';
-import PassFailCounts from './pass_fail_counts.vue';
-import ScoreTable from './score_table.vue';
-import SubmissionScoreHistogram from './submission_score_histogram/submission_score_histogram.vue';
-import SubmissionsOverTimeGraph from './submissions_over_time_graph.vue';
+import FirstSubmissionTimeVsFinalScore from "./first_submission_time_vs_final_score.vue";
+import PassFailCounts from "./pass_fail_counts.vue";
+import ScoreTable from "./score_table.vue";
+import SubmissionScoreHistogram from "./submission_score_histogram/submission_score_histogram.vue";
+import SubmissionsOverTimeGraph from "./submissions_over_time_graph.vue";
 
 export interface FirstSubmissionData {
   group: ag_cli.Group;
@@ -233,14 +235,14 @@ export interface FirstSubmissionData {
     ScoreTable,
     SubmissionScoreHistogram,
     SubmissionsOverTimeGraph,
-    FirstSubmissionTimeVsFinalScore
-  }
+    FirstSubmissionTimeVsFinalScore,
+  },
 })
 export default class ProjectStats extends Vue {
-  @Prop({type: ag_cli.Course, required: true})
+  @Prop({ type: ag_cli.Course, required: true })
   course!: ag_cli.Course;
 
-  @Prop({type: ag_cli.Project, required: true})
+  @Prop({ type: ag_cli.Project, required: true })
   project!: ag_cli.Project;
 
   d_include_staff = true;
@@ -261,15 +263,21 @@ export default class ProjectStats extends Vue {
 
   @handle_global_errors_async
   async created() {
-    let [staff, admins] = await Promise.all([this.course.get_staff(), this.course.get_admins()]);
-    this.d_staff_usernames = new Set([...staff, ...admins].map(user => user.username));
+    let [staff, admins] = await Promise.all([
+      this.course.get_staff(),
+      this.course.get_admins(),
+    ]);
+    this.d_staff_usernames = new Set(
+      [...staff, ...admins].map((user) => user.username),
+    );
     await this.load_num_queued_submissions();
   }
 
   @handle_global_errors_async
   async load_num_queued_submissions() {
     let response = await ag_cli.HttpClient.get_instance().get<number>(
-      `/projects/${this.project.pk}/num_queued_submissions/`);
+      `/projects/${this.project.pk}/num_queued_submissions/`,
+    );
     this.d_num_queued_submissions = response.data;
   }
 
@@ -279,19 +287,22 @@ export default class ProjectStats extends Vue {
     }
 
     return this.d_submission_results.filter(
-      result => !this.d_staff_usernames.has(result.username)
+      (result) => !this.d_staff_usernames.has(result.username),
     );
   }
 
   async initial_load_submission_results() {
-    if (this.d_submission_results === null && !this.d_loading_submission_results) {
+    if (
+      this.d_submission_results === null &&
+      !this.d_loading_submission_results
+    ) {
       await this.reload_submission_results();
     }
   }
 
   @handle_global_errors_async
   reload_submission_results() {
-    return toggle(this, 'd_loading_submission_results', async () => {
+    return toggle(this, "d_loading_submission_results", async () => {
       this.d_submission_results = null;
       this.d_submission_results_progress = 0;
       let page_num = 1;
@@ -300,21 +311,23 @@ export default class ProjectStats extends Vue {
       let results = [];
       let page: ag_cli.FullUltimateSubmissionResultPage;
       do {
-        page = await ag_cli.SubmissionResults.get_all_ultimate_submission_results(
+        page =
+          await ag_cli.SubmissionResults.get_all_ultimate_submission_results(
             this.project.pk,
             {
-                page_num: page_num,
-                page_size: page_size,
-                // Staff will be filtered out after we load the data
-                include_staff: true,
-                // The less-surprising behavior for this is to include students with extensions.
-                // @ts-ignore
-                include_pending_extensions: true,
-            }
-        );
+              page_num: page_num,
+              page_size: page_size,
+              // Staff will be filtered out after we load the data
+              include_staff: true,
+              // The less-surprising behavior for this is to include students with extensions.
+              // @ts-ignore
+              include_pending_extensions: true,
+            },
+          );
         results.push(...page.results);
 
-        this.d_submission_results_progress = (page_num * page_size / page.count) * 100;
+        this.d_submission_results_progress =
+          ((page_num * page_size) / page.count) * 100;
         page_num += 1;
       } while (page.next !== null);
 
@@ -328,7 +341,7 @@ export default class ProjectStats extends Vue {
     }
 
     let result = this.d_all_submissions.filter(
-      submission => !this.d_staff_usernames.has(submission.submitter)
+      (submission) => !this.d_staff_usernames.has(submission.submitter),
     );
     return result;
   }
@@ -341,7 +354,7 @@ export default class ProjectStats extends Vue {
 
   @handle_global_errors_async
   reload_all_submissions() {
-    return toggle(this, 'd_loading_all_submissions', async () => {
+    return toggle(this, "d_loading_all_submissions", async () => {
       this.d_all_submissions = null;
       this.d_all_submissions_progress = 0;
       this.d_first_submissions_by_group = new SafeMap();
@@ -354,26 +367,28 @@ export default class ProjectStats extends Vue {
         let submissions = await ag_cli.Submission.get_all_from_group(group.pk);
         all_submissions.push(...submissions);
         if (submissions.length !== 0) {
-          this.d_first_submissions_by_group.set(
-            group.pk, {group: group, first_submission: submissions[0]}
-          );
+          this.d_first_submissions_by_group.set(group.pk, {
+            group: group,
+            first_submission: submissions[0],
+          });
         }
         num_loaded_groups += 1;
-        this.d_all_submissions_progress = (num_loaded_groups / groups.length) * 100;
+        this.d_all_submissions_progress =
+          (num_loaded_groups / groups.length) * 100;
       }
       this.d_all_submissions = all_submissions;
     });
   }
 
   initial_load_final_score_vs_first_submission() {
-    return toggle(this, 'd_loading_first_submissions_by_group', async () => {
+    return toggle(this, "d_loading_first_submissions_by_group", async () => {
       await this.initial_load_submission_results();
       await this.initial_load_all_submissions();
     });
   }
 
   reload_final_score_vs_first_submission() {
-    return toggle(this, 'd_loading_first_submissions_by_group', async () => {
+    return toggle(this, "d_loading_first_submissions_by_group", async () => {
       await this.reload_submission_results();
       await this.reload_all_submissions();
     });
@@ -382,25 +397,25 @@ export default class ProjectStats extends Vue {
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/button_styles.scss';
-@import '@/styles/forms.scss';
-@import '@/styles/section_header.scss';
+@import "@/styles/button_styles.scss";
+@import "@/styles/forms.scss";
+@import "@/styles/section_header.scss";
 
 .project-stats {
-  margin: .75rem 0 .75rem .5rem;
+  margin: 0.75rem 0 0.75rem 0.5rem;
 }
 
 .beta-msg {
   max-width: 500px;
-  margin-bottom: .5rem;
+  margin-bottom: 0.5rem;
 }
 
 .load-data-button-wrapper {
-  margin-bottom: .75rem;
+  margin-bottom: 0.75rem;
 }
 
 .stats-collapsible-header {
-  margin: 1rem 0 .55rem;
+  margin: 1rem 0 0.55rem;
 }
 
 .stats-header-text {

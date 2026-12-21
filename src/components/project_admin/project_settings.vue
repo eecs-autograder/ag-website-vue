@@ -518,8 +518,8 @@
         <div class="modal-body">
           <div id="delete-project-modal-description">
             Are you sure you want to delete the project
-            <span class="item-to-delete">{{ state.project.name }}</span
-            >? <br /><br />
+            <span class="item-to-delete">{{ state.project.name }}</span>?
+            <br /><br />
             This will delete all associated submissions and handgrading
             results.<br />
             <b>THIS ACTION CANNOT BE UNDONE.</b>

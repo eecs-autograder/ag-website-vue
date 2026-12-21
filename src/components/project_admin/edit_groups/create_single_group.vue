@@ -1,18 +1,22 @@
 <template>
   <div id="create-group-component">
-    <group-members-form ref="create_group_form"
-                        :project="project"
-                        :course="course"
-                        @submit="create_group"
-                        :ignore_group_size_limits="true">
+    <group-members-form
+      ref="create_group_form"
+      :project="project"
+      :course="course"
+      @submit="create_group"
+      :ignore_group_size_limits="true"
+    >
       <template v-slot:header>
         <div class="label">Group members</div>
       </template>
       <template v-slot:footer>
         <APIErrors ref="api_errors"> </APIErrors>
-        <button class="create-group-button"
-                type="submit"
-                :disabled="d_creating_group">
+        <button
+          class="create-group-button"
+          type="submit"
+          :disabled="d_creating_group"
+        >
           Create Group
         </button>
       </template>
@@ -21,15 +25,18 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from 'vue-property-decorator';
+import { Component, Prop, Vue } from "vue-property-decorator";
 
-import { Course, Group, NewGroupData, Project } from 'ag-client-typescript';
+import { Course, Group, NewGroupData, Project } from "ag-client-typescript";
 
-import APIErrors from '@/components/api_errors.vue';
-import { APIErrorsExposed } from '@/exposed_component_types/api_errors_exposed';
-import GroupMembersForm from '@/components/group_members_form.vue';
-import ValidatedForm from '@/components/validated_form.vue';
-import { handle_api_errors_async, make_error_handler_func } from '@/error_handling';
+import APIErrors from "@/components/api_errors.vue";
+import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
+import GroupMembersForm from "@/components/group_members_form.vue";
+import ValidatedForm from "@/components/validated_form.vue";
+import {
+  handle_api_errors_async,
+  make_error_handler_func,
+} from "@/error_handling";
 
 export interface GroupMember {
   id: number;
@@ -41,13 +48,13 @@ export interface GroupMember {
     APIErrors,
     GroupMembersForm,
     ValidatedForm,
-  }
+  },
 })
 export default class CreateSingleGroup extends Vue {
-  @Prop({required: true, type: Course})
+  @Prop({ required: true, type: Course })
   course!: Course;
 
-  @Prop({required: true, type: Project})
+  @Prop({ required: true, type: Project })
   project!: Project;
 
   d_creating_group = false;
@@ -59,28 +66,25 @@ export default class CreateSingleGroup extends Vue {
       const api_errors = this.$refs.api_errors as APIErrorsExposed | undefined;
       api_errors?.clear();
 
-      await Group.create(this.project.pk, {member_names: usernames});
-    }
-    finally {
+      await Group.create(this.project.pk, { member_names: usernames });
+    } finally {
       this.d_creating_group = false;
     }
   }
 }
-
-
 </script>
 
 <style scoped lang="scss">
 @import "@/styles/button_styles.scss";
-@import '@/styles/colors.scss';
-@import '@/styles/forms.scss';
+@import "@/styles/colors.scss";
+@import "@/styles/forms.scss";
 
 .label {
-  margin-top: .625rem;
+  margin-top: 0.625rem;
 }
 
 .create-group-button {
   @extend .teal-button;
-  margin-top: .875rem;
+  margin-top: 0.875rem;
 }
 </style>

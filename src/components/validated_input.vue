@@ -2,44 +2,48 @@
   <div class="validated-input-component">
     <div class="validated-input-wrapper">
       <slot name="prefix"> </slot>
-      <input class="input"
-             ref="input"
-             :id="input_id"
-             data-testid="input"
-             v-if="num_rows === 1"
-             :style="input_style"
-             :class="{
-              'error-input' : input_style === '' && show_errors
-             }"
-             type="text"
-             :aria-required="aria_required"
-             :value="d_input_value"
-             :placeholder="placeholder"
-             @blur="on_blur"
-             @input="$e => change_input($e.target.value)"/>
+      <input
+        class="input"
+        ref="input"
+        :id="input_id"
+        data-testid="input"
+        v-if="num_rows === 1"
+        :style="input_style"
+        :class="{
+          'error-input': input_style === '' && show_errors,
+        }"
+        type="text"
+        :aria-required="aria_required"
+        :value="d_input_value"
+        :placeholder="placeholder"
+        @blur="on_blur"
+        @input="($e) => change_input($e.target.value)"
+      />
 
-      <textarea v-else
-                 ref="input"
-                :id="input_id"
-                :rows="num_rows"
-                :style="input_style"
-                class="input"
-                data-testid="input"
-                :class="{
-                 'error-input' : input_style === '' && show_errors
-                }"
-                :aria-required="aria_required"
-                :value="d_input_value"
-                :placeholder="placeholder"
-                @blur="on_blur"
-                @input="$e => change_input($e.target.value)"></textarea>
+      <textarea
+        v-else
+        ref="input"
+        :id="input_id"
+        :rows="num_rows"
+        :style="input_style"
+        class="input"
+        data-testid="input"
+        :class="{
+          'error-input': input_style === '' && show_errors,
+        }"
+        :aria-required="aria_required"
+        :value="d_input_value"
+        :placeholder="placeholder"
+        @blur="on_blur"
+        @input="($e) => change_input($e.target.value)"
+      ></textarea>
       <slot name="suffix"> </slot>
     </div>
     <div role="alert" aria-atomic="true">
       <transition name="fade">
         <slot :d_error_msg="d_error_msg" v-if="show_errors">
           <ul class="error-ul">
-              <li class="error-text error-li">{{d_error_msg}}</li>
+            <li class="error-text error-li">{{ d_error_msg }}</li>
           </ul>
         </slot>
       </transition>
@@ -48,11 +52,11 @@
 </template>
 
 <script lang="ts">
-import Vue, { Ref } from 'vue';
+import Vue, { Ref } from "vue";
 
 export default {
   name: "ValidatedInput",
-}
+};
 
 function default_to_string_func(value: unknown): string {
   return "" + value;
@@ -72,7 +76,7 @@ interface ValidatedInputMethods {
 
   enable_warnings(): void;
 
-  focus(args?: {cursor_to_front?: boolean, select?: boolean}): void;
+  focus(args?: { cursor_to_front?: boolean; select?: boolean }): void;
 
   reset_warning_state(): void;
 
@@ -92,51 +96,58 @@ export interface ValidatedInputExposed extends Vue, ValidatedInputMethods {
 </script>
 
 <script setup lang="ts">
-import { debounce } from 'lodash';
+import { debounce } from "lodash";
 
-import { computed, inject, onUnmounted, ref, watch } from 'vue';
-import { generate_uid } from '@/utils';
+import { computed, inject, onUnmounted, ref, watch } from "vue";
+import { generate_uid } from "@/utils";
 // import { ValidatedInputExposed } from './validated_input_exposed';
-
 
 type ValidatorFuncType = (value: string) => ValidatorResponse;
 type FromStringFuncType = (value: string) => unknown;
 type ToStringFuncType = (value: unknown) => string;
 
-
 function do_nothing(...args: unknown[]): void {}
 
-const props = withDefaults(defineProps<{
-  value: any, // eslint-disable no-any
-  aria_required?: boolean,
-  validators: ValidatorFuncType[],
-  to_string_fn?: ToStringFuncType,
-  from_string_fn?: FromStringFuncType,
-  num_rows?: number,
-  input_style?: string | object,
-  input_id?: string,
-  placeholder?: string,
-  show_warnings_on_blur?: boolean,
-}>(), {
-  aria_required: false,
-  to_string_fn: default_to_string_func,
-  from_string_fn: default_from_string_func,
-  num_rows: 1,
-  input_style: "",
-  input_id: "",
-  placeholder: "",
-  show_warnings_on_blur: false,
-});
+const props = withDefaults(
+  defineProps<{
+    value: any; // eslint-disable no-any
+    aria_required?: boolean;
+    validators: ValidatorFuncType[];
+    to_string_fn?: ToStringFuncType;
+    from_string_fn?: FromStringFuncType;
+    num_rows?: number;
+    input_style?: string | object;
+    input_id?: string;
+    placeholder?: string;
+    show_warnings_on_blur?: boolean;
+  }>(),
+  {
+    aria_required: false,
+    to_string_fn: default_to_string_func,
+    from_string_fn: default_from_string_func,
+    num_rows: 1,
+    input_style: "",
+    input_id: "",
+    placeholder: "",
+    show_warnings_on_blur: false,
+  },
+);
 
-const emit = defineEmits(['input', 'input_validity_changed']);
+const emit = defineEmits(["input", "input_validity_changed"]);
 
 const d_input_value = ref("");
 const d_is_valid = ref(false);
 const d_error_msg = ref("");
 const d_show_warnings = ref(false);
 
-const register = inject<(input: RegisteredValidatedInput) => void>('register', do_nothing);
-const unregister = inject<(input: RegisteredValidatedInput) => void>('unregister', do_nothing);
+const register = inject<(input: RegisteredValidatedInput) => void>(
+  "register",
+  do_nothing,
+);
+const unregister = inject<(input: RegisteredValidatedInput) => void>(
+  "unregister",
+  do_nothing,
+);
 
 const input = ref<HTMLInputElement | null>(null);
 
@@ -152,7 +163,7 @@ const self: RegisteredValidatedInput = {
   // - cursor_to_front: If true, will put the cursor at the beginning of the
   //   input text.
   // - select: If true, will highlight the input text.
-  focus({cursor_to_front = false, select = false} = {}) {
+  focus({ cursor_to_front = false, select = false } = {}) {
     if (input.value === null) {
       return;
     }
@@ -178,27 +189,32 @@ const self: RegisteredValidatedInput = {
   },
 };
 
-const debounced_enable_warnings = debounce(() => d_show_warnings.value = true, 500);
+const debounced_enable_warnings = debounce(
+  () => (d_show_warnings.value = true),
+  500,
+);
 
 // Note: This assumes "value" provided will not throw exception when running props.to_string_fn
 // Add ValidatedInput to list of inputs stored in parent ValidatedForm component
 register(self);
 update_and_validate(props.to_string_fn(props.value));
 // We always want this event to fire on creation.
-emit('input_validity_changed', self.is_valid.value);
+emit("input_validity_changed", self.is_valid.value);
 
 onUnmounted(() => {
   unregister(self);
 });
 
-watch(() => props.value, (new_value) => {
-  const str_value = props.to_string_fn(new_value);
+watch(
+  () => props.value,
+  (new_value) => {
+    const str_value = props.to_string_fn(new_value);
 
-  if (str_value !== d_input_value.value) {
-    update_and_validate(str_value);
-  }
-});
-
+    if (str_value !== d_input_value.value) {
+      update_and_validate(str_value);
+    }
+  },
+);
 
 function change_input(new_value: string) {
   // If the input is invalid, don't turn off warnings.
@@ -211,7 +227,7 @@ function change_input(new_value: string) {
   // Only if there are no errors should the value be emitted to the parent component
   if (d_error_msg.value === "") {
     const value: unknown = props.from_string_fn(d_input_value.value);
-    emit('input', value);
+    emit("input", value);
   }
 }
 
@@ -220,7 +236,7 @@ function update_and_validate(new_value: string) {
   let original_is_valid = self.is_valid.value;
   run_validators();
   if (original_is_valid !== self.is_valid.value) {
-      emit('input_validity_changed', self.is_valid.value);
+    emit("input_validity_changed", self.is_valid.value);
   }
 }
 
@@ -243,7 +259,7 @@ function run_validators() {
 }
 
 const show_errors = computed(() => {
-  return d_error_msg.value !== '' && d_show_warnings.value;
+  return d_error_msg.value !== "" && d_show_warnings.value;
 });
 
 function on_blur() {
@@ -263,8 +279,8 @@ defineExpose({
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/colors.scss';
-@import '@/styles/forms.scss';
+@import "@/styles/colors.scss";
+@import "@/styles/forms.scss";
 
 * {
   box-sizing: border-box;
@@ -284,7 +300,7 @@ defineExpose({
 }
 
 .error-li:first-child {
-  margin-top: -.625rem;
+  margin-top: -0.625rem;
   border-top-left-radius: 2px;
   border-top-right-radius: 2px;
 }
@@ -297,8 +313,8 @@ defineExpose({
 
 .error-ul .error-li {
   word-wrap: break-word;
-  padding: .625rem .875rem;
-  margin-bottom: -1px;    /* Prevent double borders */
+  padding: 0.625rem 0.875rem;
+  margin-bottom: -1px; /* Prevent double borders */
   color: #721c24;
   background-color: #f8d7da;
   border: 1px solid #f5c6cb;
@@ -319,7 +335,9 @@ defineExpose({
   display: inline-block;
   width: 100%;
 
-  transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+  transition:
+    border-color 0.15s ease-in-out,
+    box-shadow 0.15s ease-in-out;
 }
 
 .input::placeholder {
@@ -333,12 +351,11 @@ defineExpose({
 
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity .5s;
+  transition: opacity 0.5s;
 }
 
 .fade-enter,
 .fade-leave-to {
   opacity: 0;
 }
-
 </style>

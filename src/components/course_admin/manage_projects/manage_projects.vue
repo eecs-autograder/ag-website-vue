@@ -5,28 +5,34 @@
     </div>
 
     <div class="new-project-validation-wrapper">
-      <validated-form ref="new_project_form"
-                      autocomplete="off"
-                      spellcheck="false"
-                      @submit="add_project">
-        <validated-input ref="new_project_name_input"
-                         v-model="new_project_name"
-                         :validators="[is_not_empty]"
-                         :aria_required="true"
-                         :num_rows="1"
-                         input_id="new-project-name"
-                         input_style="width: 100%;
+      <validated-form
+        ref="new_project_form"
+        autocomplete="off"
+        spellcheck="false"
+        @submit="add_project"
+      >
+        <validated-input
+          ref="new_project_name_input"
+          v-model="new_project_name"
+          :validators="[is_not_empty]"
+          :aria_required="true"
+          :num_rows="1"
+          input_id="new-project-name"
+          input_style="width: 100%;
                                       max-width: 500px;
                                       border: 1px solid #ced4da;"
-                         @input_validity_changed="new_project_name_is_valid = $event">
+          @input_validity_changed="new_project_name_is_valid = $event"
+        >
         </validated-input>
 
         <APIErrors ref="api_errors"></APIErrors>
 
         <div class="button-footer">
-          <button type="submit"
-                  :disabled="!new_project_name_is_valid || d_adding_project"
-                  class="save-button add-project-button">
+          <button
+            type="submit"
+            :disabled="!new_project_name_is_valid || d_adding_project"
+            class="save-button add-project-button"
+          >
             Add Project
           </button>
         </div>
@@ -36,36 +42,47 @@
     <div v-if="d_loading" class="loading-centered loading-medium">
       <i class="fa fa-spinner fa-pulse" role="img" aria-label="Loading"></i>
     </div>
-    <div v-else-if="!d_loading && projects.length === 0"
-          class="no-projects-message">
+    <div
+      v-else-if="!d_loading && projects.length === 0"
+      class="no-projects-message"
+    >
       This course has no projects.
     </div>
-    <single-project v-else v-for="(project, index) of projects"
-                    :key="project.pk"
-                    ref="single_project"
-                    class="project"
-                    :course="course"
-                    :project="project">
+    <single-project
+      v-else
+      v-for="(project, index) of projects"
+      :key="project.pk"
+      ref="single_project"
+      class="project"
+      :course="course"
+      :project="project"
+    >
     </single-project>
   </div>
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from 'vue-property-decorator';
+import { Component, Prop, Vue } from "vue-property-decorator";
 
-import { Course, Project, ProjectObserver } from 'ag-client-typescript';
-import moment from 'moment-timezone';
+import { Course, Project, ProjectObserver } from "ag-client-typescript";
+import moment from "moment-timezone";
 
 import APIErrors from "@/components/api_errors.vue";
-import { APIErrorsExposed } from '@/exposed_component_types/api_errors_exposed';
-import SingleProject from '@/components/course_admin/manage_projects/single_project.vue';
-import Tooltip from '@/components/tooltip.vue';
-import ValidatedForm, { ValidatedFormExposed } from '@/components/validated_form.vue';
-import ValidatedInput from '@/components/validated_input.vue';
-import { handle_api_errors_async, handle_global_errors_async, make_error_handler_func } from '@/error_handling';
-import { BeforeDestroy, Created } from '@/lifecycle';
-import { toggle } from '@/utils';
-import { is_not_empty } from '@/validators';
+import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
+import SingleProject from "@/components/course_admin/manage_projects/single_project.vue";
+import Tooltip from "@/components/tooltip.vue";
+import ValidatedForm, {
+  ValidatedFormExposed,
+} from "@/components/validated_form.vue";
+import ValidatedInput from "@/components/validated_input.vue";
+import {
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
+} from "@/error_handling";
+import { BeforeDestroy, Created } from "@/lifecycle";
+import { toggle } from "@/utils";
+import { is_not_empty } from "@/validators";
 
 @Component({
   components: {
@@ -73,12 +90,14 @@ import { is_not_empty } from '@/validators';
     SingleProject,
     Tooltip,
     ValidatedForm,
-    ValidatedInput
-  }
+    ValidatedInput,
+  },
 })
-export default class ManageProjects extends Vue implements ProjectObserver,
-                                                           Created, BeforeDestroy {
-  @Prop({required: true, type: Course})
+export default class ManageProjects
+  extends Vue
+  implements ProjectObserver, Created, BeforeDestroy
+{
+  @Prop({ required: true, type: Course })
   course!: Course;
 
   readonly is_not_empty = is_not_empty;
@@ -102,23 +121,22 @@ export default class ManageProjects extends Vue implements ProjectObserver,
   }
 
   sort_projects() {
-    this.projects.sort((first, second) => first.name.localeCompare(second.name));
+    this.projects.sort((first, second) =>
+      first.name.localeCompare(second.name),
+    );
   }
 
   @handle_api_errors_async(make_error_handler_func())
   add_project() {
-    return toggle(this, 'd_adding_project', async () => {
+    return toggle(this, "d_adding_project", async () => {
       this.d_adding_project = true;
       this.new_project_name.trim();
-      let new_project: Project = await Project.create(
-        this.course.pk,
-        {
-          name: this.new_project_name,
-          timezone: moment.tz.guess()
-        }
-      );
+      let new_project: Project = await Project.create(this.course.pk, {
+        name: this.new_project_name,
+        timezone: moment.tz.guess(),
+      });
       this.new_project_name = "";
-      (<ValidatedFormExposed> this.$refs.new_project_form).reset_warning_state();
+      (<ValidatedFormExposed>this.$refs.new_project_form).reset_warning_state();
     });
   }
 
@@ -129,18 +147,14 @@ export default class ManageProjects extends Vue implements ProjectObserver,
     }
   }
 
-  update_project_changed(project: Project): void {
-  }
+  update_project_changed(project: Project): void {}
 }
-
-
-
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/button_styles.scss';
-@import '@/styles/forms.scss';
-@import '@/styles/loading.scss';
+@import "@/styles/button_styles.scss";
+@import "@/styles/forms.scss";
+@import "@/styles/loading.scss";
 
 * {
   box-sizing: border-box;
@@ -149,7 +163,7 @@ export default class ManageProjects extends Vue implements ProjectObserver,
 }
 
 .no-projects-message {
-  padding: .5rem 0;
+  padding: 0.5rem 0;
   color: darken($stormy-gray-dark, 10%);
 }
 
@@ -161,11 +175,10 @@ export default class ManageProjects extends Vue implements ProjectObserver,
 #new-project-label {
   font-size: 1.25rem;
   font-weight: bold;
-  margin-bottom: .5rem;
+  margin-bottom: 0.5rem;
 }
 
 .project {
-  margin-bottom: .75rem;
+  margin-bottom: 0.75rem;
 }
-
 </style>

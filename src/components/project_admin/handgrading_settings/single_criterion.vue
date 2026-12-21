@@ -2,83 +2,126 @@
   <div class="rubric-item">
     <template v-if="!d_edit_mode">
       <div class="header row">
-        <span class="short-description">{{d_criterion.short_description}}</span>
+        <span class="short-description">{{
+          d_criterion.short_description
+        }}</span>
         <span class="header-icons">
           <i class="fas fa-arrows-alt handle" aria-hidden="true"></i>
-          <MoveButtons :index="index"
-                       :count="count"
-                       @move_up="$emit('move_up')"
-                       @move_down="$emit('move_down')" />
-          <button type="button"
-                  class="edit-criterion-button"
-                  aria-label="Edit criterion"
-                  @click="d_edit_mode = true">
+          <MoveButtons
+            :index="index"
+            :count="count"
+            @move_up="$emit('move_up')"
+            @move_down="$emit('move_down')"
+          />
+          <button
+            type="button"
+            class="edit-criterion-button"
+            aria-label="Edit criterion"
+            @click="d_edit_mode = true"
+          >
             <i class="edit-icon fas fa-pencil-alt" aria-hidden="true"></i>
           </button>
-          <button type="button"
-                  class="delete-criterion-button"
-                  aria-label="Delete criterion"
-                  @click="d_delete_modal_is_open = true">
+          <button
+            type="button"
+            class="delete-criterion-button"
+            aria-label="Delete criterion"
+            @click="d_delete_modal_is_open = true"
+          >
             <i class="delete-icon fas fa-trash-alt" aria-hidden="true"></i>
           </button>
         </span>
       </div>
       <div class="points row">
-        {{d_criterion.points}} {{Math.abs(d_criterion.points) === 1 ? 'point' : 'points'}}
+        {{ d_criterion.points }}
+        {{ Math.abs(d_criterion.points) === 1 ? "point" : "points" }}
       </div>
-      <div class="long-description"
-           v-if="d_criterion.long_description !== ''">{{d_criterion.long_description}}</div>
+      <div
+        class="long-description"
+        v-if="d_criterion.long_description !== ''"
+        >{{ d_criterion.long_description }}</div
+      >
     </template>
-    <criterion-form v-else
-                    ref="criterion_form"
-                    :criterion="d_criterion"
-                    @form_validity_changed="d_criterion_form_is_valid = $event"
-                    @submit="save">
+    <criterion-form
+      v-else
+      ref="criterion_form"
+      :criterion="d_criterion"
+      @form_validity_changed="d_criterion_form_is_valid = $event"
+      @submit="save"
+    >
       <APIErrors ref="save_criterion_errors"></APIErrors>
       <div class="button-footer">
-        <button type="submit" class="save-button"
-                :disabled="d_saving || !d_criterion_form_is_valid">Save</button>
-        <button type="button" class="white-button"
-                @click="d_edit_mode = false">Cancel</button>
+        <button
+          type="submit"
+          class="save-button"
+          :disabled="d_saving || !d_criterion_form_is_valid"
+          >Save</button
+        >
+        <button type="button" class="white-button" @click="d_edit_mode = false"
+          >Cancel</button
+        >
       </div>
     </criterion-form>
 
-    <modal ref="delete_criterion_modal" size="large" click_outside_to_close
-           v-if="d_delete_modal_is_open"
-           @close="d_delete_modal_is_open = false"
-           :aria_labelledby="`delete-criterion-modal-title-${modal_uid}`"
-           :aria_describedby="`delete-criterion-modal-description-${modal_uid}`"
-           :initial_focus="`#delete-criterion-modal-title-${modal_uid}`">
-      <h2 :id="`delete-criterion-modal-title-${modal_uid}`" class="modal-header" tabindex="-1">Confirm Delete</h2>
+    <modal
+      ref="delete_criterion_modal"
+      size="large"
+      click_outside_to_close
+      v-if="d_delete_modal_is_open"
+      @close="d_delete_modal_is_open = false"
+      :aria_labelledby="`delete-criterion-modal-title-${modal_uid}`"
+      :aria_describedby="`delete-criterion-modal-description-${modal_uid}`"
+      :initial_focus="`#delete-criterion-modal-title-${modal_uid}`"
+    >
+      <h2
+        :id="`delete-criterion-modal-title-${modal_uid}`"
+        class="modal-header"
+        tabindex="-1"
+        >Confirm Delete</h2
+      >
       <div :id="`delete-criterion-modal-description-${modal_uid}`">
-        Are you sure you want to delete the checkbox
-        "<b>{{this.d_criterion.short_description}}</b>"? <br><br>
-        This will delete all associated results. <br>
+        Are you sure you want to delete the checkbox "<b>{{
+          this.d_criterion.short_description
+        }}</b
+        >"? <br /><br />
+        This will delete all associated results. <br />
         <b>THIS ACTION CANNOT BE UNDONE.</b>
       </div>
       <APIErrors ref="delete_criterion_errors"></APIErrors>
       <div class="modal-button-footer button-footer-right">
-        <button type="button" class="delete-button red-button"
-                @click="delete_criterion"
-                :disabled="d_deleting">Delete</button>
-        <button type="button" class="cancel-delete-button white-button"
-                @click="d_delete_modal_is_open = false">Cancel</button>
+        <button
+          type="button"
+          class="delete-button red-button"
+          @click="delete_criterion"
+          :disabled="d_deleting"
+          >Delete</button
+        >
+        <button
+          type="button"
+          class="cancel-delete-button white-button"
+          @click="d_delete_modal_is_open = false"
+          >Cancel</button
+        >
       </div>
     </modal>
   </div>
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
+import { Component, Prop, Vue, Watch } from "vue-property-decorator";
 
 import { Criterion } from "ag-client-typescript";
 
 import APIErrors from "@/components/api_errors.vue";
-import { APIErrorsExposed } from '@/exposed_component_types/api_errors_exposed';
+import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import Modal from "@/components/modal.vue";
 import MoveButtons from "@/components/MoveButtons.vue";
-import CriterionForm, { CriterionFormData } from "@/components/project_admin/handgrading_settings/criterion_form.vue";
-import { handle_api_errors_async, make_error_handler_func } from '@/error_handling';
+import CriterionForm, {
+  CriterionFormData,
+} from "@/components/project_admin/handgrading_settings/criterion_form.vue";
+import {
+  handle_api_errors_async,
+  make_error_handler_func,
+} from "@/error_handling";
 import { deep_copy, format_datetime, generate_uid, safe_assign } from "@/utils";
 
 @Component({
@@ -87,25 +130,25 @@ import { deep_copy, format_datetime, generate_uid, safe_assign } from "@/utils";
     CriterionForm,
     Modal,
     MoveButtons,
-  }
+  },
 })
 export default class SingleCriterion extends Vue {
-  @Prop({type: Criterion})
+  @Prop({ type: Criterion })
   criterion!: Criterion;
 
-  @Prop({required: true, type: Number})
+  @Prop({ required: true, type: Number })
   index!: number;
 
-  @Prop({required: true, type: Number})
+  @Prop({ required: true, type: Number })
   count!: number;
 
   d_criterion: Criterion = new Criterion({
     pk: 0,
     handgrading_rubric: 0,
-    last_modified: '',
-    short_description: '',
-    long_description: '',
-    points: 0
+    last_modified: "",
+    short_description: "",
+    long_description: "",
+    points: 0,
   });
 
   d_deleting = false;
@@ -122,32 +165,30 @@ export default class SingleCriterion extends Vue {
     this.d_criterion = deep_copy(this.criterion, Criterion);
   }
 
-  @Watch('criterion')
+  @Watch("criterion")
   on_criterion_changed(new_val: Criterion, old_val: Criterion) {
     this.d_criterion = deep_copy(new_val, Criterion);
   }
 
-  @handle_api_errors_async(make_error_handler_func('save_criterion_errors'))
+  @handle_api_errors_async(make_error_handler_func("save_criterion_errors"))
   async save(form_data: CriterionFormData) {
     try {
       this.d_saving = true;
       safe_assign(this.d_criterion, form_data);
       await this.d_criterion.save();
       this.d_edit_mode = false;
-    }
-    finally {
+    } finally {
       this.d_saving = false;
     }
   }
 
-  @handle_api_errors_async(make_error_handler_func('delete_criterion_errors'))
+  @handle_api_errors_async(make_error_handler_func("delete_criterion_errors"))
   async delete_criterion() {
     try {
       this.d_deleting = true;
       await this.d_criterion.delete();
       this.d_delete_modal_is_open = false;
-    }
-    finally {
+    } finally {
       this.d_deleting = false;
     }
   }
@@ -155,10 +196,10 @@ export default class SingleCriterion extends Vue {
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/colors.scss';
-@import '@/styles/button_styles.scss';
-@import '@/styles/forms.scss';
-@import '@/styles/modal.scss';
+@import "@/styles/colors.scss";
+@import "@/styles/button_styles.scss";
+@import "@/styles/forms.scss";
+@import "@/styles/modal.scss";
 
 * {
   margin: 0;
@@ -167,13 +208,13 @@ export default class SingleCriterion extends Vue {
 }
 
 .rubric-item {
-  padding: .625rem .875rem;
+  padding: 0.625rem 0.875rem;
 }
 
 .row {
   display: flex;
   justify-content: space-between;
-  margin: .5rem 0;
+  margin: 0.5rem 0;
 }
 
 .short-description {
@@ -186,15 +227,16 @@ export default class SingleCriterion extends Vue {
 
   .handle {
     cursor: grabbing;
-    padding: 0 .25rem;
+    padding: 0 0.25rem;
   }
 
-  .edit-criterion-button, .delete-criterion-button {
+  .edit-criterion-button,
+  .delete-criterion-button {
     background: none;
     border: none;
     cursor: pointer;
     font-size: inherit;
-    padding: 0 .25rem;
+    padding: 0 0.25rem;
   }
 
   .edit-icon {
@@ -214,8 +256,9 @@ export default class SingleCriterion extends Vue {
   }
 }
 
-.points, .long-description {
-  font-size: .875rem;
+.points,
+.long-description {
+  font-size: 0.875rem;
 }
 
 .points {
@@ -223,8 +266,7 @@ export default class SingleCriterion extends Vue {
 }
 
 .long-description {
-  padding-top: .25rem;
+  padding-top: 0.25rem;
   white-space: pre-wrap;
 }
 </style>
-

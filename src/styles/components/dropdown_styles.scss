@@ -1,19 +1,19 @@
-@import '@/styles/colors.scss';
+@import "@/styles/colors.scss";
 
 %dropdown-content {
-    background-color: white;
-    box-shadow: 0 8px 16px 0 rgba(0,0,0,0.2);
-    display: block;
-    position: absolute;
-    z-index: 10;
+  background-color: white;
+  box-shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.2);
+  display: block;
+  position: absolute;
+  z-index: 10;
 }
 
 %dropdown-row {
-    border-top: 1px solid $pebble-medium;
-    color: black;
-    display: block;
-    margin: 0;
-    min-height: .75rem;
-    padding: .625rem .875rem;
-    text-decoration: none;
+  border-top: 1px solid $pebble-medium;
+  color: black;
+  display: block;
+  margin: 0;
+  min-height: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  text-decoration: none;
 }

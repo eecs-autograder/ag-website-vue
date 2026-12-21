@@ -1,22 +1,25 @@
 <template>
   <div class="section-box">
-
     <div class="header">
       <div class="header-text">
         <slot name="header"></slot>
       </div>
 
-      <div :style="{'visibility': is_enabled ? 'visible' : 'hidden'}"
-           class="preset-selection-container"
-           data-testid="preset_selection">
+      <div
+        :style="{ visibility: is_enabled ? 'visible' : 'hidden' }"
+        class="preset-selection-container"
+        data-testid="preset_selection"
+      >
         <span class="preset-label">Preset:</span>
-        <select class="select"
-                aria-label="Feedback preset"
-                v-model="d_selected_preset_name"
-                @change="change_preset">
+        <select
+          class="select"
+          aria-label="Feedback preset"
+          v-model="d_selected_preset_name"
+          @change="change_preset"
+        >
           <option hidden>Custom</option>
           <option v-for="preset_name of preset_names" :value="preset_name">
-            {{preset_name}}
+            {{ preset_name }}
           </option>
         </select>
       </div>
@@ -29,35 +32,37 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
+import { Component, Prop, Vue, Watch } from "vue-property-decorator";
 
 import {
   AGTestCommandFeedbackConfig,
-  AGTestSuiteFeedbackConfig
-} from 'ag-client-typescript';
+  AGTestSuiteFeedbackConfig,
+} from "ag-client-typescript";
 
 import {
   AGTestCommandFeedbackPreset,
   AGTestSuiteFeedbackPreset,
-  MutationTestSuiteFeedbackPreset
-} from '@/components/project_admin/feedback_config_panel/feedback_config_utils';
-import { SafeMap } from '@/safe_map';
+  MutationTestSuiteFeedbackPreset,
+} from "@/components/project_admin/feedback_config_panel/feedback_config_utils";
+import { SafeMap } from "@/safe_map";
 import { safe_assign } from "@/utils";
 
-export type FeedbackPresetType = MutationTestSuiteFeedbackPreset
-                                 | AGTestCommandFeedbackPreset
-                                 | AGTestSuiteFeedbackPreset;
+export type FeedbackPresetType =
+  | MutationTestSuiteFeedbackPreset
+  | AGTestCommandFeedbackPreset
+  | AGTestSuiteFeedbackPreset;
 
-export type FeedbackConfigType = AGTestCommandFeedbackConfig
-                                 | AGTestSuiteFeedbackConfig
-                                 | MutationTestSuiteFeedbackPreset
-                                 | null;
+export type FeedbackConfigType =
+  | AGTestCommandFeedbackConfig
+  | AGTestSuiteFeedbackConfig
+  | MutationTestSuiteFeedbackPreset
+  | null;
 @Component
 export default class FeedbackConfigPanel extends Vue {
-  @Prop({default: null, type: SafeMap})
+  @Prop({ default: null, type: SafeMap })
   preset_options!: SafeMap<string, FeedbackPresetType> | null;
 
-  @Prop({required: false, type: Object})
+  @Prop({ required: false, type: Object })
   value!: FeedbackConfigType | null;
 
   d_configuration: FeedbackConfigType | null = null;
@@ -67,8 +72,11 @@ export default class FeedbackConfigPanel extends Vue {
   }
   d_selected_preset_name: string = "Custom";
 
-  @Watch('value', {deep: true})
-  on_value_changed(new_value: FeedbackConfigType, old_value: FeedbackConfigType) {
+  @Watch("value", { deep: true })
+  on_value_changed(
+    new_value: FeedbackConfigType,
+    old_value: FeedbackConfigType,
+  ) {
     this.set_d_configuration(new_value);
   }
 
@@ -92,7 +100,7 @@ export default class FeedbackConfigPanel extends Vue {
 
   private detect_current_preset(): string {
     if (this.preset_options === null) {
-      return '';
+      return "";
     }
 
     for (let [label, preset] of this.preset_options) {
@@ -103,7 +111,10 @@ export default class FeedbackConfigPanel extends Vue {
     return "Custom";
   }
 
-  private config_matches_preset(config: FeedbackConfigType, preset: FeedbackPresetType) {
+  private config_matches_preset(
+    config: FeedbackConfigType,
+    preset: FeedbackPresetType,
+  ) {
     if (config === null) {
       return false;
     }
@@ -123,15 +134,18 @@ export default class FeedbackConfigPanel extends Vue {
   private change_preset() {
     console.assert(this.d_selected_preset_name !== "Custom");
     let updated_config = JSON.parse(JSON.stringify(this.d_configuration));
-    safe_assign(updated_config, this.preset_options!.get(this.d_selected_preset_name));
-    this.$emit('input', updated_config);
+    safe_assign(
+      updated_config,
+      this.preset_options!.get(this.d_selected_preset_name),
+    );
+    this.$emit("input", updated_config);
   }
 }
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/forms.scss';
-@import '@/styles/section_box.scss';
+@import "@/styles/forms.scss";
+@import "@/styles/section_box.scss";
 
 .preset-selection-container {
   display: flex;
@@ -140,7 +154,7 @@ export default class FeedbackConfigPanel extends Vue {
 }
 
 .preset-label {
-  margin-right: .375rem;
+  margin-right: 0.375rem;
 
   display: none;
   @media only screen and (min-width: 500px) {

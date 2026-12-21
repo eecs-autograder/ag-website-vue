@@ -5,7 +5,9 @@
     </div>
   </div>
   <div v-else id="rerun-submissions-component">
-    <h2 id="grades-can-change-header" class="step-header">0. Download Grades So Far</h2>
+    <h2 id="grades-can-change-header" class="step-header"
+      >0. Download Grades So Far</h2
+    >
     <div id="grades-can-change-msg">
       <div class="msg-spacing">
         <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
@@ -16,7 +18,8 @@
       <div class="msg-spacing">
         Please download a spreadsheet of grades for
         <span class="emphasize">all submissions</span>
-        from the <span class="emphasize">Grades & Files</span> tab before proceeding.
+        from the <span class="emphasize">Grades & Files</span> tab before
+        proceeding.
       </div>
     </div>
 
@@ -27,19 +30,21 @@
           id="rerun-all-submissions"
           type="checkbox"
           class="checkbox"
-          v-model="d_rerun_all_submissions"/>
+          v-model="d_rerun_all_submissions"
+        />
         Rerun All Submissions
       </label>
     </div>
     <div v-show="!d_rerun_all_submissions" class="choose-submissions-wrapper">
       <div class="form-field-wrapper group-lookup-wrapper">
         <div class="label">
-          Choose a {{project.max_group_size > 1 ? 'group' : 'student'}}
+          Choose a {{ project.max_group_size > 1 ? "group" : "student" }}
         </div>
         <group-lookup
           :groups="d_groups"
           :aria_label="`Search for ${project.max_group_size > 1 ? 'group' : 'student'} by username`"
-          @update_group_selected="d_selected_groups.insert($event)">
+          @update_group_selected="d_selected_groups.insert($event)"
+        >
         </group-lookup>
       </div>
 
@@ -50,7 +55,8 @@
         :group="group"
         @submissions_selected="select_submissions"
         @submissions_unselected="unselect_submissions"
-        @remove_group="unselect_group">
+        @remove_group="unselect_group"
+      >
       </submission-selector>
     </div>
 
@@ -61,12 +67,16 @@
           id="rerun-all-ag-test-cases"
           type="checkbox"
           class="checkbox"
-          v-model="d_rerun_all_ag_test_cases"/>
+          v-model="d_rerun_all_ag_test_cases"
+        />
         Rerun All Tests
       </label>
     </div>
 
-    <div v-show="!d_rerun_all_ag_test_cases" class="choose-ag-test-suites-wrapper">
+    <div
+      v-show="!d_rerun_all_ag_test_cases"
+      class="choose-ag-test-suites-wrapper"
+    >
       <div class="label">
         Choose tests to rerun
         <tooltip placement="top" width="large">
@@ -79,16 +89,24 @@
         v-for="ag_test_suite of d_ag_test_suites"
         :key="ag_test_suite.pk"
         :ag_test_suite="ag_test_suite"
-        :suite_is_selected="d_selected_test_cases_by_suite_pk.has(ag_test_suite.pk)"
-        :selected_test_case_pks="d_selected_test_cases_by_suite_pk.get(ag_test_suite.pk, new Set())"
+        :suite_is_selected="
+          d_selected_test_cases_by_suite_pk.has(ag_test_suite.pk)
+        "
+        :selected_test_case_pks="
+          d_selected_test_cases_by_suite_pk.get(ag_test_suite.pk, new Set())
+        "
         is_open_text="Hide tests"
         is_closed_text="Show tests"
         @ag_test_suite_selected="toggle_ag_test_suite_selected"
-        @ag_test_case_selected="toggle_ag_test_case_selected">
+        @ag_test_case_selected="toggle_ag_test_case_selected"
+      >
       </rerun-select-suite>
     </div>
 
-    <template v-if="d_mutation_test_suites.length !== 0" ref="choose_mutation_test_suites">
+    <template
+      v-if="d_mutation_test_suites.length !== 0"
+      ref="choose_mutation_test_suites"
+    >
       <h2 class="step-header">3. Choose mutation testing suites</h2>
       <div class="checkbox-input-container">
         <label>
@@ -96,24 +114,26 @@
             id="rerun-all-mutation-test-suites"
             type="checkbox"
             class="checkbox"
-            v-model="d_rerun_all_mutation_test_suites"/>
+            v-model="d_rerun_all_mutation_test_suites"
+          />
           Rerun All Suites
         </label>
       </div>
 
       <div v-show="!d_rerun_all_mutation_test_suites">
-        <div class="label">
-          Choose suites to rerun
-        </div>
-        <div class="checkbox-input-container"
-             v-for="mutation_test_suite of d_mutation_test_suites">
+        <div class="label"> Choose suites to rerun </div>
+        <div
+          class="checkbox-input-container"
+          v-for="mutation_test_suite of d_mutation_test_suites"
+        >
           <label>
             <input
               type="checkbox"
               class="checkbox"
               data-testid="mutation_test_suite_checkbox"
-              @change="toggle_mutation_test_suite_selected(mutation_test_suite)"/>
-            {{mutation_test_suite.name}}
+              @change="toggle_mutation_test_suite_selected(mutation_test_suite)"
+            />
+            {{ mutation_test_suite.name }}
           </label>
         </div>
       </div>
@@ -121,15 +141,20 @@
 
     <h2 class="step-header">4. Review and start rerun</h2>
     <div class="summary-line">
-      <span class="emphasize">{{num_submissions_to_rerun}}</span> submission(s)
+      <span class="emphasize">{{ num_submissions_to_rerun }}</span>
+      submission(s)
     </div>
     <div class="summary-line">
-      <span class="emphasize">{{num_tests_to_rerun}}</span> test case(s) from
-      <span class="emphasize">{{num_ag_test_suites_to_rerun}}</span> suite(s)
+      <span class="emphasize">{{ num_tests_to_rerun }}</span> test case(s) from
+      <span class="emphasize">{{ num_ag_test_suites_to_rerun }}</span> suite(s)
     </div>
-    <div class="summary-line" v-if="d_mutation_test_suites.length !== 0"
-         ref="mutation_test_suite_summary">
-      <span class="emphasize">{{num_mutation_test_suites_to_rerun}}</span> mutation test suite(s)
+    <div
+      class="summary-line"
+      v-if="d_mutation_test_suites.length !== 0"
+      ref="mutation_test_suite_summary"
+    >
+      <span class="emphasize">{{ num_mutation_test_suites_to_rerun }}</span>
+      mutation test suite(s)
     </div>
     <APIErrors ref="api_errors"></APIErrors>
     <div class="button-footer">
@@ -138,7 +163,9 @@
         class="green-button"
         ref="start_rerun_button"
         @click="start_rerun"
-        :disabled="d_starting_rerun">Rerun</button>
+        :disabled="d_starting_rerun"
+        >Rerun</button
+      >
     </div>
 
     <div id="rerun-table">
@@ -154,33 +181,42 @@
             v-for="task of d_rerun_tasks"
             :task="task"
             :key="task.pk"
-            @request-cancel="on_request_cancel">
+            @request-cancel="on_request_cancel"
+          >
           </rerun-task-detail>
         </tbody>
       </table>
     </div>
 
-    <modal v-if="d_show_cancel_modal"
-           size="large"
-           ref="cancel_task_modal"
-           @close="d_show_cancel_modal = false"
-           :click_outside_to_close="!d_cancelling"
-           :include_closing_x="!d_cancelling"
-           aria_labelledby="stop-rerun-modal-title"
-           initial_focus="#stop-rerun-modal-title">
-      <h2 id="stop-rerun-modal-title" class="modal-header" tabindex="-1">Confirm Stop Rerun</h2>
+    <modal
+      v-if="d_show_cancel_modal"
+      size="large"
+      ref="cancel_task_modal"
+      @close="d_show_cancel_modal = false"
+      :click_outside_to_close="!d_cancelling"
+      :include_closing_x="!d_cancelling"
+      aria_labelledby="stop-rerun-modal-title"
+      initial_focus="#stop-rerun-modal-title"
+    >
+      <h2 id="stop-rerun-modal-title" class="modal-header" tabindex="-1"
+        >Confirm Stop Rerun</h2
+      >
       <div class="modal-button-footer">
-        <button type="button"
-                data-testid="stop_task_button"
-                class="orange-button"
-                :disabled="d_cancelling"
-                @click="cancel_task">
+        <button
+          type="button"
+          data-testid="stop_task_button"
+          class="orange-button"
+          :disabled="d_cancelling"
+          @click="cancel_task"
+        >
           Stop Task
         </button>
-        <button type="button"
-                class="white-button"
-                :disabled="d_cancelling"
-                @click="d_show_cancel_modal = false">
+        <button
+          type="button"
+          class="white-button"
+          :disabled="d_cancelling"
+          @click="d_show_cancel_modal = false"
+        >
           Go Back
         </button>
       </div>
@@ -190,32 +226,36 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from 'vue-property-decorator';
+import { Component, Prop, Vue } from "vue-property-decorator";
 
-import * as ag_cli from 'ag-client-typescript';
+import * as ag_cli from "ag-client-typescript";
 
-import { ArraySet, member_names_less, pk_less, pk_more } from '@/array_set';
+import { ArraySet, member_names_less, pk_less, pk_more } from "@/array_set";
 import APIErrors from "@/components/api_errors.vue";
-import { APIErrorsExposed } from '@/exposed_component_types/api_errors_exposed';
-import GroupLookup from '@/components/group_lookup.vue';
-import Modal from '@/components/modal.vue';
-import Tooltip from '@/components/tooltip.vue';
-import { handle_api_errors_async, handle_global_errors_async, make_error_handler_func } from '@/error_handling';
-import { BeforeDestroy, Created } from '@/lifecycle';
-import { Poller } from '@/poller';
-import { SafeMap } from '@/safe_map';
-import { deep_copy, format_datetime, safe_assign, toggle } from '@/utils';
+import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
+import GroupLookup from "@/components/group_lookup.vue";
+import Modal from "@/components/modal.vue";
+import Tooltip from "@/components/tooltip.vue";
+import {
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
+} from "@/error_handling";
+import { BeforeDestroy, Created } from "@/lifecycle";
+import { Poller } from "@/poller";
+import { SafeMap } from "@/safe_map";
+import { deep_copy, format_datetime, safe_assign, toggle } from "@/utils";
 
 import {
   find_parent_suite,
   find_parent_suite_and_test_case,
   sort_by_ordering,
   update_changed_ag_test_case,
-} from '../suite_observer_utils';
+} from "../suite_observer_utils";
 
-import RerunSelectSuite from './rerun_select_suite.vue';
-import RerunTaskDetail from './rerun_task_detail.vue';
-import SubmissionSelector from './submission_selector.vue';
+import RerunSelectSuite from "./rerun_select_suite.vue";
+import RerunTaskDetail from "./rerun_task_detail.vue";
+import SubmissionSelector from "./submission_selector.vue";
 
 interface GroupWithSubmissions {
   group: ag_cli.Group;
@@ -231,15 +271,19 @@ interface GroupWithSubmissions {
     RerunTaskDetail,
     SubmissionSelector,
     Tooltip,
-  }
+  },
 })
-export default class RerunSubmissions extends Vue implements ag_cli.GroupObserver,
-                                                             ag_cli.AGTestSuiteObserver,
-                                                             ag_cli.AGTestCaseObserver,
-                                                             ag_cli.MutationTestSuiteObserver,
-                                                             Created,
-                                                             BeforeDestroy {
-  @Prop({required: true, type: ag_cli.Project})
+export default class RerunSubmissions
+  extends Vue
+  implements
+    ag_cli.GroupObserver,
+    ag_cli.AGTestSuiteObserver,
+    ag_cli.AGTestCaseObserver,
+    ag_cli.MutationTestSuiteObserver,
+    Created,
+    BeforeDestroy
+{
+  @Prop({ required: true, type: ag_cli.Project })
   project!: ag_cli.Project;
 
   d_rerun_tasks: ag_cli.RerunSubmissionTask[] = [];
@@ -248,8 +292,10 @@ export default class RerunSubmissions extends Vue implements ag_cli.GroupObserve
   task_poller: Poller | null = null;
 
   d_groups: ag_cli.Group[] = [];
-  d_selected_groups = new ArraySet([], {less_func: member_names_less});
-  d_selected_submissions = new ArraySet<ag_cli.Submission>([], {less_func: pk_less});
+  d_selected_groups = new ArraySet([], { less_func: member_names_less });
+  d_selected_submissions = new ArraySet<ag_cli.Submission>([], {
+    less_func: pk_less,
+  });
 
   d_rerun_all_ag_test_cases = true;
   d_ag_test_suites: ag_cli.AGTestSuite[] = [];
@@ -270,9 +316,11 @@ export default class RerunSubmissions extends Vue implements ag_cli.GroupObserve
   async created() {
     await this.load_rerun_tasks();
     this.d_groups = await ag_cli.Group.get_all_from_project(this.project.pk);
-    this.d_ag_test_suites = await ag_cli.AGTestSuite.get_all_from_project(this.project.pk);
-    this.d_mutation_test_suites = await ag_cli.MutationTestSuite.get_all_from_project(
-      this.project.pk);
+    this.d_ag_test_suites = await ag_cli.AGTestSuite.get_all_from_project(
+      this.project.pk,
+    );
+    this.d_mutation_test_suites =
+      await ag_cli.MutationTestSuite.get_all_from_project(this.project.pk);
 
     ag_cli.Group.subscribe(this);
     ag_cli.AGTestSuite.subscribe(this);
@@ -298,7 +346,9 @@ export default class RerunSubmissions extends Vue implements ag_cli.GroupObserve
   }
 
   async load_rerun_tasks() {
-    this.d_rerun_tasks = await ag_cli.RerunSubmissionTask.get_all_from_project(this.project.pk);
+    this.d_rerun_tasks = await ag_cli.RerunSubmissionTask.get_all_from_project(
+      this.project.pk,
+    );
   }
 
   on_request_cancel(task: ag_cli.RerunSubmissionTask) {
@@ -306,9 +356,9 @@ export default class RerunSubmissions extends Vue implements ag_cli.GroupObserve
     this.d_show_cancel_modal = true;
   }
 
-  @handle_api_errors_async(make_error_handler_func('cancel_api_errors'))
+  @handle_api_errors_async(make_error_handler_func("cancel_api_errors"))
   cancel_task() {
-    return toggle(this, 'd_cancelling', async () => {
+    return toggle(this, "d_cancelling", async () => {
       await this.d_task_to_cancel!.cancel();
       this.d_show_cancel_modal = false;
     });
@@ -316,32 +366,35 @@ export default class RerunSubmissions extends Vue implements ag_cli.GroupObserve
 
   @handle_api_errors_async(make_error_handler_func())
   start_rerun() {
-    return toggle(this, 'd_starting_rerun', async () => {
-        let rerun = await ag_cli.RerunSubmissionTask.create(this.project.pk, {
-            rerun_all_submissions: this.d_rerun_all_submissions,
-            submission_pks: this.selected_submission_pks,
+    return toggle(this, "d_starting_rerun", async () => {
+      let rerun = await ag_cli.RerunSubmissionTask.create(this.project.pk, {
+        rerun_all_submissions: this.d_rerun_all_submissions,
+        submission_pks: this.selected_submission_pks,
 
-            rerun_all_ag_test_suites: this.d_rerun_all_ag_test_cases,
-            ag_test_suite_data: this.get_ag_test_suite_data_for_request(),
+        rerun_all_ag_test_suites: this.d_rerun_all_ag_test_cases,
+        ag_test_suite_data: this.get_ag_test_suite_data_for_request(),
 
-            rerun_all_mutation_test_suites: this.d_rerun_all_mutation_test_suites,
-            mutation_suite_pks: [...this.d_selected_mutation_test_suite_pks.values()]
-        });
+        rerun_all_mutation_test_suites: this.d_rerun_all_mutation_test_suites,
+        mutation_suite_pks: [
+          ...this.d_selected_mutation_test_suite_pks.values(),
+        ],
+      });
 
-        this.d_rerun_tasks.unshift(rerun);
+      this.d_rerun_tasks.unshift(rerun);
     });
   }
 
   get_ag_test_suite_data_for_request() {
-    let result: {[key: number]: number[]} = {};
-    for (let [suite_pk, test_case_pks] of this.d_selected_test_cases_by_suite_pk) {
+    let result: { [key: number]: number[] } = {};
+    for (let [suite_pk, test_case_pks] of this
+      .d_selected_test_cases_by_suite_pk) {
       result[suite_pk] = [...test_case_pks.values()];
     }
     return result;
   }
 
   get selected_submission_pks() {
-    return this.d_selected_submissions.data.map(submission => submission.pk);
+    return this.d_selected_submissions.data.map((submission) => submission.pk);
   }
 
   select_submissions(submissions: ag_cli.Submission[]) {
@@ -359,8 +412,10 @@ export default class RerunSubmissions extends Vue implements ag_cli.GroupObserve
   unselect_group(group: ag_cli.Group) {
     this.d_selected_groups.remove(group);
     this.d_selected_submissions = new ArraySet(
-      this.d_selected_submissions.data.filter(submission => submission.group !== group.pk),
-      {less_func: pk_less}
+      this.d_selected_submissions.data.filter(
+        (submission) => submission.group !== group.pk,
+      ),
+      { less_func: pk_less },
     );
   }
 
@@ -369,8 +424,7 @@ export default class RerunSubmissions extends Vue implements ag_cli.GroupObserve
 
     if (copy.has(ag_test_suite.pk)) {
       copy.delete(ag_test_suite.pk);
-    }
-    else {
+    } else {
       copy.set(ag_test_suite.pk, new Set());
     }
 
@@ -381,25 +435,27 @@ export default class RerunSubmissions extends Vue implements ag_cli.GroupObserve
     let copy = new SafeMap(this.d_selected_test_cases_by_suite_pk);
 
     let ag_test_case_pks = copy.get(
-      ag_test_case.ag_test_suite, new Set(), true
+      ag_test_case.ag_test_suite,
+      new Set(),
+      true,
     );
     if (ag_test_case_pks.has(ag_test_case.pk)) {
       ag_test_case_pks.delete(ag_test_case.pk);
-    }
-    else {
+    } else {
       ag_test_case_pks.add(ag_test_case.pk);
     }
 
     this.d_selected_test_cases_by_suite_pk = copy;
   }
 
-  toggle_mutation_test_suite_selected(mutation_test_suite: ag_cli.MutationTestSuite) {
+  toggle_mutation_test_suite_selected(
+    mutation_test_suite: ag_cli.MutationTestSuite,
+  ) {
     let copy = new Set(this.d_selected_mutation_test_suite_pks);
 
     if (copy.has(mutation_test_suite.pk)) {
       copy.delete(mutation_test_suite.pk);
-    }
-    else {
+    } else {
       copy.add(mutation_test_suite.pk);
     }
 
@@ -408,7 +464,7 @@ export default class RerunSubmissions extends Vue implements ag_cli.GroupObserve
 
   get num_submissions_to_rerun() {
     if (this.d_rerun_all_submissions) {
-      return 'ALL';
+      return "ALL";
     }
 
     return this.selected_submission_pks.length;
@@ -416,16 +472,20 @@ export default class RerunSubmissions extends Vue implements ag_cli.GroupObserve
 
   get num_tests_to_rerun() {
     if (this.d_rerun_all_ag_test_cases) {
-      return this.d_ag_test_suites.reduce((accum, suite) => accum + suite.ag_test_cases.length, 0);
+      return this.d_ag_test_suites.reduce(
+        (accum, suite) => accum + suite.ag_test_cases.length,
+        0,
+      );
     }
 
     let count = 0;
-    for (let [suite_pk, test_case_pks] of this.d_selected_test_cases_by_suite_pk) {
+    for (let [suite_pk, test_case_pks] of this
+      .d_selected_test_cases_by_suite_pk) {
       if (test_case_pks.size !== 0) {
         count += test_case_pks.size;
-      }
-      else {
-        count += this.d_ag_test_suites.find(item => item.pk === suite_pk)!.ag_test_cases.length;
+      } else {
+        count += this.d_ag_test_suites.find((item) => item.pk === suite_pk)!
+          .ag_test_cases.length;
       }
     }
 
@@ -458,27 +518,38 @@ export default class RerunSubmissions extends Vue implements ag_cli.GroupObserve
 
   update_group_changed(group: ag_cli.Group): void {
     if (group.project === this.project.pk) {
-      let index = this.d_groups.findIndex(g => g.pk === group.pk);
+      let index = this.d_groups.findIndex((g) => g.pk === group.pk);
       Vue.set(this.d_groups, index, deep_copy(group, ag_cli.Group));
       this.sort_groups();
     }
   }
 
-  update_group_merged(new_group: ag_cli.Group, group1_pk: number, group2_pk: number): void {
+  update_group_merged(
+    new_group: ag_cli.Group,
+    group1_pk: number,
+    group2_pk: number,
+  ): void {
     if (new_group.project !== this.project.pk) {
       // istanbul ignore next
       return;
     }
-    this.d_groups.splice(this.d_groups.findIndex(group => group.pk === group1_pk), 1);
-    this.d_groups.splice(this.d_groups.findIndex(group => group.pk === group2_pk), 1);
+    this.d_groups.splice(
+      this.d_groups.findIndex((group) => group.pk === group1_pk),
+      1,
+    );
+    this.d_groups.splice(
+      this.d_groups.findIndex((group) => group.pk === group2_pk),
+      1,
+    );
     this.d_groups.push(deep_copy(new_group, ag_cli.Group));
 
     this.sort_groups();
   }
 
   private sort_groups() {
-    this.d_groups.sort(
-      (first, second) => first.member_names[0].localeCompare(second.member_names[0]));
+    this.d_groups.sort((first, second) =>
+      first.member_names[0].localeCompare(second.member_names[0]),
+    );
   }
 
   update_ag_test_suite_created(ag_test_suite: ag_cli.AGTestSuite): void {
@@ -489,21 +560,32 @@ export default class RerunSubmissions extends Vue implements ag_cli.GroupObserve
 
   update_ag_test_suite_changed(ag_test_suite: ag_cli.AGTestSuite): void {
     if (ag_test_suite.project === this.project.pk) {
-      let index = this.d_ag_test_suites.findIndex(suite => suite.pk === ag_test_suite.pk);
-      Vue.set(this.d_ag_test_suites, index, deep_copy(ag_test_suite, ag_cli.AGTestSuite));
+      let index = this.d_ag_test_suites.findIndex(
+        (suite) => suite.pk === ag_test_suite.pk,
+      );
+      Vue.set(
+        this.d_ag_test_suites,
+        index,
+        deep_copy(ag_test_suite, ag_cli.AGTestSuite),
+      );
     }
   }
 
   update_ag_test_suite_deleted(ag_test_suite: ag_cli.AGTestSuite): void {
     if (ag_test_suite.project === this.project.pk) {
-      let index = this.d_ag_test_suites.findIndex(suite => ag_test_suite.pk === suite.pk);
+      let index = this.d_ag_test_suites.findIndex(
+        (suite) => ag_test_suite.pk === suite.pk,
+      );
       this.d_ag_test_suites.splice(index, 1);
 
       this.d_selected_test_cases_by_suite_pk.delete(ag_test_suite.pk);
     }
   }
 
-  update_ag_test_suites_order_changed(project_pk: number, ag_test_suite_order: number[]): void {
+  update_ag_test_suites_order_changed(
+    project_pk: number,
+    ag_test_suite_order: number[],
+  ): void {
     if (this.project.pk === project_pk) {
       sort_by_ordering(this.d_ag_test_suites, ag_test_suite_order);
     }
@@ -512,17 +594,22 @@ export default class RerunSubmissions extends Vue implements ag_cli.GroupObserve
   update_ag_test_case_created(ag_test_case: ag_cli.AGTestCase): void {
     let parent_suite = find_parent_suite(ag_test_case, this.d_ag_test_suites);
     if (parent_suite !== null) {
-      parent_suite.ag_test_cases.push(deep_copy(ag_test_case, ag_cli.AGTestCase));
+      parent_suite.ag_test_cases.push(
+        deep_copy(ag_test_case, ag_cli.AGTestCase),
+      );
     }
   }
 
   update_ag_test_case_changed(ag_test_case: ag_cli.AGTestCase): void {
-    update_changed_ag_test_case(deep_copy(ag_test_case, ag_cli.AGTestCase), this.d_ag_test_suites);
+    update_changed_ag_test_case(
+      deep_copy(ag_test_case, ag_cli.AGTestCase),
+      this.d_ag_test_suites,
+    );
   }
 
   update_ag_test_case_deleted(ag_test_case: ag_cli.AGTestCase): void {
     let parent_suite_index = this.d_ag_test_suites.findIndex(
-      (ag_suite) => ag_suite.pk === ag_test_case.ag_test_suite
+      (ag_suite) => ag_suite.pk === ag_test_case.ag_test_suite,
     );
     if (parent_suite_index === -1) {
       // Test case could belong to another project
@@ -532,41 +619,54 @@ export default class RerunSubmissions extends Vue implements ag_cli.GroupObserve
 
     let parent_suite = this.d_ag_test_suites[parent_suite_index];
     let case_index = parent_suite!.ag_test_cases.findIndex(
-      (test_case) => test_case.pk === ag_test_case.pk
+      (test_case) => test_case.pk === ag_test_case.pk,
     );
 
     parent_suite!.ag_test_cases.splice(case_index, 1);
   }
 
-  update_ag_test_cases_order_changed(ag_test_suite_pk: number, ag_test_case_order: number[]): void {
-    let ag_test_suite = this.d_ag_test_suites.find(suite => suite.pk === ag_test_suite_pk);
+  update_ag_test_cases_order_changed(
+    ag_test_suite_pk: number,
+    ag_test_case_order: number[],
+  ): void {
+    let ag_test_suite = this.d_ag_test_suites.find(
+      (suite) => suite.pk === ag_test_suite_pk,
+    );
     if (ag_test_suite !== undefined) {
       sort_by_ordering(ag_test_suite.ag_test_cases, ag_test_case_order);
     }
   }
 
-  update_mutation_test_suite_created(mutation_test_suite: ag_cli.MutationTestSuite): void {
+  update_mutation_test_suite_created(
+    mutation_test_suite: ag_cli.MutationTestSuite,
+  ): void {
     if (mutation_test_suite.project === this.project.pk) {
       this.d_mutation_test_suites.push(mutation_test_suite);
     }
   }
 
-  update_mutation_test_suite_changed(mutation_test_suite: ag_cli.MutationTestSuite): void {
+  update_mutation_test_suite_changed(
+    mutation_test_suite: ag_cli.MutationTestSuite,
+  ): void {
     if (mutation_test_suite.project === this.project.pk) {
       let index = this.d_mutation_test_suites.findIndex(
-        suite => suite.pk === mutation_test_suite.pk);
+        (suite) => suite.pk === mutation_test_suite.pk,
+      );
       Vue.set(
         this.d_mutation_test_suites,
         index,
-        deep_copy(mutation_test_suite, ag_cli.MutationTestSuite)
+        deep_copy(mutation_test_suite, ag_cli.MutationTestSuite),
       );
     }
   }
 
-  update_mutation_test_suite_deleted(mutation_test_suite: ag_cli.MutationTestSuite): void {
+  update_mutation_test_suite_deleted(
+    mutation_test_suite: ag_cli.MutationTestSuite,
+  ): void {
     if (mutation_test_suite.project === this.project.pk) {
       let index = this.d_mutation_test_suites.findIndex(
-        suite => mutation_test_suite.pk === suite.pk);
+        (suite) => mutation_test_suite.pk === suite.pk,
+      );
       this.d_mutation_test_suites.splice(index, 1);
 
       this.d_selected_mutation_test_suite_pks.delete(mutation_test_suite.pk);
@@ -574,36 +674,35 @@ export default class RerunSubmissions extends Vue implements ag_cli.GroupObserve
   }
 
   update_mutation_test_suites_order_changed(
-    project_pk: number, mutation_test_suite_order: number[]
+    project_pk: number,
+    mutation_test_suite_order: number[],
   ): void {
     if (project_pk === this.project.pk) {
       sort_by_ordering(this.d_mutation_test_suites, mutation_test_suite_order);
     }
   }
 }
-
-
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/button_styles.scss';
-@import '@/styles/colors.scss';
-@import '@/styles/forms.scss';
-@import '@/styles/loading.scss';
-@import '@/styles/modal.scss';
-@import '@/styles/section_header.scss';
+@import "@/styles/button_styles.scss";
+@import "@/styles/colors.scss";
+@import "@/styles/forms.scss";
+@import "@/styles/loading.scss";
+@import "@/styles/modal.scss";
+@import "@/styles/section_header.scss";
 
 #rerun-submissions-component {
-  padding: .625rem;
+  padding: 0.625rem;
 }
 
 #grades-can-change-header {
   margin-top: 0;
-  margin-bottom: .25rem;
+  margin-bottom: 0.25rem;
 }
 
 #grades-can-change-msg {
-  margin-left: .5rem;
+  margin-left: 0.5rem;
   max-width: 550px;
 }
 
@@ -612,7 +711,7 @@ export default class RerunSubmissions extends Vue implements ag_cli.GroupObserve
 }
 
 .msg-spacing {
-  margin: .375rem 0;
+  margin: 0.375rem 0;
 }
 
 .emphasize {
@@ -626,15 +725,16 @@ export default class RerunSubmissions extends Vue implements ag_cli.GroupObserve
   font-size: 1.25rem;
   font-weight: bold;
 
-  margin: 1rem 0 .75rem;
+  margin: 1rem 0 0.75rem;
 }
 
-.group-lookup-wrapper, .choose-submissions-wrapper {
+.group-lookup-wrapper,
+.choose-submissions-wrapper {
   max-width: 500px;
 }
 
 .submission-selector-spacing {
-  margin-top: .5rem;
+  margin-top: 0.5rem;
 }
 
 .choose-ag-test-suites-wrapper {
@@ -655,5 +755,4 @@ export default class RerunSubmissions extends Vue implements ag_cli.GroupObserve
   width: 100%;
   max-width: 550px;
 }
-
 </style>

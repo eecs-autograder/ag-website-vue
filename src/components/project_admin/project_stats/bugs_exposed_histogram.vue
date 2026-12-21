@@ -1,28 +1,39 @@
 <template>
   <!-- See https://www.chartjs.org/docs/latest/configuration/responsive.html#important-note -->
   <div style="position: relative; height: 70vh">
-    <canvas ref="submissions_over_time_canvas" role="img" aria-label="Bugs exposed histogram"></canvas>
+    <canvas
+      ref="submissions_over_time_canvas"
+      role="img"
+      aria-label="Bugs exposed histogram"
+    ></canvas>
   </div>
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
+import { Component, Prop, Vue, Watch } from "vue-property-decorator";
 
-import * as ag_cli from 'ag-client-typescript';
-import { BarController, BarElement, CategoryScale, Chart, Legend, Tooltip } from 'chart.js';
+import * as ag_cli from "ag-client-typescript";
+import {
+  BarController,
+  BarElement,
+  CategoryScale,
+  Chart,
+  Legend,
+  Tooltip,
+} from "chart.js";
 
-import { SafeMap } from '@/safe_map';
-import { assert_not_null } from '@/utils';
+import { SafeMap } from "@/safe_map";
+import { assert_not_null } from "@/utils";
 
 Chart.register(BarElement, BarController, CategoryScale);
 Chart.register(Legend, Tooltip);
 
 @Component
 export default class BugsExposedHistogram extends Vue {
-  @Prop({required: true, type: ag_cli.MutationTestSuite})
+  @Prop({ required: true, type: ag_cli.MutationTestSuite })
   mutation_test_suite!: ag_cli.MutationTestSuite;
 
-  @Prop({required: true, type: Array})
+  @Prop({ required: true, type: Array })
   ultimate_submission_entries!: ag_cli.FullUltimateSubmissionResult[];
 
   d_chart: Chart | null = null;
@@ -35,7 +46,7 @@ export default class BugsExposedHistogram extends Vue {
     this.d_chart?.destroy();
   }
 
-  @Watch('mutation_test_suite')
+  @Watch("mutation_test_suite")
   on_mutation_test_suite_change() {
     if (this.d_chart !== null) {
       this.d_chart.data = this.get_data();
@@ -43,7 +54,7 @@ export default class BugsExposedHistogram extends Vue {
     }
   }
 
-  @Watch('ultimate_submission_entries')
+  @Watch("ultimate_submission_entries")
   on_ultimate_submission_entries_change() {
     if (this.d_chart !== null) {
       this.d_chart.data = this.get_data();
@@ -57,8 +68,8 @@ export default class BugsExposedHistogram extends Vue {
       labels: Array.from(bug_counts.keys()),
       datasets: [
         {
-          label: '# Students who exposed the bug',
-          backgroundColor: '#38C1C7',
+          label: "# Students who exposed the bug",
+          backgroundColor: "#38C1C7",
           data: Array.from(bug_counts.values()),
         },
       ],
@@ -66,37 +77,37 @@ export default class BugsExposedHistogram extends Vue {
   }
 
   create_chart() {
-    let context = (<HTMLCanvasElement> this.$refs.submissions_over_time_canvas).getContext('2d');
+    let context = (<HTMLCanvasElement>(
+      this.$refs.submissions_over_time_canvas
+    )).getContext("2d");
     assert_not_null(context);
-    this.d_chart = new Chart(
-      context,
-      {
-        type: 'bar',
-        data: this.get_data(),
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            x: {
-              title: {
-                display: true,
-                text: 'Bug Name'
-              },
+    this.d_chart = new Chart(context, {
+      type: "bar",
+      data: this.get_data(),
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: {
+            title: {
+              display: true,
+              text: "Bug Name",
             },
-            y: {
-              ticks: {
-                // Only use integer y ticks
-                callback: value => Number(value) % 1 === 0 ? value : undefined
-              },
-              title: {
-                display: true,
-                text: '# of Students who exposed the bug'
-              }
-            }
-          }
-        }
-      }
-    );
+          },
+          y: {
+            ticks: {
+              // Only use integer y ticks
+              callback: (value) =>
+                Number(value) % 1 === 0 ? value : undefined,
+            },
+            title: {
+              display: true,
+              text: "# of Students who exposed the bug",
+            },
+          },
+        },
+      },
+    });
   }
 
   // Returns a map of (bug name) -> (how many times that bug was exposed).
@@ -110,10 +121,12 @@ export default class BugsExposedHistogram extends Vue {
       if (entry.ultimate_submission === null) {
         continue;
       }
-      let mutation_test_suite_results
-        = entry.ultimate_submission.results.mutation_test_suite_results;
+      let mutation_test_suite_results =
+        entry.ultimate_submission.results.mutation_test_suite_results;
       for (let suite_result of mutation_test_suite_results) {
-        if (suite_result.mutation_test_suite_pk !== this.mutation_test_suite.pk) {
+        if (
+          suite_result.mutation_test_suite_pk !== this.mutation_test_suite.pk
+        ) {
           continue;
         }
 

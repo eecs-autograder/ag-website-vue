@@ -1,44 +1,44 @@
 @mixin static-dropdown($open-on-hover, $orient-right: false) {
-    position: relative;
+  position: relative;
 
-    * {
-        box-sizing: border-box;
+  * {
+    box-sizing: border-box;
+  }
+
+  .menu {
+    visibility: hidden;
+    position: absolute;
+    z-index: 10;
+    background-color: white;
+
+    @if $orient-right {
+      right: 0;
     }
 
-    .menu {
-        visibility: hidden;
-        position: absolute;
-        z-index: 10;
-        background-color: white;
+    border: 1px solid $pebble-light;
+    box-shadow: 0 8px 15px opacify(lighten($baking-pan, 50%), 0.2);
 
-        @if $orient-right {
-            right: 0;
-        }
+    min-width: 150px;
+  }
 
-        border: 1px solid $pebble-light;
-        box-shadow: 0 8px 15px opacify(lighten($baking-pan, 50%), .2);
+  .menu-item {
+    &:hover {
+      background-color: $pebble-medium;
+      cursor: pointer;
+    }
+  }
 
-        min-width: 150px;
+  .menu-divider {
+    border-bottom: 1px solid $pebble-medium;
+  }
+
+  @if $open-on-hover {
+    &:hover .menu {
+      visibility: visible;
     }
 
-    .menu-item {
-        &:hover {
-            background-color: $pebble-medium;
-            cursor: pointer;
-        }
+    &:focus-within .menu {
+      visibility: visible;
     }
-
-    .menu-divider {
-        border-bottom: 1px solid $pebble-medium;
-    }
-
-    @if $open-on-hover {
-        &:hover .menu {
-            visibility: visible;
-        }
-
-        &:focus-within .menu {
-            visibility: visible;
-        }
-    }
+  }
 }

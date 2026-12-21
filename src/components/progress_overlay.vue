@@ -1,31 +1,32 @@
 <template>
   <div class="progress-overlay" role="status">
-    <i v-if="progress === null" class="fa fa-spinner fa-pulse"
-       role="img" aria-label="Loading"></i>
-    <progress-bar v-else
-                  class="progress"
-                  :progress="progress"></progress-bar>
+    <i
+      v-if="progress === null"
+      class="fa fa-spinner fa-pulse"
+      role="img"
+      aria-label="Loading"
+    ></i>
+    <progress-bar v-else class="progress" :progress="progress"></progress-bar>
   </div>
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from 'vue-property-decorator';
+import { Component, Prop, Vue } from "vue-property-decorator";
 
-import ProgressBar from '@/components/progress_bar.vue';
+import ProgressBar from "@/components/progress_bar.vue";
 
 @Component({
   components: {
     ProgressBar,
-  }
+  },
 })
 export default class ProgressOverlay extends Vue {
-  @Prop({default: null, type: Number})
+  @Prop({ default: null, type: Number })
   progress!: number | null;
 }
 </script>
 
 <style scoped lang="scss">
-
 .progress-overlay {
   z-index: 15;
   position: fixed;
@@ -40,7 +41,7 @@ export default class ProgressOverlay extends Vue {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background-color: rgba(0, 0, 0, .5);
+  background-color: rgba(0, 0, 0, 0.5);
 
   .fa-spinner {
     color: white;
@@ -53,5 +54,4 @@ export default class ProgressOverlay extends Vue {
     border: none;
   }
 }
-
 </style>

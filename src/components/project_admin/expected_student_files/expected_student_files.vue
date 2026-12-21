@@ -3,8 +3,10 @@
     <div class="new-pattern-side">
       <div class="new-pattern-container">
         <div id="new-expected-file-pattern">
-          <create-expected-student-file ref="create_expected_student_file"
-                                        :project="project">
+          <create-expected-student-file
+            ref="create_expected_student_file"
+            :project="project"
+          >
           </create-expected-student-file>
         </div>
       </div>
@@ -23,25 +25,28 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from 'vue-property-decorator';
+import { Component, Prop, Vue } from "vue-property-decorator";
 
-import { ExpectedStudentFile, ExpectedStudentFileObserver, Project } from 'ag-client-typescript';
+import {
+  ExpectedStudentFile,
+  ExpectedStudentFileObserver,
+  Project,
+} from "ag-client-typescript";
 
-import CreateExpectedStudentFile from '@/components/project_admin/expected_student_files/create_expected_student_file.vue';
-import SingleExpectedStudentFile from '@/components/project_admin/expected_student_files/single_expected_student_file.vue';
-import Tooltip from '@/components/tooltip.vue';
-import { deep_copy } from '@/utils';
+import CreateExpectedStudentFile from "@/components/project_admin/expected_student_files/create_expected_student_file.vue";
+import SingleExpectedStudentFile from "@/components/project_admin/expected_student_files/single_expected_student_file.vue";
+import Tooltip from "@/components/tooltip.vue";
+import { deep_copy } from "@/utils";
 
 @Component({
   components: {
     CreateExpectedStudentFile,
     SingleExpectedStudentFile,
-    Tooltip
-  }
+    Tooltip,
+  },
 })
 export default class ExpectedStudentFiles extends Vue {
-
-  @Prop({required: true, type: Project})
+  @Prop({ required: true, type: Project })
   project!: Project;
 
   // Do NOT modify the contents of this array!!
@@ -52,40 +57,43 @@ export default class ExpectedStudentFiles extends Vue {
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/colors.scss';
+@import "@/styles/colors.scss";
 
 * {
   box-sizing: border-box;
 }
 
 #expected-student-files-component {
-  margin: .5rem;
+  margin: 0.5rem;
 }
 
 #new-expected-file-pattern {
   color: black;
-  padding: .625rem 1.5rem;
+  padding: 0.625rem 1.5rem;
   border-radius: 3px;
   background-color: hsl(220, 30%, 95%);
   border: 2px solid hsl(220, 30%, 94%);
 }
 
-.new-pattern-side, .existing-patterns {
+.new-pattern-side,
+.existing-patterns {
   display: block;
 }
 
-.new-pattern-title, .existing-patterns-title {
+.new-pattern-title,
+.existing-patterns-title {
   font-size: 1.125rem;
   font-weight: bold;
-  padding: .25rem;
+  padding: 0.25rem;
 }
 
 .existing-patterns-title {
-  margin-top: .75rem;
+  margin-top: 0.75rem;
 }
 
 @media only screen and (min-width: 800px) {
-  .new-pattern-side, .existing-patterns {
+  .new-pattern-side,
+  .existing-patterns {
     display: inline-block;
     vertical-align: top;
   }

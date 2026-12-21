@@ -1,5 +1,5 @@
-@import '@/styles/colors.scss';
-@import '@/styles/forms.scss';
+@import "@/styles/colors.scss";
+@import "@/styles/forms.scss";
 
 * {
   box-sizing: border-box;
@@ -19,7 +19,7 @@
 }
 
 .error-li:first-child {
-  margin-top: -.625rem;
+  margin-top: -0.625rem;
   border-top-left-radius: 2px;
   border-top-right-radius: 2px;
 }
@@ -32,8 +32,8 @@
 
 .error-ul .error-li {
   word-wrap: break-word;
-  padding: .625rem .875rem;
-  margin-bottom: -1px;    /* Prevent double borders */
+  padding: 0.625rem 0.875rem;
+  margin-bottom: -1px; /* Prevent double borders */
   color: #721c24;
   background-color: #f8d7da;
   border: 1px solid #f5c6cb;
@@ -67,7 +67,9 @@
   flex: 1;
   width: auto;
 
-  transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+  transition:
+    border-color 0.15s ease-in-out,
+    box-shadow 0.15s ease-in-out;
 }
 
 .input::placeholder {
@@ -81,7 +83,7 @@
 
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity .5s;
+  transition: opacity 0.5s;
 }
 
 .fade-enter,

@@ -1,17 +1,17 @@
-@import '@/styles/colors.scss';
-@import '@/styles/section_header.scss';
+@import "@/styles/colors.scss";
+@import "@/styles/section_header.scss";
 
 .advanced-settings-label {
-    @include collapsible-section-header($line-color: $navy-blue);
+  @include collapsible-section-header($line-color: $navy-blue);
 
+  box-sizing: border-box;
+
+  font-size: 1rem;
+  color: $navy-blue;
+  cursor: pointer;
+
+  .advanced-settings-text {
+    padding: 0 0.125rem;
     box-sizing: border-box;
-
-    font-size: 1rem;
-    color: $navy-blue;
-    cursor: pointer;
-
-    .advanced-settings-text {
-        padding: 0 .125rem;
-        box-sizing: border-box;
-    }
+  }
 }

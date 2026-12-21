@@ -1,18 +1,24 @@
 <template>
-  <validated-form ref="form"
-                  class="course-form"
-                  aria-label="Course settings"
-                  @submit='submit'
-                  @form_validity_changed="$emit('form_validity_changed', $event)">
+  <validated-form
+    ref="form"
+    class="course-form"
+    aria-label="Course settings"
+    @submit="submit"
+    @form_validity_changed="$emit('form_validity_changed', $event)"
+  >
     <div class="form-field-wrapper">
-      <label class="label" :for="`course-name-${label_uuid}`"> Course name </label>
-      <validated-input ref="course_name_input"
-                       v-model="d_form_data.name"
-                       input_style="width: 100%;
+      <label class="label" :for="`course-name-${label_uuid}`">
+        Course name
+      </label>
+      <validated-input
+        ref="course_name_input"
+        v-model="d_form_data.name"
+        input_style="width: 100%;
                                     max-width: 500px;"
-                       :validators="[is_not_empty]"
-                       :aria_required="true"
-                       :input_id="`course-name-${label_uuid}`">
+        :validators="[is_not_empty]"
+        :aria_required="true"
+        :input_id="`course-name-${label_uuid}`"
+      >
       </validated-input>
     </div>
 
@@ -20,15 +26,18 @@
       <label class="label" :for="`course-subtitle-${label_uuid}`">
         Course subtitle
         <tooltip width="large" placement="top">
-          A more descriptive course title, such as "Programming and Intro Data Structures"
+          A more descriptive course title, such as "Programming and Intro Data
+          Structures"
         </tooltip>
       </label>
-      <ValidatedInput ref="subtitle"
-                      v-model="d_form_data.subtitle"
-                      input_style="width: 100%;
+      <ValidatedInput
+        ref="subtitle"
+        v-model="d_form_data.subtitle"
+        input_style="width: 100%;
                                     max-width: 500px;"
-                      :validators="[]"
-                      :input_id="`course-subtitle-${label_uuid}`">
+        :validators="[]"
+        :input_id="`course-subtitle-${label_uuid}`"
+      >
       </ValidatedInput>
     </div>
 
@@ -41,19 +50,28 @@
           class="select"
           :id="`semester-${label_uuid}`"
         >
-          <option v-for="semester of semesters" :value="semester">{{semester}}</option>
+          <option v-for="semester of semesters" :value="semester">{{
+            semester
+          }}</option>
         </select>
       </div>
     </div>
 
     <div class="form-field-wrapper">
       <label class="label" :for="`course-year-${label_uuid}`"> Year </label>
-      <ValidatedInput ref="course_year_input"
-                      v-model="d_form_data.year"
-                      input_style="width: 65px;"
-                      :validators="[is_not_empty, is_number, is_integer, is_valid_course_year]"
-                      :from_string_fn="string_to_num"
-                      :input_id="`course-year-${label_uuid}`">
+      <ValidatedInput
+        ref="course_year_input"
+        v-model="d_form_data.year"
+        input_style="width: 65px;"
+        :validators="[
+          is_not_empty,
+          is_number,
+          is_integer,
+          is_valid_course_year,
+        ]"
+        :from_string_fn="string_to_num"
+        :input_id="`course-year-${label_uuid}`"
+      >
       </ValidatedInput>
     </div>
 
@@ -61,21 +79,23 @@
       <label class="label" :for="`num-late-days-${label_uuid}`">
         Late day tokens per student
         <tooltip width="large" placement="top">
-          When a project's hard deadline (and a student's extension, if any)
-          has passed, students with late day tokens can continue to submit
-          after the hard deadline. <br><br>
-          Tokens are used automatically the first time a student submits after  a project's
-          hard deadline. <br><br>
-          Using one token will allow a student to submit until 24 hours
-          after the hard deadline.
+          When a project's hard deadline (and a student's extension, if any) has
+          passed, students with late day tokens can continue to submit after the
+          hard deadline. <br /><br />
+          Tokens are used automatically the first time a student submits after a
+          project's hard deadline. <br /><br />
+          Using one token will allow a student to submit until 24 hours after
+          the hard deadline.
         </tooltip>
       </label>
-      <ValidatedInput ref="course_late_days_input"
-                      v-model="d_form_data.num_late_days"
-                      input_style="width: 50px;"
-                      :validators="[is_not_empty, is_number, is_integer, is_non_negative]"
-                      :from_string_fn="string_to_num"
-                      :input_id="`num-late-days-${label_uuid}`">
+      <ValidatedInput
+        ref="course_late_days_input"
+        v-model="d_form_data.num_late_days"
+        input_style="width: 50px;"
+        :validators="[is_not_empty, is_number, is_integer, is_non_negative]"
+        :from_string_fn="string_to_num"
+        :input_id="`num-late-days-${label_uuid}`"
+      >
       </ValidatedInput>
     </div>
 
@@ -83,18 +103,20 @@
       <label class="label" :for="`allowed-guest-domain-${label_uuid}`">
         Guest usernames must end with
         <tooltip width="large" placement="top">
-          If "Anyone with the link can submit" is checked in a project's settings,
-          users not in the roster (guests) can only submit if their username ends with
-          the string here. <br>
+          If "Anyone with the link can submit" is checked in a project's
+          settings, users not in the roster (guests) can only submit if their
+          username ends with the string here. <br />
           For example, specifying "@umich.edu" here would only allow guests from
           that domain.
         </tooltip>
       </label>
-      <ValidatedInput ref="allowed_guest_domain"
-                      v-model="d_form_data.allowed_guest_domain"
-                      :validators="[]"
-                      input_style="width: 200px;"
-                      :input_id="`allowed-guest-domain-${label_uuid}`">
+      <ValidatedInput
+        ref="allowed_guest_domain"
+        v-model="d_form_data.allowed_guest_domain"
+        :validators="[]"
+        input_style="width: 200px;"
+        :input_id="`allowed-guest-domain-${label_uuid}`"
+      >
       </ValidatedInput>
     </div>
 
@@ -103,23 +125,25 @@
 </template>
 
 <script lang="ts">
-import { Component, Inject, Prop, Vue, Watch } from 'vue-property-decorator';
+import { Component, Inject, Prop, Vue, Watch } from "vue-property-decorator";
 
-import { Course, Semester } from 'ag-client-typescript';
+import { Course, Semester } from "ag-client-typescript";
 
-import { GlobalData } from '@/app.vue';
-import Tooltip from '@/components/tooltip.vue';
-import ValidatedForm from '@/components/validated_form.vue';
-import ValidatedInput, { ValidatedInputExposed } from '@/components/validated_input.vue';
-import { format_datetime_short, generate_uid } from '@/utils';
+import { GlobalData } from "@/app.vue";
+import Tooltip from "@/components/tooltip.vue";
+import ValidatedForm from "@/components/validated_form.vue";
+import ValidatedInput, {
+  ValidatedInputExposed,
+} from "@/components/validated_input.vue";
+import { format_datetime_short, generate_uid } from "@/utils";
 import {
   is_integer,
   is_non_negative,
   is_not_empty,
   is_number,
   make_min_value_validator,
-  string_to_num
-} from '@/validators';
+  string_to_num,
+} from "@/validators";
 
 export class CourseFormData {
   name: string;
@@ -130,12 +154,12 @@ export class CourseFormData {
   allowed_guest_domain: string;
 
   constructor({
-    name = '',
+    name = "",
     semester = Semester.fall,
-    year = (new Date()).getFullYear(),
-    subtitle = '',
+    year = new Date().getFullYear(),
+    subtitle = "",
     num_late_days = 0,
-    allowed_guest_domain = '',
+    allowed_guest_domain = "",
   }: Partial<CourseFormData> = {}) {
     this.name = name;
     this.semester = semester;
@@ -151,24 +175,29 @@ export class CourseFormData {
     Tooltip,
     ValidatedForm,
     ValidatedInput,
-  }
+  },
 })
 export default class CourseForm extends Vue {
-  @Inject({from: 'globals', default: new GlobalData()})
+  @Inject({ from: "globals", default: new GlobalData() })
   globals!: GlobalData;
   d_globals = this.globals;
 
-  @Prop({default: null, type: [Course, CourseFormData]})
+  @Prop({ default: null, type: [Course, CourseFormData] })
   course!: Course | null;
 
   d_form_data = new CourseFormData();
 
-  @Watch('course')
+  @Watch("course")
   on_course_changed(new_value: Course, old_value: Course) {
     this.d_form_data = new CourseFormData(new_value);
   }
 
-  semesters = [Semester.fall, Semester.winter, Semester.spring, Semester.summer];
+  semesters = [
+    Semester.fall,
+    Semester.winter,
+    Semester.spring,
+    Semester.summer,
+  ];
 
   readonly Semester = Semester;
 
@@ -183,23 +212,23 @@ export default class CourseForm extends Vue {
 
   created() {
     if (this.course === null) {
-      let split_username = this.d_globals.current_user!.username.split('@');
-      let current_user_domain = split_username.length === 2 ? '@' + split_username[1] : '';
+      let split_username = this.d_globals.current_user!.username.split("@");
+      let current_user_domain =
+        split_username.length === 2 ? "@" + split_username[1] : "";
       this.d_form_data = new CourseFormData({
-        allowed_guest_domain: current_user_domain
+        allowed_guest_domain: current_user_domain,
       });
-    }
-    else {
+    } else {
       this.d_form_data = new CourseFormData(this.course);
     }
 
     this.$nextTick(() => {
-      (<ValidatedInputExposed> this.$refs.course_name_input).focus();
+      (<ValidatedInputExposed>this.$refs.course_name_input).focus();
     });
   }
 
   submit() {
-    this.$emit('submit', this.d_form_data);
+    this.$emit("submit", this.d_form_data);
   }
 
   // This only needs to be unique across instances of the component.
@@ -211,5 +240,5 @@ export default class CourseForm extends Vue {
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/forms.scss';
+@import "@/styles/forms.scss";
 </style>

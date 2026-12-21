@@ -5,22 +5,22 @@
 </template>
 
 <script lang="ts">
-import { Component, Inject, Prop, Vue } from 'vue-property-decorator';
+import { Component, Inject, Prop, Vue } from "vue-property-decorator";
 
-import { GlobalData } from '@/app.vue';
-import SandboxImages from '@/components/sandbox_images/sandbox_images.vue';
-import { use_title } from '@/composables/use_title';
+import { GlobalData } from "@/app.vue";
+import SandboxImages from "@/components/sandbox_images/sandbox_images.vue";
+import { use_title } from "@/composables/use_title";
 
 @Component({
   components: {
-    SandboxImages
+    SandboxImages,
   },
   setup() {
-    use_title('Superuser Dashboard | Autograder.io');
+    use_title("Superuser Dashboard | Autograder.io");
   },
 })
 export default class SuperuserDashboardView extends Vue {
-  @Inject({from: 'globals', default: new GlobalData()})
+  @Inject({ from: "globals", default: new GlobalData() })
   globals!: GlobalData;
   d_globals = this.globals;
 
@@ -30,6 +30,4 @@ export default class SuperuserDashboardView extends Vue {
 }
 </script>
 
-<style scoped lang="scss">
-
-</style>
+<style scoped lang="scss"></style>

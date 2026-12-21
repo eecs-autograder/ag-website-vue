@@ -22,27 +22,32 @@
 
     <div class="tooltip-example">
       <i class="fas fa-info-circle">
-        <tooltip width="small" placement="top"> It also works on icons </tooltip>
+        <tooltip width="small" placement="top">
+          It also works on icons
+        </tooltip>
       </i>
     </div>
 
     <div class="tooltip-example">
       <p>
-        This is some wide text this is some wide text <br>
+        This is some wide text this is some wide text <br />
         This text is also multiline
-        <tooltip  width="small" placement="right">
-          <div> This is a <br> multiline tooltip </div>
+        <tooltip width="small" placement="right">
+          <div>
+            This is a <br />
+            multiline tooltip
+          </div>
         </tooltip>
       </p>
     </div>
 
     <div class="tooltip-example">
       <p>
-        This <br>
-        text <br>
-        spans <br>
-        many <br>
-        lines <br>
+        This <br />
+        text <br />
+        spans <br />
+        many <br />
+        lines <br />
         <tooltip width="small" placement="right"> Hey </tooltip>
       </p>
     </div>
@@ -50,14 +55,18 @@
     <div class="tooltip-example">
       <p>
         Small
-        <tooltip width="small" placement="top"> This is a small tooltip </tooltip>
+        <tooltip width="small" placement="top">
+          This is a small tooltip
+        </tooltip>
       </p>
     </div>
 
     <div class="tooltip-example">
       <p>
         Medium
-        <tooltip width="medium" placement="top"> This is a medium tooltip. It is medium. </tooltip>
+        <tooltip width="medium" placement="top">
+          This is a medium tooltip. It is medium.
+        </tooltip>
       </p>
     </div>
 
@@ -65,8 +74,8 @@
       <p>
         Large and overlap
         <tooltip width="large" placement="right">
-          This is a large tooltip. It is rather large, wouldn't you say?
-          It also overlaps content to the right.
+          This is a large tooltip. It is rather large, wouldn't you say? It also
+          overlaps content to the right.
         </tooltip>
       </p>
     </div>
@@ -80,22 +89,19 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from 'vue-property-decorator';
+import { Component, Prop, Vue } from "vue-property-decorator";
 
-import Tooltip from '@/components/tooltip.vue';
+import Tooltip from "@/components/tooltip.vue";
 
 @Component({
-  components: {Tooltip}
+  components: { Tooltip },
 })
-export default class TooltipDemo extends Vue {
-}
+export default class TooltipDemo extends Vue {}
 </script>
 
 <style scoped lang="scss">
-
 .tooltip-example {
   display: inline-block;
   margin: 80px 100px;
 }
-
 </style>

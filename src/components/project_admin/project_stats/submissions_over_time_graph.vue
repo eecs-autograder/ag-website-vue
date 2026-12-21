@@ -3,8 +3,12 @@
     <div class="controls-wrapper">
       <div>
         <select v-model="d_timezone" class="select" aria-label="Timezone">
-          <option v-for="timezone of timezones" :value="timezone" :key="timezone">
-            {{timezone}}
+          <option
+            v-for="timezone of timezones"
+            :value="timezone"
+            :key="timezone"
+          >
+            {{ timezone }}
           </option>
         </select>
       </div>
@@ -26,32 +30,44 @@
 
     <!-- See https://www.chartjs.org/docs/latest/configuration/responsive.html#important-note -->
     <div style="position: relative; height: 70vh">
-      <canvas ref="submissions_over_time_canvas" role="img" aria-label="Submissions over time chart"></canvas>
+      <canvas
+        ref="submissions_over_time_canvas"
+        role="img"
+        aria-label="Submissions over time chart"
+      ></canvas>
     </div>
   </div>
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
+import { Component, Prop, Vue, Watch } from "vue-property-decorator";
 
-import { Submission } from 'ag-client-typescript';
-import { BarController, BarElement, Chart, Legend, LinearScale, TimeScale, Tooltip } from 'chart.js';
-import 'chartjs-adapter-moment';
-import * as zoom_plugin from 'chartjs-plugin-zoom';
+import { Submission } from "ag-client-typescript";
+import {
+  BarController,
+  BarElement,
+  Chart,
+  Legend,
+  LinearScale,
+  TimeScale,
+  Tooltip,
+} from "chart.js";
+import "chartjs-adapter-moment";
+import * as zoom_plugin from "chartjs-plugin-zoom";
 import moment from "moment-timezone";
 
-import { assert_not_null } from '@/utils';
+import { assert_not_null } from "@/utils";
 
 Chart.register(LinearScale, TimeScale, BarElement, BarController);
 Chart.register(zoom_plugin.default, Legend, Tooltip);
 
 @Component
 export default class SubmissionsOverTimeGraph extends Vue {
-  @Prop({required: true})
+  @Prop({ required: true })
   submissions!: Submission[];
 
   d_timezone: string = moment.tz.guess();
-  d_chart: Chart<'bar', {x: moment.Moment, y: number}[]> | null = null;
+  d_chart: Chart<"bar", { x: moment.Moment; y: number }[]> | null = null;
 
   mounted() {
     this.create_chart();
@@ -61,7 +77,7 @@ export default class SubmissionsOverTimeGraph extends Vue {
     this.d_chart?.destroy();
   }
 
-  @Watch('submissions')
+  @Watch("submissions")
   on_submissions_change() {
     if (this.d_chart !== null) {
       this.d_chart.data.datasets[0].data = this.compute_data_points();
@@ -69,7 +85,7 @@ export default class SubmissionsOverTimeGraph extends Vue {
     }
   }
 
-  @Watch('d_timezone')
+  @Watch("d_timezone")
   on_timezone_change(new_value: string, old_value: string) {
     this.d_chart?.update();
   }
@@ -79,86 +95,88 @@ export default class SubmissionsOverTimeGraph extends Vue {
   }
 
   create_chart() {
-    let context = (<HTMLCanvasElement> this.$refs.submissions_over_time_canvas).getContext('2d');
+    let context = (<HTMLCanvasElement>(
+      this.$refs.submissions_over_time_canvas
+    )).getContext("2d");
     assert_not_null(context);
-    this.d_chart = new Chart(
-      context,
-      {
-        type: 'bar',
-        data: {
-          datasets: [
-            {
-              label: 'Submissions Per Hour',
-              backgroundColor: '#f87979',
-              data: this.compute_data_points(),
-            }
-          ],
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            x: {
-              type: 'time',
-              title: {
-                display: true,
-                text: 'Time'
-              },
-              time: {
-                unit: 'hour',
-                stepSize: 1,
-              },
-              bounds: 'data',
-              ticks: {
-                callback: (value, index, values) => {
-                  let res = moment(
-                    values[index].value
-                  ).tz(this.d_timezone).format('MMM D, h:mm a z');
-                  return res;
-                }
+    this.d_chart = new Chart(context, {
+      type: "bar",
+      data: {
+        datasets: [
+          {
+            label: "Submissions Per Hour",
+            backgroundColor: "#f87979",
+            data: this.compute_data_points(),
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: {
+            type: "time",
+            title: {
+              display: true,
+              text: "Time",
+            },
+            time: {
+              unit: "hour",
+              stepSize: 1,
+            },
+            bounds: "data",
+            ticks: {
+              callback: (value, index, values) => {
+                let res = moment(values[index].value)
+                  .tz(this.d_timezone)
+                  .format("MMM D, h:mm a z");
+                return res;
               },
             },
-            y: {
-              type: 'linear',
-              ticks: {
-                // Only use integer y ticks
-                callback: value => Number(value) % 1 === 0 ? value : undefined
-              },
-              title: {
-                display: true,
-                text: '# of Submissions'
-              }
-            }
           },
-          plugins: {
-            tooltip: {
-              callbacks: {
-                label: (ctx) => {
-                  return moment(ctx.parsed.x).tz(this.d_timezone).format('MMM D, YYYY, h:mm a z');
-                },
-                title: ctx => ''
-              }
+          y: {
+            type: "linear",
+            ticks: {
+              // Only use integer y ticks
+              callback: (value) =>
+                Number(value) % 1 === 0 ? value : undefined,
+            },
+            title: {
+              display: true,
+              text: "# of Submissions",
+            },
+          },
+        },
+        plugins: {
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                return moment(ctx.parsed.x)
+                  .tz(this.d_timezone)
+                  .format("MMM D, YYYY, h:mm a z");
+              },
+              title: (ctx) => "",
+            },
+          },
+          zoom: {
+            pan: {
+              enabled: true,
+              mode: "x",
             },
             zoom: {
-              pan: {
+              mode: "x",
+              wheel: {
                 enabled: true,
-                mode: 'x',
+                modifierKey: "shift",
               },
-              zoom: {
-                mode: 'x',
-                wheel: {
-                  enabled: true,
-                  modifierKey: 'shift',
-                },
-                pinch: {
-                  enabled: true
-                }
-              }
+              pinch: {
+                enabled: true,
+              },
             },
-          }
+          },
         },
       },
-    );
+    });
   }
 
   compute_data_points() {
@@ -166,15 +184,19 @@ export default class SubmissionsOverTimeGraph extends Vue {
       return [];
     }
 
-    let timestamps = this.submissions.map(submission => moment(submission.timestamp));
+    let timestamps = this.submissions.map((submission) =>
+      moment(submission.timestamp),
+    );
     timestamps.sort((first, second) => first.diff(second));
 
     // The first and last ticks should be the nearest hour before/after the
     // first and last submissions.
     let start = moment(timestamps[0]).minutes(0).seconds(0).milliseconds(0);
-    let end = moment(
-      timestamps[timestamps.length - 1]
-    ).add(1, 'hour').minutes(0).seconds(0).milliseconds(0);
+    let end = moment(timestamps[timestamps.length - 1])
+      .add(1, "hour")
+      .minutes(0)
+      .seconds(0)
+      .milliseconds(0);
 
     let num_hours = Math.ceil(moment.duration(end.diff(start)).asHours());
     // console.log(num_hours);
@@ -190,7 +212,7 @@ export default class SubmissionsOverTimeGraph extends Vue {
     let result = [];
     for (let i = 0; i < num_hours; ++i) {
       result.push({
-        x: start.clone().add(i, 'hour').set('second', 0).set('millisecond', 0),
+        x: start.clone().add(i, "hour").set("second", 0).set("millisecond", 0),
         y: buckets[i],
       });
     }
@@ -199,8 +221,8 @@ export default class SubmissionsOverTimeGraph extends Vue {
 }
 </script>
 <style scoped lang="scss">
-@import '@/styles/button_styles.scss';
-@import '@/styles/forms.scss';
+@import "@/styles/button_styles.scss";
+@import "@/styles/forms.scss";
 
 .controls-wrapper {
   margin: 1rem 0;
@@ -211,10 +233,10 @@ export default class SubmissionsOverTimeGraph extends Vue {
 
   .zoom-buttons-wrapper {
     display: flex;
-    margin-left: .75rem;
+    margin-left: 0.75rem;
 
     & > * {
-      margin-right: .125rem;
+      margin-right: 0.125rem;
     }
   }
 }

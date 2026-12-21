@@ -1,5 +1,5 @@
-@import '@/styles/colors.scss';
-@import '@/styles/section_header.scss';
+@import "@/styles/colors.scss";
+@import "@/styles/section_header.scss";
 
 // Shared colors ---------------------------------------------------------------------
 $disabled: hsl(220, 12%, 20%);
@@ -8,142 +8,144 @@ $disabled-label: rgba($disabled, 0.6);
 // Organization ---------------------------------------------------------------
 
 .fieldset {
-    box-sizing: border-box;
+  box-sizing: border-box;
 
-    border: none;
-    border-color: rgba(255, 255, 255, 0.3);
-    border-width: 2px;
+  border: none;
+  border-color: rgba(255, 255, 255, 0.3);
+  border-width: 2px;
 
-    margin: 0 .75rem 0 0;
-    padding: 0;
+  margin: 0 0.75rem 0 0;
+  padding: 0;
 }
 
 .legend {
-    @include section-header(
-        $line-spacing: .1875rem,
-        $line-color: rgba(0, 0, 0, 0.1),
-        $text-color: darken($ocean-blue, 5),
-        $with-left-divider: false,
-    );
+  @include section-header(
+    $line-spacing: 0.1875rem,
+    $line-color: rgba(0, 0, 0, 0.1),
+    $text-color: darken($ocean-blue, 5),
+    $with-left-divider: false
+  );
 
-    box-sizing: border-box;
-    font-size: 1.125rem;
-    margin: .5rem 0;
+  box-sizing: border-box;
+  font-size: 1.125rem;
+  margin: 0.5rem 0;
 }
 
 // Provides even spacing for form elements
-.form-field-wrapper, .input-spacing {
-    margin-bottom: .5rem;
+.form-field-wrapper,
+.input-spacing {
+  margin-bottom: 0.5rem;
 }
 
 .extra-space {
-    margin-top: .875rem;
-    margin-bottom: .875rem;
+  margin-top: 0.875rem;
+  margin-bottom: 0.875rem;
 }
 
 %last-saved-timestamp {
-    padding-top: .5rem;
-    font-size: 1rem;
-    width: 100%;
+  padding-top: 0.5rem;
+  font-size: 1rem;
+  width: 100%;
 }
 
 // Provides padding and alignment for buttons at the bottom of a form or modal
-.button-footer, .button-footer-right, .modal-button-footer {
-    display: flex;
-    flex-wrap: wrap;
-    margin-top: .75rem;
-    margin-bottom: .75rem;
+.button-footer,
+.button-footer-right,
+.modal-button-footer {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
 
-    .last-saved-timestamp {
-        @extend %last-saved-timestamp;
-    }
+  .last-saved-timestamp {
+    @extend %last-saved-timestamp;
+  }
 
-    .button {
-        margin-right: .75rem;
-    }
+  .button {
+    margin-right: 0.75rem;
+  }
 
-    .button:last-child {
-        margin-right: 0;
-    }
+  .button:last-child {
+    margin-right: 0;
+  }
 }
 
 // Removes the bottom margin from .button-footer(-right)
 .modal-button-footer {
-    margin-bottom: 0;
+  margin-bottom: 0;
 }
 
 // Like form-button-footer, but right-justifies the buttons
 .button-footer-right {
-    .button:first-child {
-        margin-left: auto;
-    }
+  .button:first-child {
+    margin-left: auto;
+  }
 }
 
 .last-saved-timestamp {
-    color: darken($stormy-gray-dark, 10%);
-    font-size: 1rem;
+  color: darken($stormy-gray-dark, 10%);
+  font-size: 1rem;
 }
 
 .save-button {
-    @import '@/styles/button_styles.scss';
+  @import "@/styles/button_styles.scss";
 
-    @extend .green-button;
-    display: block;
+  @extend .green-button;
+  display: block;
 }
 
-
 .clear-button {
-    @extend .flat-white-button;
+  @extend .flat-white-button;
 
-    .clear-text {
-        margin-left: .375rem;
-    }
+  .clear-text {
+    margin-left: 0.375rem;
+  }
 }
 
 .input-tooltip {
-    color: mediumvioletred;
-    font-size: .875rem;
-    margin-left: .5rem;
+  color: mediumvioletred;
+  font-size: 0.875rem;
+  margin-left: 0.5rem;
 }
 
 .label {
-    font-size: .875rem;
-    font-weight: bold;
-    margin: 0 0 .25rem 0;
+  font-size: 0.875rem;
+  font-weight: bold;
+  margin: 0 0 0.25rem 0;
 }
 
 .label:has(input:disabled) {
-    color: $disabled-label;
+  color: $disabled-label;
 }
 
 // Danger Zone -----------------------------------
 
 .danger-zone-container {
-    box-sizing: border-box;
-    margin: 3.125rem 0 0 0;
-    border-radius: 2px;
-    border: 1px solid red;
-    padding: .625rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
+  box-sizing: border-box;
+  margin: 3.125rem 0 0 0;
+  border-radius: 2px;
+  border: 1px solid red;
+  padding: 0.625rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
 
-    .danger-text {
-        color: black;
-        font-size: 1.25rem;
-        word-break: break-word;
-        word-wrap: break-word;
-    }
+  .danger-text {
+    color: black;
+    font-size: 1.25rem;
+    word-break: break-word;
+    word-wrap: break-word;
+  }
 
-    .delete-button {
-        @extend .red-button;
-    }
+  .delete-button {
+    @extend .red-button;
+  }
 
-    .item-to-delete {
-        color: darken($ocean-blue, 10%);
-    }
- }
+  .item-to-delete {
+    color: darken($ocean-blue, 10%);
+  }
+}
 
 // Inputs, selects, radios ----------------------------------------------------
 
@@ -151,35 +153,35 @@ $input-border-color: #ced4da;
 $input-text-color: #495057;
 
 .input {
-    box-sizing: border-box;
-    font-size: 1rem;
-    padding: .375rem;
-    border-radius: 2px;
-    color: $input-text-color;
-    background-color: white;
-    border: 1px solid $input-border-color;
+  box-sizing: border-box;
+  font-size: 1rem;
+  padding: 0.375rem;
+  border-radius: 2px;
+  color: $input-text-color;
+  background-color: white;
+  border: 1px solid $input-border-color;
 }
 
 .select {
-    box-sizing: border-box;
-    background-color: white;
-    border: 1px solid $input-border-color;
-    border-radius: 2px;
-    box-sizing: border-box;
-    color: $input-text-color;
-    font-size: 1rem;
-    padding: .375rem .25rem;
+  box-sizing: border-box;
+  background-color: white;
+  border: 1px solid $input-border-color;
+  border-radius: 2px;
+  box-sizing: border-box;
+  color: $input-text-color;
+  font-size: 1rem;
+  padding: 0.375rem 0.25rem;
 
-    // So that parent element width caps are respected.
-    max-width: 100%;
+  // So that parent element width caps are respected.
+  max-width: 100%;
 }
 
 .radio-container {
-    box-sizing: border-box;
-    padding: .125rem .25rem;
-    .label {
-        padding-left: .25rem;
-    }
+  box-sizing: border-box;
+  padding: 0.125rem 0.25rem;
+  .label {
+    padding-left: 0.25rem;
+  }
 }
 
 // Checkbox -------------------------------------------------------------------
@@ -188,74 +190,78 @@ $checkbox-background-light: hsl(200, 100%, 99%);
 $checkbox-background-dark: hsl(220, 30%, 90%);
 
 .checkbox-input-container {
-    margin: .625rem 0;
+  margin: 0.625rem 0;
 }
 
-.checkbox-input-container, .unpadded-checkbox-container {
-    box-sizing: border-box;
+.checkbox-input-container,
+.unpadded-checkbox-container {
+  box-sizing: border-box;
 
-    .checkbox-label, .label {
-        display: inline-block;
-        font-size: .875rem;
-        font-weight: bold;
-        margin: 0;
-    }
+  .checkbox-label,
+  .label {
+    display: inline-block;
+    font-size: 0.875rem;
+    font-weight: bold;
+    margin: 0;
+  }
 
-    .checkbox-label:has(input:disabled) {
-        color: $disabled-label;
-    }
+  .checkbox-label:has(input:disabled) {
+    color: $disabled-label;
+  }
 
-    $right-margin: .25rem;
-    $icon-padding: .125rem;
+  $right-margin: 0.25rem;
+  $icon-padding: 0.125rem;
 
-    .checkbox {
-        padding: 0;
-        margin-right: $right-margin;
-        display: inline-block;
-    }
+  .checkbox {
+    padding: 0;
+    margin-right: $right-margin;
+    display: inline-block;
+  }
 
-    .checkbox::before {
-        content: '\f0c8';
-        font-family: "Font Awesome 5 Free";
-        font-size: .625rem;
-        font-weight: bold;
+  .checkbox::before {
+    content: "\f0c8";
+    font-family: "Font Awesome 5 Free";
+    font-size: 0.625rem;
+    font-weight: bold;
 
-        min-width: .625rem;
-        padding: $icon-padding;
-        margin-right: $right-margin + $icon-padding;
+    min-width: 0.625rem;
+    padding: $icon-padding;
+    margin-right: $right-margin + $icon-padding;
 
-        color: transparent;
-        background-color: $checkbox-background-dark;
-        background-image: linear-gradient(
-            lighten($checkbox-background-dark, 8),
-            lighten($checkbox-background-dark, 3)
-        );
+    color: transparent;
+    background-color: $checkbox-background-dark;
+    background-image: linear-gradient(
+      lighten($checkbox-background-dark, 8),
+      lighten($checkbox-background-dark, 3)
+    );
 
-        border: 1px solid hsl(220, 12%, 66%);
-        border-radius: 3px;
-        box-shadow: 0 0.5px 0.5px $pebble-dark;
-    }
+    border: 1px solid hsl(220, 12%, 66%);
+    border-radius: 3px;
+    box-shadow: 0 0.5px 0.5px $pebble-dark;
+  }
 
-    .checkbox:checked::before {
-        content: '\f00c';
-        color: black;
-    }
+  .checkbox:checked::before {
+    content: "\f00c";
+    color: black;
+  }
 
-    %disabled-checkbox-shared {
-        content: inherit;
-        background-image: linear-gradient(rgba(lighten($checkbox-background-light, 9), .5),
-                                        rgba(lighten($checkbox-background-light, 8), .5));
-        border-color: rgba(lighten($checkbox-background-dark, 1), 1);
-        box-shadow: 0 0.5px 0.5px transparent;
-    }
+  %disabled-checkbox-shared {
+    content: inherit;
+    background-image: linear-gradient(
+      rgba(lighten($checkbox-background-light, 9), 0.5),
+      rgba(lighten($checkbox-background-light, 8), 0.5)
+    );
+    border-color: rgba(lighten($checkbox-background-dark, 1), 1);
+    box-shadow: 0 0.5px 0.5px transparent;
+  }
 
-    .checkbox:disabled::before {
-        color: transparent;
-        @extend %disabled-checkbox-shared;
-    }
+  .checkbox:disabled::before {
+    color: transparent;
+    @extend %disabled-checkbox-shared;
+  }
 
-    .checkbox:checked:disabled::before {
-        color: rgba($disabled, 0.4);
-        @extend %disabled-checkbox-shared;
-    }
+  .checkbox:checked:disabled::before {
+    color: rgba($disabled, 0.4);
+    @extend %disabled-checkbox-shared;
+  }
 }

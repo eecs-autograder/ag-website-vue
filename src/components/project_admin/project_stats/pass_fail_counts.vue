@@ -11,24 +11,33 @@
       <tbody>
         <template v-for="suite of d_ag_test_suites">
           <tr :key="`suite-${suite.pk}`" class="suite-row">
-            <td class="suite-name">{{suite.name}}</td>
+            <td class="suite-name">{{ suite.name }}</td>
             <td></td><td></td>
           </tr>
 
-          <tr v-for="test_case of suite.ag_test_cases" :key="`test-${test_case.pk}`"
-              data-testid="test_row">
-            <td class="test-name">{{test_case.name}}</td>
-            <td class="num-pass">{{d_pass_counts.get(test_case.pk, null)}}</td>
-            <td class="num-fail">{{d_fail_counts.get(test_case.pk, null)}}</td>
+          <tr
+            v-for="test_case of suite.ag_test_cases"
+            :key="`test-${test_case.pk}`"
+            data-testid="test_row"
+          >
+            <td class="test-name">{{ test_case.name }}</td>
+            <td class="num-pass">{{
+              d_pass_counts.get(test_case.pk, null)
+            }}</td>
+            <td class="num-fail">{{
+              d_fail_counts.get(test_case.pk, null)
+            }}</td>
           </tr>
         </template>
       </tbody>
     </table>
 
     <template v-for="mutation_suite of d_mutation_suites">
-      <h3>{{mutation_suite.name}}: # Bugs Exposed</h3>
+      <h3>{{ mutation_suite.name }}: # Bugs Exposed</h3>
       <descriptive-stats-table
-        :values="bugs_exposed_per_student_per_mutation_suite.get(mutation_suite.name)"
+        :values="
+          bugs_exposed_per_student_per_mutation_suite.get(mutation_suite.name)
+        "
       />
       <bugs-exposed-histogram
         :mutation_test_suite="mutation_suite"
@@ -39,31 +48,31 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
+import { Component, Prop, Vue, Watch } from "vue-property-decorator";
 
-import * as ag_cli from 'ag-client-typescript';
+import * as ag_cli from "ag-client-typescript";
 
 import {
   ag_test_case_result_correctness,
-  CorrectnessLevel
-} from '@/components/project_view/submission_detail/correctness';
-import { handle_global_errors_async } from '@/error_handling';
-import { SafeMap } from '@/safe_map';
+  CorrectnessLevel,
+} from "@/components/project_view/submission_detail/correctness";
+import { handle_global_errors_async } from "@/error_handling";
+import { SafeMap } from "@/safe_map";
 
-import BugsExposedHistogram from './bugs_exposed_histogram.vue';
-import DescriptiveStatsTable from './descriptive_stats_table.vue';
+import BugsExposedHistogram from "./bugs_exposed_histogram.vue";
+import DescriptiveStatsTable from "./descriptive_stats_table.vue";
 
 @Component({
   components: {
     BugsExposedHistogram,
-    DescriptiveStatsTable
-  }
+    DescriptiveStatsTable,
+  },
 })
 export default class PassFailCounts extends Vue {
-  @Prop({required: true, type: ag_cli.Project})
+  @Prop({ required: true, type: ag_cli.Project })
   project!: ag_cli.Project;
 
-  @Prop({required: true})
+  @Prop({ required: true })
   ultimate_submission_entries!: ag_cli.FullUltimateSubmissionResult[];
 
   d_ag_test_suites: ag_cli.AGTestSuite[] = [];
@@ -77,15 +86,12 @@ export default class PassFailCounts extends Vue {
   d_fail_counts = new SafeMap<number, number>();
 
   get submission_results(): ag_cli.SubmissionResultFeedback[] {
-    return this.ultimate_submission_entries.reduce(
-      (so_far, entry) => {
-        if (entry.ultimate_submission !== null) {
-          so_far.push(entry.ultimate_submission.results);
-        }
-        return so_far;
-      },
-      [] as ag_cli.SubmissionResultFeedback[]
-    );
+    return this.ultimate_submission_entries.reduce((so_far, entry) => {
+      if (entry.ultimate_submission !== null) {
+        so_far.push(entry.ultimate_submission.results);
+      }
+      return so_far;
+    }, [] as ag_cli.SubmissionResultFeedback[]);
   }
 
   @handle_global_errors_async
@@ -94,7 +100,7 @@ export default class PassFailCounts extends Vue {
     this.d_loading = false;
   }
 
-  @Watch('ultimate_submission_entries')
+  @Watch("ultimate_submission_entries")
   on_ultimate_submission_entries_change() {
     return this.load_data();
   }
@@ -102,7 +108,7 @@ export default class PassFailCounts extends Vue {
   async load_data() {
     [this.d_ag_test_suites, this.d_mutation_suites] = await Promise.all([
       ag_cli.AGTestSuite.get_all_from_project(this.project.pk),
-      ag_cli.MutationTestSuite.get_all_from_project(this.project.pk)
+      ag_cli.MutationTestSuite.get_all_from_project(this.project.pk),
     ]);
 
     let pass_counts = new SafeMap<number, number>();
@@ -117,10 +123,13 @@ export default class PassFailCounts extends Vue {
             continue;
           }
 
-          let counts = correctness === CorrectnessLevel.all_correct ? pass_counts : fail_counts;
+          let counts =
+            correctness === CorrectnessLevel.all_correct
+              ? pass_counts
+              : fail_counts;
           counts.set(
             test_case_result.ag_test_case_pk,
-            counts.get(test_case_result.ag_test_case_pk, 0) + 1
+            counts.get(test_case_result.ag_test_case_pk, 0) + 1,
           );
         }
       }
@@ -140,9 +149,9 @@ export default class PassFailCounts extends Vue {
 
     for (let result of this.submission_results) {
       for (let suite_result of result.mutation_test_suite_results) {
-        result_lists.get(
-          suite_result.mutation_test_suite_name
-        ).push(suite_result.num_bugs_exposed ?? 0);
+        result_lists
+          .get(suite_result.mutation_test_suite_name)
+          .push(suite_result.num_bugs_exposed ?? 0);
       }
     }
 
@@ -152,15 +161,16 @@ export default class PassFailCounts extends Vue {
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/colors.scss';
+@import "@/styles/colors.scss";
 
 table {
   border-collapse: collapse;
 }
 
-td, th {
+td,
+th {
   border: 1px solid $pebble-medium;
-  padding: .25rem;
+  padding: 0.25rem;
 }
 
 tr:nth-child(even) {
@@ -175,8 +185,9 @@ tr:nth-child(even) {
   padding-left: 1.25rem;
 }
 
-.num-pass, .num-fail {
+.num-pass,
+.num-fail {
   text-align: right;
-  padding-right: .5rem;
+  padding-right: 0.5rem;
 }
 </style>

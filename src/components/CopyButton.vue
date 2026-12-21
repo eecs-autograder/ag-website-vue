@@ -27,7 +27,7 @@ type PropTypes = {
   only_show_on_hover?: boolean;
 };
 const props = withDefaults(defineProps<PropTypes>(), {
-  only_show_on_hover: false
+  only_show_on_hover: false,
 });
 
 const is_copying = ref(false);
@@ -49,7 +49,7 @@ async function copy_content_to_clipboard() {
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/colors.scss';
+@import "@/styles/colors.scss";
 
 .copy-button {
   opacity: 0;

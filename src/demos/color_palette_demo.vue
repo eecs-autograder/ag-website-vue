@@ -1,5 +1,4 @@
 <template>
-
   <div>
     <p class="color-announcement"> Grays </p>
 
@@ -163,25 +162,21 @@
     </div>
 
     <div class="color-divider"></div>
-
   </div>
-
 </template>
 
 <script lang="ts">
-  import { Component, Vue } from 'vue-property-decorator';
+import { Component, Vue } from "vue-property-decorator";
 
-  @Component({
-    components: {}
-  })
-  export default class ColorPalette extends Vue {
-
-  }
+@Component({
+  components: {},
+})
+export default class ColorPalette extends Vue {}
 </script>
 
 <!-- Add "scoped" attribute to limit CSS to this component only -->
 <style scoped lang="scss">
-@import '@/styles/colors.scss';
+@import "@/styles/colors.scss";
 
 .color-announcement {
   display: block;
@@ -304,5 +299,4 @@
 .dark-blue {
   background-color: $dark-blue;
 }
-
 </style>

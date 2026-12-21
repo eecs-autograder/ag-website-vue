@@ -1,31 +1,45 @@
 <template>
   <div class="toggle-demo-container">
-
     <div class="divider"> </div>
-    <p class="custom-label"> This toggle switch instance supplies a custom active color. </p>
-    <p id="toggle-ex-1-val"> Light Switch Value:
-      <span> {{toggle_ex_1_value}} </span>
+    <p class="custom-label">
+      This toggle switch instance supplies a custom active color.
+    </p>
+    <p id="toggle-ex-1-val">
+      Light Switch Value:
+      <span> {{ toggle_ex_1_value }} </span>
     </p>
     <div id="toggle-ex-1">
-      <Toggle v-model="toggle_ex_1_value"
-              :active_background_color="toggle_ex_1_active_color">
+      <Toggle
+        v-model="toggle_ex_1_value"
+        :active_background_color="toggle_ex_1_active_color"
+      >
         <div slot="on">
-          <p class="toggle-ex-1-side"><i class="fas fa-lightbulb lightbulb-on"></i></p>
+          <p class="toggle-ex-1-side"
+            ><i class="fas fa-lightbulb lightbulb-on"></i
+          ></p>
         </div>
         <div slot="off">
-          <p class="toggle-ex-1-side"><i class="far fa-lightbulb lightbulb-off"></i></p>
+          <p class="toggle-ex-1-side"
+            ><i class="far fa-lightbulb lightbulb-off"></i
+          ></p>
         </div>
       </Toggle>
     </div>
 
     <div id="button-zone">
-      <button class="on-button" @click="toggle_ex_1_value = true"> Turn the Light On </button>
-      <button class="off-button" @click="toggle_ex_1_value = false"> Turn the Light Off </button>
+      <button class="on-button" @click="toggle_ex_1_value = true">
+        Turn the Light On
+      </button>
+      <button class="off-button" @click="toggle_ex_1_value = false">
+        Turn the Light Off
+      </button>
     </div>
 
     <div class="divider"> </div>
 
-    <p class="default-label"> This toggle switch instance uses the default active color. </p>
+    <p class="default-label">
+      This toggle switch instance uses the default active color.
+    </p>
     <div id="lock-zone">
       <p v-if="toggle_ex_2_value">
         <i class="fas fa-lock lock"></i>
@@ -44,31 +58,28 @@
         </div>
       </Toggle>
     </div>
-
   </div>
 </template>
 
 <script lang="ts">
-  import { Component, Vue } from 'vue-property-decorator';
+import { Component, Vue } from "vue-property-decorator";
 
-  import Toggle from '@/components/toggle.vue';
+import Toggle from "@/components/toggle.vue";
 
-  @Component({
-    components: { Toggle }
-  })
-  export default class ToggleDemo extends Vue {
+@Component({
+  components: { Toggle },
+})
+export default class ToggleDemo extends Vue {
+  toggle_ex_1_value = true;
 
-    toggle_ex_1_value = true;
+  toggle_ex_1_active_color = "hsl(46, 100%, 66%)";
 
-    toggle_ex_1_active_color = 'hsl(46, 100%, 66%)';
-
-    toggle_ex_2_value = false;
-
-  }
+  toggle_ex_2_value = false;
+}
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/colors.scss';
+@import "@/styles/colors.scss";
 
 .lightbulb-on {
   color: black;
@@ -80,7 +91,8 @@
   font-size: 40px;
 }
 
-#button-zone, #lock-zone {
+#button-zone,
+#lock-zone {
   margin: 20px;
   text-align: center;
 }
@@ -95,10 +107,11 @@ button {
   padding: 10px;
 }
 
-#toggle-ex-1, #toggle-ex-2 {
+#toggle-ex-1,
+#toggle-ex-2 {
   text-align: center;
 }
-  
+
 #toggle-ex-1-val {
   padding: 10px;
   text-align: center;
@@ -118,7 +131,8 @@ button {
   margin: 10px;
 }
 
-.toggle-ex-1-side, .toggle-ex-2-side {
+.toggle-ex-1-side,
+.toggle-ex-2-side {
   padding: 10px;
 }
 
@@ -137,5 +151,4 @@ button {
   font-weight: bold;
   text-align: center;
 }
-
 </style>

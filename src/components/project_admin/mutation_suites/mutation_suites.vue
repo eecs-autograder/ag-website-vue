@@ -6,103 +6,148 @@
   </div>
   <div v-else id="mutation-test-suites-component" class="scroll-container">
     <div class="sidebar-container">
-      <div id="mutation-test-suite-sidebar" class="sidebar-menu" aria-label="Mutation test suites">
-        <div id="sidebar-header"
-             class="sidebar-header" :class="{'sidebar-header-closed': d_collapsed}">
-          <button type="button"
-                  class="unstyled-button sidebar-collapse-button"
-                  :aria-label="`${d_collapsed ? 'Open' : 'Close'} mutation test suites sidebar`"
-                  :aria-expanded="!d_collapsed"
-                  aria-controls="mutation-suite-sidebar-content"
-                  @click="d_collapsed = !d_collapsed">
+      <div
+        id="mutation-test-suite-sidebar"
+        class="sidebar-menu"
+        aria-label="Mutation test suites"
+      >
+        <div
+          id="sidebar-header"
+          class="sidebar-header"
+          :class="{ 'sidebar-header-closed': d_collapsed }"
+        >
+          <button
+            type="button"
+            class="unstyled-button sidebar-collapse-button"
+            :aria-label="`${d_collapsed ? 'Open' : 'Close'} mutation test suites sidebar`"
+            :aria-expanded="!d_collapsed"
+            aria-controls="mutation-suite-sidebar-content"
+            @click="d_collapsed = !d_collapsed"
+          >
             <i class="fas fa-bars" aria-hidden="true"></i>
           </button>
           <template v-if="!d_collapsed">
             <div class="sidebar-header-text"> Suites </div>
-            <button type="button"
-                    id="add-mutation-test-suite-button"
-                    class="sidebar-new-button"
-                    @click="open_new_mutation_test_suite_modal">
-              <i class="fas fa-plus sidebar-plus" aria-hidden="true"></i> Add Suite
+            <button
+              type="button"
+              id="add-mutation-test-suite-button"
+              class="sidebar-new-button"
+              @click="open_new_mutation_test_suite_modal"
+            >
+              <i class="fas fa-plus sidebar-plus" aria-hidden="true"></i> Add
+              Suite
             </button>
           </template>
         </div>
 
-        <div class="sidebar-content" id="mutation-suite-sidebar-content" v-show="!d_collapsed">
-          <draggable ref="mutation_test_suite_order"
-                      v-model="d_mutation_test_suites"
-                      @start="d_pre_drag_suite_order = d_mutation_test_suites.slice()"
-                      @change="suite_order_syncer.schedule(
-                                  d_mutation_test_suites, d_pre_drag_suite_order)"
-                      @end="$event.item.style.transform = 'none'"
-                      handle=".handle">
-            <div v-for="(mutation_test_suite, suite_index) of d_mutation_test_suites"
-                class="mutation-test-suite-panel panel level-1"
-                :class="{
-                  'active':
-                    d_active_mutation_test_suite !== null
-                    && d_active_mutation_test_suite.pk === mutation_test_suite.pk
-                }"
-                :key="mutation_test_suite.pk">
-              <button type="button"
-                      class="unstyled-button panel-toggle"
-                      @click="set_active_mutation_test_suite(mutation_test_suite)">
-                <div class="text">{{mutation_test_suite.name}}</div>
+        <div
+          class="sidebar-content"
+          id="mutation-suite-sidebar-content"
+          v-show="!d_collapsed"
+        >
+          <draggable
+            ref="mutation_test_suite_order"
+            v-model="d_mutation_test_suites"
+            @start="d_pre_drag_suite_order = d_mutation_test_suites.slice()"
+            @change="
+              suite_order_syncer.schedule(
+                d_mutation_test_suites,
+                d_pre_drag_suite_order,
+              )
+            "
+            @end="$event.item.style.transform = 'none'"
+            handle=".handle"
+          >
+            <div
+              v-for="(
+                mutation_test_suite, suite_index
+              ) of d_mutation_test_suites"
+              class="mutation-test-suite-panel panel level-1"
+              :class="{
+                active:
+                  d_active_mutation_test_suite !== null &&
+                  d_active_mutation_test_suite.pk === mutation_test_suite.pk,
+              }"
+              :key="mutation_test_suite.pk"
+            >
+              <button
+                type="button"
+                class="unstyled-button panel-toggle"
+                @click="set_active_mutation_test_suite(mutation_test_suite)"
+              >
+                <div class="text">{{ mutation_test_suite.name }}</div>
               </button>
               <div class="icons">
                 <i class="icon handle fas fa-arrows-alt" aria-hidden="true"></i>
-                <MoveButtons :index="suite_index"
-                             :count="d_mutation_test_suites.length"
-                             @move_up="move_mutation_test_suite(suite_index, -1)"
-                             @move_down="move_mutation_test_suite(suite_index, 1)" />
+                <MoveButtons
+                  :index="suite_index"
+                  :count="d_mutation_test_suites.length"
+                  @move_up="move_mutation_test_suite(suite_index, -1)"
+                  @move_down="move_mutation_test_suite(suite_index, 1)"
+                />
               </div>
             </div>
           </draggable>
         </div>
       </div>
 
-      <div class="body"
-           :class="{'body-closed': d_collapsed}"
-           :role="d_active_mutation_test_suite !== null ? 'region' : null"
-           :aria-label="d_active_mutation_test_suite !== null ? 'Suite settings' : null">
+      <div
+        class="body"
+        :class="{ 'body-closed': d_collapsed }"
+        :role="d_active_mutation_test_suite !== null ? 'region' : null"
+        :aria-label="
+          d_active_mutation_test_suite !== null ? 'Suite settings' : null
+        "
+      >
         <div v-if="d_active_mutation_test_suite !== null">
-          <validated-form id="mutation-test-suite-form"
-                          autocomplete="off"
-                          spellcheck="false"
-                          @submit="save_mutation_test_suite"
-                          @form_validity_changed="d_settings_form_is_valid = $event">
+          <validated-form
+            id="mutation-test-suite-form"
+            autocomplete="off"
+            spellcheck="false"
+            @submit="save_mutation_test_suite"
+            @form_validity_changed="d_settings_form_is_valid = $event"
+          >
             <suite-settings
               :suite="d_active_mutation_test_suite"
               :project="project"
               :docker_images="d_docker_images"
-              @field_change="Object.assign(d_active_mutation_test_suite, $event)">
+              @field_change="
+                Object.assign(d_active_mutation_test_suite, $event)
+              "
+            >
             </suite-settings>
 
             <fieldset class="fieldset">
               <legend class="legend"> Buggy Implementations </legend>
-              <buggy-implementations ref="buggy_implementations"
-                                      v-model="d_active_mutation_test_suite">
+              <buggy-implementations
+                ref="buggy_implementations"
+                v-model="d_active_mutation_test_suite"
+              >
               </buggy-implementations>
             </fieldset>
 
             <fieldset class="fieldset">
               <legend class="legend"> Commands </legend>
-              <mutation-commands ref="mutation_commands"
-                                  v-model="d_active_mutation_test_suite">
+              <mutation-commands
+                ref="mutation_commands"
+                v-model="d_active_mutation_test_suite"
+              >
               </mutation-commands>
             </fieldset>
 
             <fieldset class="fieldset">
               <legend class="legend"> Feedback Settings </legend>
               <div id="config-panels-container">
-                <feedback-config-panel ref="normal_config_panel"
-                                        v-model="d_active_mutation_test_suite.normal_fdbk_config"
-                                        :preset_options="fdbk_presets">
+                <feedback-config-panel
+                  ref="normal_config_panel"
+                  v-model="d_active_mutation_test_suite.normal_fdbk_config"
+                  :preset_options="fdbk_presets"
+                >
                   <template slot="header">
                     <div class="config-name">
-                      {{FeedbackConfigLabel.normal}}
+                      {{ FeedbackConfigLabel.normal }}
                       <tooltip width="large" placement="top">
-                        {{FeedbackDescriptions.normal}}
+                        {{ FeedbackDescriptions.normal }}
                       </tooltip>
                     </div>
                   </template>
@@ -110,143 +155,204 @@
                     <MutationTestSuiteAdvancedFdbkSettings
                       ref="normal_edit_feedback_settings"
                       v-model="d_active_mutation_test_suite.normal_fdbk_config"
-                      :config_name="FeedbackConfigLabel.normal">
+                      :config_name="FeedbackConfigLabel.normal"
+                    >
                     </MutationTestSuiteAdvancedFdbkSettings>
                   </template>
                 </feedback-config-panel>
 
                 <feedback-config-panel
                   ref="final_graded_config_panel"
-                  v-model="d_active_mutation_test_suite.ultimate_submission_fdbk_config"
-                  :preset_options="fdbk_presets">
+                  v-model="
+                    d_active_mutation_test_suite.ultimate_submission_fdbk_config
+                  "
+                  :preset_options="fdbk_presets"
+                >
                   <template slot="header">
-                    {{FeedbackConfigLabel.ultimate_submission}}
+                    {{ FeedbackConfigLabel.ultimate_submission }}
                     <tooltip width="large" placement="top">
-                      {{FeedbackDescriptions.ultimate_submission}}
+                      {{ FeedbackDescriptions.ultimate_submission }}
                     </tooltip>
                   </template>
                   <template slot="settings">
                     <MutationTestSuiteAdvancedFdbkSettings
                       ref="final_graded_edit_feedback_settings"
-                      v-model="d_active_mutation_test_suite.ultimate_submission_fdbk_config"
-                      :config_name="FeedbackConfigLabel.ultimate_submission">
+                      v-model="
+                        d_active_mutation_test_suite.ultimate_submission_fdbk_config
+                      "
+                      :config_name="FeedbackConfigLabel.ultimate_submission"
+                    >
                     </MutationTestSuiteAdvancedFdbkSettings>
                   </template>
                 </feedback-config-panel>
 
                 <feedback-config-panel
                   ref="past_limit_config_panel"
-                  v-model="d_active_mutation_test_suite.past_limit_submission_fdbk_config"
-                  :preset_options="fdbk_presets">
+                  v-model="
+                    d_active_mutation_test_suite.past_limit_submission_fdbk_config
+                  "
+                  :preset_options="fdbk_presets"
+                >
                   <template slot="header">
-                    {{FeedbackConfigLabel.past_limit}}
+                    {{ FeedbackConfigLabel.past_limit }}
                     <tooltip width="large" placement="top">
-                      {{FeedbackDescriptions.past_limit}}
+                      {{ FeedbackDescriptions.past_limit }}
                     </tooltip>
                   </template>
                   <template slot="settings">
                     <MutationTestSuiteAdvancedFdbkSettings
                       ref="past_limit_edit_feedback_settings"
-                      v-model="d_active_mutation_test_suite.past_limit_submission_fdbk_config"
-                      :config_name="FeedbackConfigLabel.past_limit">
+                      v-model="
+                        d_active_mutation_test_suite.past_limit_submission_fdbk_config
+                      "
+                      :config_name="FeedbackConfigLabel.past_limit"
+                    >
                     </MutationTestSuiteAdvancedFdbkSettings>
                   </template>
                 </feedback-config-panel>
 
                 <feedback-config-panel
                   ref="student_lookup_config_panel"
-                  v-model="d_active_mutation_test_suite.staff_viewer_fdbk_config"
-                  :preset_options="fdbk_presets">
+                  v-model="
+                    d_active_mutation_test_suite.staff_viewer_fdbk_config
+                  "
+                  :preset_options="fdbk_presets"
+                >
                   <template slot="header">
-                    {{FeedbackConfigLabel.staff_viewer}}
+                    {{ FeedbackConfigLabel.staff_viewer }}
                     <tooltip width="large" placement="top">
-                      {{FeedbackDescriptions.staff_viewer}}
+                      {{ FeedbackDescriptions.staff_viewer }}
                     </tooltip>
                   </template>
                   <template slot="settings">
                     <MutationTestSuiteAdvancedFdbkSettings
                       ref="student_lookup_edit_feedback_settings"
-                      v-model="d_active_mutation_test_suite.staff_viewer_fdbk_config"
-                      :config_name="FeedbackConfigLabel.staff_viewer">
+                      v-model="
+                        d_active_mutation_test_suite.staff_viewer_fdbk_config
+                      "
+                      :config_name="FeedbackConfigLabel.staff_viewer"
+                    >
                     </MutationTestSuiteAdvancedFdbkSettings>
                   </template>
                 </feedback-config-panel>
               </div>
 
-              <APIErrors ref="save_errors" @num_errors_changed="d_num_save_api_errors = $event"/>
+              <APIErrors
+                ref="save_errors"
+                @num_errors_changed="d_num_save_api_errors = $event"
+              />
               <div class="button-footer">
-                <button type="submit"
-                        class="save-button"
-                        id="save-mutation-test-suite-button"
-                        :disabled="!d_settings_form_is_valid || d_saving">Save</button>
+                <button
+                  type="submit"
+                  class="save-button"
+                  id="save-mutation-test-suite-button"
+                  :disabled="!d_settings_form_is_valid || d_saving"
+                  >Save</button
+                >
 
-                <button type="submit"
-                        class="sticky-save-button"
-                        aria-label="Save"
-                        :disabled="!d_settings_form_is_valid || d_saving">
-                  <i v-if="d_num_save_api_errors === 0" class="far fa-save" aria-hidden="true"></i>
-                  <i v-else class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                <button
+                  type="submit"
+                  class="sticky-save-button"
+                  aria-label="Save"
+                  :disabled="!d_settings_form_is_valid || d_saving"
+                >
+                  <i
+                    v-if="d_num_save_api_errors === 0"
+                    class="far fa-save"
+                    aria-hidden="true"
+                  ></i>
+                  <i
+                    v-else
+                    class="fas fa-exclamation-triangle"
+                    aria-hidden="true"
+                  ></i>
                 </button>
 
                 <last-saved
                   :last_modified="d_active_mutation_test_suite.last_modified"
-                  :saving="d_saving">
+                  :saving="d_saving"
+                >
                 </last-saved>
               </div>
             </fieldset>
           </validated-form>
 
           <!-------------------- Danger Zone --------------------------->
-          <div class="danger-zone-container" role="region" aria-label="Delete suite">
+          <div
+            class="danger-zone-container"
+            role="region"
+            aria-label="Delete suite"
+          >
             <div class="danger-text">
-              Delete Test Suite: <span>{{d_active_mutation_test_suite.name}}</span>
+              Delete Test Suite:
+              <span>{{ d_active_mutation_test_suite.name }}</span>
             </div>
-            <button class="delete-mutation-test-suite-button delete-button"
-                    type="button"
-                    @click="d_show_delete_mutation_test_suite_modal = true">
+            <button
+              class="delete-mutation-test-suite-button delete-button"
+              type="button"
+              @click="d_show_delete_mutation_test_suite_modal = true"
+            >
               Delete
             </button>
           </div>
-
         </div>
       </div>
     </div>
 
-    <modal v-if="d_show_delete_mutation_test_suite_modal"
-            @close="d_show_delete_mutation_test_suite_modal = false"
-            ref="delete_mutation_test_suite_modal"
-            size="large"
-            click_outside_to_close
-            aria_labelledby="delete-mutation-suite-modal-title"
-            aria_describedby="delete-mutation-suite-modal-description"
-            initial_focus="#delete-mutation-suite-modal-title">
-      <h2 id="delete-mutation-suite-modal-title" class="modal-header" tabindex="-1">Confirm Delete</h2>
+    <modal
+      v-if="d_show_delete_mutation_test_suite_modal"
+      @close="d_show_delete_mutation_test_suite_modal = false"
+      ref="delete_mutation_test_suite_modal"
+      size="large"
+      click_outside_to_close
+      aria_labelledby="delete-mutation-suite-modal-title"
+      aria_describedby="delete-mutation-suite-modal-description"
+      initial_focus="#delete-mutation-suite-modal-title"
+    >
+      <h2
+        id="delete-mutation-suite-modal-title"
+        class="modal-header"
+        tabindex="-1"
+        >Confirm Delete</h2
+      >
       <div class="modal-body" v-if="d_active_mutation_test_suite !== null">
         <div id="delete-mutation-suite-modal-description" class="modal-message">
           Are you sure you want to delete the suite:
-          <span class="item-to-delete">{{d_active_mutation_test_suite.name}}</span>? <br><br>
-          This will delete all associated test cases and run results. <br>
+          <span class="item-to-delete">{{
+            d_active_mutation_test_suite.name
+          }}</span>? <br /><br />
+          This will delete all associated test cases and run results. <br />
           <b>THIS ACTION CANNOT BE UNDONE.</b>
         </div>
 
         <APIErrors ref="delete_errors"></APIErrors>
         <div class="modal-button-footer">
-          <button class="modal-delete-button red-button"
-                  :disabled="d_deleting"
-                  @click="delete_mutation_test_suite()"> Delete </button>
+          <button
+            class="modal-delete-button red-button"
+            :disabled="d_deleting"
+            @click="delete_mutation_test_suite()"
+          >
+            Delete
+          </button>
 
-          <button class="modal-cancel-button white-button"
-                  @click="d_show_delete_mutation_test_suite_modal = false"> Cancel </button>
+          <button
+            class="modal-cancel-button white-button"
+            @click="d_show_delete_mutation_test_suite_modal = false"
+          >
+            Cancel
+          </button>
         </div>
       </div>
     </modal>
 
-    <modal v-if="d_show_new_mutation_test_suite_modal"
-            @close="d_show_new_mutation_test_suite_modal = false"
-            ref="new_mutation_test_suite_modal"
-            click_outside_to_close
-            aria_label="New suite"
-            size="medium">
+    <modal
+      v-if="d_show_new_mutation_test_suite_modal"
+      @close="d_show_new_mutation_test_suite_modal = false"
+      ref="new_mutation_test_suite_modal"
+      click_outside_to_close
+      aria_label="New suite"
+      size="medium"
+    >
       <div class="modal-header"> New Suite </div>
       <div class="modal-body">
         <validated-form
@@ -254,21 +360,32 @@
           autocomplete="off"
           spellcheck="false"
           @submit="add_mutation_test_suite"
-          @form_validity_changed="d_add_mutation_test_suite_form_is_valid = $event">
+          @form_validity_changed="
+            d_add_mutation_test_suite_form_is_valid = $event
+          "
+        >
           <div class="mutation-test-suite-name-container">
-            <label class="label" for="new-mutation-test-suite-name"> Suite name </label>
-            <validated-input ref="new_mutation_test_suite_name"
-                              input_id="new-mutation-test-suite-name"
-                              v-model="d_new_mutation_test_suite_name"
-                              :aria_required="true"
-                              :validators="[is_not_empty]">
+            <label class="label" for="new-mutation-test-suite-name">
+              Suite name
+            </label>
+            <validated-input
+              ref="new_mutation_test_suite_name"
+              input_id="new-mutation-test-suite-name"
+              v-model="d_new_mutation_test_suite_name"
+              :aria_required="true"
+              :validators="[is_not_empty]"
+            >
             </validated-input>
           </div>
 
           <APIErrors ref="create_errors"></APIErrors>
           <div class="modal-button-footer">
-            <button class="modal-create-suite-button green-button"
-                    :disabled="!d_add_mutation_test_suite_form_is_valid || d_adding_suite">
+            <button
+              class="modal-create-suite-button green-button"
+              :disabled="
+                !d_add_mutation_test_suite_form_is_valid || d_adding_suite
+              "
+            >
               Add Suite
             </button>
           </div>
@@ -279,51 +396,53 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from 'vue-property-decorator';
-import Draggable from 'vuedraggable';
+import { Component, Prop, Vue } from "vue-property-decorator";
+import Draggable from "vuedraggable";
 
 import {
-    BugsExposedFeedbackLevel,
+  BugsExposedFeedbackLevel,
   ExpectedStudentFile,
   ExpectedStudentFileObserver,
   InstructorFile,
   InstructorFileObserver,
-    MutationTestSuite,
-    MutationTestSuiteObserver,
-    Project,
-    SandboxDockerImage,
-} from 'ag-client-typescript';
+  MutationTestSuite,
+  MutationTestSuiteObserver,
+  Project,
+  SandboxDockerImage,
+} from "ag-client-typescript";
 
-import APIErrors from '@/components/api_errors.vue';
-import { APIErrorsExposed } from '@/exposed_component_types/api_errors_exposed';
+import APIErrors from "@/components/api_errors.vue";
+import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import LastSaved from "@/components/last_saved.vue";
-import Modal from '@/components/modal.vue';
-import MoveButtons from '@/components/MoveButtons.vue';
+import Modal from "@/components/modal.vue";
+import MoveButtons from "@/components/MoveButtons.vue";
 import {
-    FeedbackConfigLabel,
-    FeedbackDescriptions,
-    MutationTestSuiteFeedbackPreset
-} from '@/components/project_admin/feedback_config_panel/feedback_config_utils';
+  FeedbackConfigLabel,
+  FeedbackDescriptions,
+  MutationTestSuiteFeedbackPreset,
+} from "@/components/project_admin/feedback_config_panel/feedback_config_utils";
 import BuggyImplementations from "@/components/project_admin/mutation_suites/buggy_implementations.vue";
 import MutationCommand from "@/components/project_admin/mutation_suites/mutation_command.vue";
 import MutationCommands from "@/components/project_admin/mutation_suites/mutation_commands.vue";
-import MutationTestSuiteAdvancedFdbkSettings from '@/components/project_admin/mutation_suites/mutation_test_suite_advanced_fdbk_settings.vue';
-import SuiteSettings from '@/components/project_admin/suite_settings.vue';
+import MutationTestSuiteAdvancedFdbkSettings from "@/components/project_admin/mutation_suites/mutation_test_suite_advanced_fdbk_settings.vue";
+import SuiteSettings from "@/components/project_admin/suite_settings.vue";
 import Tooltip from "@/components/tooltip.vue";
-import ValidatedForm from '@/components/validated_form.vue';
-import ValidatedInput, { ValidatedInputExposed } from '@/components/validated_input.vue';
+import ValidatedForm from "@/components/validated_form.vue";
+import ValidatedInput, {
+  ValidatedInputExposed,
+} from "@/components/validated_input.vue";
 import {
-    GlobalErrorsSubject,
-    handle_api_errors_async,
-    handle_global_errors_async,
-    make_error_handler_func
-} from '@/error_handling';
-import { OrderSyncer } from '@/order_syncer';
-import { SafeMap } from '@/safe_map';
-import { deep_copy, format_datetime, toggle } from '@/utils';
-import { is_not_empty } from '@/validators';
+  GlobalErrorsSubject,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
+} from "@/error_handling";
+import { OrderSyncer } from "@/order_syncer";
+import { SafeMap } from "@/safe_map";
+import { deep_copy, format_datetime, toggle } from "@/utils";
+import { is_not_empty } from "@/validators";
 
-import FeedbackConfigPanel from '../feedback_config_panel/feedback_config_panel.vue';
+import FeedbackConfigPanel from "../feedback_config_panel/feedback_config_panel.vue";
 
 @Component({
   components: {
@@ -340,13 +459,17 @@ import FeedbackConfigPanel from '../feedback_config_panel/feedback_config_panel.
     SuiteSettings,
     Tooltip,
     ValidatedForm,
-    ValidatedInput
-  }
+    ValidatedInput,
+  },
 })
-export default class MutationSuites extends Vue implements MutationTestSuiteObserver,
-                                                           InstructorFileObserver,
-                                                           ExpectedStudentFileObserver {
-  @Prop({required: true, type: Project})
+export default class MutationSuites
+  extends Vue
+  implements
+    MutationTestSuiteObserver,
+    InstructorFileObserver,
+    ExpectedStudentFileObserver
+{
+  @Prop({ required: true, type: Project })
   project!: Project;
 
   readonly FeedbackConfigLabel = FeedbackConfigLabel;
@@ -382,23 +505,35 @@ export default class MutationSuites extends Vue implements MutationTestSuiteObse
   @handle_global_errors_async
   async created() {
     this.suite_order_syncer = new OrderSyncer<MutationTestSuite>(
-      (suites) => MutationTestSuite.update_order(this.project.pk, suites.map(s => s.pk)),
+      (suites) =>
+        MutationTestSuite.update_order(
+          this.project.pk,
+          suites.map((s) => s.pk),
+        ),
       (saved) => {
         this.d_mutation_test_suites = saved.slice();
       },
-      (e) => { GlobalErrorsSubject.get_instance().report_error(e); }
+      (e) => {
+        GlobalErrorsSubject.get_instance().report_error(e);
+      },
     );
     MutationTestSuite.subscribe(this);
     InstructorFile.subscribe(this);
     ExpectedStudentFile.subscribe(this);
-    this.d_mutation_test_suites = await MutationTestSuite.get_all_from_project(this.project.pk);
+    this.d_mutation_test_suites = await MutationTestSuite.get_all_from_project(
+      this.project.pk,
+    );
     let global_images = await SandboxDockerImage.get_images(null);
-    let course_images = await SandboxDockerImage.get_images(this.project.course);
+    let course_images = await SandboxDockerImage.get_images(
+      this.project.course,
+    );
     this.d_docker_images = global_images.concat(course_images);
     this.d_loading = false;
   }
 
-  set_active_mutation_test_suite(active_mutation_test_suite: MutationTestSuite) {
+  set_active_mutation_test_suite(
+    active_mutation_test_suite: MutationTestSuite,
+  ) {
     this.d_active_mutation_test_suite = active_mutation_test_suite;
   }
 
@@ -409,24 +544,23 @@ export default class MutationSuites extends Vue implements MutationTestSuiteObse
     void this.suite_order_syncer.flush();
   }
 
-  @handle_api_errors_async(make_error_handler_func('create_errors'))
+  @handle_api_errors_async(make_error_handler_func("create_errors"))
   async add_mutation_test_suite() {
     try {
       this.d_adding_suite = true;
-      await MutationTestSuite.create(
-        this.project.pk, {name: this.d_new_mutation_test_suite_name}
-      );
+      await MutationTestSuite.create(this.project.pk, {
+        name: this.d_new_mutation_test_suite_name,
+      });
       this.d_show_new_mutation_test_suite_modal = false;
       this.d_new_mutation_test_suite_name = "";
-    }
-    finally {
+    } finally {
       this.d_adding_suite = false;
     }
   }
 
-  @handle_api_errors_async(make_error_handler_func('delete_errors'))
+  @handle_api_errors_async(make_error_handler_func("delete_errors"))
   async delete_mutation_test_suite() {
-    return toggle(this, 'd_deleting', async () => {
+    return toggle(this, "d_deleting", async () => {
       await this.d_active_mutation_test_suite!.delete();
       this.d_show_delete_mutation_test_suite_modal = false;
       this.d_active_mutation_test_suite = null;
@@ -444,77 +578,102 @@ export default class MutationSuites extends Vue implements MutationTestSuiteObse
     this.d_new_mutation_test_suite_name = "";
     this.d_show_new_mutation_test_suite_modal = true;
     this.$nextTick(() => {
-      (<ValidatedInputExposed> this.$refs.new_mutation_test_suite_name).focus();
+      (<ValidatedInputExposed>this.$refs.new_mutation_test_suite_name).focus();
     });
   }
 
   update_instructor_file_created(instructor_file: InstructorFile): void {}
-  update_instructor_file_renamed(instructor_file: InstructorFile, old_name: string): void { }
+  update_instructor_file_renamed(
+    instructor_file: InstructorFile,
+    old_name: string,
+  ): void {}
   update_instructor_file_content_changed(
-    instructor_file: InstructorFile, new_content: Blob): void {}
+    instructor_file: InstructorFile,
+    new_content: Blob,
+  ): void {}
   update_instructor_file_deleted(instructor_file: InstructorFile): void {
     for (let suite of this.d_mutation_test_suites) {
       suite.instructor_files_needed.splice(
-        suite.instructor_files_needed.findIndex(file => file.pk === instructor_file.pk),
-        1
+        suite.instructor_files_needed.findIndex(
+          (file) => file.pk === instructor_file.pk,
+        ),
+        1,
       );
     }
   }
-  update_expected_student_file_created(expected_student_file: ExpectedStudentFile): void {}
-  update_expected_student_file_changed(expected_student_file: ExpectedStudentFile): void {}
-  update_expected_student_file_deleted(expected_student_file: ExpectedStudentFile): void {
+  update_expected_student_file_created(
+    expected_student_file: ExpectedStudentFile,
+  ): void {}
+  update_expected_student_file_changed(
+    expected_student_file: ExpectedStudentFile,
+  ): void {}
+  update_expected_student_file_deleted(
+    expected_student_file: ExpectedStudentFile,
+  ): void {
     for (let suite of this.d_mutation_test_suites) {
       suite.student_files_needed.splice(
-        suite.student_files_needed.findIndex(file => file.pk === expected_student_file.pk),
-        1
+        suite.student_files_needed.findIndex(
+          (file) => file.pk === expected_student_file.pk,
+        ),
+        1,
       );
     }
   }
 
-  update_mutation_test_suite_created(mutation_test_suite: MutationTestSuite): void {
+  update_mutation_test_suite_created(
+    mutation_test_suite: MutationTestSuite,
+  ): void {
     if (mutation_test_suite.project === this.project.pk) {
       this.d_mutation_test_suites.push(mutation_test_suite);
       this.set_active_mutation_test_suite(mutation_test_suite);
     }
   }
 
-  update_mutation_test_suite_changed(mutation_test_suite: MutationTestSuite): void {
+  update_mutation_test_suite_changed(
+    mutation_test_suite: MutationTestSuite,
+  ): void {
     if (mutation_test_suite.project !== this.project.pk) {
       return;
     }
 
     let index = this.d_mutation_test_suites.findIndex(
-      (mutation_suite: MutationTestSuite) => mutation_suite.pk === mutation_test_suite.pk
+      (mutation_suite: MutationTestSuite) =>
+        mutation_suite.pk === mutation_test_suite.pk,
     );
-    let changed_suite_is_active = this.d_mutation_test_suites[index]
-                                  === this.d_active_mutation_test_suite;
-    Vue.set(this.d_mutation_test_suites,
-            index,
-            deep_copy(mutation_test_suite, MutationTestSuite)
+    let changed_suite_is_active =
+      this.d_mutation_test_suites[index] === this.d_active_mutation_test_suite;
+    Vue.set(
+      this.d_mutation_test_suites,
+      index,
+      deep_copy(mutation_test_suite, MutationTestSuite),
     );
     if (changed_suite_is_active) {
       this.set_active_mutation_test_suite(this.d_mutation_test_suites[index]);
     }
   }
 
-  update_mutation_test_suite_deleted(mutation_test_suite: MutationTestSuite): void {
+  update_mutation_test_suite_deleted(
+    mutation_test_suite: MutationTestSuite,
+  ): void {
     if (mutation_test_suite.project !== this.project.pk) {
       return;
     }
 
     let index = this.d_mutation_test_suites.findIndex(
-      (mutation_suite: MutationTestSuite) => mutation_suite.pk === mutation_test_suite.pk
+      (mutation_suite: MutationTestSuite) =>
+        mutation_suite.pk === mutation_test_suite.pk,
     );
     this.d_mutation_test_suites.splice(index, 1);
   }
 
-  update_mutation_test_suites_order_changed(project_pk: number,
-                                            mutation_test_suite_order: number[]): void {
-  }
+  update_mutation_test_suites_order_changed(
+    project_pk: number,
+    mutation_test_suite_order: number[],
+  ): void {}
 
   readonly fdbk_presets = new SafeMap<string, MutationTestSuiteFeedbackPreset>([
     [
-      'Everything',
+      "Everything",
       {
         show_setup_return_code: true,
         show_setup_stdout: true,
@@ -528,11 +687,11 @@ export default class MutationSuites extends Vue implements MutationTestSuiteObse
         show_grade_buggy_impls_stderr: true,
         show_invalid_test_names: true,
         show_points: true,
-        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.all_bug_names
-      }
+        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.all_bug_names,
+      },
     ],
     [
-      'Bugs Exposed + All Output',
+      "Bugs Exposed + All Output",
       {
         show_setup_return_code: true,
         show_setup_stdout: true,
@@ -546,11 +705,11 @@ export default class MutationSuites extends Vue implements MutationTestSuiteObse
         show_grade_buggy_impls_stderr: true,
         show_invalid_test_names: true,
         show_points: true,
-        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.exposed_bug_names
-      }
+        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.exposed_bug_names,
+      },
     ],
     [
-      'Num Bugs + Prep Output',
+      "Num Bugs + Prep Output",
       {
         show_setup_return_code: true,
         show_setup_stdout: true,
@@ -564,11 +723,11 @@ export default class MutationSuites extends Vue implements MutationTestSuiteObse
         show_grade_buggy_impls_stderr: false,
         show_invalid_test_names: true,
         show_points: true,
-        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.num_bugs_exposed
-      }
+        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.num_bugs_exposed,
+      },
     ],
     [
-      'Num Bugs Exposed',
+      "Num Bugs Exposed",
       {
         show_setup_return_code: true,
         show_setup_stdout: false,
@@ -582,11 +741,11 @@ export default class MutationSuites extends Vue implements MutationTestSuiteObse
         show_grade_buggy_impls_stderr: false,
         show_invalid_test_names: true,
         show_points: true,
-        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.num_bugs_exposed
-      }
+        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.num_bugs_exposed,
+      },
     ],
     [
-      'False Positives',
+      "False Positives",
       {
         show_setup_return_code: true,
         show_setup_stdout: false,
@@ -600,12 +759,12 @@ export default class MutationSuites extends Vue implements MutationTestSuiteObse
         show_grade_buggy_impls_stderr: false,
         show_invalid_test_names: true,
         show_points: false,
-        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.no_feedback
-      }
+        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.no_feedback,
+      },
     ],
 
     [
-      'Private',
+      "Private",
       {
         show_setup_return_code: false,
         show_setup_stdout: false,
@@ -619,12 +778,12 @@ export default class MutationSuites extends Vue implements MutationTestSuiteObse
         show_grade_buggy_impls_stderr: false,
         show_invalid_test_names: false,
         show_points: false,
-        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.no_feedback
-      }
+        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.no_feedback,
+      },
     ],
 
     [
-      'Num Bugs Exposed (Old)',
+      "Num Bugs Exposed (Old)",
       {
         show_setup_return_code: true,
         show_setup_stdout: false,
@@ -638,11 +797,11 @@ export default class MutationSuites extends Vue implements MutationTestSuiteObse
         show_grade_buggy_impls_stderr: false,
         show_invalid_test_names: true,
         show_points: true,
-        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.num_bugs_exposed
-      }
+        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.num_bugs_exposed,
+      },
     ],
     [
-      'False Positives (old)',
+      "False Positives (old)",
       {
         show_setup_return_code: true,
         show_setup_stdout: false,
@@ -656,20 +815,19 @@ export default class MutationSuites extends Vue implements MutationTestSuiteObse
         show_grade_buggy_impls_stderr: false,
         show_invalid_test_names: true,
         show_points: true,
-        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.no_feedback
-      }
+        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.no_feedback,
+      },
     ],
   ]);
 
-  @handle_api_errors_async(make_error_handler_func('save_errors', true))
+  @handle_api_errors_async(make_error_handler_func("save_errors", true))
   async save_mutation_test_suite() {
     try {
       this.d_saving = true;
       const api_errors = this.$refs.save_errors as APIErrorsExposed | undefined;
       api_errors?.clear();
       await this.d_active_mutation_test_suite!.save();
-    }
-    finally {
+    } finally {
       this.d_saving = false;
     }
   }
@@ -677,13 +835,13 @@ export default class MutationSuites extends Vue implements MutationTestSuiteObse
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/button_styles.scss';
-@import '@/styles/collapsible_sidebar.scss';
-@import '@/styles/colors.scss';
-@import '@/styles/forms.scss';
-@import '@/styles/list_panels.scss';
-@import '@/styles/loading.scss';
-@import '@/styles/modal.scss';
+@import "@/styles/button_styles.scss";
+@import "@/styles/collapsible_sidebar.scss";
+@import "@/styles/colors.scss";
+@import "@/styles/forms.scss";
+@import "@/styles/list_panels.scss";
+@import "@/styles/loading.scss";
+@import "@/styles/modal.scss";
 
 * {
   box-sizing: border-box;
@@ -696,12 +854,12 @@ $border-color: $gray-blue-1;
   $sidebar-header-height: 2.625rem,
   $background-color: white,
   $border-color: $border-color,
-  $stretch: true,
+  $stretch: true
 );
 
 .sidebar-container {
   .body {
-    padding: .625rem .875rem;
+    padding: 0.625rem 0.875rem;
     overflow-x: hidden;
   }
 }
@@ -709,7 +867,7 @@ $border-color: $gray-blue-1;
 @include list-panels();
 
 .panel .icons .icon {
-  padding: .375rem;
+  padding: 0.375rem;
 
   &:hover {
     color: darken($stormy-gray-dark, 20%);
@@ -739,8 +897,8 @@ $border-color: $gray-blue-1;
   right: 0;
 
   font-size: 1.25rem;
-  padding: .375rem .625rem;
-  margin: 0!important;
+  padding: 0.375rem 0.625rem;
+  margin: 0 !important;
 
   color: white;
 

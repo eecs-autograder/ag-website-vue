@@ -1,10 +1,12 @@
 <template>
   <div class="admin-roster-container">
-    <roster ref="admin_roster"
-            user_role="admins"
-            :roster="d_admins"
-            @add_users="add_admins_to_roster($event)"
-            @remove_user="remove_admin_from_roster($event)">
+    <roster
+      ref="admin_roster"
+      user_role="admins"
+      :roster="d_admins"
+      @add_users="add_admins_to_roster($event)"
+      @remove_user="remove_admin_from_roster($event)"
+    >
       <template v-slot:before_save_button>
         <APIErrors ref="api_errors"></APIErrors>
       </template>
@@ -12,22 +14,26 @@
   </div>
 </template>
 <script lang="ts">
-import { Component, Prop, Vue } from 'vue-property-decorator';
+import { Component, Prop, Vue } from "vue-property-decorator";
 
-import { Course, User } from 'ag-client-typescript';
+import { Course, User } from "ag-client-typescript";
 
-import APIErrors from '@/components/api_errors.vue';
-import Roster from '@/components/course_admin/roster/roster.vue';
-import { handle_api_errors_async, handle_global_errors_async, make_error_handler_func } from '@/error_handling';
+import APIErrors from "@/components/api_errors.vue";
+import Roster from "@/components/course_admin/roster/roster.vue";
+import {
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
+} from "@/error_handling";
 
 @Component({
   components: {
     APIErrors,
-    Roster
-  }
+    Roster,
+  },
 })
 export default class AdminRoster extends Vue {
-  @Prop({required: true, type: Course})
+  @Prop({ required: true, type: Course })
   course!: Course;
 
   d_admins: User[] | null = null;
@@ -35,13 +41,13 @@ export default class AdminRoster extends Vue {
   @handle_global_errors_async
   async created() {
     this.d_admins = await this.course.get_admins();
-}
+  }
 
   @handle_api_errors_async(make_error_handler_func())
   async add_admins_to_roster(new_admins: string[]) {
     await this.course.add_admins(new_admins);
     this.d_admins = await this.course.get_admins();
-    (<Roster> this.$refs.admin_roster).reset_form();
+    (<Roster>this.$refs.admin_roster).reset_form();
   }
 
   @handle_global_errors_async
@@ -52,5 +58,5 @@ export default class AdminRoster extends Vue {
 }
 </script>
 <style scoped lang="scss">
-@import '@/styles/loading.scss';
+@import "@/styles/loading.scss";
 </style>

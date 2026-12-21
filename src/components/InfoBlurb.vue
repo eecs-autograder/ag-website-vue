@@ -8,17 +8,17 @@
 </template>
 
 <style scoped lang="scss">
-@import '@/styles/colors.scss';
+@import "@/styles/colors.scss";
 
 .info-blurb {
   margin: 0.5rem 0;
-  font-size: .875rem;
+  font-size: 0.875rem;
   display: flex;
   align-items: flex-start;
 
   .fa-info-circle {
     color: $ocean-blue;
-    flex-shrink:0;
+    flex-shrink: 0;
   }
 
   .content {

@@ -1,6 +1,5 @@
 <template>
   <div id="button-demo">
-
     <div class="button-box">
       <Toggle v-model="buttons_disabled">
         <div slot="on">
@@ -17,25 +16,34 @@
     </div>
 
     <div class="button-box">
-      <button class="teal-button" :disabled="buttons_disabled"> Create Group </button>
+      <button class="teal-button" :disabled="buttons_disabled">
+        Create Group
+      </button>
     </div>
 
     <div class="button-box">
-      <button class="green-button" :disabled="buttons_disabled"> Save Files </button>
+      <button class="green-button" :disabled="buttons_disabled">
+        Save Files
+      </button>
     </div>
 
     <div class="button-box">
-      <button class="red-button" :disabled="buttons_disabled"> Delete
+      <button class="red-button" :disabled="buttons_disabled">
+        Delete
         <span class="trash-can fas fa-trash" aria-hidden="true"></span>
       </button>
     </div>
 
     <div class="button-box">
-      <button class="gray-button" :disabled="buttons_disabled"> Choose Files </button>
+      <button class="gray-button" :disabled="buttons_disabled">
+        Choose Files
+      </button>
     </div>
 
     <div class="button-box">
-      <button class="orange-button" :disabled="buttons_disabled"> Cancel </button>
+      <button class="orange-button" :disabled="buttons_disabled">
+        Cancel
+      </button>
     </div>
 
     <div class="button-box">
@@ -43,36 +51,42 @@
     </div>
 
     <div class="button-box">
-      <button class="periwinkle-button" :disabled="buttons_disabled"> Update </button>
+      <button class="periwinkle-button" :disabled="buttons_disabled">
+        Update
+      </button>
     </div>
 
     <div class="button-box">
-      <button class="light-gray-button" :disabled="buttons_disabled"> Remove </button>
+      <button class="light-gray-button" :disabled="buttons_disabled">
+        Remove
+      </button>
     </div>
 
     <div class="button-box">
-      <button class="white-button" :disabled="buttons_disabled"> Find File </button>
+      <button class="white-button" :disabled="buttons_disabled">
+        Find File
+      </button>
     </div>
   </div>
 </template>
 
 <script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
+import { Component, Vue } from "vue-property-decorator";
 
-import Toggle from '@/components/toggle.vue';
+import Toggle from "@/components/toggle.vue";
 
 @Component({
   components: {
-    Toggle
-  }
+    Toggle,
+  },
 })
 export default class ButtonDemo extends Vue {
   buttons_disabled = false;
 }
 </script>
 <style scoped lang="scss">
-@import '@/styles/colors.scss';
-@import '@/styles/button_styles.scss';
+@import "@/styles/colors.scss";
+@import "@/styles/button_styles.scss";
 
 .trash-can {
   margin: 0 0 0 5px;
@@ -85,5 +99,4 @@ export default class ButtonDemo extends Vue {
 .button-box {
   margin: 25px 0;
 }
-
 </style>

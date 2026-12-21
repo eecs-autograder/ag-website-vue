@@ -47,7 +47,7 @@ const state = reactive<{ to_display: Message[] }>({
 
 onMounted(() => {
   // Display nothing if we're running e2e tests
-  if (get_cookie('E2E_TEST_MODE') === 'true') {
+  if (get_cookie("E2E_TEST_MODE") === "true") {
     return;
   }
 

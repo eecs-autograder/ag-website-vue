@@ -1,25 +1,32 @@
 <template>
   <tbody class="panel" ref="result_panel">
-    <tr :class="[`${panel_correctness}-panel-header`,
-                 {'panel-header-open': d_is_open },
-                 {'panel-header-closed': !d_is_open },
-                 {'pinned': d_is_open && !is_command && d_body_is_below_header }]"
-        ref="header"
-        @click="toggle_d_is_open">
+    <tr
+      :class="[
+        `${panel_correctness}-panel-header`,
+        { 'panel-header-open': d_is_open },
+        { 'panel-header-closed': !d_is_open },
+        { pinned: d_is_open && !is_command && d_body_is_below_header },
+      ]"
+      ref="header"
+      @click="toggle_d_is_open"
+    >
       <th scope="row" class="name">
-        <button type="button"
-                class="toggle-button"
-                :disabled="!can_open"
-                :aria-controls="panel_body_uid"
-                :aria-expanded="d_is_open">{{name}}</button>
+        <button
+          type="button"
+          class="toggle-button"
+          :disabled="!can_open"
+          :aria-controls="panel_body_uid"
+          :aria-expanded="d_is_open"
+          >{{ name }}</button
+        >
       </th>
       <td class="correctness">
         <correctness-icon :correctness_level="correctness_level">
         </correctness-icon>
       </td>
-      <td :class="['points', {'command-points': is_command}]">
+      <td :class="['points', { 'command-points': is_command }]">
         <span v-if="points_possible !== 0" class="display-points">
-          {{points_awarded}}/{{points_possible}}
+          {{ points_awarded }}/{{ points_possible }}
         </span>
       </td>
     </tr>
@@ -28,9 +35,14 @@
     <!-- Inner v-if so that the inner component doesn't send requests until
          the panel is open. -->
     <tr v-show="d_is_open" :id="panel_body_uid" ref="body">
-      <td colspan="3" :headers="`${name} details`"
-          :class="[`${panel_correctness}-panel-body`,
-                   {'multiple-command-panel-body': is_multi_command_case}]">
+      <td
+        colspan="3"
+        :headers="`${name} details`"
+        :class="[
+          `${panel_correctness}-panel-body`,
+          { 'multiple-command-panel-body': is_multi_command_case },
+        ]"
+      >
         <div v-if="d_is_open">
           <slot></slot>
         </div>
@@ -40,37 +52,37 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
+import { Component, Prop, Vue, Watch } from "vue-property-decorator";
 
-import { CorrectnessLevel } from '@/components/project_view/submission_detail/correctness';
+import { CorrectnessLevel } from "@/components/project_view/submission_detail/correctness";
 import CorrectnessIcon from "@/components/project_view/submission_detail/correctness_icon.vue";
-import { generate_uid } from '@/utils';
+import { generate_uid } from "@/utils";
 
 @Component({
   components: {
-    CorrectnessIcon
-  }
+    CorrectnessIcon,
+  },
 })
 export default class ResultPanel extends Vue {
-  @Prop({required: true, type: String})
+  @Prop({ required: true, type: String })
   name!: string;
 
-  @Prop({required: true, type: String})
+  @Prop({ required: true, type: String })
   correctness_level!: CorrectnessLevel;
 
-  @Prop({default: 0, type: Number})
+  @Prop({ default: 0, type: Number })
   points_awarded!: number;
 
-  @Prop({default: 0, type: Number})
+  @Prop({ default: 0, type: Number })
   points_possible!: number;
 
-  @Prop({default: false, type: Boolean})
+  @Prop({ default: false, type: Boolean })
   open_initially!: boolean;
 
-  @Prop({default: false, type: Boolean})
+  @Prop({ default: false, type: Boolean })
   is_command!: boolean;
 
-  @Prop({default: false, type: Boolean})
+  @Prop({ default: false, type: Boolean })
   is_multi_command_case!: boolean;
 
   d_is_open = false;
@@ -89,7 +101,7 @@ export default class ResultPanel extends Vue {
     this.d_body_observer?.disconnect();
   }
 
-  @Watch('d_is_open')
+  @Watch("d_is_open")
   on_is_open_changed() {
     this.update_body_observer();
   }
@@ -106,27 +118,24 @@ export default class ResultPanel extends Vue {
       return;
     }
 
-    let header_height = (<HTMLElement> this.$refs.header).offsetHeight;
+    let header_height = (<HTMLElement>this.$refs.header).offsetHeight;
     this.d_body_observer = new IntersectionObserver(
       ([entry]) => {
         this.d_body_is_below_header = entry.isIntersecting;
       },
-      {rootMargin: `-${header_height}px 0px 0px 0px`}
+      { rootMargin: `-${header_height}px 0px 0px 0px` },
     );
-    this.d_body_observer.observe(<HTMLElement> this.$refs.body);
+    this.d_body_observer.observe(<HTMLElement>this.$refs.body);
   }
 
   get panel_correctness() {
     if (this.correctness_level === CorrectnessLevel.not_available) {
       return CorrectnessLevel.not_available;
-    }
-    else if (this.correctness_level === CorrectnessLevel.all_correct) {
+    } else if (this.correctness_level === CorrectnessLevel.all_correct) {
       return CorrectnessLevel.all_correct;
-    }
-    else if (this.correctness_level === CorrectnessLevel.none_correct) {
+    } else if (this.correctness_level === CorrectnessLevel.none_correct) {
       return CorrectnessLevel.none_correct;
-    }
-    else if (this.correctness_level === CorrectnessLevel.info_only) {
+    } else if (this.correctness_level === CorrectnessLevel.info_only) {
       return CorrectnessLevel.info_only;
     }
     return CorrectnessLevel.some_correct;
@@ -141,7 +150,8 @@ export default class ResultPanel extends Vue {
   }
 
   toggle_d_is_open() {
-    let top = (<HTMLElement> this.$refs.result_panel).getBoundingClientRect().top;
+    let top = (<HTMLElement>this.$refs.result_panel).getBoundingClientRect()
+      .top;
     if (this.can_open) {
       this.d_is_open = !this.d_is_open;
     }
@@ -150,7 +160,7 @@ export default class ResultPanel extends Vue {
     // istanbul ignore next
     if (!this.d_is_open && top < 0) {
       this.$nextTick(() => {
-        (<HTMLElement> this.$refs.result_panel).scrollIntoView();
+        (<HTMLElement>this.$refs.result_panel).scrollIntoView();
       });
     }
   }
@@ -158,16 +168,19 @@ export default class ResultPanel extends Vue {
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/colors.scss';
+@import "@/styles/colors.scss";
 
 $border-radius-value: 3px;
 
-@mixin panel_header($background-color: $white-gray,
-                    $border-color: $white-gray,
-                    $is_not_available: false) {
+@mixin panel_header(
+  $background-color: $white-gray,
+  $border-color: $white-gray,
+  $is_not_available: false
+) {
   font-weight: bold;
 
-  > th, > td {
+  > th,
+  > td {
     background-color: $background-color;
     border-top: 1px solid $border-color;
     border-bottom: 1px solid $border-color;
@@ -183,10 +196,10 @@ $border-radius-value: 3px;
 
   @if $is_not_available {
     cursor: default;
-  }
-  @else {
+  } @else {
     cursor: pointer;
-    &:hover > th, &:hover > td {
+    &:hover > th,
+    &:hover > td {
       background-color: darken($background-color, 5);
       border-color: darken($background-color, 10);
     }
@@ -203,7 +216,7 @@ $border-radius-value: 3px;
 
 // Table rows can't have margins, so this stands in for the gap between panels.
 .panel::after {
-  content: '';
+  content: "";
   display: table-row;
   height: 8px;
 }
@@ -255,7 +268,9 @@ tr:has(> th > .toggle-button:focus-visible) {
   outline-style: auto;
 }
 
-.name, .correctness, .points {
+.name,
+.correctness,
+.points {
   padding: 7px 10px;
   text-align: left;
 }
@@ -270,7 +285,11 @@ tr:has(> th > .toggle-button:focus-visible) {
 
 .multiple-command-panel-body {
   padding: 20px 20px 15px 20px !important;
-  background: linear-gradient(30deg, darken(white, 1), darken(white, 2)) !important;
+  background: linear-gradient(
+    30deg,
+    darken(white, 1),
+    darken(white, 2)
+  ) !important;
 }
 
 /* ---------------- Not Available Panel ---------------- */
@@ -278,7 +297,11 @@ tr:has(> th > .toggle-button:focus-visible) {
 $not-available-color: darken($white-gray, 5);
 
 .not-available-panel-header {
-  @include panel_header($not-available-color, darken($not-available-color, 5), true);
+  @include panel_header(
+    $not-available-color,
+    darken($not-available-color, 5),
+    true
+  );
   color: $stormy-gray-dark;
 }
 
@@ -329,5 +352,4 @@ $info-only-color: desaturate($all-correct-color, 50%);
 .info-only-panel-body {
   @include panel_body($info-only-color);
 }
-
 </style>

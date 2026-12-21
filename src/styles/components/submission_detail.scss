@@ -1,28 +1,29 @@
-@import '@/styles/colors.scss';
+@import "@/styles/colors.scss";
 
 .results-table {
-    width: 100%;
-    table-layout: fixed;
-    border-collapse: separate;
-    border-spacing: 0;
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
 
-    thead th {
-        padding: 7px 10px;
-        text-align: left;
-        font-weight: normal;
-    }
+  thead th {
+    padding: 7px 10px;
+    text-align: left;
+    font-weight: normal;
+  }
 
-    .hidden-header th {
-        padding: 0;
-    }
+  .hidden-header th {
+    padding: 0;
+  }
 
-    .name-column {
-        width: 60%;
-    }
+  .name-column {
+    width: 60%;
+  }
 
-    .correctness-column, .points-column {
-        width: 20%;
-    }
+  .correctness-column,
+  .points-column {
+    width: 20%;
+  }
 }
 
 // Command tables are nested inside a case's padded body, so these widths
@@ -30,122 +31,121 @@
 // two kinds of rows visually distinct. Narrower screens don't have room for
 // the score in a column this small.
 @media only screen and (min-width: 700px) {
-    .command-results-table {
-        .name-column {
-            width: 66%;
-        }
-
-        .points-column {
-            width: 14%;
-        }
+  .command-results-table {
+    .name-column {
+      width: 66%;
     }
+
+    .points-column {
+      width: 14%;
+    }
+  }
 }
 
 .suite-result {
-    border: 2px solid darken($white-gray, 5);
-    padding: 10px 10px 4px 10px;
-    margin: 15px 0;
-    border-radius: 2px;
-    box-shadow: 3px 4px 5px lighten($white-gray, 1);
+  border: 2px solid darken($white-gray, 5);
+  padding: 10px 10px 4px 10px;
+  margin: 15px 0;
+  border-radius: 2px;
+  box-shadow: 3px 4px 5px lighten($white-gray, 1);
 }
 
 .fieldset {
-    margin-top: 5px;
-    border-width: 1px;
-    border-color: $light-blue;
-    border-bottom: none;
-    border-left: none;
-    border-right: none;
-    min-width: 0;
-    padding-right: 0;
-    padding-bottom: 5px;
+  margin-top: 5px;
+  border-width: 1px;
+  border-color: $light-blue;
+  border-bottom: none;
+  border-left: none;
+  border-right: none;
+  min-width: 0;
+  padding-right: 0;
+  padding-bottom: 5px;
 }
 
 .legend {
-    font-weight: bold;
-    font-size: 18px;
-    color: black;
+  font-weight: bold;
+  font-size: 18px;
+  color: black;
 }
 
 .feedback-section {
-    margin: 1rem 0;
+  margin: 1rem 0;
 }
 
 .feedback-row {
-    padding: 5px 2px;
-
+  padding: 5px 2px;
 }
 
 .feedback-label {
-    background-color: white;
-    box-sizing: border-box;
-    display: inline-block;
+  background-color: white;
+  box-sizing: border-box;
+  display: inline-block;
 }
 
 .feedback {
-    background-color: white;
-    display: inline;
-    vertical-align: top;
+  background-color: white;
+  display: inline;
+  vertical-align: top;
 }
 
 .lengthy-output {
-    background-color: $pebble-light;
-    border: 2px solid $pebble-medium;
-    border-radius: 3px;
-    overflow: auto;
-    padding: 5px;
-    max-height: 50vh;
-    white-space: pre-wrap;
-    margin: 0 0 5px 0;
+  background-color: $pebble-light;
+  border: 2px solid $pebble-medium;
+  border-radius: 3px;
+  overflow: auto;
+  padding: 5px;
+  max-height: 50vh;
+  white-space: pre-wrap;
+  margin: 0 0 5px 0;
 }
 
 .short-output {
-    display: inline-block;
-    padding: 0px 5px 0px 7px;
+  display: inline-block;
+  padding: 0px 5px 0px 7px;
 }
 
 .loading-output {
-    display: inline-block;
-    padding: 5px 5px 5px 3px;
+  display: inline-block;
+  padding: 5px 5px 5px 3px;
 }
 
 .correctness-icon {
-    padding: 5px 5px 5px 7px;
+  padding: 5px 5px 5px 7px;
 }
 
 .correctness {
-    display: inline-block;
+  display: inline-block;
 }
 
 .not-available-icon {
-    color: darken($pebble-dark, 5);
+  color: darken($pebble-dark, 5);
 }
 
 .correct-icon {
-    color: $ocean-blue;
+  color: $ocean-blue;
 }
 
 .incorrect-icon {
-    color: lighten($warning-red, 10);
+  color: lighten($warning-red, 10);
 }
 
 .timed-out-icon {
-    color: lighten($warning-red, 10);
+  color: lighten($warning-red, 10);
 }
 
 @media only screen and (min-width: 700px) {
-    $feedback-label-width: 250px;
+  $feedback-label-width: 250px;
 
-    .feedback-label {
-        width: $feedback-label-width;
-    }
+  .feedback-label {
+    width: $feedback-label-width;
+  }
 
-    .feedback {
-        display: inline-block;
-        width: calc(100% - #{$feedback-label-width});
-    }
+  .feedback {
+    display: inline-block;
+    width: calc(100% - #{$feedback-label-width});
+  }
 }
 
 .hanging-indent {
-    padding-left: 2rem;
+  padding-left: 2rem;
 }

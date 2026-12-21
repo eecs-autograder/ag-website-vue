@@ -7,48 +7,53 @@
       :aria-controls="`file-panel-${component_uid}`"
       :aria-expanded="d_is_open"
     >
-      <i class="fas" :class="d_is_open ? 'fa-chevron-down' : 'fa-chevron-right'"
-         aria-hidden="true"></i>
-      <span class="filename">{{filename}}</span>
+      <i
+        class="fas"
+        :class="d_is_open ? 'fa-chevron-down' : 'fa-chevron-right'"
+        aria-hidden="true"
+      ></i>
+      <span class="filename">{{ filename }}</span>
     </button>
     <div :id="`file-panel-${component_uid}`" class="body" v-show="d_is_open">
-      <view-file v-if="d_content !== null"
-                 :filename="filename"
-                 :file_contents="d_content"
-                 :progress="d_progress"
-                 :handgrading_result="handgrading_result"
-                 :enable_custom_comments="enable_custom_comments"
-                 :readonly_handgrading_results="readonly_handgrading_results"
-                 :is_code_file="true"></view-file>
+      <view-file
+        v-if="d_content !== null"
+        :filename="filename"
+        :file_contents="d_content"
+        :progress="d_progress"
+        :handgrading_result="handgrading_result"
+        :enable_custom_comments="enable_custom_comments"
+        :readonly_handgrading_results="readonly_handgrading_results"
+        :is_code_file="true"
+      ></view-file>
     </div>
   </div>
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from 'vue-property-decorator';
+import { Component, Prop, Vue } from "vue-property-decorator";
 
-import { HandgradingResult } from 'ag-client-typescript';
+import { HandgradingResult } from "ag-client-typescript";
 
-import ViewFile from '@/components/view_file/view_file.vue';
-import { generate_uid } from '@/utils';
+import ViewFile from "@/components/view_file/view_file.vue";
+import { generate_uid } from "@/utils";
 
 @Component({
   components: {
-    ViewFile
-  }
+    ViewFile,
+  },
 })
 export default class FilePanel extends Vue {
-  @Prop({required: true, type: HandgradingResult})
+  @Prop({ required: true, type: HandgradingResult })
   handgrading_result!: HandgradingResult;
 
-  @Prop({required: true, type: String})
+  @Prop({ required: true, type: String })
   filename!: string;
 
-  @Prop({required: true, type: Boolean})
+  @Prop({ required: true, type: Boolean })
   enable_custom_comments!: boolean;
 
   // When true, editing handgrading results will be disabled.
-  @Prop({required: true, type: Boolean})
+  @Prop({ required: true, type: Boolean })
   readonly_handgrading_results!: boolean;
 
   d_is_open = false;
@@ -57,18 +62,19 @@ export default class FilePanel extends Vue {
   d_progress: number | null = null;
 
   toggle_open() {
-    let top = (<HTMLElement> this.$refs.file_panel).getBoundingClientRect().top;
+    let top = (<HTMLElement>this.$refs.file_panel).getBoundingClientRect().top;
 
     this.d_progress = null;
     this.d_is_open = !this.d_is_open;
     if (this.d_content === null) {
       this.d_content = HandgradingResult.get_file_from_handgrading_result(
-        this.handgrading_result.group, this.filename,
+        this.handgrading_result.group,
+        this.filename,
         (event: ProgressEvent) => {
           if (event.lengthComputable) {
-            this.d_progress = 100 * (1.0 * event.loaded / event.total);
+            this.d_progress = 100 * ((1.0 * event.loaded) / event.total);
           }
-        }
+        },
       );
     }
 
@@ -77,7 +83,7 @@ export default class FilePanel extends Vue {
     // istanbul ignore next
     if (!this.d_is_open && top < 0) {
       this.$nextTick(() => {
-        (<HTMLElement> this.$refs.file_panel).scrollIntoView();
+        (<HTMLElement>this.$refs.file_panel).scrollIntoView();
       });
     }
   }
@@ -89,8 +95,8 @@ export default class FilePanel extends Vue {
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/colors.scss';
-@import '@/styles/button_styles.scss';
+@import "@/styles/colors.scss";
+@import "@/styles/button_styles.scss";
 
 * {
   box-sizing: border-box;
@@ -99,7 +105,7 @@ export default class FilePanel extends Vue {
 }
 
 .file-panel {
-  $margin: .375rem;
+  $margin: 0.375rem;
 
   margin: $margin;
   $border-color: $pebble-dark;
@@ -112,7 +118,7 @@ export default class FilePanel extends Vue {
     z-index: 1;
 
     display: flex;
-    padding: .5rem;
+    padding: 0.5rem;
     cursor: pointer;
 
     background-color: $white-gray;
@@ -122,7 +128,7 @@ export default class FilePanel extends Vue {
 
     .filename {
       font-weight: bold;
-      padding-left: .375rem;
+      padding-left: 0.375rem;
     }
   }
 

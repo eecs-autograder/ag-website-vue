@@ -2,11 +2,11 @@ $footer-height: 2.875rem;
 $panel-indentation: 1.25rem;
 
 .delete-level-button {
-    @extend .red-button;
+  @extend .red-button;
 }
 
 .panel .icons .icon {
-  padding: .375rem;
+  padding: 0.375rem;
 
   &:hover {
     color: darken($stormy-gray-dark, 20%);
@@ -20,8 +20,8 @@ $panel-indentation: 1.25rem;
   right: 0;
 
   font-size: 1.25rem;
-  padding: .375rem .625rem;
-  margin: 0!important;
+  padding: 0.375rem 0.625rem;
+  margin: 0 !important;
 
   color: white;
 
@@ -31,17 +31,17 @@ $panel-indentation: 1.25rem;
 // Modal Related ***********************************************************
 
 .item-to-delete {
-    color: darken($ocean-blue, 10%);
+  color: darken($ocean-blue, 10%);
 }
 
 .modal-create-button {
-    @extend .green-button;
+  @extend .green-button;
 }
 
 .modal-cancel-button {
-    @extend .white-button;
+  @extend .white-button;
 }
 
 .modal-delete-button {
-    @extend .red-button;
+  @extend .red-button;
 }

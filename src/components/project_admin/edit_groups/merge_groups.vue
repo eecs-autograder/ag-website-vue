@@ -3,30 +3,32 @@
     <div class="merge-groups-container">
       <div class="form-field-wrapper">
         <div class="label"> Group 1 </div>
-        <group-lookup ref="group_lookup"
-                      :groups="available_groups"
-                      aria_label="Search for Group 1 by username"
-                      @update_group_selected="group_1 = $event;">
+        <group-lookup
+          ref="group_lookup"
+          :groups="available_groups"
+          aria_label="Search for Group 1 by username"
+          @update_group_selected="group_1 = $event"
+        >
         </group-lookup>
         <div class="group-members" v-if="group_1 !== null">
-          <div v-for="member of group_1.member_names"
-               class="group-member">
-            {{member}}
+          <div v-for="member of group_1.member_names" class="group-member">
+            {{ member }}
           </div>
         </div>
       </div>
       <div class="spacer"></div>
       <div class="form-field-wrapper">
         <div class="label"> Group 2 </div>
-        <group-lookup ref="group_lookup"
-                      :groups="available_groups"
-                      aria_label="Search for Group 2 by username"
-                      @update_group_selected="group_2 = $event;">
+        <group-lookup
+          ref="group_lookup"
+          :groups="available_groups"
+          aria_label="Search for Group 2 by username"
+          @update_group_selected="group_2 = $event"
+        >
         </group-lookup>
         <div class="group-members" v-if="group_2 !== null">
-          <div v-for="member of group_2.member_names"
-               class="group-member">
-            {{member}}
+          <div v-for="member of group_2.member_names" class="group-member">
+            {{ member }}
           </div>
         </div>
       </div>
@@ -34,10 +36,12 @@
 
     <APIErrors ref="api_errors"> </APIErrors>
     <div class="modal-button-footer">
-      <button id="merge-groups-button"
-              @click="merge_groups"
-              type="button"
-              :disabled="group_1 === null || group_2 === null || d_merging">
+      <button
+        id="merge-groups-button"
+        @click="merge_groups"
+        type="button"
+        :disabled="group_1 === null || group_2 === null || d_merging"
+      >
         Merge Groups
       </button>
     </div>
@@ -45,28 +49,31 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from 'vue-property-decorator';
+import { Component, Prop, Vue } from "vue-property-decorator";
 
-import { Group, Project } from 'ag-client-typescript';
+import { Group, Project } from "ag-client-typescript";
 
-import APIErrors from '@/components/api_errors.vue';
-import { APIErrorsExposed } from '@/exposed_component_types/api_errors_exposed';
-import GroupLookup from '@/components/group_lookup.vue';
-import ValidatedForm from '@/components/validated_form.vue';
-import { handle_api_errors_async, make_error_handler_func } from '@/error_handling';
+import APIErrors from "@/components/api_errors.vue";
+import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
+import GroupLookup from "@/components/group_lookup.vue";
+import ValidatedForm from "@/components/validated_form.vue";
+import {
+  handle_api_errors_async,
+  make_error_handler_func,
+} from "@/error_handling";
 
 @Component({
   components: {
     APIErrors,
     GroupLookup,
-    ValidatedForm
-  }
+    ValidatedForm,
+  },
 })
 export default class MergeGroups extends Vue {
-  @Prop({required: true, type: Project})
+  @Prop({ required: true, type: Project })
   project!: Project;
 
-  @Prop({required: true, type: Array})
+  @Prop({ required: true, type: Array })
   groups!: Group[];
 
   group_1: Group | null = null;
@@ -76,15 +83,14 @@ export default class MergeGroups extends Vue {
   get available_groups() {
     if (this.group_1 === null && this.group_2 === null) {
       return this.groups;
+    } else if (this.group_1 === null) {
+      return this.groups.filter((group) => group.pk !== this.group_2!.pk);
+    } else if (this.group_2 === null) {
+      return this.groups.filter((group) => group.pk !== this.group_1!.pk);
     }
-    else if (this.group_1 === null) {
-      return this.groups.filter(group => group.pk !== this.group_2!.pk);
-    }
-    else if (this.group_2 === null) {
-      return this.groups.filter(group => group.pk !== this.group_1!.pk);
-    }
-    return this.groups.filter(group => group.pk !== this.group_1!.pk
-                                       && group.pk !== this.group_2!.pk);
+    return this.groups.filter(
+      (group) => group.pk !== this.group_1!.pk && group.pk !== this.group_2!.pk,
+    );
   }
 
   @handle_api_errors_async(make_error_handler_func())
@@ -92,14 +98,11 @@ export default class MergeGroups extends Vue {
     try {
       this.d_merging = true;
       await this.group_1!.merge_groups(this.group_2!.pk);
-    }
-    finally {
+    } finally {
       this.d_merging = false;
     }
   }
 }
-
-
 </script>
 
 <style scoped lang="scss">
@@ -123,13 +126,13 @@ export default class MergeGroups extends Vue {
 .group-members {
   border: 1px solid darken(lavender, 3);
   background-color: lavender;
-  margin: .625rem 0;
-  padding-top: .5rem;
+  margin: 0.625rem 0;
+  padding-top: 0.5rem;
   border-radius: 2px;
 }
 
 .group-member {
-  padding: 0 .625rem .5rem .625rem;
+  padding: 0 0.625rem 0.5rem 0.625rem;
   font-size: 1rem;
 }
 

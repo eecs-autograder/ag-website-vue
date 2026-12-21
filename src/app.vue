@@ -1,13 +1,12 @@
 <template>
   <div id="app">
-    <dev-to-user-messages
-      :messages="[]"
-    />
+    <dev-to-user-messages :messages="[]" />
     <div id="global-error-banner" v-show="d_global_error_count !== 0">
       <APIErrors
         ref="global_errors"
         id="global-api-errors"
-        @num_errors_changed="d_global_error_count = $event">
+        @num_errors_changed="d_global_error_count = $event"
+      >
       </APIErrors>
     </div>
     <div v-if="d_loading" class="loading-fullscreen loading-large">
@@ -18,29 +17,34 @@
         <nav id="breadcrumbs" aria-label="Breadcrumb">
           <ol>
             <li>
-              <router-link to="/" id="home-logo">
-                Autograder.io
-              </router-link>
+              <router-link to="/" id="home-logo"> Autograder.io </router-link>
             </li>
             <template v-if="globals.current_course !== null">
               <li class="breadcrumb-separator" aria-hidden="true"> - </li>
               <li>
-                <router-link :to="`/web/course/${globals.current_course.pk}`"
-                              class="breadcrumb-link">
-                  <span>{{globals.current_course.name}}</span>
+                <router-link
+                  :to="`/web/course/${globals.current_course.pk}`"
+                  class="breadcrumb-link"
+                >
+                  <span>{{ globals.current_course.name }}</span>
                   <span v-if="globals.current_course.semester !== null">
-                    {{globals.current_course.semester}}
+                    {{ globals.current_course.semester }}
                   </span>
                   <span v-if="globals.current_course.year !== null">
-                    {{globals.current_course.year}}
+                    {{ globals.current_course.year }}
                   </span>
                 </router-link>
               </li>
 
-              <li v-if="globals.user_roles.is_admin" class="breadcrumb-admin-link">
-                <router-link :to="`/web/course_admin/${globals.current_course.pk}`"
-                              class="breadcrumb-link"
-                              aria-label="Course admin">
+              <li
+                v-if="globals.user_roles.is_admin"
+                class="breadcrumb-admin-link"
+              >
+                <router-link
+                  :to="`/web/course_admin/${globals.current_course.pk}`"
+                  class="breadcrumb-link"
+                  aria-label="Course admin"
+                >
                   <i class="fas fa-cog cog" aria-hidden="true"></i>
                 </router-link>
               </li>
@@ -48,16 +52,23 @@
               <template v-if="globals.current_project !== null">
                 <li class="breadcrumb-separator" aria-hidden="true"> - </li>
                 <li>
-                  <router-link :to="`/web/project/${globals.current_project.pk}`"
-                                class="breadcrumb-link">
-                    {{globals.current_project.name}}
+                  <router-link
+                    :to="`/web/project/${globals.current_project.pk}`"
+                    class="breadcrumb-link"
+                  >
+                    {{ globals.current_project.name }}
                   </router-link>
                 </li>
 
-                <li v-if="globals.user_roles.is_admin" class="breadcrumb-admin-link">
-                  <router-link :to="`/web/project_admin/${globals.current_project.pk}`"
-                                class="breadcrumb-link"
-                                aria-label="Project admin">
+                <li
+                  v-if="globals.user_roles.is_admin"
+                  class="breadcrumb-admin-link"
+                >
+                  <router-link
+                    :to="`/web/project_admin/${globals.current_project.pk}`"
+                    class="breadcrumb-link"
+                    aria-label="Project admin"
+                  >
                     <i class="fas fa-cog cog" aria-hidden="true"></i>
                   </router-link>
                 </li>
@@ -66,26 +77,33 @@
           </ol>
         </nav>
         <div id="right-side-icons">
-          <a id="docs-icon" class="icon"
-              aria-label="User Documentation"
-              target="_blank"
-              href="https://eecs-autograder.github.io/autograder.io/">
+          <a
+            id="docs-icon"
+            class="icon"
+            aria-label="User Documentation"
+            target="_blank"
+            href="https://eecs-autograder.github.io/autograder.io/"
+          >
             <i class="fas fa-book" aria-hidden="true"></i>
           </a>
 
-          <a id="github-icon" class="icon"
-              aria-label="GitHub"
-              target="_blank"
-              href="https://github.com/eecs-autograder/autograder.io">
+          <a
+            id="github-icon"
+            class="icon"
+            aria-label="GitHub"
+            target="_blank"
+            href="https://github.com/eecs-autograder/autograder.io"
+          >
             <i class="fab fa-github" aria-hidden="true"></i>
           </a>
 
-          <div v-if="globals.current_user === null"
-               id="login-button-wrapper">
-            <button @click="login"
-                    type="button"
-                    data-testid="login_button"
-                    class="blue-button">
+          <div v-if="globals.current_user === null" id="login-button-wrapper">
+            <button
+              @click="login"
+              type="button"
+              data-testid="login_button"
+              class="blue-button"
+            >
               Sign In
             </button>
           </div>
@@ -94,19 +112,26 @@
               <i class="fas fa-user" role="img" aria-label="Current User"></i>
             </div>
             <div class="menu">
-              <div class="greeting">Hi, {{globals.current_user.first_name}}!</div>
+              <div class="greeting"
+                >Hi, {{ globals.current_user.first_name }}!</div
+              >
               <div class="signed-in-as">Signed in as:</div>
-              <div class="username">{{globals.current_user.username}}</div>
-              <div class="superuser-link" v-if="globals.current_user.is_superuser">
+              <div class="username">{{ globals.current_user.username }}</div>
+              <div
+                class="superuser-link"
+                v-if="globals.current_user.is_superuser"
+              >
                 <router-link to="/web/superusers">
                   Superuser Dashboard
                 </router-link>
               </div>
               <div class="sign-out-button-wrapper">
-                <button @click="logout"
-                        data-testid="logout_button"
-                        type="button"
-                        class="flat-white-button">
+                <button
+                  @click="logout"
+                  data-testid="logout_button"
+                  type="button"
+                  class="flat-white-button"
+                >
                   Sign Out
                 </button>
               </div>
@@ -116,7 +141,12 @@
       </header>
       <main id="welcome" v-if="globals.current_user === null">
         <div class="welcome-text">Welcome!</div>
-        <button type="button" ref="welcome_login_button" class="blue-button" @click="login">
+        <button
+          type="button"
+          ref="welcome_login_button"
+          class="blue-button"
+          @click="login"
+        >
           Sign In
         </button>
       </main>
@@ -130,7 +160,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Provide, Vue } from 'vue-property-decorator';
+import { Component, Provide, Vue } from "vue-property-decorator";
 
 import {
   Course,
@@ -139,16 +169,19 @@ import {
   Project,
   User,
   UserRoles,
-} from 'ag-client-typescript';
+} from "ag-client-typescript";
 
-import APIErrors from '@/components/api_errors.vue';
-import DevToUserMessages from '@/components/dev_to_user_messages.vue';
-import { APIErrorsExposed } from '@/exposed_component_types/api_errors_exposed';
-import { GlobalErrorsObserver, GlobalErrorsSubject, handle_global_errors_async } from '@/error_handling';
+import APIErrors from "@/components/api_errors.vue";
+import DevToUserMessages from "@/components/dev_to_user_messages.vue";
+import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
+import {
+  GlobalErrorsObserver,
+  GlobalErrorsSubject,
+  handle_global_errors_async,
+} from "@/error_handling";
 
-import { delete_all_cookies, get_cookie } from './cookie';
-import { BeforeDestroy, Created } from './lifecycle';
-
+import { delete_all_cookies, get_cookie } from "./cookie";
+import { BeforeDestroy, Created } from "./lifecycle";
 
 /* IMPORTANT! How to use the provided globals:
 @Inject({from: 'globals', default: new GlobalData()})
@@ -180,8 +213,7 @@ export class GlobalData {
         is_handgrader: false,
       });
       this.current_course = null;
-    }
-    else {
+    } else {
       this.user_roles = await User.get_current_user_roles(course.pk);
       this.current_course = course;
     }
@@ -206,9 +238,12 @@ export class GlobalData {
   components: {
     APIErrors,
     DevToUserMessages,
-  }
+  },
 })
-export default class App extends Vue implements GlobalErrorsObserver, Created, BeforeDestroy {
+export default class App
+  extends Vue
+  implements GlobalErrorsObserver, Created, BeforeDestroy
+{
   /* IMPORTANT! How to use the provided globals:
   @Inject({from: 'globals', default: new GlobalData()})
   globals!: GlobalData;
@@ -230,11 +265,10 @@ export default class App extends Vue implements GlobalErrorsObserver, Created, B
     try {
       // If no token is available, we want to just show the welcome
       // page and let the user click the sign in button to avoid login loops.
-      if (get_cookie('token') !== null) {
+      if (get_cookie("token") !== null) {
         await this.login();
       }
-    }
-    finally {
+    } finally {
       // If we encountered an error loading the current user,
       // we want that to be displayed.
       this.d_loading = false;
@@ -248,15 +282,14 @@ export default class App extends Vue implements GlobalErrorsObserver, Created, B
 
   @handle_global_errors_async
   async login() {
-    let auth_token = get_cookie('token');
+    let auth_token = get_cookie("token");
     if (auth_token !== null) {
       HttpClient.get_instance().authenticate(auth_token);
     }
 
     try {
       this.globals.current_user = await User.get_current();
-    }
-    catch (e) {
+    } catch (e) {
       if (!(e instanceof HttpError) || e.status !== 401) {
         throw e;
       }
@@ -265,9 +298,8 @@ export default class App extends Vue implements GlobalErrorsObserver, Created, B
       // If no token is available, start the auth flow.
       if (auth_token !== null) {
         delete_all_cookies();
-      }
-      else {
-        let oauth_url = e.headers['www-authenticate'].split('Redirect_to: ')[1];
+      } else {
+        let oauth_url = e.headers["www-authenticate"].split("Redirect_to: ")[1];
         window_location.assign(oauth_url);
       }
     }
@@ -285,17 +317,16 @@ export default class App extends Vue implements GlobalErrorsObserver, Created, B
 }
 
 export let window_location = {
-  assign: (url: string) => window.location.assign(url)
+  assign: (url: string) => window.location.assign(url),
 };
-
 </script>
 
 <style lang="scss" scoped>
-@import '@/styles/button_styles.scss';
-@import '@/styles/colors.scss';
-@import '@/styles/global.scss';
-@import '@/styles/loading.scss';
-@import '@/styles/static_dropdown.scss';
+@import "@/styles/button_styles.scss";
+@import "@/styles/colors.scss";
+@import "@/styles/global.scss";
+@import "@/styles/loading.scss";
+@import "@/styles/static_dropdown.scss";
 
 * {
   box-sizing: border-box;
@@ -310,7 +341,7 @@ export let window_location = {
   background-color: $banner-background-color;
 }
 
-$padding: .5rem;
+$padding: 0.5rem;
 $breadcrumb-font-size: 1.5rem;
 
 #breadcrumbs {
@@ -334,11 +365,11 @@ $breadcrumb-font-size: 1.5rem;
   }
 
   .breadcrumb-separator {
-    padding: 0 .5rem;
+    padding: 0 0.5rem;
   }
 
   .breadcrumb-admin-link {
-    margin-left: .5rem;
+    margin-left: 0.5rem;
   }
 
   .breadcrumb-link {
@@ -354,8 +385,8 @@ $breadcrumb-font-size: 1.5rem;
 #right-side-icons {
   display: flex;
   align-items: stretch;
-  padding-right: .5rem;
-  padding-left: .5rem;
+  padding-right: 0.5rem;
+  padding-left: 0.5rem;
 
   .button {
     white-space: nowrap;
@@ -363,7 +394,7 @@ $breadcrumb-font-size: 1.5rem;
 
   .icon {
     font-size: 1.3rem;
-    padding: .5rem;
+    padding: 0.5rem;
 
     &:hover {
       background-color: darken($banner-background-color, 5%);
@@ -371,7 +402,8 @@ $breadcrumb-font-size: 1.5rem;
   }
 }
 
-#github-icon, #docs-icon {
+#github-icon,
+#docs-icon {
   text-decoration: none;
   color: black;
 }
@@ -401,13 +433,13 @@ $breadcrumb-font-size: 1.5rem;
   }
 
   .menu {
-    padding: .5rem;
+    padding: 0.5rem;
     min-width: 250px;
   }
 
   .greeting {
     font-size: 1.1rem;
-    margin-bottom: .5rem;
+    margin-bottom: 0.5rem;
   }
 
   .signed-in-as {
@@ -420,7 +452,7 @@ $breadcrumb-font-size: 1.5rem;
   }
 
   .superuser-link {
-    margin-top: .5rem;
+    margin-top: 0.5rem;
   }
 
   .sign-out-button-wrapper {
@@ -441,7 +473,7 @@ $breadcrumb-font-size: 1.5rem;
 
   .welcome-text {
     font-size: 1.75rem;
-    margin-bottom: .25rem;
+    margin-bottom: 0.25rem;
   }
 }
 
@@ -461,7 +493,7 @@ $breadcrumb-font-size: 1.5rem;
   justify-content: center;
   align-items: center;
 
-  padding: .25rem .5rem;
+  padding: 0.25rem 0.5rem;
 
   background-color: lighten(desaturate($light-yellow, 20%), 10%);
   border: 1px solid $pebble-dark;
@@ -471,18 +503,18 @@ $breadcrumb-font-size: 1.5rem;
 #global-api-errors {
   width: 100%;
 }
-
 </style>
 
 <style lang="scss">
-@import '@/styles/colors.scss';
-@import '@/styles/global.scss';
+@import "@/styles/colors.scss";
+@import "@/styles/global.scss";
 
 html {
   height: 100%;
 }
 
-body, #app {
+body,
+#app {
   margin: 0;
   padding: 0;
   height: 100%;
@@ -490,7 +522,9 @@ body, #app {
 }
 // TODO: define line height as variable
 
-body, input, textarea {
+body,
+input,
+textarea {
   font-family: $font-family;
 }
 

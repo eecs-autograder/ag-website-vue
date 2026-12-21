@@ -3,15 +3,15 @@
     <div class="descriptive-stats-wrapper">
       <div class="stats">
         <div class="stats-title">All Students</div>
-        <descriptive-stats-table :values="percentages"/>
+        <descriptive-stats-table :values="percentages" />
       </div>
       <div class="stats">
         <div class="stats-title">Individuals Only</div>
-        <descriptive-stats-table :values="individual_percentages"/>
+        <descriptive-stats-table :values="individual_percentages" />
       </div>
       <div class="stats">
         <div class="stats-title">Groups Only</div>
-        <descriptive-stats-table :values="group_percentages"/>
+        <descriptive-stats-table :values="group_percentages" />
       </div>
     </div>
 
@@ -25,37 +25,39 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from 'vue-property-decorator';
+import { Component, Prop, Vue } from "vue-property-decorator";
 
-import { FullUltimateSubmissionResult } from 'ag-client-typescript';
+import { FullUltimateSubmissionResult } from "ag-client-typescript";
 
-import DescriptiveStatsTable from '../descriptive_stats_table.vue';
+import DescriptiveStatsTable from "../descriptive_stats_table.vue";
 
-import SubmissionScoreHistogramChart from './submission_score_histogram_chart.vue';
+import SubmissionScoreHistogramChart from "./submission_score_histogram_chart.vue";
 
 @Component({
   components: {
     SubmissionScoreHistogramChart,
     DescriptiveStatsTable,
-  }
+  },
 })
 export default class SubmissionScoreHistogram extends Vue {
-  @Prop({required: true})
+  @Prop({ required: true })
   ultimate_submission_entries!: FullUltimateSubmissionResult[];
 
   readonly num_buckets = 20;
 
   // All scores
   get percentages(): number[] {
-    return this.percentages_by_entry.map(tuple => tuple[1]);
+    return this.percentages_by_entry.map((tuple) => tuple[1]);
   }
 
   // Scores for students working alone
   get individual_percentages(): number[] {
-    return this.percentages_by_entry.filter(tuple => {
-      let [entry, percent] = tuple;
-      return entry.group.members.length === 1;
-    }).map(tuple => tuple[1]);
+    return this.percentages_by_entry
+      .filter((tuple) => {
+        let [entry, percent] = tuple;
+        return entry.group.members.length === 1;
+      })
+      .map((tuple) => tuple[1]);
   }
 
   // Scores for students working in a group
@@ -64,7 +66,10 @@ export default class SubmissionScoreHistogram extends Vue {
     let result: number[] = [];
 
     for (let [entry, percent] of this.percentages_by_entry) {
-      if (entry.group.members.length !== 1 && !groups_seen.has(entry.group.pk)) {
+      if (
+        entry.group.members.length !== 1 &&
+        !groups_seen.has(entry.group.pk)
+      ) {
         result.push(percent);
         groups_seen.add(entry.group.pk);
       }
@@ -83,13 +88,15 @@ export default class SubmissionScoreHistogram extends Vue {
         let percent = 0;
         let points_possible = Number(submission_result.total_points_possible);
         if (points_possible !== 0) {
-          percent = Math.floor((Number(submission_result.total_points) / points_possible) * 100);
+          percent = Math.floor(
+            (Number(submission_result.total_points) / points_possible) * 100,
+          );
         }
 
         so_far.push([entry, percent]);
         return so_far;
       },
-      [] as [FullUltimateSubmissionResult, number][]
+      [] as [FullUltimateSubmissionResult, number][],
     );
   }
 }

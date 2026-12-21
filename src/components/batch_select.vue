@@ -1,26 +1,30 @@
 <template>
   <div class="batch-select">
-    <button class="button white-button batch-select-button"
-            @click="show_batch_select_modal"
-            aria-label="Open batch select"
+    <button
+      class="button white-button batch-select-button"
+      @click="show_batch_select_modal"
+      aria-label="Open batch select"
     >
       Batch Select
     </button>
     <div @click.stop>
-      <modal v-if="d_show_batch_select_modal"
-             @close="d_show_batch_select_modal = false"
-             size="large"
-             click_outside_to_close
-             :aria_label="aria_label">
+      <modal
+        v-if="d_show_batch_select_modal"
+        @close="d_show_batch_select_modal = false"
+        size="large"
+        click_outside_to_close
+        :aria_label="aria_label"
+      >
         <div class="modal-header">
           Select Items ({{ d_selected_items.length }} out of
           {{ choices.length }} items selected)
         </div>
-        <input class="input batch-search-field"
-               type="text"
-               aria-label="Filter"
-               placeholder="Enter a name"
-               v-model="d_batch_search_query"
+        <input
+          class="input batch-search-field"
+          type="text"
+          aria-label="Filter"
+          placeholder="Enter a name"
+          v-model="d_batch_search_query"
         />
         <div>
           <ul
@@ -40,30 +44,32 @@
             @blur="d_current_focus_index = null"
             @keydown.space.prevent.stop="toggle_focused_element"
           >
-            <li class="batch-select-card"
-                v-for="(item, index) of batch_filtered_items"
-                :key="item.pk"
-                :id="option_id(index)"
-                :class="{
-                  selected: item_is_selected(item),
-                  'active-descendant': d_current_focus_index === index,
-                }"
-                :aria-selected="item_is_selected(item) ? 'true' : 'false'"
-                @click="batch_toggle_select(item)"
-                ref="batch_select_option"
-                role="option"
+            <li
+              class="batch-select-card"
+              v-for="(item, index) of batch_filtered_items"
+              :key="item.pk"
+              :id="option_id(index)"
+              :class="{
+                selected: item_is_selected(item),
+                'active-descendant': d_current_focus_index === index,
+              }"
+              :aria-selected="item_is_selected(item) ? 'true' : 'false'"
+              @click="batch_toggle_select(item)"
+              ref="batch_select_option"
+              role="option"
             >
               <slot v-bind:item="item"></slot>
             </li>
           </ul>
         </div>
         <div class="button-footer-right modal-button-footer">
-          <button class="modal-confirm-button"
-                  @click="confirm_selection">
+          <button class="modal-confirm-button" @click="confirm_selection">
             Confirm
           </button>
-          <button class="modal-cancel-button"
-                  @click="d_show_batch_select_modal = false">
+          <button
+            class="modal-cancel-button"
+            @click="d_show_batch_select_modal = false"
+          >
             Cancel
           </button>
         </div>
@@ -73,12 +79,12 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
+import { Component, Prop, Vue, Watch } from "vue-property-decorator";
 
-import _ from 'lodash';
+import _ from "lodash";
 
-import Modal from '@/components/modal.vue';
-import { assert_not_null, generate_uid } from '@/utils';
+import Modal from "@/components/modal.vue";
+import { assert_not_null, generate_uid } from "@/utils";
 
 // types for function props
 type Comparator = (lhs: unknown, rhs: unknown) => boolean;
@@ -86,8 +92,8 @@ type Filter = (item: unknown, filter_text: string) => boolean;
 
 @Component({
   components: {
-    Modal
-  }
+    Modal,
+  },
 })
 export default class BatchSelect extends Vue {
   @Prop({ required: true, type: Array })
@@ -102,7 +108,7 @@ export default class BatchSelect extends Vue {
   @Prop({ type: Function })
   filter_fn!: Filter;
 
-  @Prop({required: true, type: String})
+  @Prop({ required: true, type: String })
   aria_label!: string;
 
   d_show_batch_select_modal = false;
@@ -116,9 +122,9 @@ export default class BatchSelect extends Vue {
   }
 
   async show_batch_select_modal() {
-    this.d_show_batch_select_modal = true
+    this.d_show_batch_select_modal = true;
     await this.$nextTick();
-    (<HTMLElement> this.$refs.listbox_element).focus();
+    (<HTMLElement>this.$refs.listbox_element).focus();
   }
 
   @Watch("value", { deep: true })
@@ -130,7 +136,9 @@ export default class BatchSelect extends Vue {
     if (this.batch_filtered_items.length === 0) {
       return;
     }
-    const first_selected_index = this.batch_filtered_items.findIndex((item) => this.item_is_selected(item));
+    const first_selected_index = this.batch_filtered_items.findIndex((item) =>
+      this.item_is_selected(item),
+    );
     this.focus_index(first_selected_index === -1 ? 0 : first_selected_index);
   }
 
@@ -141,7 +149,12 @@ export default class BatchSelect extends Vue {
 
   focus_next() {
     assert_not_null(this.d_current_focus_index);
-    this.focus_index(Math.min(this.batch_filtered_items.length - 1, this.d_current_focus_index + 1));
+    this.focus_index(
+      Math.min(
+        this.batch_filtered_items.length - 1,
+        this.d_current_focus_index + 1,
+      ),
+    );
   }
 
   focus_index(index: number) {
@@ -150,34 +163,33 @@ export default class BatchSelect extends Vue {
 
   toggle_focused_element() {
     if (this.d_current_focus_index !== null) {
-      this.batch_toggle_select(this.batch_filtered_items[this.d_current_focus_index]);
+      this.batch_toggle_select(
+        this.batch_filtered_items[this.d_current_focus_index],
+      );
     }
-
   }
 
   batch_toggle_select(item: unknown) {
     if (_.some(this.d_selected_items, (el) => this.are_items_equal(el, item))) {
       this.d_selected_items = _.filter(
         this.d_selected_items,
-        (el) => !this.are_items_equal(el, item)
+        (el) => !this.are_items_equal(el, item),
       );
-    }
-    else {
+    } else {
       this.d_selected_items.push(item);
     }
   }
 
   get batch_filtered_items() {
-    return _.isEmpty(this.d_batch_search_query) ?
-      this.choices :
-      _.filter(
-        this.choices,
-        (item) => this.filter_fn(item, this.d_batch_search_query)
-      );
+    return _.isEmpty(this.d_batch_search_query)
+      ? this.choices
+      : _.filter(this.choices, (item) =>
+          this.filter_fn(item, this.d_batch_search_query),
+        );
   }
 
   item_is_selected(item: unknown) {
-    return this.d_selected_items.some((el) => this.are_items_equal(el, item))
+    return this.d_selected_items.some((el) => this.are_items_equal(el, item));
   }
 
   get component_uid() {
@@ -189,8 +201,10 @@ export default class BatchSelect extends Vue {
   }
 
   get active_option_id() {
-    if (this.d_current_focus_index === null
-        || this.d_current_focus_index >= this.batch_filtered_items.length) {
+    if (
+      this.d_current_focus_index === null ||
+      this.d_current_focus_index >= this.batch_filtered_items.length
+    ) {
       return undefined;
     }
     return this.option_id(this.d_current_focus_index);
@@ -205,10 +219,10 @@ export default class BatchSelect extends Vue {
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/colors.scss';
-@import '@/styles/button_styles.scss';
-@import '@/styles/forms.scss';
-@import '@/styles/modal.scss';
+@import "@/styles/colors.scss";
+@import "@/styles/button_styles.scss";
+@import "@/styles/forms.scss";
+@import "@/styles/modal.scss";
 
 * {
   box-sizing: border-box;

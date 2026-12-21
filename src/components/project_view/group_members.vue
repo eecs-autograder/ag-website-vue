@@ -5,55 +5,59 @@
         <template v-if="group.member_names.length > 1">
           Group members
         </template>
-        <template v-else>
-          Student
-        </template>
+        <template v-else> Student </template>
       </th>
       <th scope="col" v-if="show_late_days" class="header-cell">
         Late Day Tokens
       </th>
     </tr>
-    <tr v-for="(member, index) of group.member_names"
-        :key="member"
-        :class="{'odd-row': index % 2 !== 0}">
+    <tr
+      v-for="(member, index) of group.member_names"
+      :key="member"
+      :class="{ 'odd-row': index % 2 !== 0 }"
+    >
       <td ref="member_name" data-testid="member_name" class="body-cell">
-        {{member}}
+        {{ member }}
       </td>
-      <td ref="late_days" data-testid="late_days"
-          class="body-cell" v-if="member in d_late_day_totals">
-        {{d_late_day_totals[member]}}
+      <td
+        ref="late_days"
+        data-testid="late_days"
+        class="body-cell"
+        v-if="member in d_late_day_totals"
+      >
+        {{ d_late_day_totals[member] }}
       </td>
     </tr>
   </table>
 </template>
 
 <script lang="ts">
-import { Component, Inject, Prop, Vue, Watch } from 'vue-property-decorator';
+import { Component, Inject, Prop, Vue, Watch } from "vue-property-decorator";
 
-import { Group, User } from 'ag-client-typescript';
+import { Group, User } from "ag-client-typescript";
 
-import { GlobalData } from '@/app.vue';
-import { handle_global_errors_async } from '@/error_handling';
+import { GlobalData } from "@/app.vue";
+import { handle_global_errors_async } from "@/error_handling";
 
 @Component({})
 export default class GroupMembers extends Vue {
-  @Inject({from: 'globals', default: new GlobalData()})
+  @Inject({ from: "globals", default: new GlobalData() })
   globals!: GlobalData;
   d_globals = this.globals;
 
-  @Prop({required: true, type: Group})
+  @Prop({ required: true, type: Group })
   group!: Group;
 
-  @Prop({default: false, type: Boolean})
+  @Prop({ default: false, type: Boolean })
   include_late_day_totals!: boolean;
 
-  d_late_day_totals: {[username: string]: number} = {};
+  d_late_day_totals: { [username: string]: number } = {};
 
   created() {
     return this.load_late_days();
   }
 
-  @Watch('group')
+  @Watch("group")
   on_group_changed(new_group: Group, old_group: Group) {
     return this.load_late_days();
   }
@@ -63,22 +67,28 @@ export default class GroupMembers extends Vue {
     if (!this.show_late_days) {
       return;
     }
-    let new_totals: {[username: string]: number} = {};
+    let new_totals: { [username: string]: number } = {};
     for (let member_name of this.group.member_names) {
-      let response = await User.get_num_late_days(this.d_globals.current_course!.pk, member_name);
+      let response = await User.get_num_late_days(
+        this.d_globals.current_course!.pk,
+        member_name,
+      );
       new_totals[member_name] = response.late_days_remaining;
     }
     this.d_late_day_totals = new_totals;
   }
 
   private get show_late_days() {
-    return this.include_late_day_totals && this.d_globals.current_course!.num_late_days !== 0;
+    return (
+      this.include_late_day_totals &&
+      this.d_globals.current_course!.num_late_days !== 0
+    );
   }
 }
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/colors.scss';
+@import "@/styles/colors.scss";
 
 * {
   box-sizing: border-box;
@@ -95,7 +105,7 @@ export default class GroupMembers extends Vue {
   max-width: 500px;
 
   .header-cell {
-    padding: .625rem;
+    padding: 0.625rem;
     font-weight: bold;
     text-align: left;
     background-color: $white-gray;
@@ -103,12 +113,11 @@ export default class GroupMembers extends Vue {
 
   .body-cell {
     font-size: 1rem;
-    padding: .5rem;
+    padding: 0.5rem;
   }
 
   .odd-row {
     background-color: $white-gray;
   }
 }
-
 </style>
