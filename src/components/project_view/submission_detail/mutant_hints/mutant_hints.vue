@@ -90,9 +90,8 @@
         <template v-if="has_unrated_hints">
           Please take a moment to tell us about the hint(s) you've received
         </template>
-        <template>
-          Thank you! Please request your hint by clicking the button below.
-        </template>
+
+        Thank you! Please request your hint by clicking the button below.
       </div>
 
       <div

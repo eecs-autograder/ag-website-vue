@@ -54,18 +54,16 @@
               <i class="fas fa-plus" aria-hidden="true"></i>
               <span class="menu-item-text">Add command</span>
             </button>
-            <template>
-              <div class="menu-divider"> </div>
-              <button
-                ref="edit_ag_test_case_menu_item"
-                type="button"
-                @click="d_show_ag_test_case_settings_modal = true"
-                class="menu-item"
-              >
-                <i class="fas fa-pencil-alt" aria-hidden="true"></i>
-                <span class="menu-item-text">Advanced test settings</span>
-              </button>
-            </template>
+            <div class="menu-divider"> </div>
+            <button
+              ref="edit_ag_test_case_menu_item"
+              type="button"
+              @click="d_show_ag_test_case_settings_modal = true"
+              class="menu-item"
+            >
+              <i class="fas fa-pencil-alt" aria-hidden="true"></i>
+              <span class="menu-item-text">Advanced test settings</span>
+            </button>
             <div class="menu-divider"> </div>
             <button
               ref="clone_ag_test_case_menu_item"
