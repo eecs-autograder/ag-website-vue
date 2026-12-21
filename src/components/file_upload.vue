@@ -193,7 +193,7 @@ function add_files_from_button(event: Event) {
     target.files,
     "Files property of event target is unexpectedly null",
   );
-  for (let file of target.files) {
+  for (const file of target.files) {
     add_or_update_file(file);
     check_for_emptiness(file);
   }
@@ -207,7 +207,7 @@ function add_dropped_files(event: DragEvent) {
     throw new Error("Target is null");
   }
   assert_not_null(event.dataTransfer);
-  for (let file of event.dataTransfer.files) {
+  for (const file of event.dataTransfer.files) {
     add_or_update_file(file);
     check_for_emptiness(file);
   }

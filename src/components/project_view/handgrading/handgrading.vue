@@ -505,10 +505,10 @@ export default defineComponent({
     });
 
     const handgrading_comments = computed(() => {
-      let comments = d_handgrading_result
+      const comments = d_handgrading_result
         .value!.comments.filter((comment) => comment.location !== null)
         .map(handgrading_comment_factory);
-      let applied_annotations =
+      const applied_annotations =
         d_handgrading_result.value!.applied_annotations.map(
           handgrading_comment_factory,
         );
@@ -586,7 +586,7 @@ export default defineComponent({
 
     const add_comment = handle_global_errors_async(() => {
       return d_saving.value.process(async () => {
-        let comment = await Comment.create(d_handgrading_result.value!.pk, {
+        const comment = await Comment.create(d_handgrading_result.value!.pk, {
           text: d_new_comment_text.value,
         });
         d_handgrading_result.value!.comments.push(comment);

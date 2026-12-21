@@ -268,18 +268,18 @@ export default defineComponent({
     const d_collapsed = ref(false);
 
     const parent_ag_test_case = computed((): AGTestCase | null => {
-      let [parent_suite, parent_test_case] = parent_suite_and_test.value;
+      const [parent_suite, parent_test_case] = parent_suite_and_test.value;
       return parent_test_case;
     });
 
     const parent_ag_test_suite = computed((): AGTestSuite | null => {
-      let [parent_suite, parent_test_case] = parent_suite_and_test.value;
+      const [parent_suite, parent_test_case] = parent_suite_and_test.value;
       return parent_suite;
     });
 
     const parent_suite_and_test = computed(() => {
       if (d_active_ag_test_command.value !== null) {
-        let parent_tuple = find_parent_suite_and_test_case(
+        const parent_tuple = find_parent_suite_and_test_case(
           d_active_ag_test_command.value,
           d_ag_test_suites.value,
         );
@@ -290,34 +290,34 @@ export default defineComponent({
 
     const prev_ag_test_case_is_available = computed(() => {
       if (d_active_ag_test_command.value !== null) {
-        let [parent_ag_test_suite, parent_ag_test_case] =
+        const [parent_ag_test_suite, parent_ag_test_case] =
           parent_suite_and_test.value;
         if (parent_ag_test_suite === null || parent_ag_test_case === null) {
           // istanbul ignore next
           return;
         }
-        let suite_index = d_ag_test_suites.value.findIndex(
+        const suite_index = d_ag_test_suites.value.findIndex(
           (ag_suite: AGTestSuite) => ag_suite.pk === parent_ag_test_suite!.pk,
         );
-        let case_index = parent_ag_test_suite.ag_test_cases.findIndex(
+        const case_index = parent_ag_test_suite.ag_test_cases.findIndex(
           (ag_case: AGTestCase) => ag_case.pk === parent_ag_test_case!.pk,
         );
-        let command_index = parent_ag_test_case.ag_test_commands.findIndex(
+        const command_index = parent_ag_test_case.ag_test_commands.findIndex(
           (ag_command: AGTestCommand) =>
             ag_command.pk === d_active_ag_test_command.value!.pk,
         );
 
         // if there is a command at the same index in the previous case
         if (case_index !== 0) {
-          let prev_case = parent_ag_test_suite.ag_test_cases[case_index - 1];
+          const prev_case = parent_ag_test_suite.ag_test_cases[case_index - 1];
           return prev_case.ag_test_commands.length > command_index;
         }
         // you can go to the previous suite
         else if (suite_index !== 0) {
-          let prev_suite = d_ag_test_suites.value[suite_index - 1];
-          let num_cases = prev_suite.ag_test_cases.length;
+          const prev_suite = d_ag_test_suites.value[suite_index - 1];
+          const num_cases = prev_suite.ag_test_cases.length;
           if (num_cases > 0) {
-            let prev_case = prev_suite.ag_test_cases[num_cases - 1];
+            const prev_case = prev_suite.ag_test_cases[num_cases - 1];
             return prev_case.ag_test_commands.length > command_index;
           }
         }
@@ -327,33 +327,33 @@ export default defineComponent({
 
     const next_ag_test_case_is_available = computed(() => {
       if (d_active_ag_test_command.value !== null) {
-        let [parent_ag_test_suite, parent_ag_test_case] =
+        const [parent_ag_test_suite, parent_ag_test_case] =
           parent_suite_and_test.value;
         if (parent_ag_test_suite === null || parent_ag_test_case === null) {
           // istanbul ignore next
           return;
         }
-        let suite_index = d_ag_test_suites.value.findIndex(
+        const suite_index = d_ag_test_suites.value.findIndex(
           (ag_suite: AGTestSuite) => ag_suite.pk === parent_ag_test_suite!.pk,
         );
-        let case_index = parent_ag_test_suite.ag_test_cases.findIndex(
+        const case_index = parent_ag_test_suite.ag_test_cases.findIndex(
           (ag_case: AGTestCase) => ag_case.pk === parent_ag_test_case!.pk,
         );
-        let command_index = parent_ag_test_case.ag_test_commands.findIndex(
+        const command_index = parent_ag_test_case.ag_test_commands.findIndex(
           (ag_command: AGTestCommand) =>
             ag_command.pk === d_active_ag_test_command.value!.pk,
         );
-        let num_cases = parent_ag_test_suite.ag_test_cases.length;
+        const num_cases = parent_ag_test_suite.ag_test_cases.length;
         // if there is a command at the same index in the next case
         if (num_cases - 1 > case_index) {
-          let next_case = parent_ag_test_suite.ag_test_cases[case_index + 1];
+          const next_case = parent_ag_test_suite.ag_test_cases[case_index + 1];
           return next_case.ag_test_commands.length > command_index;
         }
         // if you can go to the next suite
         else if (suite_index < d_ag_test_suites.value.length - 1) {
-          let next_suite = d_ag_test_suites.value[suite_index + 1];
+          const next_suite = d_ag_test_suites.value[suite_index + 1];
           if (next_suite.ag_test_cases.length > 0) {
-            let next_case = next_suite.ag_test_cases[0];
+            const next_case = next_suite.ag_test_cases[0];
             return next_case.ag_test_commands.length > command_index;
           }
         }
@@ -449,13 +449,13 @@ export default defineComponent({
           d_active_ag_test_command.value!,
           d_ag_test_suites.value,
         )!;
-      let suite_index = d_ag_test_suites.value.findIndex(
+      const suite_index = d_ag_test_suites.value.findIndex(
         (ag_suite: AGTestSuite) => ag_suite.pk === parent_ag_test_suite.pk,
       );
-      let case_index = parent_ag_test_suite.ag_test_cases.findIndex(
+      const case_index = parent_ag_test_suite.ag_test_cases.findIndex(
         (ag_case: AGTestCase) => ag_case.pk === parent_ag_test_case.pk,
       );
-      let command_index = parent_ag_test_case.ag_test_commands.findIndex(
+      const command_index = parent_ag_test_case.ag_test_commands.findIndex(
         (ag_command: AGTestCommand) =>
           ag_command.pk === d_active_ag_test_command.value!.pk,
       );
@@ -475,13 +475,13 @@ export default defineComponent({
           d_active_ag_test_command.value!,
           d_ag_test_suites.value,
         )!;
-      let suite_index = d_ag_test_suites.value.findIndex(
+      const suite_index = d_ag_test_suites.value.findIndex(
         (ag_suite: AGTestSuite) => ag_suite.pk === parent_ag_test_suite.pk,
       );
-      let case_index = parent_ag_test_suite.ag_test_cases.findIndex(
+      const case_index = parent_ag_test_suite.ag_test_cases.findIndex(
         (ag_case: AGTestCase) => ag_case.pk === parent_ag_test_case.pk,
       );
-      let command_index = parent_ag_test_case.ag_test_commands.findIndex(
+      const command_index = parent_ag_test_case.ag_test_commands.findIndex(
         (ag_command: AGTestCommand) =>
           ag_command.pk === d_active_ag_test_command.value!.pk,
       );
@@ -490,7 +490,7 @@ export default defineComponent({
           parent_ag_test_suite.ag_test_cases[case_index - 1];
       } else {
         parent_ag_test_suite = d_ag_test_suites.value[suite_index - 1];
-        let num_cases = parent_ag_test_suite.ag_test_cases.length;
+        const num_cases = parent_ag_test_suite.ag_test_cases.length;
         parent_ag_test_case = parent_ag_test_suite.ag_test_cases[num_cases - 1];
       }
       update_active_item(parent_ag_test_case!.ag_test_commands[command_index]);
@@ -501,7 +501,7 @@ export default defineComponent({
     )(async () => {
       try {
         d_adding_suite.value = true;
-        let new_suite = await AGTestSuite.create(props.project.pk, {
+        const new_suite = await AGTestSuite.create(props.project.pk, {
           name: d_new_ag_test_suite_name.value,
         });
         d_show_new_ag_test_suite_modal.value = false;
@@ -526,7 +526,7 @@ export default defineComponent({
       update_instructor_file_deleted: (
         instructor_file: InstructorFile,
       ): void => {
-        for (let suite of d_ag_test_suites.value) {
+        for (const suite of d_ag_test_suites.value) {
           suite.instructor_files_needed.splice(
             suite.instructor_files_needed.findIndex(
               (file) => file.pk === instructor_file.pk,
@@ -544,7 +544,7 @@ export default defineComponent({
       update_expected_student_file_deleted: (
         expected_student_file: ExpectedStudentFile,
       ): void => {
-        for (let suite of d_ag_test_suites.value) {
+        for (const suite of d_ag_test_suites.value) {
           suite.student_files_needed.splice(
             suite.student_files_needed.findIndex(
               (file) => file.pk === expected_student_file.pk,
@@ -561,7 +561,7 @@ export default defineComponent({
       },
       update_ag_test_suite_changed: (ag_test_suite: AGTestSuite): void => {
         if (ag_test_suite.project === props.project.pk) {
-          let index = d_ag_test_suites.value.findIndex(
+          const index = d_ag_test_suites.value.findIndex(
             (suite: AGTestSuite) => suite.pk === ag_test_suite.pk,
           );
           d_ag_test_suites.value[index] = deep_copy(ag_test_suite, AGTestSuite);
@@ -571,11 +571,11 @@ export default defineComponent({
         if (ag_test_suite.project !== props.project.pk) {
           return;
         }
-        let index = d_ag_test_suites.value.findIndex(
+        const index = d_ag_test_suites.value.findIndex(
           (suite: AGTestSuite) => ag_test_suite.pk === suite.pk,
         );
         d_ag_test_suites.value.splice(index, 1);
-        let suite_was_active =
+        const suite_was_active =
           d_active_ag_test_suite.value !== null &&
           ag_test_suite.pk === d_active_ag_test_suite.value.pk;
         if (suite_was_active) {
@@ -593,7 +593,7 @@ export default defineComponent({
         ag_test_suite_order: number[],
       ): void => {},
       update_ag_test_case_created: (ag_test_case: AGTestCase): void => {
-        let parent_suite = find_parent_suite(
+        const parent_suite = find_parent_suite(
           ag_test_case,
           d_ag_test_suites.value,
         );
@@ -610,18 +610,18 @@ export default defineComponent({
         );
       },
       update_ag_test_case_deleted: (ag_test_case: AGTestCase): void => {
-        let parent_suite_index = d_ag_test_suites.value.findIndex(
+        const parent_suite_index = d_ag_test_suites.value.findIndex(
           (ag_suite) => ag_suite.pk === ag_test_case.ag_test_suite,
         );
         if (parent_suite_index === -1) {
           // Test case could belong to another project
           return;
         }
-        let parent_suite = d_ag_test_suites.value[parent_suite_index];
-        let case_index = parent_suite!.ag_test_cases.findIndex(
+        const parent_suite = d_ag_test_suites.value[parent_suite_index];
+        const case_index = parent_suite!.ag_test_cases.findIndex(
           (test_case: AGTestCase) => test_case.pk === ag_test_case.pk,
         );
-        let case_was_active: boolean =
+        const case_was_active: boolean =
           d_active_ag_test_command.value !== null &&
           d_active_ag_test_command.value.ag_test_case === ag_test_case.pk;
         update_active_item(null);
@@ -643,7 +643,7 @@ export default defineComponent({
       update_ag_test_command_created: (
         ag_test_command: AGTestCommand,
       ): void => {
-        let parents = find_parent_suite_and_test_case(
+        const parents = find_parent_suite_and_test_case(
           ag_test_command,
           d_ag_test_suites.value,
         );
@@ -651,14 +651,14 @@ export default defineComponent({
           // Command could belong to another project
           return;
         }
-        let [parent_ag_test_suite, parent_ag_test_case] = parents;
+        const [parent_ag_test_suite, parent_ag_test_case] = parents;
         parent_ag_test_case.ag_test_commands.push(ag_test_command);
         update_active_item(ag_test_command);
       },
       update_ag_test_command_changed: (
         ag_test_command: AGTestCommand,
       ): void => {
-        let parents = find_parent_suite_and_test_case(
+        const parents = find_parent_suite_and_test_case(
           ag_test_command,
           d_ag_test_suites.value,
         );
@@ -666,8 +666,8 @@ export default defineComponent({
           // Command could belong to another project
           return;
         }
-        let [parent_ag_test_suite, parent_ag_test_case] = parents;
-        let command_index = parent_ag_test_case.ag_test_commands.findIndex(
+        const [parent_ag_test_suite, parent_ag_test_case] = parents;
+        const command_index = parent_ag_test_case.ag_test_commands.findIndex(
           (ag_command: AGTestCommand) => ag_command.pk === ag_test_command.pk,
         );
         parent_ag_test_case.ag_test_commands[command_index] = deep_copy(
@@ -678,18 +678,18 @@ export default defineComponent({
       update_ag_test_command_deleted: (
         ag_test_command: AGTestCommand,
       ): void => {
-        let parents = find_parent_suite_and_test_case(
+        const parents = find_parent_suite_and_test_case(
           ag_test_command,
           d_ag_test_suites.value,
         );
         if (parents === null) {
           return;
         }
-        let [parent_ag_test_suite, parent_ag_test_case] = parents;
-        let command_index = parent_ag_test_case.ag_test_commands.findIndex(
+        const [parent_ag_test_suite, parent_ag_test_case] = parents;
+        const command_index = parent_ag_test_case.ag_test_commands.findIndex(
           (ag_command: AGTestCommand) => ag_command.pk === ag_test_command.pk,
         );
-        let command_was_active =
+        const command_was_active =
           d_active_ag_test_command.value !== null &&
           ag_test_command.pk === d_active_ag_test_command.value!.pk;
         parent_ag_test_case!.ag_test_commands.splice(command_index, 1);

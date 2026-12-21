@@ -118,7 +118,7 @@ export default defineComponent({
     };
 
     const create_chart = () => {
-      let context = (<HTMLCanvasElement>(
+      const context = (<HTMLCanvasElement>(
         submissions_over_time_canvas.value
       )).getContext("2d");
       assert_not_null(context);
@@ -150,7 +150,7 @@ export default defineComponent({
               ticks: {
                 stepSize: 1,
                 callback: (value, index, values) => {
-                  let res = moment(values[index].value)
+                  const res = moment(values[index].value)
                     .tz(d_timezone.value)
                     .format("MMM D, h:mm a z");
                   return res;
@@ -206,29 +206,29 @@ export default defineComponent({
       if (props.submissions.length === 0) {
         return [];
       }
-      let timestamps = props.submissions.map((submission) =>
+      const timestamps = props.submissions.map((submission) =>
         moment(submission.timestamp),
       );
       timestamps.sort((first, second) => first.diff(second));
 
       // The first and last ticks should be the nearest hour before/after the
       // first and last submissions.
-      let start = moment(timestamps[0]).minutes(0).seconds(0).milliseconds(0);
-      let end = moment(timestamps[timestamps.length - 1])
+      const start = moment(timestamps[0]).minutes(0).seconds(0).milliseconds(0);
+      const end = moment(timestamps[timestamps.length - 1])
         .add(1, "hour")
         .minutes(0)
         .seconds(0)
         .milliseconds(0);
-      let num_hours = Math.ceil(moment.duration(end.diff(start)).asHours());
+      const num_hours = Math.ceil(moment.duration(end.diff(start)).asHours());
       // console.log(num_hours);
-      let buckets: number[] = Array(num_hours).fill(0);
-      for (let timestamp of timestamps) {
+      const buckets: number[] = Array(num_hours).fill(0);
+      for (const timestamp of timestamps) {
         // console.log(timestamp)
-        let offset = moment.duration(timestamp.diff(start));
+        const offset = moment.duration(timestamp.diff(start));
         // console.log(offset.asHours());
         buckets[Math.floor(offset.asHours())] += 1;
       }
-      let result = [];
+      const result = [];
       for (let i = 0; i < num_hours; ++i) {
         result.push({
           x: start

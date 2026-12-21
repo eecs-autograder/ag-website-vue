@@ -232,8 +232,8 @@ export default defineComponent({
         "or value of field1 is not a number";
       let is_valid = false;
       if (obj_is_json(str_obj).is_valid) {
-        let json = JSON.parse(str_obj);
-        let keys = Object.keys(json);
+        const json = JSON.parse(str_obj);
+        const keys = Object.keys(json);
         if (
           keys.length === 1 &&
           keys[0] === "field1" &&

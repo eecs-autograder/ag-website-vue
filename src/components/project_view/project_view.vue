@@ -223,8 +223,8 @@ export default defineComponent({
       if (project.value === null || course.value === null) {
         return "Autograder.io";
       }
-      let project_title = `${project.value.name} – ${format_course_name(course.value)} | Autograder.io`;
-      let tab_label = TAB_LABELS[d_current_tab.value];
+      const project_title = `${project.value.name} – ${format_course_name(course.value)} | Autograder.io`;
+      const tab_label = TAB_LABELS[d_current_tab.value];
       return tab_label === undefined
         ? project_title
         : `${tab_label} – ${project_title}`;
@@ -244,9 +244,9 @@ export default defineComponent({
           Number(route.params.project_id),
         );
         course.value = await Course.get_by_pk(project.value.course);
-        let groups_is_member_of =
+        const groups_is_member_of =
           await d_globals.current_user!.groups_is_member_of();
-        let result = groups_is_member_of.find(
+        const result = groups_is_member_of.find(
           (group) => group.project === project.value!.pk,
         );
         if (result !== undefined) {
@@ -265,7 +265,7 @@ export default defineComponent({
     });
 
     const initialize_current_tab = () => {
-      let requested_tab = get_query_param(route.query, "current_tab");
+      const requested_tab = get_query_param(route.query, "current_tab");
       if (requested_tab !== null) {
         set_current_tab(requested_tab);
       } else {
@@ -298,7 +298,7 @@ export default defineComponent({
 
     const mark_tab_as_loaded = (tab_id: string) => {
       if (!d_loaded_tabs.value.has(tab_id)) {
-        let new_loaded_tabs = new Set(d_loaded_tabs.value);
+        const new_loaded_tabs = new Set(d_loaded_tabs.value);
         new_loaded_tabs.add(tab_id);
         d_loaded_tabs.value = new_loaded_tabs;
       }
@@ -343,7 +343,7 @@ export default defineComponent({
     const observer = {
       update_group_changed: (_: Group): void => {},
       update_group_created: (new_group: Group): void => {
-        let has_current_user =
+        const has_current_user =
           new_group.member_names.find(
             (member) => member === d_globals.current_user!.username,
           ) !== undefined;

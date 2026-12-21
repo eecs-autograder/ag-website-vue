@@ -56,7 +56,7 @@ export class GlobalErrorsSubject {
   }
 
   report_error(error: unknown) {
-    for (let subscriber of this.subscribers) {
+    for (const subscriber of this.subscribers) {
       subscriber.handle_error(error);
     }
   }

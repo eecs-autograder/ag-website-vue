@@ -216,8 +216,8 @@ export default defineComponent({
 
     const created = () => {
       if (props.course === null) {
-        let split_username = d_globals.current_user!.username.split("@");
-        let current_user_domain =
+        const split_username = d_globals.current_user!.username.split("@");
+        const current_user_domain =
           split_username.length === 2 ? "@" + split_username[1] : "";
         d_form_data.value = new CourseFormData({
           allowed_guest_domain: current_user_domain,

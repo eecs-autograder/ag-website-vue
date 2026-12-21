@@ -7,7 +7,7 @@ export class SafeMap<K, V> {
     this.map_ = new Map<K, V>();
 
     if (iterable !== undefined) {
-      for (let [key, val] of iterable) {
+      for (const [key, val] of iterable) {
         this.map_.set(key, val);
       }
     }

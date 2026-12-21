@@ -580,8 +580,8 @@ export default defineComponent({
           ) {
             validators = [is_not_empty, is_integer, is_positive];
           }
-          for (let validator of validators) {
-            let result = validator(value);
+          for (const validator of validators) {
+            const result = validator(value);
             if (!result.is_valid) {
               return result;
             }
@@ -630,7 +630,7 @@ export default defineComponent({
       } else {
         d_courses_is_admin_for.value =
           await d_globals.current_user!.courses_is_admin_for();
-        let current_course = d_courses_is_admin_for.value.find(
+        const current_course = d_courses_is_admin_for.value.find(
           (course) => course.pk === props.project.course,
         );
         assert_not_null(current_course);
@@ -648,7 +648,7 @@ export default defineComponent({
     });
 
     const on_points_style_changed = () => {
-      let max_points_input = max_points.value;
+      const max_points_input = max_points.value;
       if (!!max_points_input) {
         (<ValidatedInputExposed>max_points_input).rerun_validators();
       }
@@ -671,7 +671,7 @@ export default defineComponent({
         d_project_to_import_from.value = null;
         try {
           d_loading_projects.value = true;
-          let projects = await Project.get_all_from_course(course.pk);
+          const projects = await Project.get_all_from_course(course.pk);
           d_selected_course_projects.value = projects.filter(
             (project) => project.has_handgrading_rubric,
           );
@@ -766,7 +766,7 @@ export default defineComponent({
           d_handgrading_rubric.value !== null &&
           criterion.handgrading_rubric === d_handgrading_rubric.value.pk
         ) {
-          let index = d_handgrading_rubric.value.criteria.findIndex(
+          const index = d_handgrading_rubric.value.criteria.findIndex(
             (item) => item.pk === criterion.pk,
           );
           if (index !== -1) {
@@ -790,7 +790,7 @@ export default defineComponent({
           d_handgrading_rubric.value !== null &&
           criterion.handgrading_rubric === d_handgrading_rubric.value.pk
         ) {
-          let index = d_handgrading_rubric.value.criteria.findIndex(
+          const index = d_handgrading_rubric.value.criteria.findIndex(
             (item) => item.pk === criterion.pk,
           );
           if (index !== -1) {
@@ -807,7 +807,7 @@ export default defineComponent({
           d_handgrading_rubric.value !== null &&
           annotation.handgrading_rubric === d_handgrading_rubric.value.pk
         ) {
-          let index = d_handgrading_rubric.value.annotations.findIndex(
+          const index = d_handgrading_rubric.value.annotations.findIndex(
             (item) => item.pk === annotation.pk,
           );
           if (index !== -1) {
@@ -831,7 +831,7 @@ export default defineComponent({
           d_handgrading_rubric.value !== null &&
           annotation.handgrading_rubric === d_handgrading_rubric.value.pk
         ) {
-          let index = d_handgrading_rubric.value.annotations.findIndex(
+          const index = d_handgrading_rubric.value.annotations.findIndex(
             (item) => item.pk === annotation.pk,
           );
           if (index !== -1) {

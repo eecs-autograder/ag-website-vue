@@ -70,7 +70,7 @@ provide("register", (validated_input: RegisteredValidatedInput): void => {
 });
 
 provide("unregister", (validated_input: RegisteredValidatedInput): void => {
-  let index = d_validated_inputs.value.findIndex(
+  const index = d_validated_inputs.value.findIndex(
     (input) => input.uid === validated_input.uid,
   );
   d_validated_inputs.value.splice(index, 1);

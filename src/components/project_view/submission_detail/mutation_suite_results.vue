@@ -111,11 +111,11 @@ export default defineComponent({
       if (suite_result.num_bugs_exposed === 0) {
         return CorrectnessLevel.none_correct;
       }
-      let total_points =
+      const total_points =
         typeof suite_result.total_points === "string"
           ? parseFloat(suite_result.total_points)
           : suite_result.total_points;
-      let total_points_possible =
+      const total_points_possible =
         typeof suite_result.total_points_possible === "string"
           ? parseFloat(suite_result.total_points_possible)
           : suite_result.total_points_possible;
@@ -131,12 +131,12 @@ export default defineComponent({
     const mutation_suite_correctness = (
       suite_result: MutationTestSuiteResultFeedback,
     ) => {
-      let return_code_correctness = setup_return_code_correctness(
+      const return_code_correctness = setup_return_code_correctness(
         suite_result.setup_return_code,
         suite_result.setup_timed_out,
       );
-      let points_correctness = get_bugs_exposed_correctness(suite_result);
-      let student_tests_validity_correctness =
+      const points_correctness = get_bugs_exposed_correctness(suite_result);
+      const student_tests_validity_correctness =
         get_student_tests_validity_correctness(suite_result);
 
       // received no points

@@ -111,7 +111,7 @@ export default defineComponent({
   setup(props) {
     const first_non_null_submission_results = computed(() => {
       assert_not_null(props.submission_results);
-      let first_non_null = props.submission_results.find(
+      const first_non_null = props.submission_results.find(
         (res) => res.ultimate_submission !== null,
       );
       return first_non_null;

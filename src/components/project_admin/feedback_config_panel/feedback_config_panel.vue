@@ -93,7 +93,7 @@ export default defineComponent({
 
     const created = () => {
       if (props.preset_options !== null) {
-        for (let [preset_label, preset_settings] of props.preset_options) {
+        for (const [preset_label, preset_settings] of props.preset_options) {
           preset_names.value.push(preset_label);
         }
       }
@@ -109,7 +109,7 @@ export default defineComponent({
       if (props.preset_options === null) {
         return "";
       }
-      for (let [label, preset] of props.preset_options) {
+      for (const [label, preset] of props.preset_options) {
         if (config_matches_preset(d_configuration.value, preset)) {
           return label;
         }
@@ -127,7 +127,7 @@ export default defineComponent({
 
       // We have to use the keys of preset because they do not have the "visible"
       // option that the config has.
-      for (let key of Object.keys(preset)) {
+      for (const key of Object.keys(preset)) {
         // @ts-ignore
         if (config[key] !== preset[key]) {
           return false;
@@ -138,7 +138,7 @@ export default defineComponent({
 
     const change_preset = () => {
       console.assert(d_selected_preset_name.value !== "Custom");
-      let updated_config = JSON.parse(JSON.stringify(d_configuration.value));
+      const updated_config = JSON.parse(JSON.stringify(d_configuration.value));
       safe_assign(
         updated_config,
         props.preset_options!.get(d_selected_preset_name.value),

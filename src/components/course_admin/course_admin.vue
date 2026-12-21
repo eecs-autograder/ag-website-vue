@@ -238,8 +238,8 @@ export default defineComponent({
       if (d_course.value === null) {
         return "Autograder.io";
       }
-      let course_title = `${format_course_name(d_course.value)} Admin | Autograder.io`;
-      let tab_label =
+      const course_title = `${format_course_name(d_course.value)} Admin | Autograder.io`;
+      const tab_label =
         current_tab.value === null ? undefined : TAB_LABELS[current_tab.value];
       return tab_label === undefined
         ? course_title
@@ -250,7 +250,7 @@ export default defineComponent({
       handle_global_errors_async(async () => {
         d_course.value = await Course.get_by_pk(Number(route.params.course_id));
         await d_globals.set_current_course(d_course.value);
-        let requested_tab = get_query_param(route.query, "current_tab");
+        const requested_tab = get_query_param(route.query, "current_tab");
         if (
           requested_tab === "late_days" &&
           d_course.value!.num_late_days === 0
@@ -259,7 +259,7 @@ export default defineComponent({
         } else {
           initialize_current_tab("settings");
         }
-        let query_val = get_query_param(route.query, "current_tab");
+        const query_val = get_query_param(route.query, "current_tab");
         if (query_val === RosterChoice.admin + "_roster") {
           role_selected.value = RosterChoice.admin;
         } else if (query_val === RosterChoice.staff + "_roster") {

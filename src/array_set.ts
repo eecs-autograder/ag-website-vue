@@ -105,7 +105,7 @@ export class ArraySet<
 
     // Find the first element that's greater than to_insert.
     // -1 indicates there's no element that's greater than to_insert.
-    let insert_before = this.data.findIndex((element) =>
+    const insert_before = this.data.findIndex((element) =>
       this.less_func_(to_insert, element),
     );
     if (insert_before === -1) {
@@ -130,7 +130,7 @@ export class ArraySet<
     sentinal: SentinalType,
     throw_if_not_found: boolean = true,
   ): ElementType | null {
-    let index = this.index_of_(sentinal, throw_if_not_found);
+    const index = this.index_of_(sentinal, throw_if_not_found);
     if (index === -1) {
       return null;
     }
@@ -141,7 +141,7 @@ export class ArraySet<
   // If the element is not found, ArraySetElementNotFoundError is thrown if
   // throw_if_not_found is true, otherwise returns false.
   remove(sentinal: SentinalType, throw_if_not_found: boolean = true): boolean {
-    let index = this.index_of_(sentinal, throw_if_not_found);
+    const index = this.index_of_(sentinal, throw_if_not_found);
     if (index === -1) {
       return false;
     }
@@ -155,7 +155,9 @@ export class ArraySet<
     sentinal: SentinalType,
     throw_if_not_found: boolean,
   ): number {
-    let index = this.data.findIndex((elt) => this.items_equal_(elt, sentinal));
+    const index = this.data.findIndex((elt) =>
+      this.items_equal_(elt, sentinal),
+    );
     if (index === -1 && throw_if_not_found) {
       throw new ArraySetElementNotFoundError(`Element ${sentinal} not found`);
     }

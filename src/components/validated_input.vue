@@ -234,7 +234,7 @@ function change_input(new_value: string) {
 
 function update_and_validate(new_value: string) {
   d_input_value.value = new_value;
-  let original_is_valid = self.is_valid.value;
+  const original_is_valid = self.is_valid.value;
   run_validators();
   if (original_is_valid !== self.is_valid.value) {
     emit("input_validity_changed", self.is_valid.value);
@@ -246,7 +246,7 @@ function run_validators() {
   let is_valid = true;
   let error_msg = "";
   for (const validator of props.validators) {
-    let response: ValidatorResponse = validator(d_input_value.value);
+    const response: ValidatorResponse = validator(d_input_value.value);
 
     if (!response.is_valid) {
       is_valid = false;

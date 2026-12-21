@@ -52,16 +52,16 @@ export default defineComponent({
     const individual_percentages = computed((): number[] => {
       return percentages_by_entry.value
         .filter((tuple) => {
-          let [entry, percent] = tuple;
+          const [entry, percent] = tuple;
           return entry.group.members.length === 1;
         })
         .map((tuple) => tuple[1]);
     });
 
     const group_percentages = computed((): number[] => {
-      let groups_seen = new Set<number>();
-      let result: number[] = [];
-      for (let [entry, percent] of percentages_by_entry.value) {
+      const groups_seen = new Set<number>();
+      const result: number[] = [];
+      for (const [entry, percent] of percentages_by_entry.value) {
         if (
           entry.group.members.length !== 1 &&
           !groups_seen.has(entry.group.pk)
@@ -80,9 +80,9 @@ export default defineComponent({
             if (entry.ultimate_submission === null) {
               return so_far;
             }
-            let submission_result = entry.ultimate_submission.results;
+            const submission_result = entry.ultimate_submission.results;
             let percent = 0;
-            let points_possible = Number(
+            const points_possible = Number(
               submission_result.total_points_possible,
             );
             if (points_possible !== 0) {

@@ -328,7 +328,7 @@ const props = withDefaults(defineProps<PropTypes>(), {
 const num_lines_per_page = 1000;
 const uid = generate_uid();
 
-let selector = ref<LineSelector | null>(null);
+const selector = ref<LineSelector | null>(null);
 
 // Apparently we need to alias props.handgrading_result for deep reactivity on
 // its members.
@@ -463,29 +463,29 @@ const handgrading_comments = computed<SafeMap<number, HandgradingComment[]>>(
       return new SafeMap();
     }
 
-    let result = new SafeMap<number, HandgradingComment[]>();
+    const result = new SafeMap<number, HandgradingComment[]>();
 
-    let annotations = d_handgrading_result.value.applied_annotations.filter(
+    const annotations = d_handgrading_result.value.applied_annotations.filter(
       (item) => item.location.filename === props.filename,
     );
 
-    let comments = d_handgrading_result.value.comments.filter(
+    const comments = d_handgrading_result.value.comments.filter(
       (item) =>
         item.location !== null && item.location.filename === props.filename,
     );
 
-    for (let item of chain<AppliedAnnotation | Comment>(
+    for (const item of chain<AppliedAnnotation | Comment>(
       annotations,
       comments,
     )) {
-      let handgrading_comment = handgrading_comment_factory(item);
+      const handgrading_comment = handgrading_comment_factory(item);
       result
         .get(handgrading_comment.location.last_line, [], true)
         .push(handgrading_comment);
     }
 
     // Sort lists of comments ending on the same line by first line
-    for (let [last_line, comment_list] of result) {
+    for (const [last_line, comment_list] of result) {
       comment_list.sort(
         (first, second) =>
           first.location.first_line - second.location.first_line,
@@ -516,8 +516,8 @@ const delete_handgrading_comment = handle_global_errors_async(
 
 // Returns true if line_num is contained in any provided handgrading comments.
 function line_in_comment(line_num: number) {
-  for (let [last_line, comment_list] of handgrading_comments.value) {
-    let first_line = comment_list[0].location.first_line;
+  for (const [last_line, comment_list] of handgrading_comments.value) {
+    const first_line = comment_list[0].location.first_line;
     if (line_num >= first_line && line_num <= last_line) {
       return true;
     }

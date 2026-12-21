@@ -133,7 +133,7 @@ export default defineComponent({
       return toggle(d_adding_project, "value", async () => {
         d_adding_project.value = true;
         new_project_name.value.trim();
-        let new_project: Project = await Project.create(props.course.pk, {
+        const new_project: Project = await Project.create(props.course.pk, {
           name: new_project_name.value,
           timezone: moment.tz.guess(),
         });

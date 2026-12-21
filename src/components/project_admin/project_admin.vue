@@ -259,12 +259,12 @@ export default defineComponent({
     const d_project = ref(null) as Ref<Project | null>;
 
     const page_title = computed(() => {
-      let course = d_globals.current_course;
+      const course = d_globals.current_course;
       if (d_project.value === null || course === null) {
         return "Autograder.io";
       }
-      let project_title = `${d_project.value.name} Admin – ${format_course_name(course)} | Autograder.io`;
-      let tab_label =
+      const project_title = `${d_project.value.name} Admin – ${format_course_name(course)} | Autograder.io`;
+      const tab_label =
         current_tab.value === null ? undefined : TAB_LABELS[current_tab.value];
       return tab_label === undefined
         ? project_title
@@ -336,7 +336,7 @@ export default defineComponent({
           return;
         }
         assert_not_null(d_project.value.instructor_files);
-        let index = d_project.value.instructor_files.findIndex(
+        const index = d_project.value.instructor_files.findIndex(
           (file) => file.pk === instructor_file.pk,
         );
         d_project.value.instructor_files[index] = instructor_file;
@@ -370,7 +370,7 @@ export default defineComponent({
         ) {
           return;
         }
-        let index = d_project.value.expected_student_files.findIndex(
+        const index = d_project.value.expected_student_files.findIndex(
           (file) => file.pk === expected_student_file.pk,
         );
         d_project.value.expected_student_files[index] = expected_student_file;

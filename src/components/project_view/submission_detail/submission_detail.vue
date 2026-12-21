@@ -541,7 +541,7 @@ export default defineComponent({
     const download_file = handle_global_errors_async((filename: string) => {
       d_download_progress.value = null;
       return toggle(d_downloading_file, "value", async () => {
-        let content = submission.value.get_file_content(filename, (event) => {
+        const content = submission.value.get_file_content(filename, (event) => {
           if (event.lengthComputable) {
             d_download_progress.value =
               100 * ((1.0 * event.loaded) / event.total);

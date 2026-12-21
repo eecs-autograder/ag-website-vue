@@ -56,7 +56,7 @@ export default defineComponent({
 
     const created = () => {
       if (props.initialize_from_url) {
-        let requested_group_pk = get_query_param(
+        const requested_group_pk = get_query_param(
           route.query,
           "current_student_lookup",
         );
@@ -71,7 +71,7 @@ export default defineComponent({
     };
 
     const group_filter_fn = (group: Group, filter_text: string) => {
-      for (let member_name of group.member_names) {
+      for (const member_name of group.member_names) {
         if (member_name.toLowerCase().indexOf(filter_text.toLowerCase()) >= 0) {
           return true;
         }

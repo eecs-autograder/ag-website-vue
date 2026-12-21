@@ -95,7 +95,7 @@ const show_400_error_data = (error: HttpError) => {
   if (typeof error.data === "string") {
     state.api_errors.push(error.data);
   } else {
-    for (let [field_name, message] of Object.entries(error.data)) {
+    for (const [field_name, message] of Object.entries(error.data)) {
       if (field_name === "__all__") {
         if (Array.isArray(message)) {
           state.api_errors.push(String(message[0]));

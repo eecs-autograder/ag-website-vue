@@ -1399,7 +1399,7 @@ export default defineComponent({
     const save_ag_test_case = handle_api_errors_async(
       make_error_handler_func(ag_test_case_api_errors),
     )(() => {
-      let to_save = new AGTestCase(props.ag_test_case);
+      const to_save = new AGTestCase(props.ag_test_case);
       to_save.name = d_new_test_name.value;
       return toggle(d_saving, "value", async () => {
         await to_save.save();

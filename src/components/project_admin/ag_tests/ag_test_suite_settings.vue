@@ -446,8 +446,8 @@ export default defineComponent({
     const created = handle_global_errors_async(async () => {
       // FIXME: Add tests for suite deep copy behavior
       d_ag_test_suite.value = deep_copy(props.ag_test_suite, AGTestSuite);
-      let global_images = await SandboxDockerImage.get_images(null);
-      let course_images = await SandboxDockerImage.get_images(
+      const global_images = await SandboxDockerImage.get_images(null);
+      const course_images = await SandboxDockerImage.get_images(
         props.project.course,
       );
       d_docker_images.value = global_images.concat(course_images);

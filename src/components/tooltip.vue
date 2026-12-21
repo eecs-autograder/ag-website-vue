@@ -42,12 +42,12 @@ const tooltip_text = ref<HTMLElement>();
 onMounted(() => {
   if (props.placement === "top" || props.placement === "bottom") {
     if (tooltip_text.value) {
-      let right = tooltip_text.value.getBoundingClientRect().right;
+      const right = tooltip_text.value.getBoundingClientRect().right;
 
       // Adjust the horizontal positioning if needed to prevent overflow.
       // istanbul ignore next
       if (right > document.body.clientWidth) {
-        let correction = right - document.body.clientWidth;
+        const correction = right - document.body.clientWidth;
         // !! IMPORTANT !! The "8" in this calculation
         // has to match the $padding SCSS variable defined
         // in this component's <style> tag.

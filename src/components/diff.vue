@@ -246,8 +246,8 @@ const replace_whitespace = (str: string): string => {
     }
 
     // Replace "Other" unicode characters with their escape sequences
-    let unpadded_char_code = matched.charCodeAt(0).toString(16);
-    let num_leading_zeros = Math.max(0, 4 - unpadded_char_code.length);
+    const unpadded_char_code = matched.charCodeAt(0).toString(16);
+    const num_leading_zeros = Math.max(0, 4 - unpadded_char_code.length);
     return `\\u${"0".repeat(num_leading_zeros) + unpadded_char_code}`;
   });
 };
@@ -267,9 +267,9 @@ const initialize = async () => {
   left = [];
   right = [];
 
-  for (let item of await props.diff_contents) {
-    let prefix = item.substring(0, 2);
-    let content = item.substring(2);
+  for (const item of await props.diff_contents) {
+    const prefix = item.substring(0, 2);
+    const content = item.substring(2);
     if (prefix === "- ") {
       left.push({
         line_number: left_line_number,

@@ -85,11 +85,11 @@ export default defineComponent({
       if (!show_late_days.value) {
         return;
       }
-      let new_totals: {
+      const new_totals: {
         [username: string]: number;
       } = {};
-      for (let member_name of props.group.member_names) {
-        let response = await User.get_num_late_days(
+      for (const member_name of props.group.member_names) {
+        const response = await User.get_num_late_days(
           d_globals.current_course!.pk,
           member_name,
         );

@@ -185,7 +185,7 @@ export default defineComponent({
     const d_show_merge_groups_modal = ref(false);
 
     const groups_with_extensions = computed(() => {
-      let groups = d_groups_with_extensions.value.data.slice();
+      const groups = d_groups_with_extensions.value.data.slice();
       groups.sort((group_a: Group, group_b: Group) => {
         if (group_a.extended_due_date === group_b.extended_due_date) {
           return group_a.member_names[0].localeCompare(group_b.member_names[0]);
@@ -198,7 +198,7 @@ export default defineComponent({
     });
 
     const created = handle_global_errors_async(async () => {
-      let groups = await Group.get_all_from_project(props.project.pk);
+      const groups = await Group.get_all_from_project(props.project.pk);
       groups_by_members.value = new ArraySet<Group, HasMemberNames>(
         groups.slice(),
         {
@@ -230,7 +230,7 @@ export default defineComponent({
         if (group.project !== props.project.pk) {
           return;
         }
-        let copy = deep_copy(group, Group);
+        const copy = deep_copy(group, Group);
         groups_by_pk.value.insert(copy);
         groups_by_members.value.insert(copy);
 
@@ -243,10 +243,10 @@ export default defineComponent({
         if (group.project !== props.project.pk) {
           return;
         }
-        let original = groups_by_pk.value.get(group);
+        const original = groups_by_pk.value.get(group);
         groups_by_members.value.remove(original);
         groups_by_pk.value.remove(original);
-        let copy = deep_copy(group, Group);
+        const copy = deep_copy(group, Group);
         groups_by_pk.value.insert(copy);
         groups_by_members.value.insert(copy);
         d_groups_with_extensions.value.remove(original, false);
@@ -262,10 +262,10 @@ export default defineComponent({
         if (new_group.project !== props.project.pk) {
           return;
         }
-        let original1 = groups_by_pk.value.get({
+        const original1 = groups_by_pk.value.get({
           pk: group1_pk,
         });
-        let original2 = groups_by_pk.value.get({
+        const original2 = groups_by_pk.value.get({
           pk: group2_pk,
         });
         groups_by_members.value.remove(original1);
@@ -274,7 +274,7 @@ export default defineComponent({
         groups_by_pk.value.remove(original2);
         d_groups_with_extensions.value.remove(original1, false);
         d_groups_with_extensions.value.remove(original2, false);
-        let copy = deep_copy(new_group, Group);
+        const copy = deep_copy(new_group, Group);
         groups_by_pk.value.insert(copy);
         groups_by_members.value.insert(copy);
         if (copy.extended_due_date !== null) {

@@ -370,7 +370,7 @@ export default defineComponent({
         return "";
       }
       assert_not_null(props.project.soft_closing_time);
-      let deadline = moment(props.project.soft_closing_time);
+      const deadline = moment(props.project.soft_closing_time);
       if (d_now.value.isAfter(deadline)) {
         return "";
       }
@@ -382,7 +382,7 @@ export default defineComponent({
 
     const time_until_extension = computed(() => {
       assert_not_null(props.group.extended_due_date);
-      let extension = moment(props.group.extended_due_date);
+      const extension = moment(props.group.extended_due_date);
       if (d_now.value.isAfter(extension)) {
         return "";
       }
@@ -434,7 +434,7 @@ export default defineComponent({
       if (props.group.extended_due_date !== null) {
         deadline = moment(props.group.extended_due_date);
       }
-      let late_days_used =
+      const late_days_used =
         props.group.late_days_used[d_globals.current_user!.username];
       if (late_days_used !== undefined) {
         deadline = deadline.add(late_days_used, "d");
@@ -456,7 +456,7 @@ export default defineComponent({
         return true;
       }
       assert_not_null(d_globals.current_user);
-      let signature = d_honor_pledge_signature.value.trim().toLowerCase();
+      const signature = d_honor_pledge_signature.value.trim().toLowerCase();
 
       // Accept any substring of the current user's username that starts
       // with at least the part of the username before the "@" sign.
@@ -481,7 +481,7 @@ export default defineComponent({
         d_now.value = moment();
       }, 30 * 1000);
       if (props.project.allow_late_days) {
-        let late_days = await User.get_num_late_days(
+        const late_days = await User.get_num_late_days(
           props.course.pk,
           d_globals.current_user!.pk,
         );
@@ -505,18 +505,18 @@ export default defineComponent({
       if (month_later.isBefore(deadline)) {
         return "(> 1 month)";
       }
-      let diff = moment.duration(deadline.diff(now));
-      let days = diff.days();
-      let hours = diff.hours();
+      const diff = moment.duration(deadline.diff(now));
+      const days = diff.days();
+      const hours = diff.hours();
       console.log(`now: ${now.format("LLL")}`);
       console.log(`deadline: ${deadline.format("LLL")}`);
       console.log(`hours: ${hours}`);
-      let hours_str = `${hours} ${hours === 1 ? "hour" : "hours"}`;
+      const hours_str = `${hours} ${hours === 1 ? "hour" : "hours"}`;
       if (days >= 1) {
         return `(${days} ${days === 1 ? "day" : "days"} ${hours_str})`;
       }
-      let minutes = diff.minutes();
-      let minutes_str = `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+      const minutes = diff.minutes();
+      const minutes_str = `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
       if (hours >= 1) {
         return `(${hours_str} ${minutes_str})`;
       }
@@ -544,8 +544,8 @@ export default defineComponent({
     };
 
     const check_for_unexpected_files = (files: File[]) => {
-      let filtered: File[] = [];
-      for (let file of files) {
+      const filtered: File[] = [];
+      for (const file of files) {
         if (!file_matches_any_patterns(file)) {
           unexpected_files.value.push(file.name);
         } else {
@@ -555,7 +555,7 @@ export default defineComponent({
     };
 
     const file_matches_any_patterns = (file: File): boolean => {
-      for (let expected_file of props.project.expected_student_files) {
+      for (const expected_file of props.project.expected_student_files) {
         if (matches(file.name, expected_file.pattern)) {
           return true;
         }
@@ -564,9 +564,9 @@ export default defineComponent({
     };
 
     const check_expected_file_counts = (files: File[]) => {
-      let filenames = files.map((file) => file.name);
-      for (let expected_file of props.project.expected_student_files) {
-        let count = num_glob_matches(filenames, expected_file.pattern);
+      const filenames = files.map((file) => file.name);
+      for (const expected_file of props.project.expected_student_files) {
+        const count = num_glob_matches(filenames, expected_file.pattern);
         if (expected_file_is_missing(expected_file, count)) {
           missing_files.value.push(expected_file.pattern);
         } else if (count < expected_file.min_num_matches) {

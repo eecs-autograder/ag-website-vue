@@ -205,9 +205,9 @@ export default defineComponent({
     };
 
     const add_buggy_implementation_names = () => {
-      let split_regex = /\s+/g;
-      let replace_regex = /,+/g;
-      let trimmed_input = d_buggy_impl_names_text.value.trim();
+      const split_regex = /\s+/g;
+      const replace_regex = /,+/g;
+      const trimmed_input = d_buggy_impl_names_text.value.trim();
       if (trimmed_input.length === 0) {
         return;
       }
@@ -220,7 +220,7 @@ export default defineComponent({
             (buggy_name: string) => buggy_name === name,
           ) === -1 && name.trim() !== "",
       );
-      for (let buggy_name of split_buggy_impl_names) {
+      for (const buggy_name of split_buggy_impl_names) {
         d_mutation_test_suite.value!.buggy_impl_names.push(buggy_name);
       }
       d_buggy_impl_names_text.value = "";

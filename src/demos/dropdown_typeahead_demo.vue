@@ -195,7 +195,7 @@ export default defineComponent({
       },
       filter_text: string,
     ) => {
-      let full_name: string = item.first_name + " " + item.last_name;
+      const full_name: string = item.first_name + " " + item.last_name;
       return full_name.indexOf(filter_text) >= 0;
     };
 

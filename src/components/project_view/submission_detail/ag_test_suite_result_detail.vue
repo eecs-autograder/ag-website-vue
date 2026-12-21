@@ -170,8 +170,8 @@ export default defineComponent({
         ) {
           return null;
         }
-        for (let ag_case of props.ag_test_suite_result.ag_test_case_results) {
-          let case_correctness = case_result_correctness(ag_case);
+        for (const ag_case of props.ag_test_suite_result.ag_test_case_results) {
+          const case_correctness = case_result_correctness(ag_case);
           if (
             case_correctness === CorrectnessLevel.some_correct ||
             case_correctness === CorrectnessLevel.none_correct
@@ -185,7 +185,7 @@ export default defineComponent({
 
     const created = async () => {
       if (d_globals.user_roles.is_staff) {
-        let ag_test_suite = await AGTestSuite.get_by_pk(
+        const ag_test_suite = await AGTestSuite.get_by_pk(
           props.ag_test_suite_result.ag_test_suite_pk,
         );
         d_staff_description.value = ag_test_suite.staff_description;

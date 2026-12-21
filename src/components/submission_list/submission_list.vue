@@ -250,7 +250,7 @@ export default defineComponent({
       );
       await get_ultimate_submission();
       if (d_submissions.value.length !== 0) {
-        let submission_being_graded = d_submissions.value.find(
+        const submission_being_graded = d_submissions.value.find(
           (submission) =>
             submission.status === GradingStatus.received ||
             submission.status === GradingStatus.queued ||
@@ -281,7 +281,7 @@ export default defineComponent({
     });
 
     const refresh_submissions = async () => {
-      let submissions = await Submission.get_all_from_group(props.group.pk);
+      const submissions = await Submission.get_all_from_group(props.group.pk);
       if (submissions_differ(submissions)) {
         d_submissions.value = await Submission.get_all_from_group_with_results(
           props.group.pk,
@@ -298,7 +298,7 @@ export default defineComponent({
       if (new_submissions.length !== d_submissions.value.length) {
         return true;
       }
-      let last_modified_pairs = zip(
+      const last_modified_pairs = zip(
         d_submissions.value.map((s) => s.last_modified),
         new_submissions.map((s) => s.last_modified),
       );
@@ -309,7 +309,7 @@ export default defineComponent({
 
     const get_ultimate_submission = async () => {
       try {
-        let ultimate_submission =
+        const ultimate_submission =
           await Submission.get_final_graded_submission_from_group(
             props.group.pk,
           );
@@ -323,7 +323,7 @@ export default defineComponent({
             (submission) => submission.pk === ultimate_submission.pk,
           )!;
         } else {
-          let results = await SubmissionResults.get_submission_result(
+          const results = await SubmissionResults.get_submission_result(
             ultimate_submission.pk,
             FeedbackCategory.ultimate_submission,
           );
@@ -350,7 +350,7 @@ export default defineComponent({
         if (submission.group !== props.group.pk) {
           return;
         }
-        let submission_with_empty_results: SubmissionWithResults = {
+        const submission_with_empty_results: SubmissionWithResults = {
           results: {
             pk: submission.pk,
             total_points: 0,
@@ -371,7 +371,7 @@ export default defineComponent({
         if (submission.group !== props.group.pk) {
           return;
         }
-        let index = d_submissions.value.findIndex(
+        const index = d_submissions.value.findIndex(
           (s) => s.pk === submission.pk,
         );
         if (index !== -1) {
@@ -386,7 +386,7 @@ export default defineComponent({
         unrated_mutant_hint_data.value.unrated_hints = unrated_hints.value;
       },
       update_hint_rated: (hint_pk: number, data: HintRatingData): void => {
-        let index = d_all_unlocked_mutant_hints.value.findIndex(
+        const index = d_all_unlocked_mutant_hints.value.findIndex(
           (item) => item.pk === hint_pk,
         );
         if (index !== -1) {

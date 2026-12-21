@@ -11,13 +11,13 @@ export function update_changed_ag_test_case(
   to_update: ag_cli.AGTestCase,
   ag_test_suites: ag_cli.AGTestSuite[],
 ) {
-  let parent_suite = find_parent_suite(to_update, ag_test_suites);
+  const parent_suite = find_parent_suite(to_update, ag_test_suites);
   if (parent_suite === null) {
     // Test case could belong to another project
     return;
   }
 
-  let case_index = parent_suite.ag_test_cases.findIndex(
+  const case_index = parent_suite.ag_test_cases.findIndex(
     (test_case: ag_cli.AGTestCase) => test_case.pk === to_update.pk,
   );
   parent_suite.ag_test_cases[case_index] = to_update;
@@ -37,7 +37,7 @@ export function find_parent_suite(
   ag_test_case: ag_cli.AGTestCase,
   ag_test_suites: ag_cli.AGTestSuite[],
 ): ag_cli.AGTestSuite | null {
-  let parent = ag_test_suites.find(
+  const parent = ag_test_suites.find(
     (suite) => suite.pk === ag_test_case.ag_test_suite,
   );
   return parent === undefined ? null : parent;
@@ -49,8 +49,8 @@ export function find_parent_suite_and_test_case(
   ag_test_command: ag_cli.AGTestCommand,
   ag_test_suites: ag_cli.AGTestSuite[],
 ): [ag_cli.AGTestSuite, ag_cli.AGTestCase] | null {
-  for (let suite of ag_test_suites) {
-    let ag_test_case = suite.ag_test_cases.find(
+  for (const suite of ag_test_suites) {
+    const ag_test_case = suite.ag_test_cases.find(
       (test_case: ag_cli.AGTestCase) =>
         test_case.pk === ag_test_command.ag_test_case,
     );

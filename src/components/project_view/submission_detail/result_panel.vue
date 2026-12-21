@@ -158,7 +158,7 @@ export default defineComponent({
       if (!d_is_open.value || props.is_command) {
         return;
       }
-      let header_height = (<HTMLElement>header.value).offsetHeight;
+      const header_height = (<HTMLElement>header.value).offsetHeight;
       d_body_observer.value = new IntersectionObserver(
         ([entry]) => {
           d_body_is_below_header.value = entry.isIntersecting;
@@ -171,7 +171,7 @@ export default defineComponent({
     };
 
     const toggle_d_is_open = () => {
-      let top = (<HTMLElement>result_panel.value).getBoundingClientRect().top;
+      const top = (<HTMLElement>result_panel.value).getBoundingClientRect().top;
       if (can_open.value) {
         d_is_open.value = !d_is_open.value;
       }

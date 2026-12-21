@@ -238,7 +238,7 @@ export default defineComponent({
     });
 
     const load_download_tasks = async () => {
-      let response = await HttpClient.get_instance().get<DownloadTask[]>(
+      const response = await HttpClient.get_instance().get<DownloadTask[]>(
         `/projects/${props.project.pk}/download_tasks/`,
       );
       d_downloads.value = response.data.sort(
@@ -266,7 +266,7 @@ export default defineComponent({
             ? DownloadType.final_graded_submission_files
             : DownloadType.all_submission_files;
         }
-        let response = await HttpClient.get_instance().post<DownloadTask>(
+        const response = await HttpClient.get_instance().post<DownloadTask>(
           get_create_task_url(download_type),
           {
             download_type: download_type,
@@ -289,7 +289,7 @@ export default defineComponent({
       } else if (download_type === DownloadType.final_graded_submission_files) {
         base_url += "ultimate_submission_files/";
       }
-      let query_options: {
+      const query_options: {
         [param_name: string]: boolean;
       } = {};
       if (d_include_staff.value) {
@@ -334,7 +334,7 @@ export default defineComponent({
       (download_task: DownloadTask) => {
         d_downloading_result_progress.value = null;
         return toggle(d_downloading_result, "value", async () => {
-          let response = await HttpClient.get_instance().get_file(
+          const response = await HttpClient.get_instance().get_file(
             `/download_tasks/${download_task.pk}/result/`,
             {
               on_download_progress: (event: ProgressEvent) => {

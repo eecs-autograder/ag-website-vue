@@ -82,7 +82,7 @@ export default defineComponent({
       d_file_upload_progress.value = null;
       api_errors.value?.clear();
       return toggle(d_starting_build, "value", async () => {
-        let progress_listener = (event: ProgressEvent) => {
+        const progress_listener = (event: ProgressEvent) => {
           if (event.lengthComputable) {
             d_file_upload_progress.value =
               100 * ((1.0 * event.loaded) / event.total);

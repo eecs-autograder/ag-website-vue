@@ -298,8 +298,8 @@ export default defineComponent({
       d_upload_progress.value = null;
       api_errors.value?.clear();
       return toggle(d_uploading, "value", async () => {
-        for (let file of files) {
-          let file_to_update = instructor_files.value.find(
+        for (const file of files) {
+          const file_to_update = instructor_files.value.find(
             (item) => item.name === file.name,
           );
           if (file_to_update !== undefined) {

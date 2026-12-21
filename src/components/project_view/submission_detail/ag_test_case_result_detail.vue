@@ -114,7 +114,7 @@ export default defineComponent({
 
     const created = async () => {
       if (d_globals.user_roles.is_staff) {
-        let ag_test_case = await AGTestCase.get_by_pk(
+        const ag_test_case = await AGTestCase.get_by_pk(
           props.ag_test_case_result.ag_test_case_pk,
         );
         d_staff_description.value = ag_test_case.staff_description;
@@ -124,15 +124,15 @@ export default defineComponent({
     const command_result_correctness = (
       command_result: AGTestCommandResultFeedback,
     ) => {
-      let return_code_correctness =
+      const return_code_correctness =
         command_result_return_code_correctness(command_result);
-      let stdout_correctness = command_result_output_correctness(
+      const stdout_correctness = command_result_output_correctness(
         command_result.stdout_correct,
       );
-      let stderr_correctness = command_result_output_correctness(
+      const stderr_correctness = command_result_output_correctness(
         command_result.stderr_correct,
       );
-      let custom_scoring_correctness =
+      const custom_scoring_correctness =
         command_result_custom_scoring_correctness(command_result);
       if (
         command_result.total_points < 0 ||
@@ -141,7 +141,7 @@ export default defineComponent({
       ) {
         return CorrectnessLevel.none_correct;
       }
-      let show_info_only =
+      const show_info_only =
         command_result.stdout_points_possible === 0 &&
         command_result.stderr_points_possible === 0 &&
         (command_result.fdbk_settings.show_actual_stdout ||

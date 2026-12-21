@@ -72,7 +72,7 @@ export default defineComponent({
     });
 
     const toggle_open = () => {
-      let top = (<HTMLElement>file_panel.value).getBoundingClientRect().top;
+      const top = (<HTMLElement>file_panel.value).getBoundingClientRect().top;
       d_progress.value = null;
       d_is_open.value = !d_is_open.value;
       if (d_content.value === null) {

@@ -290,14 +290,14 @@ export default defineComponent({
       if (d_all_submissions.value === null || d_include_staff.value) {
         return d_all_submissions.value;
       }
-      let result = d_all_submissions.value.filter(
+      const result = d_all_submissions.value.filter(
         (submission) => !d_staff_usernames.value.has(submission.submitter),
       );
       return result;
     });
 
     const created = handle_global_errors_async(async () => {
-      let [staff, admins] = await Promise.all([
+      const [staff, admins] = await Promise.all([
         props.course.get_staff(),
         props.course.get_admins(),
       ]);
@@ -308,7 +308,7 @@ export default defineComponent({
     });
 
     const load_num_queued_submissions = handle_global_errors_async(async () => {
-      let response = await ag_cli.HttpClient.get_instance().get<number>(
+      const response = await ag_cli.HttpClient.get_instance().get<number>(
         `/projects/${props.project.pk}/num_queued_submissions/`,
       );
       d_num_queued_submissions.value = response.data;
@@ -328,8 +328,8 @@ export default defineComponent({
         d_submission_results.value = null;
         d_submission_results_progress.value = 0;
         let page_num = 1;
-        let page_size = 200;
-        let results = [];
+        const page_size = 200;
+        const results = [];
         let page: ag_cli.FullUltimateSubmissionResultPage;
         do {
           page =
@@ -368,11 +368,13 @@ export default defineComponent({
         d_all_submissions.value = null;
         d_all_submissions_progress.value = 0;
         d_first_submissions_by_group.value = new SafeMap();
-        let groups = await ag_cli.Group.get_all_from_project(props.project.pk);
+        const groups = await ag_cli.Group.get_all_from_project(
+          props.project.pk,
+        );
         let num_loaded_groups = 0;
-        let all_submissions = [];
-        for (let group of groups) {
-          let submissions = await ag_cli.Submission.get_all_from_group(
+        const all_submissions = [];
+        for (const group of groups) {
+          const submissions = await ag_cli.Submission.get_all_from_group(
             group.pk,
           );
           all_submissions.push(...submissions);

@@ -398,15 +398,18 @@ export default defineComponent({
     const completed_tasks_by_image = computed((): BuildTasksForImage[] => {
       assert_not_null(d_sandbox_images.value);
       assert_not_null(d_build_tasks.value);
-      let tasks_by_image_pk = new SafeMap<ID, BuildSandboxDockerImageTask[]>();
-      for (let task of d_build_tasks.value) {
+      const tasks_by_image_pk = new SafeMap<
+        ID,
+        BuildSandboxDockerImageTask[]
+      >();
+      for (const task of d_build_tasks.value) {
         if (task.image === null) {
           continue;
         }
         tasks_by_image_pk.get(task.image.pk, [], true).push(task);
       }
-      let result: BuildTasksForImage[] = [];
-      for (let image of d_sandbox_images.value) {
+      const result: BuildTasksForImage[] = [];
+      for (const image of d_sandbox_images.value) {
         result.push({
           image: image,
           build_tasks: tasks_by_image_pk.get(image.pk, []),
@@ -432,7 +435,7 @@ export default defineComponent({
       if (d_selected_image_pk.value === null) {
         return null;
       }
-      let image = d_sandbox_images.value.find(
+      const image = d_sandbox_images.value.find(
         (item) => item.pk === d_selected_image_pk.value,
       );
       assert_not_null(image);
@@ -443,7 +446,7 @@ export default defineComponent({
       if (d_selected_build_task_pk.value === null) {
         return null;
       }
-      let task = d_build_tasks.value.find(
+      const task = d_build_tasks.value.find(
         (item) => item.pk === d_selected_build_task_pk.value,
       );
       assert_not_null(task);
@@ -495,11 +498,11 @@ export default defineComponent({
       make_error_handler_func(api_errors),
     )(() => {
       assert_not_null(selected_image.value);
-      let to_update = deep_copy(selected_image.value, SandboxDockerImage);
+      const to_update = deep_copy(selected_image.value, SandboxDockerImage);
       to_update.display_name = d_edited_image_name.value;
       return toggle(d_saving_image_name, "value", async () => {
         await to_update.save();
-        let index = d_sandbox_images.value.findIndex(
+        const index = d_sandbox_images.value.findIndex(
           (image) => image.pk === d_selected_image_pk.value,
         );
         d_sandbox_images.value[index] = to_update;

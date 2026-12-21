@@ -79,7 +79,7 @@ export default defineComponent({
     };
 
     const get_data = () => {
-      let bug_counts = buggy_impl_exposed_count();
+      const bug_counts = buggy_impl_exposed_count();
       return {
         labels: Array.from(bug_counts.keys()),
         datasets: [
@@ -93,7 +93,7 @@ export default defineComponent({
     };
 
     const create_chart = () => {
-      let context = (<HTMLCanvasElement>(
+      const context = (<HTMLCanvasElement>(
         submissions_over_time_canvas.value
       )).getContext("2d");
       assert_not_null(context);
@@ -127,23 +127,23 @@ export default defineComponent({
     };
 
     const buggy_impl_exposed_count = () => {
-      let counts = new SafeMap<string, number>();
-      for (let bug_name of props.mutation_test_suite.buggy_impl_names) {
+      const counts = new SafeMap<string, number>();
+      for (const bug_name of props.mutation_test_suite.buggy_impl_names) {
         counts.set(bug_name, 0);
       }
-      for (let entry of props.ultimate_submission_entries) {
+      for (const entry of props.ultimate_submission_entries) {
         if (entry.ultimate_submission === null) {
           continue;
         }
-        let mutation_test_suite_results =
+        const mutation_test_suite_results =
           entry.ultimate_submission.results.mutation_test_suite_results;
-        for (let suite_result of mutation_test_suite_results) {
+        for (const suite_result of mutation_test_suite_results) {
           if (
             suite_result.mutation_test_suite_pk !== props.mutation_test_suite.pk
           ) {
             continue;
           }
-          for (let bug_name of suite_result.bugs_exposed ?? []) {
+          for (const bug_name of suite_result.bugs_exposed ?? []) {
             counts.set(bug_name, counts.get(bug_name, 0) + 1);
           }
         }

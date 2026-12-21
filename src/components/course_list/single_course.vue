@@ -196,7 +196,7 @@ export default defineComponent({
       if (props.course.semester !== null) {
         new_course_semester.value = props.course.semester;
       }
-      let current_year = new Date().getFullYear();
+      const current_year = new Date().getFullYear();
       new_course_year.value =
         props.course.year !== null ? props.course.year : current_year;
     };

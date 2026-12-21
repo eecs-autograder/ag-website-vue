@@ -344,8 +344,8 @@ export default defineComponent({
     });
 
     const duplicate_command_name = computed((): string => {
-      let names = new Set();
-      for (let new_command of d_new_commands.value) {
+      const names = new Set();
+      for (const new_command of d_new_commands.value) {
         if (names.has(new_command.name)) {
           return new_command.name;
         }
@@ -437,7 +437,7 @@ export default defineComponent({
         const api_errors = new_ag_test_case_api_errors.value as
           APIErrorsExposed | undefined;
         api_errors?.clear();
-        let created_case = await AGTestCase.create(props.ag_test_suite!.pk, {
+        const created_case = await AGTestCase.create(props.ag_test_suite!.pk, {
           name: d_new_case_name.value,
         });
         for (let i = 0; i < d_new_commands.value.length; ++i) {

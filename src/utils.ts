@@ -56,7 +56,7 @@ export async function toggle<T, Key extends keyof T, ReturnType>(
       `Expected a property of boolean type, but got "${typeof obj[key]}"`,
     );
   }
-  let original = <boolean>(<unknown>obj[key]);
+  const original = <boolean>(<unknown>obj[key]);
   try {
     (<boolean>(<unknown>obj[key])) = !original;
     return await body();
@@ -86,13 +86,13 @@ export function* zip<T1, T2>(
   iterable1: IterableType<T1>,
   iterable2: IterableType<T2>,
 ): IterableIterator<[T1, T2]> {
-  let iterator1 = iterable1[Symbol.iterator]();
-  let iterator2 = iterable2[Symbol.iterator]();
+  const iterator1 = iterable1[Symbol.iterator]();
+  const iterator2 = iterable2[Symbol.iterator]();
 
   let stop = false;
   while (!stop) {
-    let item1 = iterator1.next();
-    let item2 = iterator2.next();
+    const item1 = iterator1.next();
+    const item2 = iterator2.next();
 
     stop = (item1.done ?? false) || (item2.done ?? false);
     if (!stop) {
@@ -115,8 +115,8 @@ export function arrays_equal<T>(
 export function* chain<T>(
   ...iterables: IterableType<T>[]
 ): IterableIterator<T> {
-  for (let iterable of iterables) {
-    for (let item of iterable) {
+  for (const iterable of iterables) {
+    for (const item of iterable) {
       yield item;
     }
   }
@@ -136,7 +136,7 @@ export function format_course_name(course: Course) {
 // Returns the value associated with key in query params. If more than one value is associated with
 // the key, returns the first of those values.
 export function get_query_param(query_params: LocationQuery, key: string) {
-  let query_value = query_params[key];
+  const query_value = query_params[key];
   // istanbul ignore next
   if (Array.isArray(query_value)) {
     console.assert(query_value.length !== 0);
@@ -241,7 +241,7 @@ export class NonNullAssertionError extends Error {
 }
 
 export function blob_to_string(blob: Promise<Blob>): Promise<string> {
-  let reader = new FileReader();
+  const reader = new FileReader();
   return new Promise(async (resolve, reject) => {
     reader.onload = () => {
       resolve(<string>reader.result);

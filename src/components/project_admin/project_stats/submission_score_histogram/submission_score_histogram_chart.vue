@@ -68,7 +68,7 @@ export default defineComponent({
     });
 
     const labels = computed(() => {
-      let labels = [];
+      const labels = [];
       for (let i = 0; i < props.num_buckets; ++i) {
         labels.push(
           `${label_increment.value * i} - ${label_increment.value * (i + 1)}`,
@@ -116,7 +116,7 @@ export default defineComponent({
     };
 
     const create_chart = () => {
-      let context = (<HTMLCanvasElement>(
+      const context = (<HTMLCanvasElement>(
         submissions_over_time_canvas.value
       )).getContext("2d");
       assert_not_null(context);
@@ -150,10 +150,10 @@ export default defineComponent({
     };
 
     const compute_buckets = (percentages: number[]) => {
-      let buckets = Array(props.num_buckets).fill(0);
-      for (let score of percentages) {
+      const buckets = Array(props.num_buckets).fill(0);
+      for (const score of percentages) {
         // Prevent off-by-one when percent is 100
-        let bucket_index = Math.min(
+        const bucket_index = Math.min(
           props.num_buckets - 1,
           Math.floor(score / label_increment.value),
         );

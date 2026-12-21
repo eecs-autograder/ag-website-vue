@@ -198,7 +198,7 @@ export default defineComponent({
     const download_files = handle_global_errors_async(() => {
       d_files_download_progress.value = null;
       return toggle(d_downloading_files, "value", async () => {
-        let content = props.build_task.get_files((event: ProgressEvent) => {
+        const content = props.build_task.get_files((event: ProgressEvent) => {
           if (event.lengthComputable) {
             d_files_download_progress.value =
               100 * ((1.0 * event.loaded) / event.total);
@@ -216,7 +216,7 @@ export default defineComponent({
         return;
       }
       d_output_download_progress.value = null;
-      let output = props.build_task.get_output((event: ProgressEvent) => {
+      const output = props.build_task.get_output((event: ProgressEvent) => {
         if (event.lengthComputable) {
           d_output_download_progress.value =
             100 * ((1.0 * event.loaded) / event.total);

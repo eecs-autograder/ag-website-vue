@@ -355,7 +355,7 @@ export default defineComponent({
         );
       }
       let count = 0;
-      for (let [
+      for (const [
         suite_pk,
         test_case_pks,
       ] of d_selected_test_cases_by_suite_pk.value) {
@@ -436,26 +436,29 @@ export default defineComponent({
       make_error_handler_func(api_errors),
     )(() => {
       return toggle(d_starting_rerun, "value", async () => {
-        let rerun = await ag_cli.RerunSubmissionTask.create(props.project.pk, {
-          rerun_all_submissions: d_rerun_all_submissions.value,
-          submission_pks: selected_submission_pks.value,
-          rerun_all_ag_test_suites: d_rerun_all_ag_test_cases.value,
-          ag_test_suite_data: get_ag_test_suite_data_for_request(),
-          rerun_all_mutation_test_suites:
-            d_rerun_all_mutation_test_suites.value,
-          mutation_suite_pks: [
-            ...d_selected_mutation_test_suite_pks.value.values(),
-          ],
-        });
+        const rerun = await ag_cli.RerunSubmissionTask.create(
+          props.project.pk,
+          {
+            rerun_all_submissions: d_rerun_all_submissions.value,
+            submission_pks: selected_submission_pks.value,
+            rerun_all_ag_test_suites: d_rerun_all_ag_test_cases.value,
+            ag_test_suite_data: get_ag_test_suite_data_for_request(),
+            rerun_all_mutation_test_suites:
+              d_rerun_all_mutation_test_suites.value,
+            mutation_suite_pks: [
+              ...d_selected_mutation_test_suite_pks.value.values(),
+            ],
+          },
+        );
         d_rerun_tasks.value.unshift(rerun);
       });
     });
 
     const get_ag_test_suite_data_for_request = () => {
-      let result: {
+      const result: {
         [key: number]: number[];
       } = {};
-      for (let [
+      for (const [
         suite_pk,
         test_case_pks,
       ] of d_selected_test_cases_by_suite_pk.value) {
@@ -465,13 +468,13 @@ export default defineComponent({
     };
 
     const select_submissions = (submissions: ag_cli.Submission[]) => {
-      for (let submission of submissions) {
+      for (const submission of submissions) {
         d_selected_submissions.value.insert(submission);
       }
     };
 
     const unselect_submissions = (submissions: ag_cli.Submission[]) => {
-      for (let submission of submissions) {
+      for (const submission of submissions) {
         d_selected_submissions.value.remove(submission);
       }
     };
@@ -491,7 +494,7 @@ export default defineComponent({
     const toggle_ag_test_suite_selected = (
       ag_test_suite: ag_cli.AGTestSuite,
     ) => {
-      let copy = new SafeMap(d_selected_test_cases_by_suite_pk.value);
+      const copy = new SafeMap(d_selected_test_cases_by_suite_pk.value);
       if (copy.has(ag_test_suite.pk)) {
         copy.delete(ag_test_suite.pk);
       } else {
@@ -501,8 +504,8 @@ export default defineComponent({
     };
 
     const toggle_ag_test_case_selected = (ag_test_case: ag_cli.AGTestCase) => {
-      let copy = new SafeMap(d_selected_test_cases_by_suite_pk.value);
-      let ag_test_case_pks = copy.get(
+      const copy = new SafeMap(d_selected_test_cases_by_suite_pk.value);
+      const ag_test_case_pks = copy.get(
         ag_test_case.ag_test_suite,
         new Set(),
         true,
@@ -518,7 +521,7 @@ export default defineComponent({
     const toggle_mutation_test_suite_selected = (
       mutation_test_suite: ag_cli.MutationTestSuite,
     ) => {
-      let copy = new Set(d_selected_mutation_test_suite_pks.value);
+      const copy = new Set(d_selected_mutation_test_suite_pks.value);
       if (copy.has(mutation_test_suite.pk)) {
         copy.delete(mutation_test_suite.pk);
       } else {
@@ -542,7 +545,7 @@ export default defineComponent({
       },
       update_group_changed: (group: ag_cli.Group): void => {
         if (group.project === props.project.pk) {
-          let index = d_groups.value.findIndex((g) => g.pk === group.pk);
+          const index = d_groups.value.findIndex((g) => g.pk === group.pk);
           d_groups.value[index] = deep_copy(group, ag_cli.Group);
           sort_groups();
         }
@@ -580,7 +583,7 @@ export default defineComponent({
         ag_test_suite: ag_cli.AGTestSuite,
       ): void => {
         if (ag_test_suite.project === props.project.pk) {
-          let index = d_ag_test_suites.value.findIndex(
+          const index = d_ag_test_suites.value.findIndex(
             (suite) => suite.pk === ag_test_suite.pk,
           );
           d_ag_test_suites.value[index] = deep_copy(
@@ -593,7 +596,7 @@ export default defineComponent({
         ag_test_suite: ag_cli.AGTestSuite,
       ): void => {
         if (ag_test_suite.project === props.project.pk) {
-          let index = d_ag_test_suites.value.findIndex(
+          const index = d_ag_test_suites.value.findIndex(
             (suite) => ag_test_suite.pk === suite.pk,
           );
           d_ag_test_suites.value.splice(index, 1);
@@ -609,7 +612,7 @@ export default defineComponent({
         }
       },
       update_ag_test_case_created: (ag_test_case: ag_cli.AGTestCase): void => {
-        let parent_suite = find_parent_suite(
+        const parent_suite = find_parent_suite(
           ag_test_case,
           d_ag_test_suites.value,
         );
@@ -626,7 +629,7 @@ export default defineComponent({
         );
       },
       update_ag_test_case_deleted: (ag_test_case: ag_cli.AGTestCase): void => {
-        let parent_suite_index = d_ag_test_suites.value.findIndex(
+        const parent_suite_index = d_ag_test_suites.value.findIndex(
           (ag_suite) => ag_suite.pk === ag_test_case.ag_test_suite,
         );
         if (parent_suite_index === -1) {
@@ -634,8 +637,8 @@ export default defineComponent({
           // istanbul ignore next
           return;
         }
-        let parent_suite = d_ag_test_suites.value[parent_suite_index];
-        let case_index = parent_suite!.ag_test_cases.findIndex(
+        const parent_suite = d_ag_test_suites.value[parent_suite_index];
+        const case_index = parent_suite!.ag_test_cases.findIndex(
           (test_case) => test_case.pk === ag_test_case.pk,
         );
         parent_suite!.ag_test_cases.splice(case_index, 1);
@@ -644,7 +647,7 @@ export default defineComponent({
         ag_test_suite_pk: number,
         ag_test_case_order: number[],
       ): void => {
-        let ag_test_suite = d_ag_test_suites.value.find(
+        const ag_test_suite = d_ag_test_suites.value.find(
           (suite) => suite.pk === ag_test_suite_pk,
         );
         if (ag_test_suite !== undefined) {
@@ -662,7 +665,7 @@ export default defineComponent({
         mutation_test_suite: ag_cli.MutationTestSuite,
       ): void => {
         if (mutation_test_suite.project === props.project.pk) {
-          let index = d_mutation_test_suites.value.findIndex(
+          const index = d_mutation_test_suites.value.findIndex(
             (suite) => suite.pk === mutation_test_suite.pk,
           );
           d_mutation_test_suites.value[index] = deep_copy(
@@ -675,7 +678,7 @@ export default defineComponent({
         mutation_test_suite: ag_cli.MutationTestSuite,
       ): void => {
         if (mutation_test_suite.project === props.project.pk) {
-          let index = d_mutation_test_suites.value.findIndex(
+          const index = d_mutation_test_suites.value.findIndex(
             (suite) => mutation_test_suite.pk === suite.pk,
           );
           d_mutation_test_suites.value.splice(index, 1);

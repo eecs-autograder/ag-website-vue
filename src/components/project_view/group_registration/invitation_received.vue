@@ -193,14 +193,14 @@ export default defineComponent({
     const d_show_confirm_reject_invitation_modal = ref(false);
 
     const already_accepted = computed(() => {
-      let index = d_invitation.value!.recipients_who_accepted.findIndex(
+      const index = d_invitation.value!.recipients_who_accepted.findIndex(
         (invitee: string) => invitee === d_globals.current_user!.username,
       );
       return index !== -1;
     });
 
     const other_group_members = computed(() => {
-      let other_invitees = [d_invitation.value!.sender_username];
+      const other_invitees = [d_invitation.value!.sender_username];
       d_invitation.value!.recipient_usernames.forEach((invitee: string) => {
         if (invitee !== d_globals.current_user!.username) {
           other_invitees.push(invitee);
@@ -240,7 +240,7 @@ export default defineComponent({
           accept_invitation_api_errors.value as APIErrorsExposed | undefined
         )?.clear();
         await d_invitation.value!.accept();
-        let copy_of_invitation = deep_copy(
+        const copy_of_invitation = deep_copy(
           d_invitation.value!,
           GroupInvitation,
         );

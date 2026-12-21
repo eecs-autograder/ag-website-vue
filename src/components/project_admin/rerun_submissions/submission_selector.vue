@@ -133,7 +133,7 @@ export default defineComponent({
     };
 
     const clear_all = () => {
-      let to_emit = d_selected_submissions.value.data;
+      const to_emit = d_selected_submissions.value.data;
       d_selected_submissions.value = new ArraySet([], {
         less_func: pk_more,
       });

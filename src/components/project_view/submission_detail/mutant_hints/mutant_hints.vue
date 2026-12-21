@@ -270,7 +270,7 @@ export default defineComponent({
     const load_hint_info = handle_global_errors_async(async () => {
       try {
         await load_hint_limits();
-        let unlocked_hints_response = await HttpClient.get_instance().get<
+        const unlocked_hints_response = await HttpClient.get_instance().get<
           UnlockedHintData[]
         >(
           `/mutation_test_suite_results/${props.mutation_test_suite_result.pk}/hints/`,
@@ -290,11 +290,11 @@ export default defineComponent({
 
     const load_hint_limits = handle_global_errors_async(async () => {
       try {
-        let limits_response = await HttpClient.get_instance().get<HintLimits>(
+        const limits_response = await HttpClient.get_instance().get<HintLimits>(
           `/mutation_test_suite_results/${props.mutation_test_suite_result.pk}/mutant_hint_limits/`,
         );
         d_hint_limits.value = limits_response.data;
-        let hints_available_response =
+        const hints_available_response =
           await HttpClient.get_instance().get<HintsRemaining>(
             `/mutation_test_suite_results/${props.mutation_test_suite_result.pk}/num_hints_remaining/`,
           );
@@ -338,7 +338,7 @@ export default defineComponent({
           d_unlocked_hints.value.push(hint);
         }
         nextTick(() => {
-          let component = (<ComponentPublicInstance[]>unlocked_hint.value)[
+          const component = (<ComponentPublicInstance[]>unlocked_hint.value)[
             d_unlocked_hints.value.length - 1
           ];
           (<HTMLElement>component.$el).focus();
@@ -346,7 +346,7 @@ export default defineComponent({
         load_hint_limits();
       },
       update_hint_rated: (hint_pk: number, data: HintRatingData): void => {
-        let index = d_unlocked_hints.value.findIndex(
+        const index = d_unlocked_hints.value.findIndex(
           (item) => item.pk === hint_pk,
         );
         if (index !== -1) {

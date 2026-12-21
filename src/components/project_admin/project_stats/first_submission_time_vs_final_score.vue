@@ -126,7 +126,7 @@ export default defineComponent({
     };
 
     const create_chart = () => {
-      let context = (<HTMLCanvasElement>(
+      const context = (<HTMLCanvasElement>(
         submissions_over_time_canvas.value
       )).getContext("2d");
       assert_not_null(context);
@@ -158,7 +158,7 @@ export default defineComponent({
               ticks: {
                 stepSize: 1,
                 callback: (value, index, values) => {
-                  let res = moment(values[index].value)
+                  const res = moment(values[index].value)
                     .tz(d_timezone.value)
                     .format("MMM D, h:mm a z");
                   return res;
@@ -214,8 +214,8 @@ export default defineComponent({
       if (props.ultimate_submission_entries.length === 0) {
         return [];
       }
-      let result = [];
-      for (let entry of props.ultimate_submission_entries) {
+      const result = [];
+      for (const entry of props.ultimate_submission_entries) {
         if (!props.first_submissions_by_group.has(entry.group.pk)) {
           continue;
         }
@@ -227,7 +227,7 @@ export default defineComponent({
         ) {
           continue;
         }
-        let percent = Math.floor(
+        const percent = Math.floor(
           (Number(entry.ultimate_submission.results.total_points) /
             Number(entry.ultimate_submission.results.total_points_possible)) *
             100,

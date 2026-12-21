@@ -58,7 +58,7 @@ export default defineComponent({
   setup() {
     const refresh_task = handle_global_errors_async(
       async (task: ag_cli.RerunSubmissionTask) => {
-        let refreshed = await ag_cli.RerunSubmissionTask.get_by_pk(task.pk);
+        const refreshed = await ag_cli.RerunSubmissionTask.get_by_pk(task.pk);
         safe_assign(task, refreshed);
       },
     );

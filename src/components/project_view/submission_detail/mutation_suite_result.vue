@@ -752,10 +752,10 @@ export default defineComponent({
       if (props.mutation_test_suite_result.invalid_tests === null) {
         return props.mutation_test_suite_result.student_tests;
       }
-      let invalid_tests = new Set(
+      const invalid_tests = new Set(
         props.mutation_test_suite_result.invalid_tests,
       );
-      let valid_tests = props.mutation_test_suite_result.student_tests.filter(
+      const valid_tests = props.mutation_test_suite_result.student_tests.filter(
         (student_test) => !invalid_tests.has(student_test),
       );
       return valid_tests;

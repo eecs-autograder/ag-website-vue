@@ -102,12 +102,12 @@ export default defineComponent({
 
     const bugs_exposed_per_student_per_mutation_suite = computed(() => {
       // Map of (suite name) -> (list of number of bugs exposed, one item per student)
-      let result_lists = new SafeMap<string, number[]>();
-      for (let suite of d_mutation_suites.value) {
+      const result_lists = new SafeMap<string, number[]>();
+      for (const suite of d_mutation_suites.value) {
         result_lists.set(suite.name, []);
       }
-      for (let result of submission_results.value) {
-        for (let suite_result of result.mutation_test_suite_results) {
+      for (const result of submission_results.value) {
+        for (const suite_result of result.mutation_test_suite_results) {
           result_lists
             .get(suite_result.mutation_test_suite_name)
             .push(suite_result.num_bugs_exposed ?? 0);
@@ -130,17 +130,18 @@ export default defineComponent({
         ag_cli.AGTestSuite.get_all_from_project(props.project.pk),
         ag_cli.MutationTestSuite.get_all_from_project(props.project.pk),
       ]);
-      let pass_counts = new SafeMap<number, number>();
-      let fail_counts = new SafeMap<number, number>();
-      for (let result of submission_results.value) {
-        for (let suite_result of result.ag_test_suite_results) {
-          for (let test_case_result of suite_result.ag_test_case_results) {
-            let correctness = ag_test_case_result_correctness(test_case_result);
+      const pass_counts = new SafeMap<number, number>();
+      const fail_counts = new SafeMap<number, number>();
+      for (const result of submission_results.value) {
+        for (const suite_result of result.ag_test_suite_results) {
+          for (const test_case_result of suite_result.ag_test_case_results) {
+            const correctness =
+              ag_test_case_result_correctness(test_case_result);
             // Correctness level should never be "not_available"
             if (correctness === CorrectnessLevel.info_only) {
               continue;
             }
-            let counts =
+            const counts =
               correctness === CorrectnessLevel.all_correct
                 ? pass_counts
                 : fail_counts;

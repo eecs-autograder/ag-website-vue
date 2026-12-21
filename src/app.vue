@@ -236,7 +236,7 @@ export class GlobalData {
   }
 }
 
-export let window_location = {
+export const window_location = {
   assign: (url: string) => window.location.assign(url),
 };
 
@@ -276,7 +276,7 @@ export default defineComponent({
     });
 
     const login = handle_global_errors_async(async () => {
-      let auth_token = get_cookie("token");
+      const auth_token = get_cookie("token");
       if (auth_token !== null) {
         HttpClient.get_instance().authenticate(auth_token);
       }
@@ -292,7 +292,7 @@ export default defineComponent({
         if (auth_token !== null) {
           delete_all_cookies();
         } else {
-          let oauth_url =
+          const oauth_url =
             e.headers["www-authenticate"].split("Redirect_to: ")[1];
           window_location.assign(oauth_url);
         }

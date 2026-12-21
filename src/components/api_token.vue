@@ -23,7 +23,7 @@ const sysadmin_contact = computed(() => {
 // Lifecycle
 // istanbul ignore next
 onMounted(() => {
-  let token = get_cookie("token");
+  const token = get_cookie("token");
   if (token) {
     FileSaver.saveAs(new File([token], "agtoken"));
   } else {

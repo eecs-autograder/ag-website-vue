@@ -39,7 +39,7 @@ export class MutantHintService {
   static async get_all_unlocked_hints(
     group_pk: number,
   ): Promise<UnlockedHintData[]> {
-    let all_hints_response = await HttpClient.get_instance().get<
+    const all_hints_response = await HttpClient.get_instance().get<
       UnlockedHintData[]
     >(`/groups/${group_pk}/all_unlocked_mutant_hints/`);
     return all_hints_response.data;
@@ -48,7 +48,7 @@ export class MutantHintService {
   static async request_new_hint(
     mutation_test_suite_result_pk: number,
   ): Promise<UnlockedHintData> {
-    let response = await HttpClient.get_instance().post<UnlockedHintData>(
+    const response = await HttpClient.get_instance().post<UnlockedHintData>(
       `/mutation_test_suite_results/${mutation_test_suite_result_pk}/hints/`,
     );
     MutantHintService.notify_hint_unlocked(response.data);
@@ -67,13 +67,13 @@ export class MutantHintService {
   }
 
   static notify_hint_unlocked(hint: UnlockedHintData): void {
-    for (let subscriber of MutantHintService._subscribers) {
+    for (const subscriber of MutantHintService._subscribers) {
       subscriber.update_hint_unlocked(hint);
     }
   }
 
   static notify_hint_rated(hint_pk: number, data: HintRatingData): void {
-    for (let subscriber of MutantHintService._subscribers) {
+    for (const subscriber of MutantHintService._subscribers) {
       subscriber.update_hint_rated(hint_pk, data);
     }
   }

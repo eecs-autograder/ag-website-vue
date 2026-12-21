@@ -14,7 +14,7 @@ export function get_handgrading_status(
     return HandgradingStatus.no_handgradeable_submission;
   }
 
-  let result = group_summary.handgrading_result;
+  const result = group_summary.handgrading_result;
   if (result === null) {
     return HandgradingStatus.ungraded;
   }

@@ -513,7 +513,7 @@ export default defineComponent({
 
     const created = async () => {
       if (d_globals.user_roles.is_staff) {
-        let ag_test_command = await AGTestCommand.get_by_pk(
+        const ag_test_command = await AGTestCommand.get_by_pk(
           props.ag_test_command_result.ag_test_command_pk,
         );
         d_staff_description.value = ag_test_command.staff_description;

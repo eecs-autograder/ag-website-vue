@@ -56,7 +56,7 @@ export default defineComponent({
   },
   setup(props) {
     const mean = computed(() => {
-      let sum = props.values.reduce(
+      const sum = props.values.reduce(
         (total, current_val) => total + current_val,
         0,
       );
@@ -64,17 +64,17 @@ export default defineComponent({
     });
 
     const median = computed(() => {
-      let sorted = sorted_values.value;
+      const sorted = sorted_values.value;
       if (sorted.length % 2 !== 0) {
         return sorted[Math.floor(sorted.length / 2)];
       }
-      let left = Math.floor(sorted.length / 2);
-      let right = left - 1;
+      const left = Math.floor(sorted.length / 2);
+      const right = left - 1;
       return (sorted[left] + sorted[right]) / 2;
     });
 
     const stdev = computed(() => {
-      let sum_of_squares = props.values.reduce(
+      const sum_of_squares = props.values.reduce(
         (sum, current_value) => sum + Math.pow(current_value - mean.value, 2),
         0,
       );
@@ -102,9 +102,9 @@ export default defineComponent({
     });
 
     const percentile = (p: number) => {
-      let rank = (p / 100) * (sorted_values.value.length - 1) + 1;
-      let int_part = Math.floor(rank);
-      let float_part = rank % 1;
+      const rank = (p / 100) * (sorted_values.value.length - 1) + 1;
+      const int_part = Math.floor(rank);
+      const float_part = rank % 1;
       if (rank === 0) {
         // istanbul ignore next
         return 0;

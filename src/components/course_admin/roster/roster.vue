@@ -158,9 +158,9 @@ export default defineComponent({
     };
 
     const email_list_validator = (value: string): ValidatorResponse => {
-      let { valid_emails, invalid_emails } = parse_emails(value);
-      let is_valid = invalid_emails.length === 0;
-      let error_msg = is_valid
+      const { valid_emails, invalid_emails } = parse_emails(value);
+      const is_valid = invalid_emails.length === 0;
+      const error_msg = is_valid
         ? ""
         : invalid_emails[0] + " is not a valid email.";
       return {
@@ -170,12 +170,12 @@ export default defineComponent({
     };
 
     const add_users = () => {
-      let { valid_emails } = parse_emails(d_form_text.value);
+      const { valid_emails } = parse_emails(d_form_text.value);
       emit("add_users", valid_emails);
     };
 
     const replace_users = () => {
-      let { valid_emails } = parse_emails(d_form_text.value);
+      const { valid_emails } = parse_emails(d_form_text.value);
       emit("replace_users", valid_emails);
     };
 
@@ -188,7 +188,7 @@ export default defineComponent({
 
     const reset_form = () => {
       d_form_text.value = "";
-      let validated_input = <ValidatedInputExposed>add_users_textarea.value;
+      const validated_input = <ValidatedInputExposed>add_users_textarea.value;
       validated_input.reset_warning_state();
       d_form_is_valid.value = false;
     };
@@ -218,15 +218,15 @@ function parse_emails(to_parse: string): {
   valid_emails: string[];
   invalid_emails: string[];
 } {
-  let valid_emails = [];
-  let invalid_emails = [];
+  const valid_emails = [];
+  const invalid_emails = [];
 
   // Replace commas with spaces
   to_parse = to_parse.replace(/,+/g, " ");
-  let trimmed_input = to_parse.trim();
+  const trimmed_input = to_parse.trim();
   // Split at whitespace
-  let usernames = trimmed_input.split(/\s+/g);
-  for (let username of usernames) {
+  const usernames = trimmed_input.split(/\s+/g);
+  for (const username of usernames) {
     if (is_email(username)) {
       valid_emails.push(username);
     } else {

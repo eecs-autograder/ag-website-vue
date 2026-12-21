@@ -144,10 +144,10 @@ export default defineComponent({
         // istanbul ignore next
         return [];
       }
-      let result: TermCourses[] = [];
-      for (let course_list of Object.values(d_all_courses.value)) {
-        for (let course of course_list) {
-          let current_term: Term = {
+      const result: TermCourses[] = [];
+      for (const course_list of Object.values(d_all_courses.value)) {
+        for (const course of course_list) {
+          const current_term: Term = {
             semester: course.semester,
             year: course.year,
           };
@@ -161,7 +161,7 @@ export default defineComponent({
             };
             result.push(term_courses);
           }
-          let has_course =
+          const has_course =
             term_courses.course_list.find((item) => item.pk === course.pk) !==
             undefined;
           if (!has_course) {
@@ -170,7 +170,7 @@ export default defineComponent({
         }
       }
       result.sort(term_descending);
-      for (let term_courses of result) {
+      for (const term_courses of result) {
         term_courses.course_list.sort((course_a: Course, course_b: Course) =>
           course_a.name.localeCompare(course_b.name, undefined, {
             numeric: true,
@@ -247,25 +247,27 @@ function term_descending(
   term_courses_a: TermCourses,
   term_courses_b: TermCourses,
 ) {
-  let semester_ordering = {
+  const semester_ordering = {
     [Semester.winter]: 1,
     [Semester.spring]: 2,
     [Semester.summer]: 3,
     [Semester.fall]: 4,
   };
   if (term_courses_a.term.year === term_courses_b.term.year) {
-    let semester_a =
+    const semester_a =
       term_courses_a.term.semester === null
         ? 0
         : semester_ordering[term_courses_a.term.semester];
-    let semester_b =
+    const semester_b =
       term_courses_b.term.semester === null
         ? 0
         : semester_ordering[term_courses_b.term.semester];
     return semester_b - semester_a;
   }
-  let year_a = term_courses_a.term.year === null ? 0 : term_courses_a.term.year;
-  let year_b = term_courses_b.term.year === null ? 0 : term_courses_b.term.year;
+  const year_a =
+    term_courses_a.term.year === null ? 0 : term_courses_a.term.year;
+  const year_b =
+    term_courses_b.term.year === null ? 0 : term_courses_b.term.year;
   return year_b - year_a;
 }
 </script>

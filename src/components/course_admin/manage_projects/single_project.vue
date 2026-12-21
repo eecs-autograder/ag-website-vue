@@ -197,7 +197,7 @@ export default defineComponent({
       make_error_handler_func(api_errors),
     )(() => {
       return toggle(d_cloning, "value", async () => {
-        let new_project = await props.project.copy_to_course(
+        const new_project = await props.project.copy_to_course(
           course_to_clone_to.value!.pk,
           cloned_project_name.value,
         );

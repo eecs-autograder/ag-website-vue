@@ -265,7 +265,7 @@ export default defineComponent({
     });
 
     const username_filtered_groups = computed(() => {
-      let search = d_search_text.value.trim();
+      const search = d_search_text.value.trim();
       if (search === "") {
         return status_filtered_groups.value;
       }
@@ -318,7 +318,7 @@ export default defineComponent({
     });
 
     const created = handle_global_errors_async(async () => {
-      let [staff, admins] = await Promise.all([
+      const [staff, admins] = await Promise.all([
         props.course.get_staff(),
         props.course.get_admins(),
       ]);
@@ -337,7 +337,7 @@ export default defineComponent({
       // Because the page urls aren't correct in the dev stack,
       // we'll just keep track of the current page number.
       let page_num = 1;
-      let page_size = 500;
+      const page_size = 500;
       let page: ag_cli.HandgradingResultPage;
       do {
         page = await ag_cli.HandgradingResult.get_all_summaries_from_project(
@@ -370,7 +370,7 @@ export default defineComponent({
       ) {
         return;
       }
-      let to_update = d_result_summaries.value.find(
+      const to_update = d_result_summaries.value.find(
         (summary) => summary.pk === handgrading_result.group,
       );
       assert_not_null(to_update);

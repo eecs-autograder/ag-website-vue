@@ -46,9 +46,9 @@ export default defineComponent({
     });
 
     const status_text = computed(() => {
-      let status = get_handgrading_status(props.group_summary);
+      const status = get_handgrading_status(props.group_summary);
       if (status === HandgradingStatus.graded) {
-        let result = props.group_summary.handgrading_result!;
+        const result = props.group_summary.handgrading_result!;
         return `${result.total_points}/${result.total_points_possible}`;
       }
       return status;

@@ -684,8 +684,8 @@ export default defineComponent({
       ExpectedStudentFile.subscribe(observer);
       d_mutation_test_suites.value =
         await MutationTestSuite.get_all_from_project(props.project.pk);
-      let global_images = await SandboxDockerImage.get_images(null);
-      let course_images = await SandboxDockerImage.get_images(
+      const global_images = await SandboxDockerImage.get_images(null);
+      const course_images = await SandboxDockerImage.get_images(
         props.project.course,
       );
       d_docker_images.value = global_images.concat(course_images);
@@ -773,7 +773,7 @@ export default defineComponent({
       update_instructor_file_deleted: (
         instructor_file: InstructorFile,
       ): void => {
-        for (let suite of d_mutation_test_suites.value) {
+        for (const suite of d_mutation_test_suites.value) {
           suite.instructor_files_needed.splice(
             suite.instructor_files_needed.findIndex(
               (file) => file.pk === instructor_file.pk,
@@ -791,7 +791,7 @@ export default defineComponent({
       update_expected_student_file_deleted: (
         expected_student_file: ExpectedStudentFile,
       ): void => {
-        for (let suite of d_mutation_test_suites.value) {
+        for (const suite of d_mutation_test_suites.value) {
           suite.student_files_needed.splice(
             suite.student_files_needed.findIndex(
               (file) => file.pk === expected_student_file.pk,
@@ -814,11 +814,11 @@ export default defineComponent({
         if (mutation_test_suite.project !== props.project.pk) {
           return;
         }
-        let index = d_mutation_test_suites.value.findIndex(
+        const index = d_mutation_test_suites.value.findIndex(
           (mutation_suite: MutationTestSuite) =>
             mutation_suite.pk === mutation_test_suite.pk,
         );
-        let changed_suite_is_active =
+        const changed_suite_is_active =
           d_mutation_test_suites.value[index] ===
           d_active_mutation_test_suite.value;
         d_mutation_test_suites.value[index] = deep_copy(
@@ -835,7 +835,7 @@ export default defineComponent({
         if (mutation_test_suite.project !== props.project.pk) {
           return;
         }
-        let index = d_mutation_test_suites.value.findIndex(
+        const index = d_mutation_test_suites.value.findIndex(
           (mutation_suite: MutationTestSuite) =>
             mutation_suite.pk === mutation_test_suite.pk,
         );
