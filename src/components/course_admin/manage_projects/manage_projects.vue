@@ -62,11 +62,8 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import { Course, Project, ProjectObserver } from "ag-client-typescript";
 import moment from "moment-timezone";
-
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import SingleProject from "@/components/course_admin/manage_projects/single_project.vue";
@@ -76,15 +73,17 @@ import ValidatedForm, {
 } from "@/components/validated_form.vue";
 import ValidatedInput from "@/components/validated_input.vue";
 import {
-  handle_api_errors_async,
-  handle_global_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_handle_global_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { BeforeDestroy, Created } from "@/lifecycle";
 import { toggle } from "@/utils";
 import { is_not_empty } from "@/validators";
+import { PropType, Ref, ref, onBeforeUnmount, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "ManageProjects",
   components: {
     APIErrors,
     SingleProject,
@@ -92,66 +91,87 @@ import { is_not_empty } from "@/validators";
     ValidatedForm,
     ValidatedInput,
   },
-})
-export default class ManageProjects
-  extends Vue
-  implements ProjectObserver, Created, BeforeDestroy
-{
-  @Prop({ required: true, type: Course })
-  course!: Course;
+  props: {
+    course: {
+      type: Object as PropType<Course>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  readonly is_not_empty = is_not_empty;
+    const new_project_form = ref(null) as Ref<ValidatedFormExposed | null>;
 
-  d_loading = true;
-  projects: Project[] = [];
-  new_project_name = "";
-  new_project_name_is_valid = false;
+    const d_loading = ref(true);
 
-  d_adding_project = false;
+    const projects = ref([]) as Ref<Project[]>;
 
-  @handle_global_errors_async
-  async created() {
-    this.projects = await Project.get_all_from_course(this.course.pk);
-    Project.subscribe(this);
-    this.d_loading = false;
-  }
+    const new_project_name = ref("");
 
-  beforeDestroy() {
-    Project.unsubscribe(this);
-  }
+    const new_project_name_is_valid = ref(false);
 
-  sort_projects() {
-    this.projects.sort((first, second) =>
-      first.name.localeCompare(second.name),
-    );
-  }
+    const d_adding_project = ref(false);
 
-  @handle_api_errors_async(make_error_handler_func())
-  add_project() {
-    return toggle(this, "d_adding_project", async () => {
-      this.d_adding_project = true;
-      this.new_project_name.trim();
-      let new_project: Project = await Project.create(this.course.pk, {
-        name: this.new_project_name,
-        timezone: moment.tz.guess(),
-      });
-      this.new_project_name = "";
-      (<ValidatedFormExposed>this.$refs.new_project_form).reset_warning_state();
+    const created = new_handle_global_errors_async(async () => {
+      projects.value = await Project.get_all_from_course(props.course.pk);
+      Project.subscribe(observer);
+      d_loading.value = false;
     });
-  }
 
-  update_project_created(new_project: Project) {
-    if (new_project.course === this.course.pk) {
-      this.projects.push(new_project);
-      this.sort_projects();
-    }
-  }
+    onBeforeUnmount(() => {
+      Project.unsubscribe(observer);
+    });
 
-  update_project_changed(project: Project): void {}
-}
+    const sort_projects = () => {
+      projects.value.sort((first, second) =>
+        first.name.localeCompare(second.name),
+      );
+    };
+
+    const add_project = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )(() => {
+      return toggle(d_adding_project, "value", async () => {
+        d_adding_project.value = true;
+        new_project_name.value.trim();
+        let new_project: Project = await Project.create(props.course.pk, {
+          name: new_project_name.value,
+          timezone: moment.tz.guess(),
+        });
+        new_project_name.value = "";
+        (<ValidatedFormExposed>new_project_form.value).reset_warning_state();
+      });
+    });
+
+    const observer = {
+      update_project_created: (new_project: Project) => {
+        if (new_project.course === props.course.pk) {
+          projects.value.push(new_project);
+          sort_projects();
+        }
+      },
+      update_project_changed: (project: Project): void => {},
+    };
+
+    created();
+
+    return {
+      is_not_empty,
+      d_loading,
+      projects,
+      new_project_name,
+      new_project_name_is_valid,
+      d_adding_project,
+      sort_projects,
+      add_project,
+      api_errors,
+      new_project_form,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/forms.scss";
 @import "@/styles/loading.scss";

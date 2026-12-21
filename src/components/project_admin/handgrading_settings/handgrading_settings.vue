@@ -426,9 +426,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Inject, Prop, Vue, Watch } from "vue-property-decorator";
 import Draggable from "vuedraggable";
-
 import {
   Annotation,
   AnnotationObserver,
@@ -439,7 +437,6 @@ import {
   PointsStyle,
   Project,
 } from "ag-client-typescript";
-
 import { GlobalData } from "@/app.vue";
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
@@ -460,9 +457,9 @@ import ValidatedInput, {
 } from "@/components/validated_input.vue";
 import {
   GlobalErrorsSubject,
-  handle_api_errors_async,
-  handle_global_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_handle_global_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { OrderSyncer } from "@/order_syncer";
 import { BeforeDestroy, Created, Mounted } from "@/lifecycle";
@@ -475,10 +472,20 @@ import {
   make_min_value_validator,
   string_to_num,
 } from "@/validators";
-
 import CriterionForm from "./criterion_form.vue";
+import {
+  PropType,
+  inject,
+  Ref,
+  ref,
+  computed,
+  onBeforeUnmount,
+  watch,
+  defineComponent,
+} from "vue";
 
-@Component({
+export default defineComponent({
+  name: "HandgradingSettings",
   components: {
     AnnotationForm,
     APIErrors,
@@ -494,356 +501,408 @@ import CriterionForm from "./criterion_form.vue";
     ValidatedForm,
     ValidatedInput,
   },
-})
-export default class HandgradingSettings
-  extends Vue
-  implements Created, BeforeDestroy, AnnotationObserver, CriterionObserver
-{
-  @Inject({ from: "globals", default: new GlobalData() })
-  globals!: GlobalData;
-  d_globals = this.globals;
+  props: {
+    project: {
+      type: Object as PropType<Project>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const max_points = ref(null);
 
-  @Prop({ required: true, type: Project })
-  project!: Project;
+    const settings_form_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  d_handgrading_rubric: HandgradingRubric | null = null;
+    const create_criterion_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  d_courses_is_admin_for: Course[] | null = null;
-  d_course_to_import_from: Course | null = null;
-  // When we select a course to import from, we'll load
-  // that course's projects and store them here.
-  d_selected_course_projects: Project[] | null = null;
-  d_loading_projects: boolean = false;
-  d_project_to_import_from: Project | null = null;
-  d_new_rubric_request_pending = false;
-  d_import_request_pending = false;
+    const create_annotation_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  d_override_max_points = false;
+    const d_globals = inject<GlobalData>("globals", new GlobalData());
 
-  d_loading = true;
-  private d_mounted = false;
-  d_saving = false;
-  d_settings_form_is_valid = false;
-  d_creating_criterion = false;
-  d_create_criterion_form_is_valid = false;
-  d_create_criterion_modal_is_open = false;
+    const d_handgrading_rubric = ref(null) as Ref<HandgradingRubric | null>;
 
-  d_creating_annotation = false;
-  d_create_annotation_form_is_valid = false;
-  d_create_annotation_modal_is_open = false;
+    const d_courses_is_admin_for = ref(null) as Ref<Course[] | null>;
 
-  private d_pre_drag_criteria_order: Criterion[] = [];
-  private d_pre_drag_annotations_order: Annotation[] = [];
+    const d_course_to_import_from = ref(null) as Ref<Course | null>;
 
-  // Must be initialized in created(), not as class properties: arrow functions in class
-  // property initializers capture 'this' = vue-class-component's dummy instance.
-  private criteria_order_syncer!: OrderSyncer<Criterion>;
-  private annotations_order_syncer!: OrderSyncer<Annotation>;
+    const d_selected_course_projects = ref(null) as Ref<Project[] | null>;
 
-  readonly is_not_empty = is_not_empty;
-  readonly is_number = is_number;
-  readonly is_integer = is_integer;
-  readonly string_to_num = string_to_num;
-  readonly is_positive = make_min_value_validator(1);
-  readonly is_non_positive = make_max_value_validator(0);
-  readonly is_positive_or_empty = make_min_value_validator(1, true);
+    const d_loading_projects = ref<boolean>(false);
 
-  get max_points_validators() {
-    return [
-      (value: string) => {
-        assert_not_null(this.d_handgrading_rubric);
+    const d_project_to_import_from = ref(null) as Ref<Project | null>;
 
-        let validators = [this.is_positive_or_empty];
-        if (
-          this.d_handgrading_rubric!.points_style ===
-          PointsStyle.start_at_max_and_subtract
-        ) {
-          validators = [is_not_empty, is_integer, this.is_positive];
+    const d_new_rubric_request_pending = ref(false);
+
+    const d_import_request_pending = ref(false);
+
+    const d_override_max_points = ref(false);
+
+    const d_loading = ref(true);
+
+    const d_mounted = ref(false);
+
+    const d_saving = ref(false);
+
+    const d_settings_form_is_valid = ref(false);
+
+    const d_creating_criterion = ref(false);
+
+    const d_create_criterion_form_is_valid = ref(false);
+
+    const d_create_criterion_modal_is_open = ref(false);
+
+    const d_creating_annotation = ref(false);
+
+    const d_create_annotation_form_is_valid = ref(false);
+
+    const d_create_annotation_modal_is_open = ref(false);
+
+    const d_pre_drag_criteria_order = ref([]) as Ref<Criterion[]>;
+
+    const d_pre_drag_annotations_order = ref([]) as Ref<Annotation[]>;
+
+    let criteria_order_syncer!: OrderSyncer<Criterion>;
+
+    let annotations_order_syncer!: OrderSyncer<Annotation>;
+
+    const is_positive = make_min_value_validator(1);
+
+    const is_non_positive = make_max_value_validator(0);
+
+    const is_positive_or_empty = make_min_value_validator(1, true);
+
+    const max_points_validators = computed(() => {
+      return [
+        (value: string) => {
+          assert_not_null(d_handgrading_rubric.value);
+          let validators = [is_positive_or_empty];
+          if (
+            d_handgrading_rubric.value!.points_style ===
+            PointsStyle.start_at_max_and_subtract
+          ) {
+            validators = [is_not_empty, is_integer, is_positive];
+          }
+          for (let validator of validators) {
+            let result = validator(value);
+            if (!result.is_valid) {
+              return result;
+            }
+          }
+          return {
+            is_valid: true,
+            error_msg: "",
+          };
+        },
+      ];
+    });
+
+    const created = new_handle_global_errors_async(async () => {
+      criteria_order_syncer = new OrderSyncer<Criterion>(
+        (criteria) =>
+          Criterion.update_order(
+            d_handgrading_rubric.value!.pk,
+            criteria.map((c) => c.pk),
+          ),
+        (saved) => {
+          d_handgrading_rubric.value!.criteria = saved.slice();
+        },
+        (e) => {
+          GlobalErrorsSubject.get_instance().report_error(e);
+        },
+      );
+      annotations_order_syncer = new OrderSyncer<Annotation>(
+        (annotations) =>
+          Annotation.update_order(
+            d_handgrading_rubric.value!.pk,
+            annotations.map((a) => a.pk),
+          ),
+        (saved) => {
+          d_handgrading_rubric.value!.annotations = saved.slice();
+        },
+        (e) => {
+          GlobalErrorsSubject.get_instance().report_error(e);
+        },
+      );
+      Criterion.subscribe(observer);
+      Annotation.subscribe(observer);
+      if (props.project.has_handgrading_rubric) {
+        d_handgrading_rubric.value = await HandgradingRubric.get_from_project(
+          props.project.pk,
+        );
+      } else {
+        d_courses_is_admin_for.value =
+          await d_globals.current_user!.courses_is_admin_for();
+        let current_course = d_courses_is_admin_for.value.find(
+          (course) => course.pk === props.project.course,
+        );
+        assert_not_null(current_course);
+        d_course_to_import_from.value = current_course!;
+        await load_projects_to_import_from(d_course_to_import_from.value);
+      }
+      d_loading.value = false;
+    });
+
+    onBeforeUnmount(() => {
+      Annotation.unsubscribe(observer);
+      Criterion.unsubscribe(observer);
+      criteria_order_syncer.flush();
+      annotations_order_syncer.flush();
+    });
+
+    const on_points_style_changed = () => {
+      let max_points_input = max_points.value;
+      if (!!max_points_input) {
+        (<ValidatedInputExposed>max_points_input).rerun_validators();
+      }
+    };
+
+    const create_new_rubric = new_handle_global_errors_async(async () => {
+      try {
+        d_new_rubric_request_pending.value = true;
+        d_handgrading_rubric.value = await HandgradingRubric.create(
+          props.project.pk,
+          {},
+        );
+      } finally {
+        d_new_rubric_request_pending.value = false;
+      }
+    });
+
+    const load_projects_to_import_from = new_handle_global_errors_async(
+      async (course: Course) => {
+        d_project_to_import_from.value = null;
+        try {
+          d_loading_projects.value = true;
+          let projects = await Project.get_all_from_course(course.pk);
+          d_selected_course_projects.value = projects.filter(
+            (project) => project.has_handgrading_rubric,
+          );
+        } finally {
+          d_loading_projects.value = false;
         }
+      },
+    );
 
-        for (let validator of validators) {
-          let result = validator(value);
-          if (!result.is_valid) {
-            return result;
+    const import_rubric = new_handle_global_errors_async(async () => {
+      assert_not_null(d_project_to_import_from.value);
+      try {
+        d_import_request_pending.value = true;
+        d_handgrading_rubric.value =
+          await HandgradingRubric.import_from_project(
+            props.project.pk,
+            d_project_to_import_from.value.pk,
+          );
+      } finally {
+        d_import_request_pending.value = false;
+      }
+    });
+
+    const save_rubric_settings = new_handle_api_errors_async(
+      new_make_error_handler_func(settings_form_errors),
+    )(async () => {
+      try {
+        d_saving.value = true;
+        const api_errors = settings_form_errors.value as
+          APIErrorsExposed | undefined;
+        api_errors?.clear();
+        assert_not_null(d_handgrading_rubric.value);
+        await d_handgrading_rubric.value.save();
+      } finally {
+        d_saving.value = false;
+      }
+    });
+
+    const create_criterion = new_handle_api_errors_async(
+      new_make_error_handler_func(create_criterion_errors),
+    )(async (form_data: CriterionFormData) => {
+      try {
+        d_creating_criterion.value = true;
+        const api_errors = create_criterion_errors.value as
+          APIErrorsExposed | undefined;
+        api_errors?.clear();
+        assert_not_null(d_handgrading_rubric.value);
+        await Criterion.create(d_handgrading_rubric.value!.pk, form_data);
+        d_create_criterion_modal_is_open.value = false;
+      } finally {
+        d_creating_criterion.value = false;
+      }
+    });
+
+    const move_criterion = (index: number, delta: number) => {
+      const criteria = d_handgrading_rubric.value!.criteria;
+      const prev_order = criteria.slice();
+      criteria.splice(index + delta, 0, criteria.splice(index, 1)[0]);
+      criteria_order_syncer.schedule(criteria, prev_order);
+    };
+
+    const create_annotation = new_handle_api_errors_async(
+      new_make_error_handler_func(create_annotation_errors),
+    )(async (form_data: AnnotationFormData) => {
+      try {
+        d_creating_annotation.value = true;
+        const api_errors = create_annotation_errors.value as
+          APIErrorsExposed | undefined;
+        api_errors?.clear();
+        assert_not_null(d_handgrading_rubric.value);
+        await Annotation.create(d_handgrading_rubric.value!.pk, form_data);
+        d_create_annotation_modal_is_open.value = false;
+      } finally {
+        d_creating_annotation.value = false;
+      }
+    });
+
+    const move_annotation = (index: number, delta: number) => {
+      const annotations = d_handgrading_rubric.value!.annotations;
+      const prev_order = annotations.slice();
+      annotations.splice(index + delta, 0, annotations.splice(index, 1)[0]);
+      annotations_order_syncer.schedule(annotations, prev_order);
+    };
+
+    const observer = {
+      update_criteria_order_changed: (
+        criterion_list: number[],
+        handgrading_rubric_pk: number,
+      ): void => {},
+      update_criterion_changed: (criterion: Criterion): void => {
+        if (
+          d_handgrading_rubric.value !== null &&
+          criterion.handgrading_rubric === d_handgrading_rubric.value.pk
+        ) {
+          let index = d_handgrading_rubric.value.criteria.findIndex(
+            (item) => item.pk === criterion.pk,
+          );
+          if (index !== -1) {
+            d_handgrading_rubric.value.criteria[index] = deep_copy(
+              criterion,
+              Criterion,
+            );
           }
         }
-
-        return { is_valid: true, error_msg: "" };
       },
-    ];
-  }
-
-  readonly format_datetime = format_datetime;
-
-  readonly PointsStyle = PointsStyle;
-
-  @handle_global_errors_async
-  async created() {
-    this.criteria_order_syncer = new OrderSyncer<Criterion>(
-      (criteria) =>
-        Criterion.update_order(
-          this.d_handgrading_rubric!.pk,
-          criteria.map((c) => c.pk),
-        ),
-      (saved) => {
-        this.d_handgrading_rubric!.criteria = saved.slice();
+      update_criterion_created: (criterion: Criterion): void => {
+        if (
+          d_handgrading_rubric.value !== null &&
+          criterion.handgrading_rubric === d_handgrading_rubric.value.pk
+        ) {
+          d_handgrading_rubric.value.criteria.push(criterion);
+        }
       },
-      (e) => {
-        GlobalErrorsSubject.get_instance().report_error(e);
+      update_criterion_deleted: (criterion: Criterion): void => {
+        if (
+          d_handgrading_rubric.value !== null &&
+          criterion.handgrading_rubric === d_handgrading_rubric.value.pk
+        ) {
+          let index = d_handgrading_rubric.value.criteria.findIndex(
+            (item) => item.pk === criterion.pk,
+          );
+          if (index !== -1) {
+            d_handgrading_rubric.value.criteria.splice(index, 1);
+          }
+        }
       },
+      update_annotations_order_changed: (
+        annotation_list: number[],
+        handgrading_rubric_pk: number,
+      ): void => {},
+      update_annotation_changed: (annotation: Annotation): void => {
+        if (
+          d_handgrading_rubric.value !== null &&
+          annotation.handgrading_rubric === d_handgrading_rubric.value.pk
+        ) {
+          let index = d_handgrading_rubric.value.annotations.findIndex(
+            (item) => item.pk === annotation.pk,
+          );
+          if (index !== -1) {
+            d_handgrading_rubric.value.annotations[index] = deep_copy(
+              annotation,
+              Annotation,
+            );
+          }
+        }
+      },
+      update_annotation_created: (annotation: Annotation): void => {
+        if (
+          d_handgrading_rubric.value !== null &&
+          annotation.handgrading_rubric === d_handgrading_rubric.value.pk
+        ) {
+          d_handgrading_rubric.value.annotations.push(annotation);
+        }
+      },
+      update_annotation_deleted: (annotation: Annotation): void => {
+        if (
+          d_handgrading_rubric.value !== null &&
+          annotation.handgrading_rubric === d_handgrading_rubric.value.pk
+        ) {
+          let index = d_handgrading_rubric.value.annotations.findIndex(
+            (item) => item.pk === annotation.pk,
+          );
+          if (index !== -1) {
+            d_handgrading_rubric.value.annotations.splice(index, 1);
+          }
+        }
+      },
+    };
+
+    created();
+
+    watch(
+      () => d_handgrading_rubric.value?.points_style,
+      on_points_style_changed,
     );
-    this.annotations_order_syncer = new OrderSyncer<Annotation>(
-      (annotations) =>
-        Annotation.update_order(
-          this.d_handgrading_rubric!.pk,
-          annotations.map((a) => a.pk),
-        ),
-      (saved) => {
-        this.d_handgrading_rubric!.annotations = saved.slice();
-      },
-      (e) => {
-        GlobalErrorsSubject.get_instance().report_error(e);
-      },
-    );
-    Criterion.subscribe(this);
-    Annotation.subscribe(this);
 
-    if (this.project.has_handgrading_rubric) {
-      this.d_handgrading_rubric = await HandgradingRubric.get_from_project(
-        this.project.pk,
-      );
-    } else {
-      this.d_courses_is_admin_for =
-        await this.d_globals.current_user!.courses_is_admin_for();
-      let current_course = this.d_courses_is_admin_for.find(
-        (course) => course.pk === this.project.course,
-      );
-      assert_not_null(current_course);
-      this.d_course_to_import_from = current_course!;
-      await this.load_projects_to_import_from(this.d_course_to_import_from);
-    }
-
-    this.d_loading = false;
-  }
-
-  beforeDestroy() {
-    Annotation.unsubscribe(this);
-    Criterion.unsubscribe(this);
-    this.criteria_order_syncer.flush();
-    this.annotations_order_syncer.flush();
-  }
-
-  @Watch("d_handgrading_rubric.points_style")
-  on_points_style_changed() {
-    let max_points_input = this.$refs.max_points;
-    if (!!max_points_input) {
-      (<ValidatedInputExposed>max_points_input).rerun_validators();
-    }
-  }
-
-  @handle_global_errors_async
-  async create_new_rubric() {
-    try {
-      this.d_new_rubric_request_pending = true;
-      this.d_handgrading_rubric = await HandgradingRubric.create(
-        this.project.pk,
-        {},
-      );
-    } finally {
-      this.d_new_rubric_request_pending = false;
-    }
-  }
-
-  @handle_global_errors_async
-  async load_projects_to_import_from(course: Course) {
-    this.d_project_to_import_from = null;
-    try {
-      this.d_loading_projects = true;
-      let projects = await Project.get_all_from_course(course.pk);
-      this.d_selected_course_projects = projects.filter(
-        (project) => project.has_handgrading_rubric,
-      );
-    } finally {
-      this.d_loading_projects = false;
-    }
-  }
-
-  @handle_global_errors_async
-  async import_rubric() {
-    assert_not_null(this.d_project_to_import_from);
-    try {
-      this.d_import_request_pending = true;
-      this.d_handgrading_rubric = await HandgradingRubric.import_from_project(
-        this.project.pk,
-        this.d_project_to_import_from.pk,
-      );
-    } finally {
-      this.d_import_request_pending = false;
-    }
-  }
-
-  @handle_api_errors_async(make_error_handler_func("settings_form_errors"))
-  async save_rubric_settings() {
-    try {
-      this.d_saving = true;
-      const api_errors = this.$refs.settings_form_errors as
-        APIErrorsExposed | undefined;
-      api_errors?.clear();
-
-      assert_not_null(this.d_handgrading_rubric);
-      await this.d_handgrading_rubric.save();
-    } finally {
-      this.d_saving = false;
-    }
-  }
-
-  // ----------------------------------------------------------------------------------------------
-
-  @handle_api_errors_async(make_error_handler_func("create_criterion_errors"))
-  async create_criterion(form_data: CriterionFormData) {
-    try {
-      this.d_creating_criterion = true;
-      const api_errors = this.$refs.create_criterion_errors as
-        APIErrorsExposed | undefined;
-      api_errors?.clear();
-
-      assert_not_null(this.d_handgrading_rubric);
-      await Criterion.create(this.d_handgrading_rubric!.pk, form_data);
-
-      this.d_create_criterion_modal_is_open = false;
-    } finally {
-      this.d_creating_criterion = false;
-    }
-  }
-
-  move_criterion(index: number, delta: number) {
-    const criteria = this.d_handgrading_rubric!.criteria;
-    const prev_order = criteria.slice();
-    criteria.splice(index + delta, 0, criteria.splice(index, 1)[0]);
-    this.criteria_order_syncer.schedule(criteria, prev_order);
-  }
-
-  update_criteria_order_changed(
-    criterion_list: number[],
-    handgrading_rubric_pk: number,
-  ): void {}
-
-  update_criterion_changed(criterion: Criterion): void {
-    if (
-      this.d_handgrading_rubric !== null &&
-      criterion.handgrading_rubric === this.d_handgrading_rubric.pk
-    ) {
-      let index = this.d_handgrading_rubric.criteria.findIndex(
-        (item) => item.pk === criterion.pk,
-      );
-      if (index !== -1) {
-        Vue.set(
-          this.d_handgrading_rubric.criteria,
-          index,
-          deep_copy(criterion, Criterion),
-        );
-      }
-    }
-  }
-
-  update_criterion_created(criterion: Criterion): void {
-    if (
-      this.d_handgrading_rubric !== null &&
-      criterion.handgrading_rubric === this.d_handgrading_rubric.pk
-    ) {
-      this.d_handgrading_rubric.criteria.push(criterion);
-    }
-  }
-
-  update_criterion_deleted(criterion: Criterion): void {
-    if (
-      this.d_handgrading_rubric !== null &&
-      criterion.handgrading_rubric === this.d_handgrading_rubric.pk
-    ) {
-      let index = this.d_handgrading_rubric.criteria.findIndex(
-        (item) => item.pk === criterion.pk,
-      );
-      if (index !== -1) {
-        this.d_handgrading_rubric.criteria.splice(index, 1);
-      }
-    }
-  }
-
-  // ----------------------------------------------------------------------------------------------
-
-  @handle_api_errors_async(make_error_handler_func("create_annotation_errors"))
-  async create_annotation(form_data: AnnotationFormData) {
-    try {
-      this.d_creating_annotation = true;
-      const api_errors = this.$refs.create_annotation_errors as
-        APIErrorsExposed | undefined;
-      api_errors?.clear();
-
-      assert_not_null(this.d_handgrading_rubric);
-      await Annotation.create(this.d_handgrading_rubric!.pk, form_data);
-
-      this.d_create_annotation_modal_is_open = false;
-    } finally {
-      this.d_creating_annotation = false;
-    }
-  }
-
-  move_annotation(index: number, delta: number) {
-    const annotations = this.d_handgrading_rubric!.annotations;
-    const prev_order = annotations.slice();
-    annotations.splice(index + delta, 0, annotations.splice(index, 1)[0]);
-    this.annotations_order_syncer.schedule(annotations, prev_order);
-  }
-
-  update_annotations_order_changed(
-    annotation_list: number[],
-    handgrading_rubric_pk: number,
-  ): void {}
-
-  update_annotation_changed(annotation: Annotation): void {
-    if (
-      this.d_handgrading_rubric !== null &&
-      annotation.handgrading_rubric === this.d_handgrading_rubric.pk
-    ) {
-      let index = this.d_handgrading_rubric.annotations.findIndex(
-        (item) => item.pk === annotation.pk,
-      );
-      if (index !== -1) {
-        Vue.set(
-          this.d_handgrading_rubric.annotations,
-          index,
-          deep_copy(annotation, Annotation),
-        );
-      }
-    }
-  }
-
-  update_annotation_created(annotation: Annotation): void {
-    if (
-      this.d_handgrading_rubric !== null &&
-      annotation.handgrading_rubric === this.d_handgrading_rubric.pk
-    ) {
-      this.d_handgrading_rubric.annotations.push(annotation);
-    }
-  }
-
-  update_annotation_deleted(annotation: Annotation): void {
-    if (
-      this.d_handgrading_rubric !== null &&
-      annotation.handgrading_rubric === this.d_handgrading_rubric.pk
-    ) {
-      let index = this.d_handgrading_rubric.annotations.findIndex(
-        (item) => item.pk === annotation.pk,
-      );
-      if (index !== -1) {
-        this.d_handgrading_rubric.annotations.splice(index, 1);
-      }
-    }
-  }
-}
+    return {
+      d_globals,
+      d_handgrading_rubric,
+      d_courses_is_admin_for,
+      d_course_to_import_from,
+      d_selected_course_projects,
+      d_loading_projects,
+      d_project_to_import_from,
+      d_new_rubric_request_pending,
+      d_import_request_pending,
+      d_override_max_points,
+      d_loading,
+      d_mounted,
+      d_saving,
+      d_settings_form_is_valid,
+      d_creating_criterion,
+      d_create_criterion_form_is_valid,
+      d_create_criterion_modal_is_open,
+      d_creating_annotation,
+      d_create_annotation_form_is_valid,
+      d_create_annotation_modal_is_open,
+      d_pre_drag_criteria_order,
+      d_pre_drag_annotations_order,
+      criteria_order_syncer,
+      annotations_order_syncer,
+      is_not_empty,
+      is_number,
+      is_integer,
+      string_to_num,
+      is_positive,
+      is_non_positive,
+      is_positive_or_empty,
+      format_datetime,
+      PointsStyle,
+      max_points_validators,
+      on_points_style_changed,
+      create_new_rubric,
+      load_projects_to_import_from,
+      import_rubric,
+      save_rubric_settings,
+      create_criterion,
+      move_criterion,
+      create_annotation,
+      move_annotation,
+      max_points,
+      settings_form_errors,
+      create_criterion_errors,
+      create_annotation_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/button_styles.scss";
 @import "@/styles/forms.scss";

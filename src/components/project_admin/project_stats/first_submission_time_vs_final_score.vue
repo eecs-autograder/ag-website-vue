@@ -40,8 +40,6 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import { FullUltimateSubmissionResult } from "ag-client-typescript";
 import {
   Chart,
@@ -56,11 +54,18 @@ import {
 import "chartjs-adapter-moment";
 import * as zoom_plugin from "chartjs-plugin-zoom";
 import moment from "moment-timezone";
-
 import { SafeMap } from "@/safe_map";
 import { assert_not_null } from "@/utils";
-
 import { FirstSubmissionData } from "./project_stats.vue";
+import {
+  PropType,
+  Ref,
+  ref,
+  computed,
+  onMounted,
+  watch,
+  defineComponent,
+} from "vue";
 
 Chart.register(
   LinearScale,
@@ -69,162 +74,193 @@ Chart.register(
   PointElement,
   LineElement,
 );
+
 Chart.register(zoom_plugin.default, Legend, Tooltip);
 
-@Component
-export default class FirstSubmissionTimeVsFinalScore extends Vue {
-  @Prop({ required: true })
-  ultimate_submission_entries!: FullUltimateSubmissionResult[];
+export default defineComponent({
+  name: "FirstSubmissionTimeVsFinalScore",
+  props: {
+    ultimate_submission_entries: {
+      type: null as unknown as PropType<FullUltimateSubmissionResult[]>,
+      required: true,
+    },
+    first_submissions_by_group: {
+      type: null as unknown as PropType<SafeMap<number, FirstSubmissionData>>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const submissions_over_time_canvas = ref(
+      null,
+    ) as Ref<HTMLCanvasElement | null>;
 
-  @Prop({ required: true })
-  first_submissions_by_group!: SafeMap<number, FirstSubmissionData>;
+    const d_timezone = ref<string>(moment.tz.guess());
 
-  d_timezone: string = moment.tz.guess();
-  d_chart: Chart<"scatter", { x: string; y: number }[]> | null = null;
+    const d_chart = ref(null) as Ref<Chart<
+      "scatter",
+      {
+        x: string;
+        y: number;
+      }[]
+    > | null>;
 
-  mounted() {
-    this.create_chart();
-  }
+    const timezones = computed(() => {
+      return moment.tz.names();
+    });
 
-  @Watch("ultimate_submission_entries")
-  on_ultimate_submission_entries_change() {
-    if (this.d_chart !== null) {
-      this.d_chart.data.datasets[0].data = this.compute_data_points();
-      this.d_chart.update();
-    }
-  }
+    onMounted(() => {
+      create_chart();
+    });
 
-  @Watch("d_timezone")
-  on_timezone_change(new_value: string, old_value: string) {
-    this.d_chart?.update();
-  }
+    const on_ultimate_submission_entries_change = () => {
+      if (d_chart.value !== null) {
+        d_chart.value.data.datasets[0].data = compute_data_points();
+        d_chart.value.update();
+      }
+    };
 
-  get timezones() {
-    return moment.tz.names();
-  }
+    const on_timezone_change = (new_value: string, old_value: string) => {
+      d_chart.value?.update();
+    };
 
-  create_chart() {
-    let context = (<HTMLCanvasElement>(
-      this.$refs.submissions_over_time_canvas
-    )).getContext("2d");
-    assert_not_null(context);
-    this.d_chart = new Chart(context, {
-      type: "scatter",
-      data: {
-        datasets: [
-          {
-            label: "Final Score vs. First Submission Time",
-            backgroundColor: "#f87979",
-            data: this.compute_data_points(),
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-          x: {
-            type: "time",
-            title: {
-              display: true,
-              text: "Time of First Submission",
+    const create_chart = () => {
+      let context = (<HTMLCanvasElement>(
+        submissions_over_time_canvas.value
+      )).getContext("2d");
+      assert_not_null(context);
+      d_chart.value = new Chart(context, {
+        type: "scatter",
+        data: {
+          datasets: [
+            {
+              label: "Final Score vs. First Submission Time",
+              backgroundColor: "#f87979",
+              data: compute_data_points(),
             },
-            time: {
-              unit: "hour",
-              stepSize: 1,
-            },
-            bounds: "data",
-            ticks: {
-              callback: (value, index, values) => {
-                let res = moment(values[index].value)
-                  .tz(this.d_timezone)
-                  .format("MMM D, h:mm a z");
-                return res;
-              },
-            },
-          },
-          y: {
-            type: "linear",
-            ticks: {
-              // Only use integer y ticks
-              callback: (value) =>
-                Number(value) % 1 === 0 ? value : undefined,
-            },
-            title: {
-              display: true,
-              text: "% Score",
-            },
-          },
+          ],
         },
-        plugins: {
-          tooltip: {
-            callbacks: {
-              label: (ctx) => {
-                return moment(ctx.parsed.x)
-                  .tz(this.d_timezone)
-                  .format("MMM D, YYYY, h:mm a z");
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              type: "time",
+              title: {
+                display: true,
+                text: "Time of First Submission",
               },
-              title: (ctx) => "",
+              time: {
+                unit: "hour",
+                stepSize: 1,
+              },
+              bounds: "data",
+              ticks: {
+                callback: (value, index, values) => {
+                  let res = moment(values[index].value)
+                    .tz(d_timezone.value)
+                    .format("MMM D, h:mm a z");
+                  return res;
+                },
+              },
+            },
+            y: {
+              type: "linear",
+              ticks: {
+                // Only use integer y ticks
+                callback: (value) =>
+                  Number(value) % 1 === 0 ? value : undefined,
+              },
+              title: {
+                display: true,
+                text: "% Score",
+              },
             },
           },
-          zoom: {
-            pan: {
-              enabled: true,
-              mode: "x",
+          plugins: {
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  return moment(ctx.parsed.x)
+                    .tz(d_timezone.value)
+                    .format("MMM D, YYYY, h:mm a z");
+                },
+                title: (ctx) => "",
+              },
             },
             zoom: {
-              mode: "x",
-              wheel: {
+              pan: {
                 enabled: true,
-                modifierKey: "shift",
+                mode: "x",
               },
-              pinch: {
-                enabled: true,
+              zoom: {
+                mode: "x",
+                wheel: {
+                  enabled: true,
+                  modifierKey: "shift",
+                },
+                pinch: {
+                  enabled: true,
+                },
               },
             },
           },
         },
-      },
-    });
-  }
-
-  compute_data_points() {
-    if (this.ultimate_submission_entries.length === 0) {
-      return [];
-    }
-
-    let result = [];
-    for (let entry of this.ultimate_submission_entries) {
-      if (!this.first_submissions_by_group.has(entry.group.pk)) {
-        continue;
-      }
-
-      if (entry.ultimate_submission === null) {
-        continue;
-      }
-
-      if (
-        Number(entry.ultimate_submission.results.total_points_possible) === 0
-      ) {
-        continue;
-      }
-      let percent = Math.floor(
-        (Number(entry.ultimate_submission.results.total_points) /
-          Number(entry.ultimate_submission.results.total_points_possible)) *
-          100,
-      );
-      result.push({
-        x: this.first_submissions_by_group.get(entry.group.pk).first_submission
-          .timestamp,
-        y: percent,
       });
-    }
-    return result;
-  }
-}
+    };
+
+    const compute_data_points = () => {
+      if (props.ultimate_submission_entries.length === 0) {
+        return [];
+      }
+      let result = [];
+      for (let entry of props.ultimate_submission_entries) {
+        if (!props.first_submissions_by_group.has(entry.group.pk)) {
+          continue;
+        }
+        if (entry.ultimate_submission === null) {
+          continue;
+        }
+        if (
+          Number(entry.ultimate_submission.results.total_points_possible) === 0
+        ) {
+          continue;
+        }
+        let percent = Math.floor(
+          (Number(entry.ultimate_submission.results.total_points) /
+            Number(entry.ultimate_submission.results.total_points_possible)) *
+            100,
+        );
+        result.push({
+          x: props.first_submissions_by_group.get(entry.group.pk)
+            .first_submission.timestamp,
+          y: percent,
+        });
+      }
+      return result;
+    };
+
+    watch(
+      () => props.ultimate_submission_entries,
+      on_ultimate_submission_entries_change,
+    );
+
+    watch(() => d_timezone.value, on_timezone_change);
+
+    return {
+      d_timezone,
+      d_chart,
+      timezones,
+      on_ultimate_submission_entries_change,
+      on_timezone_change,
+      create_chart,
+      compute_data_points,
+      submissions_over_time_canvas,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/forms.scss";
 

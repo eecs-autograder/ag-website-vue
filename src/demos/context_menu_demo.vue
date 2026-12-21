@@ -142,45 +142,84 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from "vue-property-decorator";
-
 import ContextMenu from "@/components/context_menu/context_menu.vue";
 import ContextMenuItem from "@/components/context_menu/context_menu_item.vue";
+import { ref, defineComponent } from "vue";
 
-@Component({
-  components: { ContextMenu, ContextMenuItem },
-})
-export default class ContextMenuDemo extends Vue {
-  menu_1_is_open = false;
-  menu_1_coordinates = { x: 0, y: 0 };
+export default defineComponent({
+  name: "ContextMenuDemo",
+  components: {
+    ContextMenu,
+    ContextMenuItem,
+  },
+  setup() {
+    const menu_1_is_open = ref(false);
 
-  menu_2_is_open = false;
-  menu_2_coordinates = { x: 0, y: 0 };
+    const menu_1_coordinates = ref({
+      x: 0,
+      y: 0,
+    });
 
-  empty_menu_is_open = false;
-  empty_menu_coordinates = { x: 0, y: 0 };
+    const menu_2_is_open = ref(false);
 
-  color = "black";
+    const menu_2_coordinates = ref({
+      x: 0,
+      y: 0,
+    });
 
-  choice_alert(word: string) {
-    alert("You have clicked on: " + word);
-  }
+    const empty_menu_is_open = ref(false);
 
-  change_color(word: string) {
-    this.color = word;
-  }
+    const empty_menu_coordinates = ref({
+      x: 0,
+      y: 0,
+    });
 
-  items = [
-    { name: "Option 1", disabled: false },
-    { name: "Option 2", disabled: false },
-    { name: "Option 3", disabled: false },
-    { name: "Option 4 (disabled)", disabled: true },
-  ];
-}
+    const color = ref("black");
+
+    const items = ref([
+      {
+        name: "Option 1",
+        disabled: false,
+      },
+      {
+        name: "Option 2",
+        disabled: false,
+      },
+      {
+        name: "Option 3",
+        disabled: false,
+      },
+      {
+        name: "Option 4 (disabled)",
+        disabled: true,
+      },
+    ]);
+
+    const choice_alert = (word: string) => {
+      alert("You have clicked on: " + word);
+    };
+
+    const change_color = (word: string) => {
+      color.value = word;
+    };
+
+    return {
+      menu_1_is_open,
+      menu_1_coordinates,
+      menu_2_is_open,
+      menu_2_coordinates,
+      empty_menu_is_open,
+      empty_menu_coordinates,
+      color,
+      items,
+      choice_alert,
+      change_color,
+    };
+  },
+});
 </script>
 
-<!-- Add "scoped" attribute to limit CSS to this component only -->
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/context_menu_styles.scss";
 

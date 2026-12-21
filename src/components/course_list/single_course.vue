@@ -127,10 +127,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import { Course, Semester } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import Modal from "@/components/modal.vue";
@@ -139,8 +136,8 @@ import ValidatedInput, {
   ValidatedInputExposed,
 } from "@/components/validated_input.vue";
 import {
-  handle_api_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { format_course_name } from "@/utils";
 import {
@@ -148,77 +145,109 @@ import {
   is_number,
   make_min_value_validator,
 } from "@/validators";
+import { PropType, Ref, ref, nextTick, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "SingleCourse",
   components: {
     APIErrors,
     Modal,
     ValidatedForm,
     ValidatedInput,
   },
-})
-export default class SingleCourse extends Vue {
-  @Prop({ required: true, type: Course })
-  course!: Course;
+  props: {
+    course: {
+      type: Object as PropType<Course>,
+      required: true,
+    },
+    is_admin: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  setup(props) {
+    const copy_of_course_name = ref(null) as Ref<ValidatedInputExposed | null>;
 
-  @Prop({ default: false, type: Boolean })
-  is_admin!: boolean;
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  new_course_name = "";
-  new_course_semester: Semester = Semester.fall;
-  new_course_year: number = 2000;
+    const new_course_name = ref("");
 
-  semesters = [
-    Semester.fall,
-    Semester.winter,
-    Semester.spring,
-    Semester.summer,
-  ];
-  clone_course_form_is_valid = false;
+    const new_course_semester = ref(Semester.fall) as Ref<Semester>;
 
-  d_cloning = false;
-  d_show_clone_course_modal = false;
+    const new_course_year = ref<number>(2000);
 
-  readonly is_not_empty = is_not_empty;
-  readonly is_number = is_number;
-  readonly is_valid_course_year = make_min_value_validator(2000);
-  readonly format_course_name = format_course_name;
+    const semesters = ref([
+      Semester.fall,
+      Semester.winter,
+      Semester.spring,
+      Semester.summer,
+    ]);
 
-  created() {
-    this.new_course_name = this.course.name;
-    if (this.course.semester !== null) {
-      this.new_course_semester = this.course.semester;
-    }
-    let current_year = new Date().getFullYear();
-    this.new_course_year =
-      this.course.year !== null ? this.course.year : current_year;
-  }
+    const clone_course_form_is_valid = ref(false);
 
-  show_clone_course_modal() {
-    this.d_show_clone_course_modal = true;
-    this.$nextTick(() => {
-      (<ValidatedInputExposed>this.$refs.copy_of_course_name).focus();
+    const d_cloning = ref(false);
+
+    const d_show_clone_course_modal = ref(false);
+
+    const is_valid_course_year = make_min_value_validator(2000);
+
+    const created = () => {
+      new_course_name.value = props.course.name;
+      if (props.course.semester !== null) {
+        new_course_semester.value = props.course.semester;
+      }
+      let current_year = new Date().getFullYear();
+      new_course_year.value =
+        props.course.year !== null ? props.course.year : current_year;
+    };
+
+    const show_clone_course_modal = () => {
+      d_show_clone_course_modal.value = true;
+      nextTick(() => {
+        (<ValidatedInputExposed>copy_of_course_name.value).focus();
+      });
+    };
+
+    const make_copy_of_course = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )(async () => {
+      try {
+        d_cloning.value = true;
+        await props.course.copy(
+          new_course_name.value,
+          new_course_semester.value,
+          new_course_year.value,
+        );
+        d_show_clone_course_modal.value = false;
+      } finally {
+        d_cloning.value = false;
+      }
     });
-  }
 
-  @handle_api_errors_async(make_error_handler_func())
-  async make_copy_of_course() {
-    try {
-      this.d_cloning = true;
-      await this.course.copy(
-        this.new_course_name,
-        this.new_course_semester,
-        this.new_course_year,
-      );
-      this.d_show_clone_course_modal = false;
-    } finally {
-      this.d_cloning = false;
-    }
-  }
-}
+    created();
+
+    return {
+      new_course_name,
+      new_course_semester,
+      new_course_year,
+      semesters,
+      clone_course_form_is_valid,
+      d_cloning,
+      d_show_clone_course_modal,
+      is_not_empty,
+      is_number,
+      is_valid_course_year,
+      format_course_name,
+      show_clone_course_modal,
+      make_copy_of_course,
+      copy_of_course_name,
+      api_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/components/entity_with_toolbox.scss";
 @import "@/styles/button_styles.scss";

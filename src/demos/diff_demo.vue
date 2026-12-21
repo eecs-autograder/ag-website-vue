@@ -38,62 +38,77 @@
     </div>
   </div>
 </template>
+
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import Diff from "@/components/diff.vue";
+import { ref, defineComponent } from "vue";
 
-@Component({
-  components: { Diff },
-})
-export default class DiffDemo extends Vue {
-  balanced_diff = Promise.resolve([
-    "  one\r\n",
-    "  two\n",
-    "- left one\n",
-    "- left two\n",
-    "- left three\n",
-    "  three\n",
-    "+ right one\n",
-    "+ right two\n",
-    "  four\n",
-    "  five\n",
-  ]);
+export default defineComponent({
+  name: "DiffDemo",
+  components: {
+    Diff,
+  },
+  setup() {
+    const balanced_diff = ref(
+      Promise.resolve([
+        "  one\r\n",
+        "  two\n",
+        "- left one\n",
+        "- left two\n",
+        "- left three\n",
+        "  three\n",
+        "+ right one\n",
+        "+ right two\n",
+        "  four\n",
+        "  five\n",
+      ]),
+    );
 
-  wide_diff = Promise.resolve([
-    "  ./euchre.exe pack.in noshuffle 1 Alice Simple Bob Simple Cathy Simple Drew Simple\n",
-    "- Hand 0\n",
-    "- Jack of Diamonds turned up\n",
-    "- Jack of Diamonds turned up\n",
-    "- Jack of Diamonds turned up\n",
-    "- Jack of Diamonds turned up\n",
-    "- Jack of Diamonds turned up\n",
-    "- Jack of Diamonds turned up\n",
-    "- Jack of Diamonds turned up\n",
-    "- Jack of Diamonds turned up\n",
-    "+ Hand 0\n",
-  ]);
+    const wide_diff = ref(
+      Promise.resolve([
+        "  ./euchre.exe pack.in noshuffle 1 Alice Simple Bob Simple Cathy Simple Drew Simple\n",
+        "- Hand 0\n",
+        "- Jack of Diamonds turned up\n",
+        "- Jack of Diamonds turned up\n",
+        "- Jack of Diamonds turned up\n",
+        "- Jack of Diamonds turned up\n",
+        "- Jack of Diamonds turned up\n",
+        "- Jack of Diamonds turned up\n",
+        "- Jack of Diamonds turned up\n",
+        "- Jack of Diamonds turned up\n",
+        "+ Hand 0\n",
+      ]),
+    );
 
-  diff_no_right = Promise.resolve([
-    "-  ./euchre.exe pack.in noshuffle 1 Alice Simple Bob Simple Cathy Simple Drew Simple\n",
-    "- Hand 0\n",
-    "- Jack of Diamonds turned up\n",
-    "- Jack of Diamonds turned up\n",
-    "- Jack of Diamonds turned up\n",
-    "- Jack of Diamonds turned up\n",
-    "- Jack of Diamonds turned up\n",
-    "- Jack of Diamonds turned up\n",
-    "- Jack of Diamonds turned up\n",
-    "- Jack of Diamonds turned up\n",
-    "- Hand 0\n",
-  ]);
+    const diff_no_right = ref(
+      Promise.resolve([
+        "-  ./euchre.exe pack.in noshuffle 1 Alice Simple Bob Simple Cathy Simple Drew Simple\n",
+        "- Hand 0\n",
+        "- Jack of Diamonds turned up\n",
+        "- Jack of Diamonds turned up\n",
+        "- Jack of Diamonds turned up\n",
+        "- Jack of Diamonds turned up\n",
+        "- Jack of Diamonds turned up\n",
+        "- Jack of Diamonds turned up\n",
+        "- Jack of Diamonds turned up\n",
+        "- Jack of Diamonds turned up\n",
+        "- Hand 0\n",
+      ]),
+    );
 
-  diff_empty = Promise.resolve([]);
-}
+    const diff_empty = ref(Promise.resolve([]));
+
+    return {
+      balanced_diff,
+      wide_diff,
+      diff_no_right,
+      diff_empty,
+    };
+  },
+});
 </script>
 
-<!-- Add "scoped" attribute to limit CSS to this component only -->
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .diff_wrapper {
   height: auto;
 }

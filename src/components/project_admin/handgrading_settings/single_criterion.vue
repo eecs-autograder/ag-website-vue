@@ -107,10 +107,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import { Criterion } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import Modal from "@/components/modal.vue";
@@ -119,83 +116,120 @@ import CriterionForm, {
   CriterionFormData,
 } from "@/components/project_admin/handgrading_settings/criterion_form.vue";
 import {
-  handle_api_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { deep_copy, format_datetime, generate_uid, safe_assign } from "@/utils";
+import { PropType, Ref, ref, watch, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "SingleCriterion",
   components: {
     APIErrors,
     CriterionForm,
     Modal,
     MoveButtons,
   },
-})
-export default class SingleCriterion extends Vue {
-  @Prop({ type: Criterion })
-  criterion!: Criterion;
+  props: {
+    criterion: {
+      type: Object as PropType<Criterion>,
+      required: true,
+    },
+    index: {
+      type: Number,
+      required: true,
+    },
+    count: {
+      type: Number,
+      required: true,
+    },
+  },
+  emits: ["move_up", "move_down"],
+  setup(props) {
+    const save_criterion_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  @Prop({ required: true, type: Number })
-  index!: number;
+    const delete_criterion_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  @Prop({ required: true, type: Number })
-  count!: number;
+    const d_criterion = ref(
+      new Criterion({
+        pk: 0,
+        handgrading_rubric: 0,
+        last_modified: "",
+        short_description: "",
+        long_description: "",
+        points: 0,
+      }),
+    ) as Ref<Criterion>;
 
-  d_criterion: Criterion = new Criterion({
-    pk: 0,
-    handgrading_rubric: 0,
-    last_modified: "",
-    short_description: "",
-    long_description: "",
-    points: 0,
-  });
+    const d_deleting = ref(false);
 
-  d_deleting = false;
-  d_delete_modal_is_open = false;
+    const d_delete_modal_is_open = ref(false);
 
-  d_edit_mode = false;
-  d_saving = false;
-  d_criterion_form_is_valid = false;
+    const d_edit_mode = ref(false);
 
-  readonly format_datetime = format_datetime;
-  readonly modal_uid = generate_uid();
+    const d_saving = ref(false);
 
-  created() {
-    this.d_criterion = deep_copy(this.criterion, Criterion);
-  }
+    const d_criterion_form_is_valid = ref(false);
 
-  @Watch("criterion")
-  on_criterion_changed(new_val: Criterion, old_val: Criterion) {
-    this.d_criterion = deep_copy(new_val, Criterion);
-  }
+    const modal_uid = generate_uid();
 
-  @handle_api_errors_async(make_error_handler_func("save_criterion_errors"))
-  async save(form_data: CriterionFormData) {
-    try {
-      this.d_saving = true;
-      safe_assign(this.d_criterion, form_data);
-      await this.d_criterion.save();
-      this.d_edit_mode = false;
-    } finally {
-      this.d_saving = false;
-    }
-  }
+    const created = () => {
+      d_criterion.value = deep_copy(props.criterion, Criterion);
+    };
 
-  @handle_api_errors_async(make_error_handler_func("delete_criterion_errors"))
-  async delete_criterion() {
-    try {
-      this.d_deleting = true;
-      await this.d_criterion.delete();
-      this.d_delete_modal_is_open = false;
-    } finally {
-      this.d_deleting = false;
-    }
-  }
-}
+    const on_criterion_changed = (new_val: Criterion, old_val: Criterion) => {
+      d_criterion.value = deep_copy(new_val, Criterion);
+    };
+
+    const save = new_handle_api_errors_async(
+      new_make_error_handler_func(save_criterion_errors),
+    )(async (form_data: CriterionFormData) => {
+      try {
+        d_saving.value = true;
+        safe_assign(d_criterion.value, form_data);
+        await d_criterion.value.save();
+        d_edit_mode.value = false;
+      } finally {
+        d_saving.value = false;
+      }
+    });
+
+    const delete_criterion = new_handle_api_errors_async(
+      new_make_error_handler_func(delete_criterion_errors),
+    )(async () => {
+      try {
+        d_deleting.value = true;
+        await d_criterion.value.delete();
+        d_delete_modal_is_open.value = false;
+      } finally {
+        d_deleting.value = false;
+      }
+    });
+
+    created();
+
+    watch(() => props.criterion, on_criterion_changed);
+
+    return {
+      d_criterion,
+      d_deleting,
+      d_delete_modal_is_open,
+      d_edit_mode,
+      d_saving,
+      d_criterion_form_is_valid,
+      format_datetime,
+      modal_uid,
+      on_criterion_changed,
+      save,
+      delete_criterion,
+      save_criterion_errors,
+      delete_criterion_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/button_styles.scss";
 @import "@/styles/forms.scss";

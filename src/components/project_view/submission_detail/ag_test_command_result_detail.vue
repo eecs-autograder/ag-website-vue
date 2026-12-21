@@ -376,8 +376,6 @@
 </template>
 
 <script lang="ts">
-import { Component, Inject, Prop, Vue, Watch } from "vue-property-decorator";
-
 import {
   AGTestCommand,
   AGTestCommandResultFeedback,
@@ -388,238 +386,278 @@ import {
   Submission,
   ValueFeedbackLevel,
 } from "ag-client-typescript";
-
 import { GlobalData } from "@/app.vue";
 import Diff from "@/components/diff.vue";
 import DescriptionRenderer from "@/components/project_view/submission_detail/description_renderer.vue";
 import InfoBlurb from "@/components/InfoBlurb.vue";
 import ViewFile from "@/components/view_file/view_file.vue";
-import { handle_global_errors_async } from "@/error_handling";
+import { new_handle_global_errors_async } from "@/error_handling";
 import { Created } from "@/lifecycle";
+import {
+  PropType,
+  inject,
+  Ref,
+  ref,
+  computed,
+  watch,
+  defineComponent,
+} from "vue";
 
-@Component({
+export default defineComponent({
+  name: "AGTestCommandResultDetail",
   components: {
     DescriptionRenderer,
     Diff,
     InfoBlurb,
     ViewFile,
   },
-})
-export default class AGTestCommandResultDetail extends Vue implements Created {
-  @Inject({ from: "globals", default: new GlobalData() })
-  globals!: GlobalData;
-  d_globals = this.globals;
+  props: {
+    submission: {
+      type: Object as PropType<Submission>,
+      required: true,
+    },
+    ag_test_command_result: {
+      type: Object as PropType<AGTestCommandResultFeedback>,
+      required: true,
+    },
+    fdbk_category: {
+      type: String as PropType<FeedbackCategory>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const d_globals = inject<GlobalData>("globals", new GlobalData());
 
-  @Prop({ required: true, type: Submission })
-  submission!: Submission;
+    const d_staff_description = ref<string | null>(null);
 
-  @Prop({ required: true, type: Object })
-  ag_test_command_result!: AGTestCommandResultFeedback;
+    const d_output_size = ref(
+      null,
+    ) as Ref<ResultOutput.AGTestCommandResultOutputSize | null>;
 
-  @Prop({ required: true, type: String })
-  fdbk_category!: FeedbackCategory;
+    const d_stdout_content = ref(null) as Ref<Promise<string> | null>;
 
-  d_staff_description: string | null = null;
+    const d_stderr_content = ref(null) as Ref<Promise<string> | null>;
 
-  d_output_size: ResultOutput.AGTestCommandResultOutputSize | null = null;
+    const d_stdout_load_progress = ref<number | null>(null);
 
-  d_stdout_content: Promise<string> | null = null;
-  d_stderr_content: Promise<string> | null = null;
-  d_stdout_load_progress: number | null = null;
-  d_stderr_load_progress: number | null = null;
+    const d_stderr_load_progress = ref<number | null>(null);
 
-  d_stdout_diff: Promise<string[]> | null = null;
-  d_stderr_diff: Promise<string[]> | null = null;
-  d_stdout_diff_load_progress: number | null = null;
-  d_stderr_diff_load_progress: number | null = null;
+    const d_stdout_diff = ref(null) as Ref<Promise<string[]> | null>;
 
-  @Watch("fdbk_category")
-  on_fdbk_category_change(
-    new_value: FeedbackCategory,
-    old_value: FeedbackCategory,
-  ) {
-    return this.get_output();
-  }
+    const d_stderr_diff = ref(null) as Ref<Promise<string[]> | null>;
 
-  readonly ExpectedReturnCode = ExpectedReturnCode;
-  readonly ValueFeedbackLevel = ValueFeedbackLevel;
-  readonly CustomScoringError = CustomScoringError;
+    const d_stdout_diff_load_progress = ref<number | null>(null);
 
-  async created() {
-    if (this.d_globals.user_roles.is_staff) {
-      let ag_test_command = await AGTestCommand.get_by_pk(
-        this.ag_test_command_result.ag_test_command_pk,
-      );
-      this.d_staff_description = ag_test_command.staff_description;
-    }
-    return this.get_output();
-  }
+    const d_stderr_diff_load_progress = ref<number | null>(null);
 
-  get only_custom_scoring_points_available() {
-    if (!this.ag_test_command_result.custom_scoring_used) {
-      return false;
-    }
-
-    return (
-      this.ag_test_command_result.return_code_points_possible === 0 &&
-      this.ag_test_command_result.stdout_points_possible === 0 &&
-      this.ag_test_command_result.stderr_points_possible === 0
-    );
-  }
-
-  get custom_scoring_label() {
-    if (this.ag_test_command_result.custom_scoring_label !== null) {
-      return this.ag_test_command_result.custom_scoring_label;
-    } else if (this.only_custom_scoring_points_available) {
-      return "Points";
-    } else {
-      return "Instructor score adjustment";
-    }
-  }
-
-  get custom_scoring_error_msg() {
-    switch (this.ag_test_command_result.custom_scoring_error) {
-      case CustomScoringError.none:
-        return null;
-      case CustomScoringError.exceeded_max_points:
-        return (
-          "The custom score that was parsed from the output exceeded the max custom scoring" +
-          " points possible. The max custom scoring points possible were awarded instead of" +
-          " the parsed value"
-        );
-      case CustomScoringError.failed_to_find_pattern:
-        return "Failed to find a custom score matching the configured pattern in output";
-      case CustomScoringError.non_integer:
-        return "The parsed custom score value was a non-integer. Only integer values are supported";
-      default: {
-        const _exhaustiveCheck: never =
-          this.ag_test_command_result.custom_scoring_error;
-        return _exhaustiveCheck;
+    const only_custom_scoring_points_available = computed(() => {
+      if (!props.ag_test_command_result.custom_scoring_used) {
+        return false;
       }
-    }
-  }
+      return (
+        props.ag_test_command_result.return_code_points_possible === 0 &&
+        props.ag_test_command_result.stdout_points_possible === 0 &&
+        props.ag_test_command_result.stderr_points_possible === 0
+      );
+    });
 
-  get show_correctness_fieldset() {
-    return (
-      this.ag_test_command_result.return_code_correct !== null ||
-      (this.ag_test_command_result.timed_out !== null &&
-        this.ag_test_command_result.timed_out!) ||
-      this.ag_test_command_result.actual_return_code !== null ||
-      this.ag_test_command_result.stdout_correct !== null ||
-      this.ag_test_command_result.stderr_correct !== null ||
-      this.ag_test_command_result.custom_scoring_used
-    );
-  }
+    const custom_scoring_label = computed(() => {
+      if (props.ag_test_command_result.custom_scoring_label !== null) {
+        return props.ag_test_command_result.custom_scoring_label;
+      } else if (only_custom_scoring_points_available.value) {
+        return "Points";
+      } else {
+        return "Instructor score adjustment";
+      }
+    });
 
-  @handle_global_errors_async
-  async get_output() {
-    this.d_stdout_content = null;
-    this.d_stderr_content = null;
-    this.d_stdout_diff = null;
-    this.d_stderr_diff = null;
-
-    this.d_output_size = await ResultOutput.get_ag_test_cmd_result_output_size(
-      this.submission.pk,
-      this.ag_test_command_result.pk,
-      this.fdbk_category,
-    );
-    this.load_stdout_diff();
-    this.load_stderr_diff();
-    this.load_stdout_content();
-    this.load_stderr_content();
-  }
-
-  load_stdout_content() {
-    if (
-      this.d_output_size!.stdout_size === null ||
-      this.d_output_size!.stdout_size === 0
-    ) {
-      return;
-    }
-
-    this.d_stdout_load_progress = null;
-    this.d_stdout_content = ResultOutput.get_ag_test_cmd_result_stdout(
-      this.submission.pk,
-      this.ag_test_command_result.pk,
-      this.fdbk_category,
-      (event: ProgressEvent) => {
-        if (event.lengthComputable) {
-          this.d_stdout_load_progress =
-            100 * ((1.0 * event.loaded) / event.total);
+    const custom_scoring_error_msg = computed(() => {
+      switch (props.ag_test_command_result.custom_scoring_error) {
+        case CustomScoringError.none:
+          return null;
+        case CustomScoringError.exceeded_max_points:
+          return (
+            "The custom score that was parsed from the output exceeded the max custom scoring" +
+            " points possible. The max custom scoring points possible were awarded instead of" +
+            " the parsed value"
+          );
+        case CustomScoringError.failed_to_find_pattern:
+          return "Failed to find a custom score matching the configured pattern in output";
+        case CustomScoringError.non_integer:
+          return "The parsed custom score value was a non-integer. Only integer values are supported";
+        default: {
+          const _exhaustiveCheck: never =
+            props.ag_test_command_result.custom_scoring_error;
+          return _exhaustiveCheck;
         }
-      },
-    );
-  }
+      }
+    });
 
-  load_stderr_content() {
-    if (
-      this.d_output_size!.stderr_size === null ||
-      this.d_output_size!.stderr_size === 0
-    ) {
-      return;
-    }
+    const show_correctness_fieldset = computed(() => {
+      return (
+        props.ag_test_command_result.return_code_correct !== null ||
+        (props.ag_test_command_result.timed_out !== null &&
+          props.ag_test_command_result.timed_out!) ||
+        props.ag_test_command_result.actual_return_code !== null ||
+        props.ag_test_command_result.stdout_correct !== null ||
+        props.ag_test_command_result.stderr_correct !== null ||
+        props.ag_test_command_result.custom_scoring_used
+      );
+    });
 
-    this.d_stderr_load_progress = null;
-    this.d_stderr_content = ResultOutput.get_ag_test_cmd_result_stderr(
-      this.submission.pk,
-      this.ag_test_command_result.pk,
-      this.fdbk_category,
-      (event: ProgressEvent) => {
-        if (event.lengthComputable) {
-          this.d_stderr_load_progress =
-            100 * ((1.0 * event.loaded) / event.total);
-        }
-      },
-    );
-  }
+    const on_fdbk_category_change = (
+      new_value: FeedbackCategory,
+      old_value: FeedbackCategory,
+    ) => {
+      return get_output();
+    };
 
-  load_stdout_diff() {
-    if (
-      this.d_output_size!.stdout_diff_size === null ||
-      this.d_output_size!.stdout_diff_size === 0
-    ) {
-      return;
-    }
+    const created = async () => {
+      if (d_globals.user_roles.is_staff) {
+        let ag_test_command = await AGTestCommand.get_by_pk(
+          props.ag_test_command_result.ag_test_command_pk,
+        );
+        d_staff_description.value = ag_test_command.staff_description;
+      }
+      return get_output();
+    };
 
-    this.d_stdout_diff_load_progress = null;
-    this.d_stdout_diff = ResultOutput.get_ag_test_cmd_result_stdout_diff(
-      this.submission.pk,
-      this.ag_test_command_result.pk,
-      this.fdbk_category,
-      (event: ProgressEvent) => {
-        if (event.lengthComputable) {
-          this.d_stdout_diff_load_progress =
-            100 * ((1.0 * event.loaded) / event.total);
-        }
-      },
-    );
-  }
+    const get_output = new_handle_global_errors_async(async () => {
+      d_stdout_content.value = null;
+      d_stderr_content.value = null;
+      d_stdout_diff.value = null;
+      d_stderr_diff.value = null;
+      d_output_size.value =
+        await ResultOutput.get_ag_test_cmd_result_output_size(
+          props.submission.pk,
+          props.ag_test_command_result.pk,
+          props.fdbk_category,
+        );
+      load_stdout_diff();
+      load_stderr_diff();
+      load_stdout_content();
+      load_stderr_content();
+    });
 
-  load_stderr_diff() {
-    if (
-      this.d_output_size!.stderr_diff_size === null ||
-      this.d_output_size!.stderr_diff_size === 0
-    ) {
-      return;
-    }
+    const load_stdout_content = () => {
+      if (
+        d_output_size.value!.stdout_size === null ||
+        d_output_size.value!.stdout_size === 0
+      ) {
+        return;
+      }
+      d_stdout_load_progress.value = null;
+      d_stdout_content.value = ResultOutput.get_ag_test_cmd_result_stdout(
+        props.submission.pk,
+        props.ag_test_command_result.pk,
+        props.fdbk_category,
+        (event: ProgressEvent) => {
+          if (event.lengthComputable) {
+            d_stdout_load_progress.value =
+              100 * ((1.0 * event.loaded) / event.total);
+          }
+        },
+      );
+    };
 
-    this.d_stderr_diff_load_progress = null;
-    this.d_stderr_diff = ResultOutput.get_ag_test_cmd_result_stderr_diff(
-      this.submission.pk,
-      this.ag_test_command_result.pk,
-      this.fdbk_category,
-      (event: ProgressEvent) => {
-        if (event.lengthComputable) {
-          this.d_stderr_diff_load_progress =
-            100 * ((1.0 * event.loaded) / event.total);
-        }
-      },
-    );
-  }
-}
+    const load_stderr_content = () => {
+      if (
+        d_output_size.value!.stderr_size === null ||
+        d_output_size.value!.stderr_size === 0
+      ) {
+        return;
+      }
+      d_stderr_load_progress.value = null;
+      d_stderr_content.value = ResultOutput.get_ag_test_cmd_result_stderr(
+        props.submission.pk,
+        props.ag_test_command_result.pk,
+        props.fdbk_category,
+        (event: ProgressEvent) => {
+          if (event.lengthComputable) {
+            d_stderr_load_progress.value =
+              100 * ((1.0 * event.loaded) / event.total);
+          }
+        },
+      );
+    };
+
+    const load_stdout_diff = () => {
+      if (
+        d_output_size.value!.stdout_diff_size === null ||
+        d_output_size.value!.stdout_diff_size === 0
+      ) {
+        return;
+      }
+      d_stdout_diff_load_progress.value = null;
+      d_stdout_diff.value = ResultOutput.get_ag_test_cmd_result_stdout_diff(
+        props.submission.pk,
+        props.ag_test_command_result.pk,
+        props.fdbk_category,
+        (event: ProgressEvent) => {
+          if (event.lengthComputable) {
+            d_stdout_diff_load_progress.value =
+              100 * ((1.0 * event.loaded) / event.total);
+          }
+        },
+      );
+    };
+
+    const load_stderr_diff = () => {
+      if (
+        d_output_size.value!.stderr_diff_size === null ||
+        d_output_size.value!.stderr_diff_size === 0
+      ) {
+        return;
+      }
+      d_stderr_diff_load_progress.value = null;
+      d_stderr_diff.value = ResultOutput.get_ag_test_cmd_result_stderr_diff(
+        props.submission.pk,
+        props.ag_test_command_result.pk,
+        props.fdbk_category,
+        (event: ProgressEvent) => {
+          if (event.lengthComputable) {
+            d_stderr_diff_load_progress.value =
+              100 * ((1.0 * event.loaded) / event.total);
+          }
+        },
+      );
+    };
+
+    created();
+
+    watch(() => props.fdbk_category, on_fdbk_category_change);
+
+    return {
+      d_globals,
+      d_staff_description,
+      d_output_size,
+      d_stdout_content,
+      d_stderr_content,
+      d_stdout_load_progress,
+      d_stderr_load_progress,
+      d_stdout_diff,
+      d_stderr_diff,
+      d_stdout_diff_load_progress,
+      d_stderr_diff_load_progress,
+      ExpectedReturnCode,
+      ValueFeedbackLevel,
+      CustomScoringError,
+      only_custom_scoring_points_available,
+      custom_scoring_label,
+      custom_scoring_error_msg,
+      show_correctness_fieldset,
+      on_fdbk_category_change,
+      get_output,
+      load_stdout_content,
+      load_stderr_content,
+      load_stdout_diff,
+      load_stderr_diff,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/components/submission_detail.scss";
 
 .not-available-icon,

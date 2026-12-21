@@ -64,10 +64,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import { Annotation } from "ag-client-typescript";
-
 import ValidatedForm, {
   ValidatedFormExposed,
 } from "@/components/validated_form.vue";
@@ -82,13 +79,21 @@ import {
   string_to_num,
 } from "@/validators";
 import { generate_uid } from "@/utils";
+import {
+  PropType,
+  Ref,
+  ref,
+  computed,
+  nextTick,
+  watch,
+  defineComponent,
+} from "vue";
 
 export class AnnotationFormData {
   short_description: string;
   long_description: string;
   deduction: number;
   max_deduction: number | null;
-
   constructor(
     args: AnnotationFormData = {
       short_description: "",
@@ -104,56 +109,82 @@ export class AnnotationFormData {
   }
 }
 
-@Component({
+export default defineComponent({
+  name: "AnnotationForm",
   components: {
     ValidatedForm,
     ValidatedInput,
   },
-})
-export default class AnnotationForm extends Vue implements Created {
-  @Prop({
-    default: () => new AnnotationFormData(),
-    type: [Annotation, AnnotationFormData],
-  })
-  annotation!: Annotation;
+  props: {
+    annotation: {
+      type: [Annotation, AnnotationFormData] as PropType<Annotation>,
+      default: () => new AnnotationFormData(),
+    },
+  },
+  emits: ["submit", "form_validity_changed"],
+  setup(props, { emit }) {
+    const short_description = ref(null) as Ref<ValidatedInputExposed | null>;
 
-  d_form_data: AnnotationFormData = new AnnotationFormData();
+    const form = ref(null) as Ref<ValidatedFormExposed | null>;
 
-  readonly is_not_empty = is_not_empty;
-  readonly is_integer = is_integer;
-  readonly is_non_positive = make_max_value_validator(0);
-  readonly is_non_positive_or_empty = make_max_value_validator(0, true);
-  readonly string_to_num = string_to_num;
+    const d_form_data = ref(
+      new AnnotationFormData(),
+    ) as Ref<AnnotationFormData>;
 
-  created() {
-    this.d_form_data = new AnnotationFormData(this.annotation);
+    const is_non_positive = make_max_value_validator(0);
 
-    this.$nextTick(() => {
-      (<ValidatedInputExposed>this.$refs.short_description).focus();
+    const is_non_positive_or_empty = make_max_value_validator(0, true);
+
+    const component_uid = computed(() => {
+      return generate_uid();
     });
-  }
 
-  @Watch("annotation")
-  on_annotation_changed(new_value: Annotation, old_value: Annotation) {
-    this.d_form_data = new AnnotationFormData(this.annotation);
-  }
+    const created = () => {
+      d_form_data.value = new AnnotationFormData(props.annotation);
+      nextTick(() => {
+        (<ValidatedInputExposed>short_description.value).focus();
+      });
+    };
 
-  submit() {
-    this.$emit("submit", this.d_form_data);
-  }
+    const on_annotation_changed = (
+      new_value: Annotation,
+      old_value: Annotation,
+    ) => {
+      d_form_data.value = new AnnotationFormData(props.annotation);
+    };
 
-  reset() {
-    (<ValidatedFormExposed>this.$refs.form).reset_warning_state();
-    this.d_form_data = new AnnotationFormData(this.annotation);
-  }
+    const submit = () => {
+      emit("submit", d_form_data.value);
+    };
 
-  get component_uid() {
-    return generate_uid();
-  }
-}
+    const reset = () => {
+      (<ValidatedFormExposed>form.value).reset_warning_state();
+      d_form_data.value = new AnnotationFormData(props.annotation);
+    };
+
+    created();
+
+    watch(() => props.annotation, on_annotation_changed);
+
+    return {
+      d_form_data,
+      is_not_empty,
+      is_integer,
+      is_non_positive,
+      is_non_positive_or_empty,
+      string_to_num,
+      component_uid,
+      on_annotation_changed,
+      submit,
+      reset,
+      short_description,
+      form,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/button_styles.scss";
 @import "@/styles/forms.scss";

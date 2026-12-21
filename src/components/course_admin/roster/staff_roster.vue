@@ -15,50 +15,68 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import { Course, User } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import Roster from "@/components/course_admin/roster/roster.vue";
 import {
-  handle_api_errors_async,
-  handle_global_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_handle_global_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
+import { PropType, Ref, ref, defineComponent } from "vue";
+import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 
-@Component({
+export default defineComponent({
+  name: "StaffRoster",
   components: {
     APIErrors,
     Roster,
   },
-})
-export default class StaffRoster extends Vue {
-  @Prop({ required: true, type: Course })
-  course!: Course;
+  props: {
+    course: {
+      type: Object as PropType<Course>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  d_staff: User[] | null = null;
+    const staff_roster = ref(null) as Ref<InstanceType<typeof Roster> | null>;
 
-  @handle_global_errors_async
-  async created() {
-    this.d_staff = await this.course.get_staff();
-  }
+    const d_staff = ref(null) as Ref<User[] | null>;
 
-  @handle_api_errors_async(make_error_handler_func())
-  async add_staff_to_roster(new_staff: string[]) {
-    await this.course.add_staff(new_staff);
-    this.d_staff = await this.course.get_staff();
-    (<Roster>this.$refs.staff_roster).reset_form();
-  }
+    const created = new_handle_global_errors_async(async () => {
+      d_staff.value = await props.course.get_staff();
+    });
 
-  @handle_global_errors_async
-  async remove_staff_from_roster(staff_members_to_delete: User[]) {
-    await this.course.remove_staff(staff_members_to_delete);
-    this.d_staff = await this.course.get_staff();
-  }
-}
+    const add_staff_to_roster = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )(async (new_staff: string[]) => {
+      await props.course.add_staff(new_staff);
+      d_staff.value = await props.course.get_staff();
+      (<InstanceType<typeof Roster>>staff_roster.value).reset_form();
+    });
+
+    const remove_staff_from_roster = new_handle_global_errors_async(
+      async (staff_members_to_delete: User[]) => {
+        await props.course.remove_staff(staff_members_to_delete);
+        d_staff.value = await props.course.get_staff();
+      },
+    );
+
+    created();
+
+    return {
+      d_staff,
+      add_staff_to_roster,
+      remove_staff_from_roster,
+      api_errors,
+      staff_roster,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/loading.scss";
 </style>

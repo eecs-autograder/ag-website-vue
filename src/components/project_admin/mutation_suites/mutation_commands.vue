@@ -96,42 +96,57 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import { MutationTestSuite } from "ag-client-typescript";
-
 import MutationCommand from "@/components/project_admin/mutation_suites/mutation_command.vue";
 import Tooltip from "@/components/tooltip.vue";
 import { deep_copy, format_datetime } from "@/utils";
 import { is_not_empty } from "@/validators";
+import { PropType, Ref, ref, watch, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "MutationCommands",
   components: {
     MutationCommand,
     Tooltip,
   },
-})
-export default class MutationCommands extends Vue {
-  @Prop({ required: true, type: MutationTestSuite })
-  value!: MutationTestSuite;
+  props: {
+    value: {
+      type: Object as PropType<MutationTestSuite>,
+      required: true,
+    },
+  },
+  emits: ["input"],
+  setup(props) {
+    const d_mutation_test_suite = ref(null) as Ref<MutationTestSuite | null>;
 
-  readonly is_not_empty = is_not_empty;
-  readonly format_datetime = format_datetime;
+    const on_value_changed = (
+      new_val: MutationTestSuite,
+      old_val: MutationTestSuite,
+    ) => {
+      d_mutation_test_suite.value = deep_copy(new_val, MutationTestSuite);
+    };
 
-  d_mutation_test_suite: MutationTestSuite | null = null;
+    const created = () => {
+      d_mutation_test_suite.value = deep_copy(props.value, MutationTestSuite);
+    };
 
-  @Watch("value", { deep: true })
-  on_value_changed(new_val: MutationTestSuite, old_val: MutationTestSuite) {
-    this.d_mutation_test_suite = deep_copy(new_val, MutationTestSuite);
-  }
+    created();
 
-  created() {
-    this.d_mutation_test_suite = deep_copy(this.value, MutationTestSuite);
-  }
-}
+    watch(() => props.value, on_value_changed, {
+      deep: true,
+    });
+
+    return {
+      is_not_empty,
+      format_datetime,
+      d_mutation_test_suite,
+      on_value_changed,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/forms.scss";
 
 * {

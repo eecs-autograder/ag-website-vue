@@ -135,26 +135,46 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from "vue-property-decorator";
-
 import Modal from "@/components/modal.vue";
+import { ref, defineComponent } from "vue";
 
-@Component({
-  components: { Modal },
-})
-export default class ModalDemo extends Vue {
-  show_modal_1 = false;
-  show_modal_2 = false;
-  show_modal_3 = false;
-  show_modal_4 = false;
-  show_modal_5 = false;
-  show_modal_6 = false;
-  show_modal_7 = false;
-  show_modal_overflow = false;
-}
+export default defineComponent({
+  name: "ModalDemo",
+  components: {
+    Modal,
+  },
+  setup() {
+    const show_modal_1 = ref(false);
+
+    const show_modal_2 = ref(false);
+
+    const show_modal_3 = ref(false);
+
+    const show_modal_4 = ref(false);
+
+    const show_modal_5 = ref(false);
+
+    const show_modal_6 = ref(false);
+
+    const show_modal_7 = ref(false);
+
+    const show_modal_overflow = ref(false);
+
+    return {
+      show_modal_1,
+      show_modal_2,
+      show_modal_3,
+      show_modal_4,
+      show_modal_5,
+      show_modal_6,
+      show_modal_7,
+      show_modal_overflow,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 
 .open-modal-button {

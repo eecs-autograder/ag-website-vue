@@ -208,46 +208,59 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import {
   BugsExposedFeedbackLevel,
   MutationTestSuiteFeedbackConfig,
 } from "ag-client-typescript";
-
 import CollapsibleSection from "@/components/CollapsibleSection.vue";
+import { PropType, Ref, ref, watch, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "EditFeedbackSettingsMutationSuite",
   components: {
     CollapsibleSection,
   },
-})
-export default class EditFeedbackSettingsMutationSuite extends Vue {
-  @Prop({ required: true, type: String })
-  config_name!: string;
+  props: {
+    config_name: {
+      type: String,
+      required: true,
+    },
+    value: {
+      type: Object as PropType<MutationTestSuiteFeedbackConfig | null>,
+      required: true,
+    },
+  },
+  emits: ["input"],
+  setup(props) {
+    const d_feedback_config = ref(
+      null,
+    ) as Ref<MutationTestSuiteFeedbackConfig | null>;
 
-  @Prop({ required: true, type: Object })
-  value!: MutationTestSuiteFeedbackConfig | null;
+    const on_value_changed = (
+      new_value: MutationTestSuiteFeedbackConfig,
+      old_value: MutationTestSuiteFeedbackConfig,
+    ) => {
+      d_feedback_config.value = JSON.parse(JSON.stringify(new_value));
+    };
 
-  d_feedback_config: MutationTestSuiteFeedbackConfig | null = null;
+    const created = () => {
+      d_feedback_config.value = JSON.parse(JSON.stringify(props.value));
+    };
 
-  readonly BugsExposedFeedbackLevel = BugsExposedFeedbackLevel;
+    created();
 
-  @Watch("value")
-  on_value_changed(
-    new_value: MutationTestSuiteFeedbackConfig,
-    old_value: MutationTestSuiteFeedbackConfig,
-  ) {
-    this.d_feedback_config = JSON.parse(JSON.stringify(new_value));
-  }
+    watch(() => props.value, on_value_changed);
 
-  created() {
-    this.d_feedback_config = JSON.parse(JSON.stringify(this.value));
-  }
-}
+    return {
+      d_feedback_config,
+      BugsExposedFeedbackLevel,
+      on_value_changed,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/forms.scss";
 
 @import "../feedback_config_panel/feedback_config_panel.scss";

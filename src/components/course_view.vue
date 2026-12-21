@@ -57,46 +57,51 @@
 </template>
 
 <script lang="ts">
-import { Component, Inject, Vue } from "vue-property-decorator";
-
 import { Course, Project } from "ag-client-typescript";
-
 import { GlobalData } from "@/app.vue";
 import { use_title } from "@/composables/use_title";
-import { handle_global_errors_async } from "@/error_handling";
+import { new_handle_global_errors_async } from "@/error_handling";
 import { format_course_name } from "@/utils";
+import { useRoute } from "vue-router/composables";
+import { inject, Ref, ref, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "CourseView",
   setup() {
-    return { d_title: use_title("Autograder.io") };
+    const route = useRoute();
+
+    const d_globals = inject<GlobalData>("globals", new GlobalData());
+
+    const d_title = ref<string>(null);
+
+    const d_course = ref(null) as Ref<Course | null>;
+
+    const d_loading = ref(true);
+
+    const d_projects = ref([]) as Ref<Project[]>;
+
+    const created = new_handle_global_errors_async(async () => {
+      d_course.value = await Course.get_by_pk(Number(route.params.course_id));
+      d_title.value = `${format_course_name(d_course.value)} | Autograder.io`;
+      d_projects.value = await Project.get_all_from_course(d_course.value.pk);
+      await d_globals.set_current_course(d_course.value);
+      d_loading.value = false;
+    });
+
+    created();
+
+    return {
+      d_globals,
+      d_title,
+      d_course,
+      d_loading,
+      d_projects,
+    };
   },
-})
-export default class CourseView extends Vue {
-  @Inject({ from: "globals", default: new GlobalData() })
-  globals!: GlobalData;
-  d_globals = this.globals;
-
-  d_title!: string;
-
-  private d_course: Course | null = null;
-  d_loading = true;
-  private d_projects: Project[] = [];
-
-  @handle_global_errors_async
-  async created() {
-    this.d_course = await Course.get_by_pk(
-      Number(this.$route.params.course_id),
-    );
-    this.d_title = `${format_course_name(this.d_course)} | Autograder.io`;
-    this.d_projects = await Project.get_all_from_course(this.d_course.pk);
-
-    await this.d_globals.set_current_course(this.d_course);
-    this.d_loading = false;
-  }
-}
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/components/entity_with_toolbox.scss";
 @import "@/styles/loading.scss";

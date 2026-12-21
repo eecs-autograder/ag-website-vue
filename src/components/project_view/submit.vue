@@ -245,8 +245,6 @@
 </template>
 
 <script lang="ts">
-import { Component, Inject, Prop, Vue } from "vue-property-decorator";
-
 import {
   Course,
   ExpectedStudentFile,
@@ -258,7 +256,6 @@ import {
 import * as minimatch from "minimatch";
 // @ts-ignore
 import moment from "moment";
-
 import { GlobalData } from "@/app.vue";
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
@@ -269,327 +266,26 @@ import ProgressBar from "@/components/progress_bar.vue";
 import GroupMembers from "@/components/project_view/group_members.vue";
 import Tooltip from "@/components/tooltip.vue";
 import {
-  handle_api_errors_async,
-  handle_global_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_handle_global_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { assert_not_null, format_datetime, toggle } from "@/utils";
-
 import ExpectedStudentFilesList from "./expected_student_files_list.vue";
+import {
+  PropType,
+  inject,
+  Ref,
+  ref,
+  computed,
+  onUnmounted,
+  defineComponent,
+} from "vue";
 
 interface ExpectedFilePatternMismatch {
   pattern: string;
   num_expected: number;
   actual_num: number;
-}
-
-@Component({
-  components: {
-    APIErrors,
-    ExpectedStudentFilesList,
-    FileUpload,
-    GroupMembers,
-    Modal,
-    ProgressBar,
-    Tooltip,
-  },
-})
-export default class Submit extends Vue {
-  @Inject({ from: "globals", default: new GlobalData() })
-  globals!: GlobalData;
-  d_globals = this.globals;
-
-  @Prop({ required: true, type: Course })
-  course!: Course;
-
-  @Prop({ required: true, type: Project })
-  project!: Project;
-
-  @Prop({ required: true, type: Group })
-  group!: Group;
-
-  readonly format_datetime = format_datetime;
-
-  d_honor_pledge_signature = "";
-
-  d_submitting = false;
-  d_submit_progress = 0;
-  private d_show_confirm_submit_modal = false;
-
-  submitted_files: File[] = [];
-  submitted_filenames: string[] = [];
-  unexpected_files: string[] = [];
-  missing_files: string[] = [];
-  patterns_with_too_few_matches: ExpectedFilePatternMismatch[] = [];
-  patterns_with_too_many_matches: ExpectedFilePatternMismatch[] = [];
-
-  late_days_remaining: number | null = null;
-
-  // This will get updated once per minute
-  d_now: moment.Moment = moment();
-  d_now_timer_id: ReturnType<typeof setInterval> | null = null;
-
-  @handle_global_errors_async
-  async created() {
-    this.d_now_timer_id = setInterval(() => {
-      // istanbul ignore next
-      this.d_now = moment();
-    }, 30 * 1000);
-
-    if (this.project.allow_late_days) {
-      let late_days = await User.get_num_late_days(
-        this.course.pk,
-        this.d_globals.current_user!.pk,
-      );
-      this.late_days_remaining = late_days.late_days_remaining;
-    }
-  }
-
-  destroyed() {
-    if (this.d_now_timer_id !== null) {
-      clearInterval(this.d_now_timer_id);
-    }
-  }
-
-  get time_until_soft_closing_time() {
-    if (this.group.extended_due_date !== null) {
-      return "";
-    }
-
-    assert_not_null(this.project.soft_closing_time);
-    let deadline = moment(this.project.soft_closing_time);
-    if (this.d_now.isAfter(deadline)) {
-      return "";
-    }
-
-    return this._format_time_until_deadline({
-      deadline: deadline,
-      now: this.d_now,
-    });
-  }
-
-  get time_until_extension() {
-    assert_not_null(this.group.extended_due_date);
-    let extension = moment(this.group.extended_due_date);
-    if (this.d_now.isAfter(extension)) {
-      return "";
-    }
-
-    return this._format_time_until_deadline({
-      deadline: extension,
-      now: this.d_now,
-    });
-  }
-
-  _format_time_until_deadline(params: {
-    deadline: moment.Moment;
-    now: moment.Moment;
-  }): string {
-    const { deadline, now } = params;
-
-    let month_later = now.clone();
-    month_later = month_later.add(1, "months");
-    if (month_later.isBefore(deadline)) {
-      return "(> 1 month)";
-    }
-
-    let diff = moment.duration(deadline.diff(now));
-    let days = diff.days();
-    let hours = diff.hours();
-    console.log(`now: ${now.format("LLL")}`);
-    console.log(`deadline: ${deadline.format("LLL")}`);
-    console.log(`hours: ${hours}`);
-    let hours_str = `${hours} ${hours === 1 ? "hour" : "hours"}`;
-    if (days >= 1) {
-      return `(${days} ${days === 1 ? "day" : "days"} ${hours_str})`;
-    }
-
-    let minutes = diff.minutes();
-    let minutes_str = `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
-    if (hours >= 1) {
-      return `(${hours_str} ${minutes_str})`;
-    }
-
-    if (diff.asMinutes() < 1) {
-      return "(< 1 minute)";
-    }
-    return `(${minutes_str})`;
-  }
-
-  get num_submissions_per_day() {
-    if (
-      this.project.groups_combine_daily_submissions &&
-      this.project.submission_limit_per_day !== null
-    ) {
-      return (
-        this.project.submission_limit_per_day * this.group.member_names.length
-      );
-    }
-    return this.project.submission_limit_per_day;
-  }
-
-  get show_late_day_count(): boolean {
-    if (!this.project.allow_late_days) {
-      return false;
-    }
-    if (this.course.num_late_days !== 0) {
-      return true;
-    }
-    return this.late_days_remaining !== null && this.late_days_remaining !== 0;
-  }
-
-  get submission_might_use_late_day() {
-    if (!this.project.allow_late_days) {
-      return false;
-    }
-    if (this.late_days_remaining === null || this.late_days_remaining === 0) {
-      return false;
-    }
-    if (this.project.soft_closing_time === null) {
-      return false;
-    }
-    let deadline = moment(this.project.soft_closing_time);
-    if (this.group.extended_due_date !== null) {
-      deadline = moment(this.group.extended_due_date);
-    }
-
-    let late_days_used =
-      this.group.late_days_used[this.d_globals.current_user!.username];
-    if (late_days_used !== undefined) {
-      deadline = deadline.add(late_days_used, "d");
-    }
-
-    return this.d_now.isAfter(deadline);
-  }
-
-  get file_mismatches_present() {
-    return (
-      this.unexpected_files.length !== 0 ||
-      this.missing_files.length !== 0 ||
-      this.patterns_with_too_few_matches.length !== 0 ||
-      this.patterns_with_too_many_matches.length !== 0
-    );
-  }
-
-  process_files(files: File[]) {
-    this.d_submit_progress = 0;
-    this.submitted_files = files;
-    this.submitted_filenames = files.map((file) => file.name);
-    this.validate_files(files);
-    this.d_show_confirm_submit_modal = true;
-  }
-
-  private validate_files(files: File[]) {
-    this.unexpected_files = [];
-    this.missing_files = [];
-    this.patterns_with_too_few_matches = [];
-    this.patterns_with_too_many_matches = [];
-
-    this.check_for_unexpected_files(files);
-    this.check_expected_file_counts(files);
-  }
-
-  private check_for_unexpected_files(files: File[]) {
-    let filtered: File[] = [];
-    for (let file of files) {
-      if (!this.file_matches_any_patterns(file)) {
-        this.unexpected_files.push(file.name);
-      } else {
-        filtered.push(file);
-      }
-    }
-  }
-
-  private file_matches_any_patterns(file: File): boolean {
-    for (let expected_file of this.project.expected_student_files) {
-      if (matches(file.name, expected_file.pattern)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  private check_expected_file_counts(files: File[]) {
-    let filenames = files.map((file) => file.name);
-    for (let expected_file of this.project.expected_student_files) {
-      let count = num_glob_matches(filenames, expected_file.pattern);
-
-      if (this.expected_file_is_missing(expected_file, count)) {
-        this.missing_files.push(expected_file.pattern);
-      } else if (count < expected_file.min_num_matches) {
-        this.patterns_with_too_few_matches.push({
-          pattern: expected_file.pattern,
-          num_expected: expected_file.min_num_matches,
-          actual_num: count,
-        });
-      } else if (count > expected_file.max_num_matches) {
-        this.patterns_with_too_many_matches.push({
-          pattern: expected_file.pattern,
-          num_expected: expected_file.max_num_matches,
-          actual_num: count,
-        });
-      }
-    }
-  }
-
-  private expected_file_is_missing(
-    expected_file: ExpectedStudentFile,
-    num_matches: number,
-  ) {
-    return (
-      num_matches === 0 &&
-      expected_file.min_num_matches === 1 &&
-      expected_file.max_num_matches === 1
-    );
-  }
-
-  @handle_api_errors_async(make_error_handler_func())
-  submit() {
-    (this.$refs.api_errors as APIErrorsExposed)?.clear();
-    this.d_submit_progress = 0;
-
-    return toggle(this, "d_submitting", async () => {
-      await Submission.create(
-        this.group.pk,
-        this.submitted_files,
-        (event: ProgressEvent) => {
-          if (event.lengthComputable) {
-            this.d_submit_progress = 100 * ((1.0 * event.loaded) / event.total);
-          }
-        },
-      );
-
-      (this.$refs.submit_file_upload as FileUploadExposed).clear_files();
-      this.d_show_confirm_submit_modal = false;
-      this.d_honor_pledge_signature = "";
-      this.$emit("submitted");
-    });
-  }
-
-  get honor_pledged_signed() {
-    if (!this.project.use_honor_pledge || this.d_globals.user_roles.is_staff) {
-      return true;
-    }
-
-    assert_not_null(this.d_globals.current_user);
-    let signature = this.d_honor_pledge_signature.trim().toLowerCase();
-
-    // Accept any substring of the current user's username that starts
-    // with at least the part of the username before the "@" sign.
-    // For example:
-    // - YES: jameslp, jameslp@umich.edu, jameslp@umi
-    // - NO: ameslp, jameslp@umich.eduuuuuu
-    return (
-      signature === this.expected_honor_pledge_signature ||
-      (signature.startsWith(this.expected_honor_pledge_signature) &&
-        this.d_globals.current_user.username.startsWith(signature))
-    );
-  }
-
-  get expected_honor_pledge_signature() {
-    assert_not_null(this.d_globals.current_user);
-    return this.d_globals.current_user.username.split("@")[0];
-  }
 }
 
 const MINIMATCH_ARGS = {
@@ -600,6 +296,365 @@ const MINIMATCH_ARGS = {
   nonegate: true,
 };
 
+export default defineComponent({
+  name: "Submit",
+  components: {
+    APIErrors,
+    ExpectedStudentFilesList,
+    FileUpload,
+    GroupMembers,
+    Modal,
+    ProgressBar,
+    Tooltip,
+  },
+  props: {
+    course: {
+      type: Object as PropType<Course>,
+      required: true,
+    },
+    project: {
+      type: Object as PropType<Project>,
+      required: true,
+    },
+    group: {
+      type: Object as PropType<Group>,
+      required: true,
+    },
+  },
+  emits: ["submitted"],
+  setup(props, { emit }) {
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
+
+    const submit_file_upload = ref(null) as Ref<FileUploadExposed | null>;
+
+    const d_globals = inject<GlobalData>("globals", new GlobalData());
+
+    const d_honor_pledge_signature = ref("");
+
+    const d_submitting = ref(false);
+
+    const d_submit_progress = ref(0);
+
+    const d_show_confirm_submit_modal = ref(false);
+
+    const submitted_files = ref([]) as Ref<File[]>;
+
+    const submitted_filenames = ref([]) as Ref<string[]>;
+
+    const unexpected_files = ref([]) as Ref<string[]>;
+
+    const missing_files = ref([]) as Ref<string[]>;
+
+    const patterns_with_too_few_matches = ref([]) as Ref<
+      ExpectedFilePatternMismatch[]
+    >;
+
+    const patterns_with_too_many_matches = ref([]) as Ref<
+      ExpectedFilePatternMismatch[]
+    >;
+
+    const late_days_remaining = ref<number | null>(null);
+
+    const d_now = ref(moment()) as Ref<moment.Moment>;
+
+    const d_now_timer_id = ref(null) as Ref<ReturnType<
+      typeof setInterval
+    > | null>;
+
+    const time_until_soft_closing_time = computed(() => {
+      if (props.group.extended_due_date !== null) {
+        return "";
+      }
+      assert_not_null(props.project.soft_closing_time);
+      let deadline = moment(props.project.soft_closing_time);
+      if (d_now.value.isAfter(deadline)) {
+        return "";
+      }
+      return _format_time_until_deadline({
+        deadline: deadline,
+        now: d_now.value,
+      });
+    });
+
+    const time_until_extension = computed(() => {
+      assert_not_null(props.group.extended_due_date);
+      let extension = moment(props.group.extended_due_date);
+      if (d_now.value.isAfter(extension)) {
+        return "";
+      }
+      return _format_time_until_deadline({
+        deadline: extension,
+        now: d_now.value,
+      });
+    });
+
+    const num_submissions_per_day = computed(() => {
+      if (
+        props.project.groups_combine_daily_submissions &&
+        props.project.submission_limit_per_day !== null
+      ) {
+        return (
+          props.project.submission_limit_per_day *
+          props.group.member_names.length
+        );
+      }
+      return props.project.submission_limit_per_day;
+    });
+
+    const show_late_day_count = computed((): boolean => {
+      if (!props.project.allow_late_days) {
+        return false;
+      }
+      if (props.course.num_late_days !== 0) {
+        return true;
+      }
+      return (
+        late_days_remaining.value !== null && late_days_remaining.value !== 0
+      );
+    });
+
+    const submission_might_use_late_day = computed(() => {
+      if (!props.project.allow_late_days) {
+        return false;
+      }
+      if (
+        late_days_remaining.value === null ||
+        late_days_remaining.value === 0
+      ) {
+        return false;
+      }
+      if (props.project.soft_closing_time === null) {
+        return false;
+      }
+      let deadline = moment(props.project.soft_closing_time);
+      if (props.group.extended_due_date !== null) {
+        deadline = moment(props.group.extended_due_date);
+      }
+      let late_days_used =
+        props.group.late_days_used[d_globals.current_user!.username];
+      if (late_days_used !== undefined) {
+        deadline = deadline.add(late_days_used, "d");
+      }
+      return d_now.value.isAfter(deadline);
+    });
+
+    const file_mismatches_present = computed(() => {
+      return (
+        unexpected_files.value.length !== 0 ||
+        missing_files.value.length !== 0 ||
+        patterns_with_too_few_matches.value.length !== 0 ||
+        patterns_with_too_many_matches.value.length !== 0
+      );
+    });
+
+    const honor_pledged_signed = computed(() => {
+      if (!props.project.use_honor_pledge || d_globals.user_roles.is_staff) {
+        return true;
+      }
+      assert_not_null(d_globals.current_user);
+      let signature = d_honor_pledge_signature.value.trim().toLowerCase();
+
+      // Accept any substring of the current user's username that starts
+      // with at least the part of the username before the "@" sign.
+      // For example:
+      // - YES: jameslp, jameslp@umich.edu, jameslp@umi
+      // - NO: ameslp, jameslp@umich.eduuuuuu
+      return (
+        signature === expected_honor_pledge_signature.value ||
+        (signature.startsWith(expected_honor_pledge_signature.value) &&
+          d_globals.current_user.username.startsWith(signature))
+      );
+    });
+
+    const expected_honor_pledge_signature = computed(() => {
+      assert_not_null(d_globals.current_user);
+      return d_globals.current_user.username.split("@")[0];
+    });
+
+    const created = new_handle_global_errors_async(async () => {
+      d_now_timer_id.value = setInterval(() => {
+        // istanbul ignore next
+        d_now.value = moment();
+      }, 30 * 1000);
+      if (props.project.allow_late_days) {
+        let late_days = await User.get_num_late_days(
+          props.course.pk,
+          d_globals.current_user!.pk,
+        );
+        late_days_remaining.value = late_days.late_days_remaining;
+      }
+    });
+
+    onUnmounted(() => {
+      if (d_now_timer_id.value !== null) {
+        clearInterval(d_now_timer_id.value);
+      }
+    });
+
+    const _format_time_until_deadline = (params: {
+      deadline: moment.Moment;
+      now: moment.Moment;
+    }): string => {
+      const { deadline, now } = params;
+      let month_later = now.clone();
+      month_later = month_later.add(1, "months");
+      if (month_later.isBefore(deadline)) {
+        return "(> 1 month)";
+      }
+      let diff = moment.duration(deadline.diff(now));
+      let days = diff.days();
+      let hours = diff.hours();
+      console.log(`now: ${now.format("LLL")}`);
+      console.log(`deadline: ${deadline.format("LLL")}`);
+      console.log(`hours: ${hours}`);
+      let hours_str = `${hours} ${hours === 1 ? "hour" : "hours"}`;
+      if (days >= 1) {
+        return `(${days} ${days === 1 ? "day" : "days"} ${hours_str})`;
+      }
+      let minutes = diff.minutes();
+      let minutes_str = `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+      if (hours >= 1) {
+        return `(${hours_str} ${minutes_str})`;
+      }
+      if (diff.asMinutes() < 1) {
+        return "(< 1 minute)";
+      }
+      return `(${minutes_str})`;
+    };
+
+    const process_files = (files: File[]) => {
+      d_submit_progress.value = 0;
+      submitted_files.value = files;
+      submitted_filenames.value = files.map((file) => file.name);
+      validate_files(files);
+      d_show_confirm_submit_modal.value = true;
+    };
+
+    const validate_files = (files: File[]) => {
+      unexpected_files.value = [];
+      missing_files.value = [];
+      patterns_with_too_few_matches.value = [];
+      patterns_with_too_many_matches.value = [];
+      check_for_unexpected_files(files);
+      check_expected_file_counts(files);
+    };
+
+    const check_for_unexpected_files = (files: File[]) => {
+      let filtered: File[] = [];
+      for (let file of files) {
+        if (!file_matches_any_patterns(file)) {
+          unexpected_files.value.push(file.name);
+        } else {
+          filtered.push(file);
+        }
+      }
+    };
+
+    const file_matches_any_patterns = (file: File): boolean => {
+      for (let expected_file of props.project.expected_student_files) {
+        if (matches(file.name, expected_file.pattern)) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    const check_expected_file_counts = (files: File[]) => {
+      let filenames = files.map((file) => file.name);
+      for (let expected_file of props.project.expected_student_files) {
+        let count = num_glob_matches(filenames, expected_file.pattern);
+        if (expected_file_is_missing(expected_file, count)) {
+          missing_files.value.push(expected_file.pattern);
+        } else if (count < expected_file.min_num_matches) {
+          patterns_with_too_few_matches.value.push({
+            pattern: expected_file.pattern,
+            num_expected: expected_file.min_num_matches,
+            actual_num: count,
+          });
+        } else if (count > expected_file.max_num_matches) {
+          patterns_with_too_many_matches.value.push({
+            pattern: expected_file.pattern,
+            num_expected: expected_file.max_num_matches,
+            actual_num: count,
+          });
+        }
+      }
+    };
+
+    const expected_file_is_missing = (
+      expected_file: ExpectedStudentFile,
+      num_matches: number,
+    ) => {
+      return (
+        num_matches === 0 &&
+        expected_file.min_num_matches === 1 &&
+        expected_file.max_num_matches === 1
+      );
+    };
+
+    const submit = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )(() => {
+      (api_errors.value as APIErrorsExposed)?.clear();
+      d_submit_progress.value = 0;
+      return toggle(d_submitting, "value", async () => {
+        await Submission.create(
+          props.group.pk,
+          submitted_files.value,
+          (event: ProgressEvent) => {
+            if (event.lengthComputable) {
+              d_submit_progress.value =
+                100 * ((1.0 * event.loaded) / event.total);
+            }
+          },
+        );
+        (submit_file_upload.value as FileUploadExposed).clear_files();
+        d_show_confirm_submit_modal.value = false;
+        d_honor_pledge_signature.value = "";
+        emit("submitted");
+      });
+    });
+
+    created();
+
+    return {
+      d_globals,
+      format_datetime,
+      d_honor_pledge_signature,
+      d_submitting,
+      d_submit_progress,
+      d_show_confirm_submit_modal,
+      submitted_files,
+      submitted_filenames,
+      unexpected_files,
+      missing_files,
+      patterns_with_too_few_matches,
+      patterns_with_too_many_matches,
+      late_days_remaining,
+      d_now,
+      d_now_timer_id,
+      time_until_soft_closing_time,
+      time_until_extension,
+      num_submissions_per_day,
+      show_late_day_count,
+      submission_might_use_late_day,
+      file_mismatches_present,
+      honor_pledged_signed,
+      expected_honor_pledge_signature,
+      _format_time_until_deadline,
+      process_files,
+      validate_files,
+      check_for_unexpected_files,
+      file_matches_any_patterns,
+      check_expected_file_counts,
+      expected_file_is_missing,
+      submit,
+      api_errors,
+      submit_file_upload,
+    };
+  },
+});
+
 function matches(name: string, pattern: string): boolean {
   return minimatch.match([name], pattern).length !== 0;
 }
@@ -609,7 +664,7 @@ function num_glob_matches(names: string[], pattern: string): number {
 }
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/colors.scss";
 @import "@/styles/forms.scss";

@@ -192,8 +192,6 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import {
   AGTestSuite,
   ExpectedStudentFile,
@@ -202,7 +200,6 @@ import {
   Project,
   SandboxDockerImageData,
 } from "ag-client-typescript";
-
 import BatchSelect from "@/components/batch_select.vue";
 import DropdownTypeahead from "@/components/dropdown_typeahead.vue";
 import SelectObject from "@/components/select_object.vue";
@@ -211,6 +208,7 @@ import Tooltip from "@/components/tooltip.vue";
 import ValidatedInput from "@/components/validated_input.vue";
 import { is_not_empty } from "@/validators";
 import { deep_copy } from "@/utils";
+import { PropType, Ref, ref, computed, watch, defineComponent } from "vue";
 
 class Suite {
   name: string;
@@ -220,7 +218,6 @@ class Suite {
   instructor_files_needed: InstructorFile[];
   read_only_instructor_files: boolean;
   student_files_needed: ExpectedStudentFile[];
-
   constructor(args: Suite) {
     this.name = args.name;
     this.sandbox_docker_image = args.sandbox_docker_image;
@@ -232,7 +229,8 @@ class Suite {
   }
 }
 
-@Component({
+export default defineComponent({
+  name: "SuiteSettings",
   components: {
     DropdownTypeahead,
     BatchSelect,
@@ -241,85 +239,111 @@ class Suite {
     Tooltip,
     ValidatedInput,
   },
-})
-export default class SuiteSettings extends Vue {
-  @Prop({ required: true })
-  suite!: Suite;
+  props: {
+    suite: {
+      type: null as unknown as PropType<Suite>,
+      required: true,
+    },
+    project: {
+      type: Object as PropType<Project>,
+      required: true,
+    },
+    docker_images: {
+      type: null as unknown as PropType<SandboxDockerImageData[]>,
+      required: true,
+    },
+  },
+  emits: ["field_change"],
+  setup(props, { emit }) {
+    const d_suite = ref(null) as Ref<Suite | null>;
 
-  @Prop({ required: true, type: Project })
-  project!: Project;
+    const instructor_files_available = computed(() => {
+      return props.project.instructor_files!.filter(
+        (instructor_file: InstructorFile) => {
+          return (
+            d_suite.value!.instructor_files_needed.findIndex(
+              (file: InstructorFile) => file.pk === instructor_file.pk,
+            ) === -1
+          );
+        },
+      );
+    });
 
-  @Prop({ required: true })
-  docker_images!: SandboxDockerImageData[];
+    const expected_student_files_available = computed(() => {
+      return props.project.expected_student_files.filter(
+        (expected_student_file: ExpectedStudentFile) => {
+          return (
+            d_suite.value!.student_files_needed.findIndex(
+              (file: ExpectedStudentFile) =>
+                file.pk === expected_student_file.pk,
+            ) === -1
+          );
+        },
+      );
+    });
 
-  d_suite: Suite | null = null;
+    const created = () => {
+      d_suite.value = new Suite(props.suite);
+    };
 
-  readonly is_not_empty = is_not_empty;
+    const on_suite_changed = (new_value: Suite, old_value: Suite) => {
+      d_suite.value = deep_copy(new_value, Suite);
+    };
 
-  created() {
-    this.d_suite = new Suite(this.suite);
-  }
+    const add_instructor_file = (instructor_file: InstructorFile) => {
+      d_suite.value!.instructor_files_needed.push(instructor_file);
+      emit("field_change", d_suite.value);
+    };
 
-  @Watch("suite", { deep: true })
-  on_suite_changed(new_value: Suite, old_value: Suite) {
-    this.d_suite = deep_copy(new_value, Suite);
-  }
+    const add_student_file = (student_file: ExpectedStudentFile) => {
+      d_suite.value!.student_files_needed.push(student_file);
+      emit("field_change", d_suite.value);
+    };
 
-  add_instructor_file(instructor_file: InstructorFile) {
-    this.d_suite!.instructor_files_needed.push(instructor_file);
-    this.$emit("field_change", this.d_suite);
-  }
+    const are_files_equal = (
+      rhs: InstructorFile | ExpectedStudentFile,
+      lhs: InstructorFile | ExpectedStudentFile,
+    ) => {
+      return lhs.pk === rhs.pk;
+    };
 
-  add_student_file(student_file: ExpectedStudentFile) {
-    this.d_suite!.student_files_needed.push(student_file);
-    this.$emit("field_change", this.d_suite);
-  }
+    const instructor_file_filter_fn = (
+      file: InstructorFile,
+      filter_text: string,
+    ) => {
+      return file.name.toLowerCase().indexOf(filter_text.toLowerCase()) >= 0;
+    };
 
-  are_files_equal(
-    rhs: InstructorFile | ExpectedStudentFile,
-    lhs: InstructorFile | ExpectedStudentFile,
-  ) {
-    return lhs.pk === rhs.pk;
-  }
+    const expected_student_file_filter_fn = (
+      file: ExpectedStudentFile,
+      filter_text: string,
+    ) => {
+      return file.pattern.toLowerCase().indexOf(filter_text.toLowerCase()) >= 0;
+    };
 
-  instructor_file_filter_fn(file: InstructorFile, filter_text: string) {
-    return file.name.toLowerCase().indexOf(filter_text.toLowerCase()) >= 0;
-  }
+    created();
 
-  expected_student_file_filter_fn(
-    file: ExpectedStudentFile,
-    filter_text: string,
-  ) {
-    return file.pattern.toLowerCase().indexOf(filter_text.toLowerCase()) >= 0;
-  }
+    watch(() => props.suite, on_suite_changed, {
+      deep: true,
+    });
 
-  get instructor_files_available() {
-    return this.project.instructor_files!.filter(
-      (instructor_file: InstructorFile) => {
-        return (
-          this.d_suite!.instructor_files_needed.findIndex(
-            (file: InstructorFile) => file.pk === instructor_file.pk,
-          ) === -1
-        );
-      },
-    );
-  }
-
-  get expected_student_files_available() {
-    return this.project.expected_student_files.filter(
-      (expected_student_file: ExpectedStudentFile) => {
-        return (
-          this.d_suite!.student_files_needed.findIndex(
-            (file: ExpectedStudentFile) => file.pk === expected_student_file.pk,
-          ) === -1
-        );
-      },
-    );
-  }
-}
+    return {
+      d_suite,
+      is_not_empty,
+      instructor_files_available,
+      expected_student_files_available,
+      on_suite_changed,
+      add_instructor_file,
+      add_student_file,
+      are_files_equal,
+      instructor_file_filter_fn,
+      expected_student_file_filter_fn,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/colors.scss";
 @import "@/styles/forms.scss";

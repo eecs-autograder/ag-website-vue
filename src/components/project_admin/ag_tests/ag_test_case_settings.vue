@@ -138,10 +138,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import { AGTestCase } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import AGTestCaseFdbkConfigPanel from "@/components/project_admin/ag_tests/ag_test_case_fdbk_config_panel.vue";
@@ -153,13 +150,15 @@ import Tooltip from "@/components/tooltip.vue";
 import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput from "@/components/validated_input.vue";
 import {
-  handle_api_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { deep_copy } from "@/utils";
 import { is_not_empty } from "@/validators";
+import { PropType, Ref, ref, watch, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "AGTestCaseSettings",
   components: {
     APIErrors,
     AGTestCaseFdbkConfigPanel,
@@ -167,43 +166,64 @@ import { is_not_empty } from "@/validators";
     ValidatedForm,
     ValidatedInput,
   },
-})
-export default class AGTestCaseSettings extends Vue {
-  @Prop({ required: true, type: AGTestCase })
-  ag_test_case!: AGTestCase;
+  props: {
+    ag_test_case: {
+      type: Object as PropType<AGTestCase>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  readonly is_not_empty = is_not_empty;
-  readonly FeedbackConfigLabel = FeedbackConfigLabel;
-  readonly FeedbackDescriptions = FeedbackDescriptions;
+    const d_ag_test_case = ref(null) as Ref<AGTestCase | null>;
 
-  d_ag_test_case: AGTestCase | null = null;
-  d_saving = false;
-  d_settings_form_is_valid = true;
+    const d_saving = ref(false);
 
-  @Watch("ag_test_case")
-  on_test_case_change(new_test_case: AGTestCase, old_test_case: AGTestCase) {
-    this.d_ag_test_case = deep_copy(new_test_case, AGTestCase);
-  }
+    const d_settings_form_is_valid = ref(true);
 
-  created() {
-    this.d_ag_test_case = deep_copy(this.ag_test_case, AGTestCase);
-  }
+    const on_test_case_change = (
+      new_test_case: AGTestCase,
+      old_test_case: AGTestCase,
+    ) => {
+      d_ag_test_case.value = deep_copy(new_test_case, AGTestCase);
+    };
 
-  @handle_api_errors_async(make_error_handler_func())
-  async save_ag_test_case_settings() {
-    try {
-      this.d_saving = true;
-      const api_errors = this.$refs.api_errors as APIErrorsExposed | undefined;
-      api_errors?.clear();
-      await this.d_ag_test_case!.save();
-    } finally {
-      this.d_saving = false;
-    }
-  }
-}
+    const created = () => {
+      d_ag_test_case.value = deep_copy(props.ag_test_case, AGTestCase);
+    };
+
+    const save_ag_test_case_settings = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )(async () => {
+      try {
+        d_saving.value = true;
+        api_errors.value?.clear();
+        await d_ag_test_case.value!.save();
+      } finally {
+        d_saving.value = false;
+      }
+    });
+
+    created();
+
+    watch(() => props.ag_test_case, on_test_case_change);
+
+    return {
+      is_not_empty,
+      FeedbackConfigLabel,
+      FeedbackDescriptions,
+      d_ag_test_case,
+      d_saving,
+      d_settings_form_is_valid,
+      on_test_case_change,
+      save_ag_test_case_settings,
+      api_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/forms.scss";
 </style>

@@ -10,8 +10,6 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import {
   BarController,
   BarElement,
@@ -20,127 +18,160 @@ import {
   Legend,
   Tooltip,
 } from "chart.js";
-
 import { assert_not_null } from "@/utils";
+import {
+  PropType,
+  Ref,
+  ref,
+  computed,
+  onMounted,
+  onUnmounted,
+  watch,
+  defineComponent,
+} from "vue";
 
 Chart.register(BarElement, BarController, CategoryScale);
+
 Chart.register(Legend, Tooltip);
 
-@Component
-export default class SubmissionScoreHistogramChart extends Vue {
-  @Prop({ required: true, type: Array })
-  all_percentages!: number[];
+export default defineComponent({
+  name: "SubmissionScoreHistogramChart",
+  props: {
+    all_percentages: {
+      type: Array as PropType<number[]>,
+      required: true,
+    },
+    individual_percentages: {
+      type: Array as PropType<number[]>,
+      required: true,
+    },
+    group_percentages: {
+      type: Array as PropType<number[]>,
+      required: true,
+    },
+    num_buckets: {
+      type: Number,
+      required: true,
+    },
+  },
+  setup(props) {
+    const submissions_over_time_canvas = ref(
+      null,
+    ) as Ref<HTMLCanvasElement | null>;
 
-  @Prop({ required: true, type: Array })
-  individual_percentages!: number[];
+    const d_chart = ref(null) as Ref<Chart | null>;
 
-  @Prop({ required: true, type: Array })
-  group_percentages!: number[];
-
-  @Prop({ required: true, type: Number })
-  num_buckets!: number;
-
-  get label_increment() {
-    return 100 / this.num_buckets;
-  }
-
-  d_chart: Chart | null = null;
-
-  mounted() {
-    this.create_chart();
-  }
-
-  destroyed() {
-    this.d_chart?.destroy();
-  }
-
-  @Watch("all_percentages")
-  on_all_percentages_change() {
-    if (this.d_chart !== null) {
-      this.d_chart.data = this.get_data();
-      this.d_chart.update();
-    }
-  }
-
-  get_data() {
-    return {
-      labels: this.labels,
-      datasets: [
-        {
-          label: "All Students",
-          backgroundColor: "#38C1C7",
-          data: this.compute_buckets(this.all_percentages),
-        },
-        {
-          label: "Individuals Only",
-          backgroundColor: "#C738C1",
-          data: this.compute_buckets(this.individual_percentages),
-        },
-        {
-          label: "Groups Only",
-          backgroundColor: "#C1C738",
-          data: this.compute_buckets(this.group_percentages),
-        },
-      ],
-    };
-  }
-
-  create_chart() {
-    let context = (<HTMLCanvasElement>(
-      this.$refs.submissions_over_time_canvas
-    )).getContext("2d");
-    assert_not_null(context);
-    this.d_chart = new Chart(context, {
-      type: "bar",
-      data: this.get_data(),
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-          x: {
-            title: {
-              display: true,
-              text: "% Score",
-            },
-          },
-          y: {
-            ticks: {
-              // Only use integer y ticks
-              callback: (value) =>
-                Number(value) % 1 === 0 ? value : undefined,
-            },
-            title: {
-              display: true,
-              text: "# of Students",
-            },
-          },
-        },
-      },
+    const label_increment = computed(() => {
+      return 100 / props.num_buckets;
     });
-  }
 
-  compute_buckets(percentages: number[]) {
-    let buckets = Array(this.num_buckets).fill(0);
-    for (let score of percentages) {
-      // Prevent off-by-one when percent is 100
-      let bucket_index = Math.min(
-        this.num_buckets - 1,
-        Math.floor(score / this.label_increment),
-      );
-      buckets[bucket_index] += 1;
-    }
+    const labels = computed(() => {
+      let labels = [];
+      for (let i = 0; i < props.num_buckets; ++i) {
+        labels.push(
+          `${label_increment.value * i} - ${label_increment.value * (i + 1)}`,
+        );
+      }
+      return labels;
+    });
 
-    return buckets;
-  }
+    onMounted(() => {
+      create_chart();
+    });
 
-  get labels() {
-    let labels = [];
-    for (let i = 0; i < this.num_buckets; ++i) {
-      labels.push(
-        `${this.label_increment * i} - ${this.label_increment * (i + 1)}`,
-      );
-    }
-    return labels;
-  }
-}
+    onUnmounted(() => {
+      d_chart.value?.destroy();
+    });
+
+    const on_all_percentages_change = () => {
+      if (d_chart.value !== null) {
+        d_chart.value.data = get_data();
+        d_chart.value.update();
+      }
+    };
+
+    const get_data = () => {
+      return {
+        labels: labels.value,
+        datasets: [
+          {
+            label: "All Students",
+            backgroundColor: "#38C1C7",
+            data: compute_buckets(props.all_percentages),
+          },
+          {
+            label: "Individuals Only",
+            backgroundColor: "#C738C1",
+            data: compute_buckets(props.individual_percentages),
+          },
+          {
+            label: "Groups Only",
+            backgroundColor: "#C1C738",
+            data: compute_buckets(props.group_percentages),
+          },
+        ],
+      };
+    };
+
+    const create_chart = () => {
+      let context = (<HTMLCanvasElement>(
+        submissions_over_time_canvas.value
+      )).getContext("2d");
+      assert_not_null(context);
+      d_chart.value = new Chart(context, {
+        type: "bar",
+        data: get_data(),
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: "% Score",
+              },
+            },
+            y: {
+              ticks: {
+                // Only use integer y ticks
+                callback: (value) =>
+                  Number(value) % 1 === 0 ? value : undefined,
+              },
+              title: {
+                display: true,
+                text: "# of Students",
+              },
+            },
+          },
+        },
+      });
+    };
+
+    const compute_buckets = (percentages: number[]) => {
+      let buckets = Array(props.num_buckets).fill(0);
+      for (let score of percentages) {
+        // Prevent off-by-one when percent is 100
+        let bucket_index = Math.min(
+          props.num_buckets - 1,
+          Math.floor(score / label_increment.value),
+        );
+        buckets[bucket_index] += 1;
+      }
+      return buckets;
+    };
+
+    watch(() => props.all_percentages, on_all_percentages_change);
+
+    return {
+      d_chart,
+      label_increment,
+      labels,
+      on_all_percentages_change,
+      get_data,
+      create_chart,
+      compute_buckets,
+      submissions_over_time_canvas,
+    };
+  },
+});
 </script>

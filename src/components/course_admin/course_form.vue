@@ -125,10 +125,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Inject, Prop, Vue, Watch } from "vue-property-decorator";
-
 import { Course, Semester } from "ag-client-typescript";
-
 import { GlobalData } from "@/app.vue";
 import Tooltip from "@/components/tooltip.vue";
 import ValidatedForm from "@/components/validated_form.vue";
@@ -144,6 +141,16 @@ import {
   make_min_value_validator,
   string_to_num,
 } from "@/validators";
+import {
+  PropType,
+  inject,
+  ref,
+  computed,
+  Ref,
+  nextTick,
+  watch,
+  defineComponent,
+} from "vue";
 
 export class CourseFormData {
   name: string;
@@ -152,7 +159,6 @@ export class CourseFormData {
   subtitle: string;
   num_late_days: number;
   allowed_guest_domain: string;
-
   constructor({
     name = "",
     semester = Semester.fall,
@@ -170,75 +176,89 @@ export class CourseFormData {
   }
 }
 
-@Component({
+export default defineComponent({
+  name: "CourseForm",
   components: {
     Tooltip,
     ValidatedForm,
     ValidatedInput,
   },
-})
-export default class CourseForm extends Vue {
-  @Inject({ from: "globals", default: new GlobalData() })
-  globals!: GlobalData;
-  d_globals = this.globals;
+  props: {
+    course: {
+      type: [Course, CourseFormData] as PropType<Course | null>,
+      default: null,
+    },
+  },
+  emits: ["submit", "form_validity_changed"],
+  setup(props, { emit }) {
+    const course_name_input = ref(null) as Ref<ValidatedInputExposed | null>;
 
-  @Prop({ default: null, type: [Course, CourseFormData] })
-  course!: Course | null;
+    const d_globals = inject<GlobalData>("globals", new GlobalData());
 
-  d_form_data = new CourseFormData();
+    const d_form_data = ref(new CourseFormData());
 
-  @Watch("course")
-  on_course_changed(new_value: Course, old_value: Course) {
-    this.d_form_data = new CourseFormData(new_value);
-  }
+    const semesters = ref([
+      Semester.fall,
+      Semester.winter,
+      Semester.spring,
+      Semester.summer,
+    ]);
 
-  semesters = [
-    Semester.fall,
-    Semester.winter,
-    Semester.spring,
-    Semester.summer,
-  ];
+    const is_valid_course_year = make_min_value_validator(2000);
 
-  readonly Semester = Semester;
-
-  readonly is_non_negative = is_non_negative;
-  readonly is_not_empty = is_not_empty;
-  readonly is_integer = is_integer;
-  readonly is_number = is_number;
-  readonly is_valid_course_year = make_min_value_validator(2000);
-  readonly string_to_num = string_to_num;
-
-  readonly format_datetime_short = format_datetime_short;
-
-  created() {
-    if (this.course === null) {
-      let split_username = this.d_globals.current_user!.username.split("@");
-      let current_user_domain =
-        split_username.length === 2 ? "@" + split_username[1] : "";
-      this.d_form_data = new CourseFormData({
-        allowed_guest_domain: current_user_domain,
-      });
-    } else {
-      this.d_form_data = new CourseFormData(this.course);
-    }
-
-    this.$nextTick(() => {
-      (<ValidatedInputExposed>this.$refs.course_name_input).focus();
+    const label_uuid = computed(() => {
+      return generate_uid();
     });
-  }
 
-  submit() {
-    this.$emit("submit", this.d_form_data);
-  }
+    const on_course_changed = (new_value: Course, old_value: Course) => {
+      d_form_data.value = new CourseFormData(new_value);
+    };
 
-  // This only needs to be unique across instances of the component.
-  // We combine it with unique id fragrments for each form input label.
-  get label_uuid() {
-    return generate_uid();
-  }
-}
+    const created = () => {
+      if (props.course === null) {
+        let split_username = d_globals.current_user!.username.split("@");
+        let current_user_domain =
+          split_username.length === 2 ? "@" + split_username[1] : "";
+        d_form_data.value = new CourseFormData({
+          allowed_guest_domain: current_user_domain,
+        });
+      } else {
+        d_form_data.value = new CourseFormData(props.course);
+      }
+      nextTick(() => {
+        (<ValidatedInputExposed>course_name_input.value).focus();
+      });
+    };
+
+    const submit = () => {
+      emit("submit", d_form_data.value);
+    };
+
+    created();
+
+    watch(() => props.course, on_course_changed);
+
+    return {
+      d_globals,
+      d_form_data,
+      semesters,
+      Semester,
+      is_non_negative,
+      is_not_empty,
+      is_integer,
+      is_number,
+      is_valid_course_year,
+      string_to_num,
+      format_datetime_short,
+      label_uuid,
+      on_course_changed,
+      submit,
+      course_name_input,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/forms.scss";
 </style>

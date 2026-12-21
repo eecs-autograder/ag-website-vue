@@ -62,23 +62,31 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from "vue-property-decorator";
-
 import Toggle from "@/components/toggle.vue";
+import { ref, defineComponent } from "vue";
 
-@Component({
-  components: { Toggle },
-})
-export default class ToggleDemo extends Vue {
-  toggle_ex_1_value = true;
+export default defineComponent({
+  name: "ToggleDemo",
+  components: {
+    Toggle,
+  },
+  setup() {
+    const toggle_ex_1_value = ref(true);
 
-  toggle_ex_1_active_color = "hsl(46, 100%, 66%)";
+    const toggle_ex_1_active_color = ref("hsl(46, 100%, 66%)");
 
-  toggle_ex_2_value = false;
-}
+    const toggle_ex_2_value = ref(false);
+
+    return {
+      toggle_ex_1_value,
+      toggle_ex_1_active_color,
+      toggle_ex_2_value,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 
 .lightbulb-on {

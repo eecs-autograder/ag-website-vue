@@ -1131,8 +1131,6 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import {
   AGTestCase,
   AGTestCommand,
@@ -1144,7 +1142,6 @@ import {
   StdinSource,
   ValueFeedbackLevel,
 } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import CollapsibleSection from "@/components/CollapsibleSection.vue";
@@ -1165,9 +1162,9 @@ import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput from "@/components/validated_input.vue";
 import ViewFile from "@/components/view_file/view_file.vue";
 import {
-  handle_api_errors_async,
-  handle_global_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_handle_global_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { SafeMap } from "@/safe_map";
 import { assert_not_null, deep_copy, format_datetime, toggle } from "@/utils";
@@ -1179,10 +1176,11 @@ import {
   string_to_num,
   is_valid_regex,
 } from "@/validators";
-
 import FeedbackConfigPanel from "../feedback_config_panel/feedback_config_panel.vue";
+import { PropType, Ref, ref, computed, watch, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "AGTestCommandSettings",
   components: {
     APIErrors,
     CopyButton,
@@ -1199,249 +1197,310 @@ import FeedbackConfigPanel from "../feedback_config_panel/feedback_config_panel.
     ValidatedInput,
     ViewFile,
   },
-})
-export default class AGTestCommandSettings extends Vue {
-  @Prop({ required: true, type: AGTestCommand })
-  ag_test_command!: AGTestCommand;
+  props: {
+    ag_test_command: {
+      type: Object as PropType<AGTestCommand>,
+      required: true,
+    },
+    ag_test_case: {
+      type: Object as PropType<AGTestCase>,
+      required: true,
+    },
+    project: {
+      type: Object as PropType<Project>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const ag_test_case_api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  @Prop({ required: true, type: AGTestCase })
-  ag_test_case!: AGTestCase;
+    const delete_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  @Prop({ required: true, type: Project })
-  project!: Project;
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  d_ag_test_command: AGTestCommand | null = null;
+    const d_ag_test_command = ref(null) as Ref<AGTestCommand | null>;
 
-  d_editing_test_name = false;
-  d_new_test_name = "";
-  d_name_form_valid = false;
+    const d_editing_test_name = ref(false);
 
-  d_saving = false;
-  d_num_api_errors = 0;
-  d_settings_form_is_valid = true;
-  d_deleting = false;
-  d_show_delete_ag_test_command_modal = false;
+    const d_new_test_name = ref("");
 
-  readonly is_not_empty = is_not_empty;
-  readonly is_integer = is_integer;
-  readonly is_valid_regex = is_valid_regex;
-  readonly is_greater_than_or_equal_to_zero = make_min_value_validator(0);
-  readonly is_greater_than_or_equal_to_one = make_min_value_validator(1);
-  readonly is_less_than_or_equal_to_zero = make_max_value_validator(0);
-  readonly string_to_num = string_to_num;
-  readonly StdinSource = StdinSource;
-  readonly ExpectedOutputSource = ExpectedOutputSource;
-  readonly ExpectedReturnCode = ExpectedReturnCode;
-  readonly CustomScoringSource = CustomScoringSource;
-  readonly FeedbackConfigLabel = FeedbackConfigLabel;
-  readonly FeedbackDescriptions = FeedbackDescriptions;
-  readonly format_datetime = format_datetime;
+    const d_name_form_valid = ref(false);
 
-  @Watch("ag_test_command")
-  on_test_command_change(
-    new_test_command: AGTestCommand,
-    old_test_command: AGTestCommand,
-  ) {
-    this.d_ag_test_command = deep_copy(new_test_command, AGTestCommand);
-    this.d_editing_test_name = false;
-  }
+    const d_saving = ref(false);
 
-  async created() {
-    this.d_ag_test_command = deep_copy(this.ag_test_command, AGTestCommand);
-  }
+    const d_num_api_errors = ref(0);
 
-  get case_has_exactly_one_command() {
-    return this.ag_test_case.ag_test_commands.length === 1;
-  }
+    const d_settings_form_is_valid = ref(true);
 
-  get override_custom_scoring_label() {
-    return this.d_ag_test_command?.custom_scoring_label !== null;
-  }
+    const d_deleting = ref(false);
 
-  set override_custom_scoring_label(value: boolean) {
-    assert_not_null(this.d_ag_test_command);
-    this.d_ag_test_command.custom_scoring_label = value ? "" : null;
-  }
+    const d_show_delete_ag_test_command_modal = ref(false);
 
-  get custom_scoring_enabled() {
-    return (
-      this.d_ag_test_command?.custom_scoring_source !== CustomScoringSource.none
-    );
-  }
+    const is_greater_than_or_equal_to_zero = make_min_value_validator(0);
 
-  set custom_scoring_enabled(value: boolean) {
-    if (value) {
-      if (!this.can_enable_custom_scoring) {
-        throw new Error(
-          "Can't enable custom scoring when both output streams are diff checked",
+    const is_greater_than_or_equal_to_one = make_min_value_validator(1);
+
+    const is_less_than_or_equal_to_zero = make_max_value_validator(0);
+
+    const fdbk_presets = new SafeMap<string, AGTestCommandFeedbackPreset>([
+      [
+        "Public",
+        {
+          return_code_fdbk_level: ValueFeedbackLevel.expected_and_actual,
+          stdout_fdbk_level: ValueFeedbackLevel.expected_and_actual,
+          stderr_fdbk_level: ValueFeedbackLevel.expected_and_actual,
+          show_points: true,
+          show_actual_return_code: true,
+          show_actual_stdout: true,
+          show_actual_stderr: true,
+          show_whether_timed_out: true,
+        },
+      ],
+      [
+        "Pass/Fail + Output",
+        {
+          return_code_fdbk_level: ValueFeedbackLevel.correct_or_incorrect,
+          stdout_fdbk_level: ValueFeedbackLevel.correct_or_incorrect,
+          stderr_fdbk_level: ValueFeedbackLevel.correct_or_incorrect,
+          show_points: true,
+          show_actual_return_code: true,
+          show_actual_stdout: true,
+          show_actual_stderr: true,
+          show_whether_timed_out: true,
+        },
+      ],
+      [
+        "Pass/Fail + Diff",
+        {
+          return_code_fdbk_level: ValueFeedbackLevel.expected_and_actual,
+          stdout_fdbk_level: ValueFeedbackLevel.expected_and_actual,
+          stderr_fdbk_level: ValueFeedbackLevel.expected_and_actual,
+          show_points: true,
+          show_actual_return_code: true,
+          show_actual_stdout: false,
+          show_actual_stderr: false,
+          show_whether_timed_out: true,
+        },
+      ],
+      [
+        "Pass/Fail + Exit Status",
+        {
+          return_code_fdbk_level: ValueFeedbackLevel.correct_or_incorrect,
+          stdout_fdbk_level: ValueFeedbackLevel.correct_or_incorrect,
+          stderr_fdbk_level: ValueFeedbackLevel.correct_or_incorrect,
+          show_points: true,
+          show_actual_return_code: true,
+          show_actual_stdout: false,
+          show_actual_stderr: false,
+          show_whether_timed_out: true,
+        },
+      ],
+      [
+        "Pass/Fail",
+        {
+          return_code_fdbk_level: ValueFeedbackLevel.correct_or_incorrect,
+          stdout_fdbk_level: ValueFeedbackLevel.correct_or_incorrect,
+          stderr_fdbk_level: ValueFeedbackLevel.correct_or_incorrect,
+          show_points: true,
+          show_actual_return_code: false,
+          show_actual_stdout: false,
+          show_actual_stderr: false,
+          show_whether_timed_out: false,
+        },
+      ],
+      [
+        "Private",
+        {
+          return_code_fdbk_level: ValueFeedbackLevel.no_feedback,
+          stdout_fdbk_level: ValueFeedbackLevel.no_feedback,
+          stderr_fdbk_level: ValueFeedbackLevel.no_feedback,
+          show_points: false,
+          show_actual_return_code: false,
+          show_actual_stdout: false,
+          show_actual_stderr: false,
+          show_whether_timed_out: false,
+        },
+      ],
+    ]);
+
+    const case_has_exactly_one_command = computed(() => {
+      return props.ag_test_case.ag_test_commands.length === 1;
+    });
+
+    const override_custom_scoring_label = computed({
+      get: () => {
+        return d_ag_test_command.value?.custom_scoring_label !== null;
+      },
+      set: (value: boolean) => {
+        assert_not_null(d_ag_test_command.value);
+        d_ag_test_command.value.custom_scoring_label = value ? "" : null;
+      },
+    });
+
+    const custom_scoring_enabled = computed({
+      get: () => {
+        return (
+          d_ag_test_command.value?.custom_scoring_source !==
+          CustomScoringSource.none
         );
-      }
-      this.enable_custom_scoring();
-    } else {
-      this.disable_custom_scoring();
-    }
-  }
+      },
+      set: (value: boolean) => {
+        if (value) {
+          if (!can_enable_custom_scoring.value) {
+            throw new Error(
+              "Can't enable custom scoring when both output streams are diff checked",
+            );
+          }
+          enable_custom_scoring();
+        } else {
+          disable_custom_scoring();
+        }
+      },
+    });
 
-  get can_enable_custom_scoring() {
-    return (
-      this.d_ag_test_command?.expected_stdout_source ===
-        ExpectedOutputSource.none ||
-      this.d_ag_test_command?.expected_stderr_source ===
+    const can_enable_custom_scoring = computed(() => {
+      return (
+        d_ag_test_command.value?.expected_stdout_source ===
+          ExpectedOutputSource.none ||
+        d_ag_test_command.value?.expected_stderr_source ===
+          ExpectedOutputSource.none
+      );
+    });
+
+    const on_test_command_change = (
+      new_test_command: AGTestCommand,
+      old_test_command: AGTestCommand,
+    ) => {
+      d_ag_test_command.value = deep_copy(new_test_command, AGTestCommand);
+      d_editing_test_name.value = false;
+    };
+
+    const created = async () => {
+      d_ag_test_command.value = deep_copy(props.ag_test_command, AGTestCommand);
+    };
+
+    const disable_custom_scoring = () => {
+      assert_not_null(d_ag_test_command.value);
+      d_ag_test_command.value.custom_scoring_source = CustomScoringSource.none;
+    };
+
+    const enable_custom_scoring = () => {
+      assert_not_null(d_ag_test_command.value);
+      if (
+        d_ag_test_command.value.expected_stdout_source ===
         ExpectedOutputSource.none
-    );
-  }
-
-  disable_custom_scoring() {
-    assert_not_null(this.d_ag_test_command);
-    this.d_ag_test_command.custom_scoring_source = CustomScoringSource.none;
-  }
-
-  enable_custom_scoring() {
-    assert_not_null(this.d_ag_test_command);
-    if (
-      this.d_ag_test_command.expected_stdout_source ===
-      ExpectedOutputSource.none
-    ) {
-      this.d_ag_test_command.custom_scoring_source = CustomScoringSource.stdout;
-    } else {
-      this.d_ag_test_command.custom_scoring_source = CustomScoringSource.stderr;
-    }
-  }
-
-  @handle_api_errors_async(make_error_handler_func("ag_test_case_api_errors"))
-  save_ag_test_case() {
-    let to_save = new AGTestCase(this.ag_test_case);
-    to_save.name = this.d_new_test_name;
-    return toggle(this, "d_saving", async () => {
-      await to_save.save();
-      this.d_editing_test_name = false;
-    });
-  }
-
-  @handle_api_errors_async(make_error_handler_func("delete_errors"))
-  delete_ag_test_command() {
-    return toggle(this, "d_deleting", async () => {
-      if (this.case_has_exactly_one_command) {
-        await this.ag_test_case!.delete();
+      ) {
+        d_ag_test_command.value.custom_scoring_source =
+          CustomScoringSource.stdout;
       } else {
-        await this.d_ag_test_command!.delete();
+        d_ag_test_command.value.custom_scoring_source =
+          CustomScoringSource.stderr;
       }
-      this.d_show_delete_ag_test_command_modal = false;
+    };
+
+    const save_ag_test_case = new_handle_api_errors_async(
+      new_make_error_handler_func(ag_test_case_api_errors),
+    )(() => {
+      let to_save = new AGTestCase(props.ag_test_case);
+      to_save.name = d_new_test_name.value;
+      return toggle(d_saving, "value", async () => {
+        await to_save.save();
+        d_editing_test_name.value = false;
+      });
     });
-  }
 
-  @handle_api_errors_async(make_error_handler_func("api_errors", true))
-  save_ag_test_command_settings() {
-    return toggle(this, "d_saving", () => {
-      const api_errors = this.$refs.api_errors as APIErrorsExposed | undefined;
-      api_errors?.clear();
-      return this.d_ag_test_command!.save();
+    const delete_ag_test_command = new_handle_api_errors_async(
+      new_make_error_handler_func(delete_errors),
+    )(() => {
+      return toggle(d_deleting, "value", async () => {
+        if (case_has_exactly_one_command.value) {
+          await props.ag_test_case!.delete();
+        } else {
+          await d_ag_test_command.value!.delete();
+        }
+        d_show_delete_ag_test_command_modal.value = false;
+      });
     });
-  }
 
-  toggle_first_failure_feedback() {
-    if (this.d_ag_test_command!.first_failed_test_normal_fdbk_config === null) {
-      this.d_ag_test_command!.first_failed_test_normal_fdbk_config = {
-        visible: true,
-        return_code_fdbk_level: ValueFeedbackLevel.expected_and_actual,
-        stdout_fdbk_level: ValueFeedbackLevel.expected_and_actual,
-        stderr_fdbk_level: ValueFeedbackLevel.expected_and_actual,
-        show_points: true,
-        show_actual_return_code: true,
-        show_actual_stdout: true,
-        show_actual_stderr: true,
-        show_whether_timed_out: true,
-        show_student_description: true,
-      };
-    } else {
-      this.d_ag_test_command!.first_failed_test_normal_fdbk_config = null;
-    }
-  }
+    const save_ag_test_command_settings = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors, true),
+    )(() => {
+      return toggle(d_saving, "value", () => {
+        api_errors.value?.clear();
+        return d_ag_test_command.value!.save();
+      });
+    });
 
-  readonly fdbk_presets = new SafeMap<string, AGTestCommandFeedbackPreset>([
-    [
-      "Public",
-      {
-        return_code_fdbk_level: ValueFeedbackLevel.expected_and_actual,
-        stdout_fdbk_level: ValueFeedbackLevel.expected_and_actual,
-        stderr_fdbk_level: ValueFeedbackLevel.expected_and_actual,
-        show_points: true,
-        show_actual_return_code: true,
-        show_actual_stdout: true,
-        show_actual_stderr: true,
-        show_whether_timed_out: true,
-      },
-    ],
-    [
-      "Pass/Fail + Output",
-      {
-        return_code_fdbk_level: ValueFeedbackLevel.correct_or_incorrect,
-        stdout_fdbk_level: ValueFeedbackLevel.correct_or_incorrect,
-        stderr_fdbk_level: ValueFeedbackLevel.correct_or_incorrect,
-        show_points: true,
-        show_actual_return_code: true,
-        show_actual_stdout: true,
-        show_actual_stderr: true,
-        show_whether_timed_out: true,
-      },
-    ],
-    [
-      "Pass/Fail + Diff",
-      {
-        return_code_fdbk_level: ValueFeedbackLevel.expected_and_actual,
-        stdout_fdbk_level: ValueFeedbackLevel.expected_and_actual,
-        stderr_fdbk_level: ValueFeedbackLevel.expected_and_actual,
-        show_points: true,
-        show_actual_return_code: true,
-        show_actual_stdout: false,
-        show_actual_stderr: false,
-        show_whether_timed_out: true,
-      },
-    ],
-    [
-      "Pass/Fail + Exit Status",
-      {
-        return_code_fdbk_level: ValueFeedbackLevel.correct_or_incorrect,
-        stdout_fdbk_level: ValueFeedbackLevel.correct_or_incorrect,
-        stderr_fdbk_level: ValueFeedbackLevel.correct_or_incorrect,
-        show_points: true,
-        show_actual_return_code: true,
-        show_actual_stdout: false,
-        show_actual_stderr: false,
-        show_whether_timed_out: true,
-      },
-    ],
-    [
-      "Pass/Fail",
-      {
-        return_code_fdbk_level: ValueFeedbackLevel.correct_or_incorrect,
-        stdout_fdbk_level: ValueFeedbackLevel.correct_or_incorrect,
-        stderr_fdbk_level: ValueFeedbackLevel.correct_or_incorrect,
-        show_points: true,
-        show_actual_return_code: false,
-        show_actual_stdout: false,
-        show_actual_stderr: false,
-        show_whether_timed_out: false,
-      },
-    ],
-    [
-      "Private",
-      {
-        return_code_fdbk_level: ValueFeedbackLevel.no_feedback,
-        stdout_fdbk_level: ValueFeedbackLevel.no_feedback,
-        stderr_fdbk_level: ValueFeedbackLevel.no_feedback,
-        show_points: false,
-        show_actual_return_code: false,
-        show_actual_stdout: false,
-        show_actual_stderr: false,
-        show_whether_timed_out: false,
-      },
-    ],
-  ]);
-}
+    const toggle_first_failure_feedback = () => {
+      if (
+        d_ag_test_command.value!.first_failed_test_normal_fdbk_config === null
+      ) {
+        d_ag_test_command.value!.first_failed_test_normal_fdbk_config = {
+          visible: true,
+          return_code_fdbk_level: ValueFeedbackLevel.expected_and_actual,
+          stdout_fdbk_level: ValueFeedbackLevel.expected_and_actual,
+          stderr_fdbk_level: ValueFeedbackLevel.expected_and_actual,
+          show_points: true,
+          show_actual_return_code: true,
+          show_actual_stdout: true,
+          show_actual_stderr: true,
+          show_whether_timed_out: true,
+          show_student_description: true,
+        };
+      } else {
+        d_ag_test_command.value!.first_failed_test_normal_fdbk_config = null;
+      }
+    };
+
+    created();
+
+    watch(() => props.ag_test_command, on_test_command_change);
+
+    return {
+      d_ag_test_command,
+      d_editing_test_name,
+      d_new_test_name,
+      d_name_form_valid,
+      d_saving,
+      d_num_api_errors,
+      d_settings_form_is_valid,
+      d_deleting,
+      d_show_delete_ag_test_command_modal,
+      is_not_empty,
+      is_integer,
+      is_valid_regex,
+      is_greater_than_or_equal_to_zero,
+      is_greater_than_or_equal_to_one,
+      is_less_than_or_equal_to_zero,
+      string_to_num,
+      StdinSource,
+      ExpectedOutputSource,
+      ExpectedReturnCode,
+      CustomScoringSource,
+      FeedbackConfigLabel,
+      FeedbackDescriptions,
+      format_datetime,
+      fdbk_presets,
+      case_has_exactly_one_command,
+      override_custom_scoring_label,
+      custom_scoring_enabled,
+      can_enable_custom_scoring,
+      on_test_command_change,
+      disable_custom_scoring,
+      enable_custom_scoring,
+      save_ag_test_case,
+      delete_ag_test_command,
+      save_ag_test_command_settings,
+      toggle_first_failure_feedback,
+      ag_test_case_api_errors,
+      delete_errors,
+      api_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/colors.scss";
 @import "@/styles/forms.scss";

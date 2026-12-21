@@ -20,56 +20,71 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import {
   ExpectedStudentFile,
   NewExpectedStudentFileData,
   Project,
 } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import ExpectedStudentFileForm from "@/components/project_admin/expected_student_files/expected_student_file_form.vue";
 import {
-  handle_api_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
+import { PropType, ref, Ref, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "CreateExpectedStudentFile",
   components: {
     APIErrors,
     ExpectedStudentFileForm,
   },
-})
-export default class CreateExpectedStudentFile extends Vue {
-  @Prop({ required: true, type: Project })
-  project!: Project;
+  props: {
+    project: {
+      type: Object as PropType<Project>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  d_create_pending = false;
-  pattern_is_valid = false;
+    const form = ref(null) as Ref<InstanceType<
+      typeof ExpectedStudentFileForm
+    > | null>;
 
-  @handle_api_errors_async(make_error_handler_func())
-  async create_expected_student_file(
-    new_expected_student_file_data: NewExpectedStudentFileData,
-  ) {
-    try {
-      this.d_create_pending = true;
-      const api_errors = this.$refs.api_errors as APIErrorsExposed | undefined;
-      api_errors?.clear();
-      await ExpectedStudentFile.create(
-        this.project.pk,
-        new_expected_student_file_data,
-      );
-      (<ExpectedStudentFileForm>this.$refs.form).reset();
-    } finally {
-      this.d_create_pending = false;
-    }
-  }
-}
+    const d_create_pending = ref(false);
+
+    const pattern_is_valid = ref(false);
+
+    const create_expected_student_file = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )(async (new_expected_student_file_data: NewExpectedStudentFileData) => {
+      try {
+        d_create_pending.value = true;
+        api_errors.value?.clear();
+        await ExpectedStudentFile.create(
+          props.project.pk,
+          new_expected_student_file_data,
+        );
+        (<InstanceType<typeof ExpectedStudentFileForm>>form.value).reset();
+      } finally {
+        d_create_pending.value = false;
+      }
+    });
+
+    return {
+      d_create_pending,
+      pattern_is_valid,
+      create_expected_student_file,
+      api_errors,
+      form,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 
 #create-expected-student-file-component {

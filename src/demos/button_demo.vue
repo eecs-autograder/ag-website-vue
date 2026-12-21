@@ -71,20 +71,25 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from "vue-property-decorator";
-
 import Toggle from "@/components/toggle.vue";
+import { ref, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "ButtonDemo",
   components: {
     Toggle,
   },
-})
-export default class ButtonDemo extends Vue {
-  buttons_disabled = false;
-}
+  setup() {
+    const buttons_disabled = ref(false);
+
+    return {
+      buttons_disabled,
+    };
+  },
+});
 </script>
-<style scoped lang="scss">
+
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/button_styles.scss";
 

@@ -612,8 +612,6 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import {
   BugsExposedFeedbackLevel,
   FeedbackCategory,
@@ -621,361 +619,445 @@ import {
   ResultOutput,
   Submission,
 } from "ag-client-typescript";
-
 import { CorrectnessLevel } from "@/components/project_view/submission_detail/correctness";
 import CorrectnessIcon from "@/components/project_view/submission_detail/correctness_icon.vue";
 import ViewFile from "@/components/view_file/view_file.vue";
-import { handle_global_errors_async } from "@/error_handling";
-
+import { new_handle_global_errors_async } from "@/error_handling";
 import MutantHints from "./mutant_hints/mutant_hints.vue";
 import { generate_uid } from "@/utils";
+import { PropType, Ref, ref, computed, watch, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "MutationSuiteResult",
   components: {
     CorrectnessIcon,
     MutantHints,
     ViewFile,
   },
-})
-export default class MutationSuiteResult extends Vue {
-  @Prop({ required: true, type: Object })
-  mutation_test_suite_result!: MutationTestSuiteResultFeedback;
+  props: {
+    mutation_test_suite_result: {
+      type: Object as PropType<MutationTestSuiteResultFeedback>,
+      required: true,
+    },
+    submission: {
+      type: Object as PropType<Submission>,
+      required: true,
+    },
+    fdbk_category: {
+      type: String as PropType<FeedbackCategory>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const d_setup_stdout_content = ref(null) as Ref<Promise<string> | null>;
 
-  @Prop({ required: true, type: Submission })
-  submission!: Submission;
+    const d_setup_stderr_content = ref(null) as Ref<Promise<string> | null>;
 
-  @Prop({ required: true, type: String })
-  fdbk_category!: FeedbackCategory;
+    const d_student_test_names_stdout_content = ref(
+      null,
+    ) as Ref<Promise<string> | null>;
 
-  @Watch("mutation_test_suite_result")
-  on_mutation_test_suite_results_change(
-    new_value: MutationTestSuiteResultFeedback,
-    old_value: MutationTestSuiteResultFeedback,
-  ) {
-    return this.get_output();
-  }
+    const d_student_test_names_stderr_content = ref(
+      null,
+    ) as Ref<Promise<string> | null>;
 
-  readonly CorrectnessLevel = CorrectnessLevel;
-  readonly BugsExposedFeedbackLevel = BugsExposedFeedbackLevel;
+    const d_validity_check_stdout_content = ref(
+      null,
+    ) as Ref<Promise<string> | null>;
 
-  d_setup_stdout_content: Promise<string> | null = null;
-  d_setup_stderr_content: Promise<string> | null = null;
-  d_student_test_names_stdout_content: Promise<string> | null = null;
-  d_student_test_names_stderr_content: Promise<string> | null = null;
-  d_validity_check_stdout_content: Promise<string> | null = null;
-  d_validity_check_stderr_content: Promise<string> | null = null;
-  d_grade_buggy_stdout_content: Promise<string> | null = null;
-  d_grade_buggy_stderr_content: Promise<string> | null = null;
+    const d_validity_check_stderr_content = ref(
+      null,
+    ) as Ref<Promise<string> | null>;
 
-  d_show_buggy_implementations_output = false;
-  d_show_student_test_names_output = false;
-  d_show_validity_check_output = false;
+    const d_grade_buggy_stdout_content = ref(
+      null,
+    ) as Ref<Promise<string> | null>;
 
-  d_load_grade_buggy_output = false;
-  d_load_student_test_names_output = false;
-  d_load_validity_check_output = false;
+    const d_grade_buggy_stderr_content = ref(
+      null,
+    ) as Ref<Promise<string> | null>;
 
-  d_setup_stdout_loaded = false;
-  d_setup_stderr_loaded = false;
-  d_student_test_names_stdout_loaded = false;
-  d_student_test_names_stderr_loaded = false;
-  d_validity_check_stdout_loaded = false;
-  d_validity_check_stderr_loaded = false;
-  d_grade_buggy_stdout_loaded = false;
-  d_grade_buggy_stderr_loaded = false;
-  d_output_size: ResultOutput.MutationTestSuiteResultOutputSize | null = null;
+    const d_show_buggy_implementations_output = ref(false);
 
-  async created() {
-    await this.get_output();
-  }
+    const d_show_student_test_names_output = ref(false);
 
-  get show_setup_fieldset(): boolean {
-    return (
-      this.mutation_test_suite_result.fdbk_settings.show_setup_stdout ||
-      this.mutation_test_suite_result.fdbk_settings.show_setup_stderr ||
-      this.mutation_test_suite_result.setup_return_code !== null ||
-      (this.mutation_test_suite_result.setup_timed_out !== null &&
-        this.mutation_test_suite_result.setup_timed_out!)
-    );
-  }
+    const d_show_validity_check_output = ref(false);
 
-  get show_buggy_implementations_fieldset(): boolean {
-    return (
-      this.mutation_test_suite_result.fdbk_settings
-        .show_grade_buggy_impls_stdout ||
-      this.mutation_test_suite_result.fdbk_settings
-        .show_grade_buggy_impls_stderr ||
-      this.mutation_test_suite_result.num_bugs_exposed !== null
-    );
-  }
+    const d_load_grade_buggy_output = ref(false);
 
-  get show_exposed_bug_names() {
-    return (
-      (this.mutation_test_suite_result.bugs_exposed !== null &&
-        this.mutation_test_suite_result.bugs_exposed.length !== 0) ||
-      this.mutation_test_suite_result.all_bug_names !== null
-    );
-  }
+    const d_load_student_test_names_output = ref(false);
 
-  // Selects between this.mutation_test_suite_result.bugs_exposed and
-  // this.mutation_test_suite_result.all_bug_names.
-  get bug_names_to_show() {
-    return (
-      this.mutation_test_suite_result.all_bug_names ??
-      this.mutation_test_suite_result.bugs_exposed
-    );
-  }
+    const d_load_validity_check_output = ref(false);
 
-  // Returns a Set with the contents of this.mutation_test_suite_result.bugs_exposed.
-  // If this.mutation_test_suite_result.bugs_exposed is null, returns an empty set.
-  get exposed_bug_set() {
-    return new Set(this.mutation_test_suite_result.bugs_exposed);
-  }
+    const d_setup_stdout_loaded = ref(false);
 
-  toggle_d_show_buggy_implementations_output() {
-    this.d_show_buggy_implementations_output =
-      !this.d_show_buggy_implementations_output;
-    if (
-      this.d_show_buggy_implementations_output &&
-      !this.d_load_grade_buggy_output
-    ) {
-      this.d_load_grade_buggy_output = true;
-      this.d_grade_buggy_stdout_loaded = false;
-      this.d_grade_buggy_stderr_loaded = false;
-      this.load_grade_buggy_stdout_content();
-      this.load_grade_buggy_stderr_content();
-    }
-  }
+    const d_setup_stderr_loaded = ref(false);
 
-  toggle_d_show_student_test_names_output() {
-    this.d_show_student_test_names_output =
-      !this.d_show_student_test_names_output;
-    if (
-      this.d_show_student_test_names_output &&
-      !this.d_load_student_test_names_output
-    ) {
-      this.d_load_student_test_names_output = true;
-      this.d_student_test_names_stdout_loaded = false;
-      this.d_student_test_names_stderr_loaded = false;
-      this.load_student_test_names_stdout_content();
-      this.load_student_test_names_stderr_content();
-    }
-  }
+    const d_student_test_names_stdout_loaded = ref(false);
 
-  toggle_d_show_validity_check_output() {
-    this.d_show_validity_check_output = !this.d_show_validity_check_output;
-    if (
-      this.d_show_validity_check_output &&
-      !this.d_load_validity_check_output
-    ) {
-      this.d_load_validity_check_output = true;
-      this.d_validity_check_stdout_loaded = false;
-      this.d_validity_check_stderr_loaded = false;
-      this.load_validity_check_stdout_content();
-      this.load_validity_check_stderr_content();
-    }
-  }
+    const d_student_test_names_stderr_loaded = ref(false);
 
-  @handle_global_errors_async
-  async get_output() {
-    this.d_output_size =
-      await ResultOutput.get_mutation_test_suite_result_output_size(
-        this.submission!.pk,
-        this.mutation_test_suite_result.pk,
-        this.fdbk_category,
+    const d_validity_check_stdout_loaded = ref(false);
+
+    const d_validity_check_stderr_loaded = ref(false);
+
+    const d_grade_buggy_stdout_loaded = ref(false);
+
+    const d_grade_buggy_stderr_loaded = ref(false);
+
+    const d_output_size = ref(
+      null,
+    ) as Ref<ResultOutput.MutationTestSuiteResultOutputSize | null>;
+
+    const show_setup_fieldset = computed((): boolean => {
+      return (
+        props.mutation_test_suite_result.fdbk_settings.show_setup_stdout ||
+        props.mutation_test_suite_result.fdbk_settings.show_setup_stderr ||
+        props.mutation_test_suite_result.setup_return_code !== null ||
+        (props.mutation_test_suite_result.setup_timed_out !== null &&
+          props.mutation_test_suite_result.setup_timed_out!)
       );
+    });
 
-    this.d_setup_stdout_loaded = false;
-    this.d_setup_stderr_loaded = false;
-    this.d_grade_buggy_stdout_loaded = false;
-    this.d_grade_buggy_stderr_loaded = false;
-    this.d_student_test_names_stdout_loaded = false;
-    this.d_student_test_names_stderr_loaded = false;
-    this.d_validity_check_stdout_loaded = false;
-    this.d_validity_check_stderr_loaded = false;
+    const show_buggy_implementations_fieldset = computed((): boolean => {
+      return (
+        props.mutation_test_suite_result.fdbk_settings
+          .show_grade_buggy_impls_stdout ||
+        props.mutation_test_suite_result.fdbk_settings
+          .show_grade_buggy_impls_stderr ||
+        props.mutation_test_suite_result.num_bugs_exposed !== null
+      );
+    });
 
-    this.load_setup_stdout_content();
-    this.load_setup_stderr_content();
-    if (this.d_load_student_test_names_output) {
-      this.load_student_test_names_stdout_content();
-      this.load_student_test_names_stderr_content();
-    }
-    if (this.d_load_validity_check_output) {
-      this.load_validity_check_stdout_content();
-      this.load_validity_check_stderr_content();
-    }
-    if (this.d_load_grade_buggy_output) {
-      this.load_grade_buggy_stdout_content();
-      this.load_grade_buggy_stderr_content();
-    }
-  }
+    const show_exposed_bug_names = computed(() => {
+      return (
+        (props.mutation_test_suite_result.bugs_exposed !== null &&
+          props.mutation_test_suite_result.bugs_exposed.length !== 0) ||
+        props.mutation_test_suite_result.all_bug_names !== null
+      );
+    });
 
-  load_setup_stdout_content() {
-    if (
-      this.d_output_size!.setup_stdout_size === null ||
-      this.d_output_size!.setup_stdout_size === 0
-    ) {
-      this.d_setup_stdout_content = null;
-    } else {
-      this.d_setup_stdout_content =
-        ResultOutput.get_mutation_test_suite_result_setup_stdout(
-          this.submission.pk,
-          this.mutation_test_suite_result.pk,
-          this.fdbk_category,
+    const bug_names_to_show = computed(() => {
+      return (
+        props.mutation_test_suite_result.all_bug_names ??
+        props.mutation_test_suite_result.bugs_exposed
+      );
+    });
+
+    const exposed_bug_set = computed(() => {
+      return new Set(props.mutation_test_suite_result.bugs_exposed);
+    });
+
+    const valid_tests = computed((): string[] => {
+      if (props.mutation_test_suite_result.invalid_tests === null) {
+        return props.mutation_test_suite_result.student_tests;
+      }
+      let invalid_tests = new Set(
+        props.mutation_test_suite_result.invalid_tests,
+      );
+      let valid_tests = props.mutation_test_suite_result.student_tests.filter(
+        (student_test) => !invalid_tests.has(student_test),
+      );
+      return valid_tests;
+    });
+
+    const component_uid = computed(() => {
+      return generate_uid();
+    });
+
+    const on_mutation_test_suite_results_change = (
+      new_value: MutationTestSuiteResultFeedback,
+      old_value: MutationTestSuiteResultFeedback,
+    ) => {
+      return get_output();
+    };
+
+    const created = async () => {
+      await get_output();
+    };
+
+    const toggle_d_show_buggy_implementations_output = () => {
+      d_show_buggy_implementations_output.value =
+        !d_show_buggy_implementations_output.value;
+      if (
+        d_show_buggy_implementations_output.value &&
+        !d_load_grade_buggy_output.value
+      ) {
+        d_load_grade_buggy_output.value = true;
+        d_grade_buggy_stdout_loaded.value = false;
+        d_grade_buggy_stderr_loaded.value = false;
+        load_grade_buggy_stdout_content();
+        load_grade_buggy_stderr_content();
+      }
+    };
+
+    const toggle_d_show_student_test_names_output = () => {
+      d_show_student_test_names_output.value =
+        !d_show_student_test_names_output.value;
+      if (
+        d_show_student_test_names_output.value &&
+        !d_load_student_test_names_output.value
+      ) {
+        d_load_student_test_names_output.value = true;
+        d_student_test_names_stdout_loaded.value = false;
+        d_student_test_names_stderr_loaded.value = false;
+        load_student_test_names_stdout_content();
+        load_student_test_names_stderr_content();
+      }
+    };
+
+    const toggle_d_show_validity_check_output = () => {
+      d_show_validity_check_output.value = !d_show_validity_check_output.value;
+      if (
+        d_show_validity_check_output.value &&
+        !d_load_validity_check_output.value
+      ) {
+        d_load_validity_check_output.value = true;
+        d_validity_check_stdout_loaded.value = false;
+        d_validity_check_stderr_loaded.value = false;
+        load_validity_check_stdout_content();
+        load_validity_check_stderr_content();
+      }
+    };
+
+    const get_output = new_handle_global_errors_async(async () => {
+      d_output_size.value =
+        await ResultOutput.get_mutation_test_suite_result_output_size(
+          props.submission!.pk,
+          props.mutation_test_suite_result.pk,
+          props.fdbk_category,
         );
-    }
-    this.d_setup_stdout_loaded = true;
-  }
+      d_setup_stdout_loaded.value = false;
+      d_setup_stderr_loaded.value = false;
+      d_grade_buggy_stdout_loaded.value = false;
+      d_grade_buggy_stderr_loaded.value = false;
+      d_student_test_names_stdout_loaded.value = false;
+      d_student_test_names_stderr_loaded.value = false;
+      d_validity_check_stdout_loaded.value = false;
+      d_validity_check_stderr_loaded.value = false;
+      load_setup_stdout_content();
+      load_setup_stderr_content();
+      if (d_load_student_test_names_output.value) {
+        load_student_test_names_stdout_content();
+        load_student_test_names_stderr_content();
+      }
+      if (d_load_validity_check_output.value) {
+        load_validity_check_stdout_content();
+        load_validity_check_stderr_content();
+      }
+      if (d_load_grade_buggy_output.value) {
+        load_grade_buggy_stdout_content();
+        load_grade_buggy_stderr_content();
+      }
+    });
 
-  load_setup_stderr_content() {
-    if (
-      this.d_output_size!.setup_stderr_size === null ||
-      this.d_output_size!.setup_stderr_size === 0
-    ) {
-      this.d_setup_stderr_content = null;
-    } else {
-      this.d_setup_stderr_content =
-        ResultOutput.get_mutation_test_suite_result_setup_stderr(
-          this.submission.pk,
-          this.mutation_test_suite_result.pk,
-          this.fdbk_category,
-        );
-    }
-    this.d_setup_stderr_loaded = true;
-  }
+    const load_setup_stdout_content = () => {
+      if (
+        d_output_size.value!.setup_stdout_size === null ||
+        d_output_size.value!.setup_stdout_size === 0
+      ) {
+        d_setup_stdout_content.value = null;
+      } else {
+        d_setup_stdout_content.value =
+          ResultOutput.get_mutation_test_suite_result_setup_stdout(
+            props.submission.pk,
+            props.mutation_test_suite_result.pk,
+            props.fdbk_category,
+          );
+      }
+      d_setup_stdout_loaded.value = true;
+    };
 
-  load_student_test_names_stdout_content() {
-    if (
-      this.d_output_size!.get_student_test_names_stdout_size === null ||
-      this.d_output_size!.get_student_test_names_stdout_size === 0
-    ) {
-      this.d_student_test_names_stdout_content = null;
-    } else {
-      this.d_student_test_names_stdout_content =
-        ResultOutput.get_mutation_test_suite_result_get_student_test_names_stdout(
-          this.submission.pk,
-          this.mutation_test_suite_result.pk,
-          this.fdbk_category,
-        );
-    }
-    this.d_student_test_names_stdout_loaded = true;
-  }
+    const load_setup_stderr_content = () => {
+      if (
+        d_output_size.value!.setup_stderr_size === null ||
+        d_output_size.value!.setup_stderr_size === 0
+      ) {
+        d_setup_stderr_content.value = null;
+      } else {
+        d_setup_stderr_content.value =
+          ResultOutput.get_mutation_test_suite_result_setup_stderr(
+            props.submission.pk,
+            props.mutation_test_suite_result.pk,
+            props.fdbk_category,
+          );
+      }
+      d_setup_stderr_loaded.value = true;
+    };
 
-  load_student_test_names_stderr_content() {
-    if (
-      this.d_output_size!.get_student_test_names_stderr_size === null ||
-      this.d_output_size!.get_student_test_names_stderr_size === 0
-    ) {
-      this.d_student_test_names_stderr_content = null;
-    } else {
-      this.d_student_test_names_stderr_content =
-        ResultOutput.get_mutation_test_suite_result_get_student_test_names_stderr(
-          this.submission.pk,
-          this.mutation_test_suite_result.pk,
-          this.fdbk_category,
-        );
-    }
-    this.d_student_test_names_stderr_loaded = true;
-  }
+    const load_student_test_names_stdout_content = () => {
+      if (
+        d_output_size.value!.get_student_test_names_stdout_size === null ||
+        d_output_size.value!.get_student_test_names_stdout_size === 0
+      ) {
+        d_student_test_names_stdout_content.value = null;
+      } else {
+        d_student_test_names_stdout_content.value =
+          ResultOutput.get_mutation_test_suite_result_get_student_test_names_stdout(
+            props.submission.pk,
+            props.mutation_test_suite_result.pk,
+            props.fdbk_category,
+          );
+      }
+      d_student_test_names_stdout_loaded.value = true;
+    };
 
-  load_validity_check_stdout_content() {
-    if (
-      this.d_output_size!.validity_check_stdout_size === null ||
-      this.d_output_size!.validity_check_stdout_size === 0
-    ) {
-      this.d_validity_check_stdout_content = null;
-    } else {
-      this.d_validity_check_stdout_content =
-        ResultOutput.get_mutation_test_suite_result_validity_check_stdout(
-          this.submission.pk,
-          this.mutation_test_suite_result.pk,
-          this.fdbk_category,
-        );
-    }
-    this.d_validity_check_stdout_loaded = true;
-  }
+    const load_student_test_names_stderr_content = () => {
+      if (
+        d_output_size.value!.get_student_test_names_stderr_size === null ||
+        d_output_size.value!.get_student_test_names_stderr_size === 0
+      ) {
+        d_student_test_names_stderr_content.value = null;
+      } else {
+        d_student_test_names_stderr_content.value =
+          ResultOutput.get_mutation_test_suite_result_get_student_test_names_stderr(
+            props.submission.pk,
+            props.mutation_test_suite_result.pk,
+            props.fdbk_category,
+          );
+      }
+      d_student_test_names_stderr_loaded.value = true;
+    };
 
-  load_validity_check_stderr_content() {
-    if (
-      this.d_output_size!.validity_check_stderr_size === null ||
-      this.d_output_size!.validity_check_stderr_size === 0
-    ) {
-      this.d_validity_check_stderr_content = null;
-    } else {
-      this.d_validity_check_stderr_content =
-        ResultOutput.get_mutation_test_suite_result_validity_check_stderr(
-          this.submission.pk,
-          this.mutation_test_suite_result.pk,
-          this.fdbk_category,
-        );
-    }
-    this.d_validity_check_stderr_loaded = true;
-  }
+    const load_validity_check_stdout_content = () => {
+      if (
+        d_output_size.value!.validity_check_stdout_size === null ||
+        d_output_size.value!.validity_check_stdout_size === 0
+      ) {
+        d_validity_check_stdout_content.value = null;
+      } else {
+        d_validity_check_stdout_content.value =
+          ResultOutput.get_mutation_test_suite_result_validity_check_stdout(
+            props.submission.pk,
+            props.mutation_test_suite_result.pk,
+            props.fdbk_category,
+          );
+      }
+      d_validity_check_stdout_loaded.value = true;
+    };
 
-  load_grade_buggy_stdout_content() {
-    if (
-      this.d_output_size!.grade_buggy_impls_stdout_size === null ||
-      this.d_output_size!.grade_buggy_impls_stdout_size === 0
-    ) {
-      this.d_grade_buggy_stdout_content = null;
-    } else {
-      this.d_grade_buggy_stdout_content =
-        ResultOutput.get_mutation_test_suite_result_grade_buggy_impls_stdout(
-          this.submission.pk,
-          this.mutation_test_suite_result.pk,
-          this.fdbk_category,
-        );
-    }
-    this.d_grade_buggy_stdout_loaded = true;
-  }
+    const load_validity_check_stderr_content = () => {
+      if (
+        d_output_size.value!.validity_check_stderr_size === null ||
+        d_output_size.value!.validity_check_stderr_size === 0
+      ) {
+        d_validity_check_stderr_content.value = null;
+      } else {
+        d_validity_check_stderr_content.value =
+          ResultOutput.get_mutation_test_suite_result_validity_check_stderr(
+            props.submission.pk,
+            props.mutation_test_suite_result.pk,
+            props.fdbk_category,
+          );
+      }
+      d_validity_check_stderr_loaded.value = true;
+    };
 
-  load_grade_buggy_stderr_content() {
-    if (
-      this.d_output_size!.grade_buggy_impls_stderr_size === null ||
-      this.d_output_size!.grade_buggy_impls_stderr_size === 0
-    ) {
-      this.d_grade_buggy_stderr_content = null;
-    } else {
-      this.d_grade_buggy_stderr_content =
-        ResultOutput.get_mutation_test_suite_result_grade_buggy_impls_stderr(
-          this.submission.pk,
-          this.mutation_test_suite_result.pk,
-          this.fdbk_category,
-        );
-    }
-    this.d_grade_buggy_stderr_loaded = true;
-  }
+    const load_grade_buggy_stdout_content = () => {
+      if (
+        d_output_size.value!.grade_buggy_impls_stdout_size === null ||
+        d_output_size.value!.grade_buggy_impls_stdout_size === 0
+      ) {
+        d_grade_buggy_stdout_content.value = null;
+      } else {
+        d_grade_buggy_stdout_content.value =
+          ResultOutput.get_mutation_test_suite_result_grade_buggy_impls_stdout(
+            props.submission.pk,
+            props.mutation_test_suite_result.pk,
+            props.fdbk_category,
+          );
+      }
+      d_grade_buggy_stdout_loaded.value = true;
+    };
 
-  test_timed_out(test: string): boolean {
-    if (this.mutation_test_suite_result.timed_out_tests === null) {
-      return false;
-    }
-    return (
-      this.mutation_test_suite_result.timed_out_tests!.findIndex(
-        (item) => item === test,
-      ) !== -1
+    const load_grade_buggy_stderr_content = () => {
+      if (
+        d_output_size.value!.grade_buggy_impls_stderr_size === null ||
+        d_output_size.value!.grade_buggy_impls_stderr_size === 0
+      ) {
+        d_grade_buggy_stderr_content.value = null;
+      } else {
+        d_grade_buggy_stderr_content.value =
+          ResultOutput.get_mutation_test_suite_result_grade_buggy_impls_stderr(
+            props.submission.pk,
+            props.mutation_test_suite_result.pk,
+            props.fdbk_category,
+          );
+      }
+      d_grade_buggy_stderr_loaded.value = true;
+    };
+
+    const test_timed_out = (test: string): boolean => {
+      if (props.mutation_test_suite_result.timed_out_tests === null) {
+        return false;
+      }
+      return (
+        props.mutation_test_suite_result.timed_out_tests!.findIndex(
+          (item) => item === test,
+        ) !== -1
+      );
+    };
+
+    created();
+
+    watch(
+      () => props.mutation_test_suite_result,
+      on_mutation_test_suite_results_change,
     );
-  }
 
-  get valid_tests(): string[] {
-    if (this.mutation_test_suite_result.invalid_tests === null) {
-      return this.mutation_test_suite_result.student_tests;
-    }
-
-    let invalid_tests = new Set(this.mutation_test_suite_result.invalid_tests);
-    let valid_tests = this.mutation_test_suite_result.student_tests.filter(
-      (student_test) => !invalid_tests.has(student_test),
-    );
-    return valid_tests;
-  }
-
-  get component_uid() {
-    return generate_uid();
-  }
-}
+    return {
+      CorrectnessLevel,
+      BugsExposedFeedbackLevel,
+      d_setup_stdout_content,
+      d_setup_stderr_content,
+      d_student_test_names_stdout_content,
+      d_student_test_names_stderr_content,
+      d_validity_check_stdout_content,
+      d_validity_check_stderr_content,
+      d_grade_buggy_stdout_content,
+      d_grade_buggy_stderr_content,
+      d_show_buggy_implementations_output,
+      d_show_student_test_names_output,
+      d_show_validity_check_output,
+      d_load_grade_buggy_output,
+      d_load_student_test_names_output,
+      d_load_validity_check_output,
+      d_setup_stdout_loaded,
+      d_setup_stderr_loaded,
+      d_student_test_names_stdout_loaded,
+      d_student_test_names_stderr_loaded,
+      d_validity_check_stdout_loaded,
+      d_validity_check_stderr_loaded,
+      d_grade_buggy_stdout_loaded,
+      d_grade_buggy_stderr_loaded,
+      d_output_size,
+      show_setup_fieldset,
+      show_buggy_implementations_fieldset,
+      show_exposed_bug_names,
+      bug_names_to_show,
+      exposed_bug_set,
+      valid_tests,
+      component_uid,
+      on_mutation_test_suite_results_change,
+      toggle_d_show_buggy_implementations_output,
+      toggle_d_show_student_test_names_output,
+      toggle_d_show_validity_check_output,
+      get_output,
+      load_setup_stdout_content,
+      load_setup_stderr_content,
+      load_student_test_names_stdout_content,
+      load_student_test_names_stderr_content,
+      load_validity_check_stdout_content,
+      load_validity_check_stderr_content,
+      load_grade_buggy_stdout_content,
+      load_grade_buggy_stderr_content,
+      test_timed_out,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/forms.scss";
 @import "@/styles/button_styles.scss";

@@ -99,114 +99,136 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import {
   AGTestSuiteResultFeedback,
   FeedbackCategory,
   ResultOutput,
   Submission,
 } from "ag-client-typescript";
-
 import ViewFile from "@/components/view_file/view_file.vue";
-import { handle_global_errors_async } from "@/error_handling";
+import { new_handle_global_errors_async } from "@/error_handling";
+import { PropType, Ref, ref, watch, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "AGTestSuiteSetupResultDetail",
   components: {
     ViewFile,
   },
-})
-export default class AGTestSuiteSetupResultDetail extends Vue {
-  @Prop({ required: true, type: Submission })
-  submission!: Submission;
+  props: {
+    submission: {
+      type: Object as PropType<Submission>,
+      required: true,
+    },
+    ag_test_suite_result: {
+      type: Object as PropType<AGTestSuiteResultFeedback>,
+      required: true,
+    },
+    fdbk_category: {
+      type: String as PropType<FeedbackCategory>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const d_setup_stdout_content = ref(null) as Ref<Promise<string> | null>;
 
-  @Prop({ required: true, type: Object })
-  ag_test_suite_result!: AGTestSuiteResultFeedback;
+    const d_setup_stderr_content = ref(null) as Ref<Promise<string> | null>;
 
-  @Prop({ required: true, type: String })
-  fdbk_category!: FeedbackCategory;
+    const d_setup_stdout_load_progress = ref<number | null>(null);
 
-  d_setup_stdout_content: Promise<string> | null = null;
-  d_setup_stderr_content: Promise<string> | null = null;
-  d_setup_stdout_load_progress: number | null = null;
-  d_setup_stderr_load_progress: number | null = null;
-  d_output_size: ResultOutput.AGTestSuiteResultOutputSize | null = null;
+    const d_setup_stderr_load_progress = ref<number | null>(null);
 
-  @Watch("fdbk_category")
-  on_fdbk_category_change(
-    new_value: FeedbackCategory,
-    old_value: FeedbackCategory,
-  ) {
-    return this.get_output();
-  }
+    const d_output_size = ref(
+      null,
+    ) as Ref<ResultOutput.AGTestSuiteResultOutputSize | null>;
 
-  async created() {
-    await this.get_output();
-  }
+    const on_fdbk_category_change = (
+      new_value: FeedbackCategory,
+      old_value: FeedbackCategory,
+    ) => {
+      return get_output();
+    };
 
-  @handle_global_errors_async
-  async get_output() {
-    this.d_setup_stdout_content = null;
-    this.d_setup_stderr_content = null;
-    this.d_output_size =
-      await ResultOutput.get_ag_test_suite_result_output_size(
-        this.submission.pk,
-        this.ag_test_suite_result.pk,
-        this.fdbk_category,
-      );
-    this.load_setup_stdout();
-    this.load_setup_stderr();
-  }
+    const created = async () => {
+      await get_output();
+    };
 
-  load_setup_stdout() {
-    if (
-      this.d_output_size!.setup_stdout_size === null ||
-      this.d_output_size!.setup_stdout_size === 0
-    ) {
-      return;
-    }
+    const get_output = new_handle_global_errors_async(async () => {
+      d_setup_stdout_content.value = null;
+      d_setup_stderr_content.value = null;
+      d_output_size.value =
+        await ResultOutput.get_ag_test_suite_result_output_size(
+          props.submission.pk,
+          props.ag_test_suite_result.pk,
+          props.fdbk_category,
+        );
+      load_setup_stdout();
+      load_setup_stderr();
+    });
 
-    this.d_setup_stdout_load_progress = null;
-    this.d_setup_stdout_content =
-      ResultOutput.get_ag_test_suite_result_setup_stdout(
-        this.submission.pk,
-        this.ag_test_suite_result.pk,
-        this.fdbk_category,
-        (event: ProgressEvent) => {
-          if (event.lengthComputable) {
-            this.d_setup_stdout_load_progress =
-              100 * ((1.0 * event.loaded) / event.total);
-          }
-        },
-      );
-  }
+    const load_setup_stdout = () => {
+      if (
+        d_output_size.value!.setup_stdout_size === null ||
+        d_output_size.value!.setup_stdout_size === 0
+      ) {
+        return;
+      }
+      d_setup_stdout_load_progress.value = null;
+      d_setup_stdout_content.value =
+        ResultOutput.get_ag_test_suite_result_setup_stdout(
+          props.submission.pk,
+          props.ag_test_suite_result.pk,
+          props.fdbk_category,
+          (event: ProgressEvent) => {
+            if (event.lengthComputable) {
+              d_setup_stdout_load_progress.value =
+                100 * ((1.0 * event.loaded) / event.total);
+            }
+          },
+        );
+    };
 
-  load_setup_stderr() {
-    if (
-      this.d_output_size!.setup_stderr_size === null ||
-      this.d_output_size!.setup_stderr_size === 0
-    ) {
-      return;
-    }
+    const load_setup_stderr = () => {
+      if (
+        d_output_size.value!.setup_stderr_size === null ||
+        d_output_size.value!.setup_stderr_size === 0
+      ) {
+        return;
+      }
+      d_setup_stderr_load_progress.value = null;
+      d_setup_stderr_content.value =
+        ResultOutput.get_ag_test_suite_result_setup_stderr(
+          props.submission.pk,
+          props.ag_test_suite_result.pk,
+          props.fdbk_category,
+          (event: ProgressEvent) => {
+            if (event.lengthComputable) {
+              d_setup_stderr_load_progress.value =
+                100 * ((1.0 * event.loaded) / event.total);
+            }
+          },
+        );
+    };
 
-    this.d_setup_stderr_load_progress = null;
-    this.d_setup_stderr_content =
-      ResultOutput.get_ag_test_suite_result_setup_stderr(
-        this.submission.pk,
-        this.ag_test_suite_result.pk,
-        this.fdbk_category,
-        (event: ProgressEvent) => {
-          if (event.lengthComputable) {
-            this.d_setup_stderr_load_progress =
-              100 * ((1.0 * event.loaded) / event.total);
-          }
-        },
-      );
-  }
-}
+    created();
+
+    watch(() => props.fdbk_category, on_fdbk_category_change);
+
+    return {
+      d_setup_stdout_content,
+      d_setup_stderr_content,
+      d_setup_stdout_load_progress,
+      d_setup_stderr_load_progress,
+      d_output_size,
+      on_fdbk_category_change,
+      get_output,
+      load_setup_stdout,
+      load_setup_stderr,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/components/submission_detail.scss";
 
 .timed-out-icon {

@@ -93,79 +93,142 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from "vue-property-decorator";
-
 import DropdownTypeahead from "@/components/dropdown_typeahead.vue";
+import { Ref, ref, defineComponent } from "vue";
 
-@Component({
-  components: { DropdownTypeahead },
-})
-export default class ModalDemo extends Vue {
-  states = [
-    { state: "MissouriMissouriMissouriMissouriMissouri" },
-    { state: "Mississippi" },
-    { state: "Minnesota" },
-    { state: "Massachusetts" },
-    { state: "Maine" },
-    { state: "Montana" },
-    { state: "Michigan" },
-    { state: "Maryland" },
-  ];
+export default defineComponent({
+  name: "ModalDemo",
+  components: {
+    DropdownTypeahead,
+  },
+  setup() {
+    const states = ref([
+      {
+        state: "MissouriMissouriMissouriMissouriMissouri",
+      },
+      {
+        state: "Mississippi",
+      },
+      {
+        state: "Minnesota",
+      },
+      {
+        state: "Massachusetts",
+      },
+      {
+        state: "Maine",
+      },
+      {
+        state: "Montana",
+      },
+      {
+        state: "Michigan",
+      },
+      {
+        state: "Maryland",
+      },
+    ]);
 
-  add_item_1(item: object) {
-    this.chosen_items_1.push(item);
-  }
+    const chosen_items_1 = ref([]) as Ref<object[]>;
 
-  chosen_items_1: object[] = [];
+    const strangers = ref([
+      {
+        first_name: "Joyce",
+        last_name: "Byers",
+      },
+      {
+        first_name: "Will",
+        last_name: "Byers",
+      },
+      {
+        first_name: "Jonathan",
+        last_name: "Byers",
+      },
+      {
+        first_name: "Nancy",
+        last_name: "Wheeler",
+      },
+      {
+        first_name: "Mike",
+        last_name: "Wheeler",
+      },
+      {
+        first_name: "Steve",
+        last_name: "Harrington",
+      },
+      {
+        first_name: "Jim",
+        last_name: "Hopper",
+      },
+    ]);
 
-  filter_fn_1(item: { state: string }, filter_text: string) {
-    return item.state.indexOf(filter_text) >= 0;
-  }
+    const chosen_items_2 = ref([]) as Ref<object[]>;
 
-  strangers = [
-    { first_name: "Joyce", last_name: "Byers" },
-    { first_name: "Will", last_name: "Byers" },
-    { first_name: "Jonathan", last_name: "Byers" },
-    { first_name: "Nancy", last_name: "Wheeler" },
-    { first_name: "Mike", last_name: "Wheeler" },
-    { first_name: "Steve", last_name: "Harrington" },
-    { first_name: "Jim", last_name: "Hopper" },
-  ];
+    const seasons = ref([
+      "FallFallFallFallFallFallFallFallFallFallFallFallFallFallFallFall",
+      "Winter",
+      "Spring",
+      "Summer",
+    ]);
 
-  stranger_things_filter_fn(
-    item: { first_name: string; last_name: string },
-    filter_text: string,
-  ) {
-    let full_name: string = item.first_name + " " + item.last_name;
-    return full_name.indexOf(filter_text) >= 0;
-  }
+    const chosen_items_3 = ref([]) as Ref<object[]>;
 
-  chosen_items_2: object[] = [];
+    const empty = ref([]);
 
-  add_item_2(item: object) {
-    console.log(item);
-    this.chosen_items_2.push(item);
-  }
+    const add_item_1 = (item: object) => {
+      chosen_items_1.value.push(item);
+    };
 
-  seasons = [
-    "FallFallFallFallFallFallFallFallFallFallFallFallFallFallFallFall",
-    "Winter",
-    "Spring",
-    "Summer",
-  ];
+    const filter_fn_1 = (
+      item: {
+        state: string;
+      },
+      filter_text: string,
+    ) => {
+      return item.state.indexOf(filter_text) >= 0;
+    };
 
-  seasons_filter_fn(item: string, filter_text: string) {
-    return item.indexOf(filter_text) >= 0;
-  }
+    const stranger_things_filter_fn = (
+      item: {
+        first_name: string;
+        last_name: string;
+      },
+      filter_text: string,
+    ) => {
+      let full_name: string = item.first_name + " " + item.last_name;
+      return full_name.indexOf(filter_text) >= 0;
+    };
 
-  chosen_items_3: object[] = [];
+    const add_item_2 = (item: object) => {
+      console.log(item);
+      chosen_items_2.value.push(item);
+    };
 
-  add_item_3(item: object) {
-    this.chosen_items_3.push(item);
-  }
+    const seasons_filter_fn = (item: string, filter_text: string) => {
+      return item.indexOf(filter_text) >= 0;
+    };
 
-  empty = [];
-}
+    const add_item_3 = (item: object) => {
+      chosen_items_3.value.push(item);
+    };
+
+    return {
+      states,
+      chosen_items_1,
+      strangers,
+      chosen_items_2,
+      seasons,
+      chosen_items_3,
+      empty,
+      add_item_1,
+      filter_fn_1,
+      stranger_things_filter_fn,
+      add_item_2,
+      seasons_filter_fn,
+      add_item_3,
+    };
+  },
+});
 </script>
 
 <style lang="scss">
@@ -186,8 +249,7 @@ export default class ModalDemo extends Vue {
   color: darken(plum, 50);
 }
 </style>
-
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .typeahead-demo {
   padding: 0 10px;
 }

@@ -78,8 +78,6 @@
 </template>
 
 <script lang="ts">
-import { Component, Inject, Vue } from "vue-property-decorator";
-
 import {
   AllCourses,
   Course,
@@ -87,7 +85,6 @@ import {
   Semester,
   User,
 } from "ag-client-typescript";
-
 import { GlobalData } from "@/app.vue";
 import APIErrors from "@/components/api_errors.vue";
 import CourseForm, {
@@ -97,11 +94,20 @@ import SingleCourse from "@/components/course_list/single_course.vue";
 import Modal from "@/components/modal.vue";
 import { use_title } from "@/composables/use_title";
 import {
-  handle_api_errors_async,
-  handle_global_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_handle_global_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { assert_not_null, toggle } from "@/utils";
+import {
+  inject,
+  Ref,
+  ref,
+  computed,
+  onBeforeUnmount,
+  defineComponent,
+} from "vue";
+import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 
 interface Term {
   semester: Semester | null;
@@ -113,7 +119,8 @@ interface TermCourses {
   course_list: Course[];
 }
 
-@Component({
+export default defineComponent({
+  name: "CourseList",
   components: {
     APIErrors,
     CourseForm,
@@ -121,105 +128,121 @@ interface TermCourses {
     SingleCourse,
   },
   setup() {
-    use_title("Courses | Autograder.io");
-  },
-})
-export default class CourseList extends Vue implements CourseObserver {
-  @Inject({ from: "globals", default: new GlobalData() })
-  globals!: GlobalData;
-  d_globals = this.globals;
+    const create_course_api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  d_all_courses: AllCourses | null = null;
-  d_can_create_courses = false;
-  d_loading = true;
+    const d_globals = inject<GlobalData>("globals", new GlobalData());
 
-  d_show_create_course_modal = false;
-  d_creating_course = false;
-  d_new_course_form_is_valid = false;
+    const d_all_courses = ref(null) as Ref<AllCourses | null>;
 
-  @handle_global_errors_async
-  async created() {
-    this.d_all_courses = await Course.get_courses_for_user(
-      this.d_globals.current_user!,
-    );
-    await this.d_globals.set_current_course(null);
-    this.d_can_create_courses = await User.current_can_create_courses();
-    Course.subscribe(this);
-    this.d_loading = false;
-  }
+    const d_can_create_courses = ref(false);
 
-  beforeDestroy() {
-    Course.unsubscribe(this);
-  }
+    const d_loading = ref(true);
 
-  @handle_api_errors_async(make_error_handler_func("create_course_api_errors"))
-  create_course(form_data: CourseFormData) {
-    return toggle(this, "d_creating_course", async () => {
-      await Course.create(form_data);
-      this.d_show_create_course_modal = false;
-    });
-  }
+    const d_show_create_course_modal = ref(false);
 
-  is_admin(course: Course) {
-    assert_not_null(this.d_all_courses);
-    return (
-      this.d_all_courses.courses_is_admin_for.find(
-        (item) => item.pk === course.pk,
-      ) !== undefined
-    );
-  }
+    const d_creating_course = ref(false);
 
-  get courses_by_term(): TermCourses[] {
-    if (this.d_all_courses === null) {
-      // istanbul ignore next
-      return [];
-    }
+    const d_new_course_form_is_valid = ref(false);
 
-    let result: TermCourses[] = [];
-    for (let course_list of Object.values(this.d_all_courses)) {
-      for (let course of course_list) {
-        let current_term: Term = {
-          semester: course.semester,
-          year: course.year,
-        };
-
-        let term_courses = result.find((item) =>
-          terms_equal(item.term, current_term),
-        );
-        if (term_courses === undefined) {
-          term_courses = { term: current_term, course_list: [] };
-          result.push(term_courses);
-        }
-
-        let has_course =
-          term_courses.course_list.find((item) => item.pk === course.pk) !==
-          undefined;
-        if (!has_course) {
-          term_courses.course_list.push(course);
+    const courses_by_term = computed((): TermCourses[] => {
+      if (d_all_courses.value === null) {
+        // istanbul ignore next
+        return [];
+      }
+      let result: TermCourses[] = [];
+      for (let course_list of Object.values(d_all_courses.value)) {
+        for (let course of course_list) {
+          let current_term: Term = {
+            semester: course.semester,
+            year: course.year,
+          };
+          let term_courses = result.find((item) =>
+            terms_equal(item.term, current_term),
+          );
+          if (term_courses === undefined) {
+            term_courses = {
+              term: current_term,
+              course_list: [],
+            };
+            result.push(term_courses);
+          }
+          let has_course =
+            term_courses.course_list.find((item) => item.pk === course.pk) !==
+            undefined;
+          if (!has_course) {
+            term_courses.course_list.push(course);
+          }
         }
       }
-    }
+      result.sort(term_descending);
+      for (let term_courses of result) {
+        term_courses.course_list.sort((course_a: Course, course_b: Course) =>
+          course_a.name.localeCompare(course_b.name, undefined, {
+            numeric: true,
+          }),
+        );
+      }
+      return result;
+    });
 
-    result.sort(term_descending);
-    for (let term_courses of result) {
-      term_courses.course_list.sort((course_a: Course, course_b: Course) =>
-        course_a.name.localeCompare(course_b.name, undefined, {
-          numeric: true,
-        }),
+    const created = new_handle_global_errors_async(async () => {
+      d_all_courses.value = await Course.get_courses_for_user(
+        d_globals.current_user!,
       );
-    }
+      await d_globals.set_current_course(null);
+      d_can_create_courses.value = await User.current_can_create_courses();
+      Course.subscribe(observer);
+      d_loading.value = false;
+    });
 
-    return result;
-  }
+    onBeforeUnmount(() => {
+      Course.unsubscribe(observer);
+    });
 
-  update_course_changed(course: Course): void {}
+    const create_course = new_handle_api_errors_async(
+      new_make_error_handler_func(create_course_api_errors),
+    )((form_data: CourseFormData) => {
+      return toggle(d_creating_course, "value", async () => {
+        await Course.create(form_data);
+        d_show_create_course_modal.value = false;
+      });
+    });
 
-  update_course_created(course: Course): void {
-    if (this.d_all_courses !== null) {
-      this.d_all_courses.courses_is_admin_for.push(course);
-    }
-  }
-}
+    const is_admin = (course: Course) => {
+      assert_not_null(d_all_courses.value);
+      return (
+        d_all_courses.value.courses_is_admin_for.find(
+          (item) => item.pk === course.pk,
+        ) !== undefined
+      );
+    };
+
+    const observer = {
+      update_course_changed: (course: Course): void => {},
+      update_course_created: (course: Course): void => {
+        if (d_all_courses.value !== null) {
+          d_all_courses.value.courses_is_admin_for.push(course);
+        }
+      },
+    };
+
+    created();
+
+    return {
+      d_globals,
+      d_all_courses,
+      d_can_create_courses,
+      d_loading,
+      d_show_create_course_modal,
+      d_creating_course,
+      d_new_course_form_is_valid,
+      courses_by_term,
+      create_course,
+      is_admin,
+      create_course_api_errors,
+    };
+  },
+});
 
 function terms_equal(first: Term, second: Term) {
   return first.year === second.year && first.semester === second.semester;
@@ -235,7 +258,6 @@ function term_descending(
     [Semester.summer]: 3,
     [Semester.fall]: 4,
   };
-
   if (term_courses_a.term.year === term_courses_b.term.year) {
     let semester_a =
       term_courses_a.term.semester === null
@@ -247,14 +269,13 @@ function term_descending(
         : semester_ordering[term_courses_b.term.semester];
     return semester_b - semester_a;
   }
-
   let year_a = term_courses_a.term.year === null ? 0 : term_courses_a.term.year;
   let year_b = term_courses_b.term.year === null ? 0 : term_courses_b.term.year;
   return year_b - year_a;
 }
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/colors.scss";
 @import "@/styles/forms.scss";

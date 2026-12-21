@@ -95,18 +95,15 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import { Course, Semester } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import Modal from "@/components/modal.vue";
 import Tooltip from "@/components/tooltip.vue";
 import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput from "@/components/validated_input.vue";
 import {
-  handle_api_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { deep_copy, format_datetime_short, safe_assign, toggle } from "@/utils";
 import {
@@ -117,10 +114,13 @@ import {
   make_min_value_validator,
   string_to_num,
 } from "@/validators";
-
 import CourseForm, { CourseFormData } from "./course_form.vue";
+import { useRouter } from "vue-router/composables";
+import { PropType, Ref, ref, defineComponent } from "vue";
+import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 
-@Component({
+export default defineComponent({
+  name: "CourseSettings",
   components: {
     APIErrors,
     CourseForm,
@@ -129,68 +129,100 @@ import CourseForm, { CourseFormData } from "./course_form.vue";
     ValidatedForm,
     ValidatedInput,
   },
-})
-export default class CourseSettings extends Vue {
-  @Prop({ required: true, type: Course })
-  course!: Course;
+  props: {
+    course: {
+      type: Object as PropType<Course>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const router = useRouter();
 
-  d_course: Course = new Course({
-    pk: 0,
-    name: "",
-    semester: Semester.fall,
-    year: 0,
-    subtitle: "",
-    num_late_days: 0,
-    allowed_guest_domain: "",
-    last_modified: "",
-  });
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  d_saving = false;
-  readonly semesters = [
-    Semester.fall,
-    Semester.winter,
-    Semester.spring,
-    Semester.summer,
-  ];
-  d_settings_form_is_valid = true;
+    const delete_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  d_show_delete_course_modal = false;
-  d_deleting = false;
+    const d_course = ref(
+      new Course({
+        pk: 0,
+        name: "",
+        semester: Semester.fall,
+        year: 0,
+        subtitle: "",
+        num_late_days: 0,
+        allowed_guest_domain: "",
+        last_modified: "",
+      }),
+    ) as Ref<Course>;
 
-  readonly Semester = Semester;
+    const d_saving = ref(false);
 
-  readonly is_non_negative = is_non_negative;
-  readonly is_not_empty = is_not_empty;
-  readonly is_integer = is_integer;
-  readonly is_number = is_number;
-  readonly is_valid_course_year = make_min_value_validator(2000);
-  readonly string_to_num = string_to_num;
+    const semesters = [
+      Semester.fall,
+      Semester.winter,
+      Semester.spring,
+      Semester.summer,
+    ];
 
-  readonly format_datetime_short = format_datetime_short;
+    const d_settings_form_is_valid = ref(true);
 
-  created() {
-    this.d_course = deep_copy(this.course, Course);
-  }
+    const d_show_delete_course_modal = ref(false);
 
-  @handle_api_errors_async(make_error_handler_func())
-  save_course_settings(form_data: CourseFormData) {
-    return toggle(this, "d_saving", () => {
-      safe_assign(this.d_course, form_data);
-      return this.d_course.save();
+    const d_deleting = ref(false);
+
+    const is_valid_course_year = make_min_value_validator(2000);
+
+    const created = () => {
+      d_course.value = deep_copy(props.course, Course);
+    };
+
+    const save_course_settings = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )((form_data: CourseFormData) => {
+      return toggle(d_saving, "value", () => {
+        safe_assign(d_course.value, form_data);
+        return d_course.value.save();
+      });
     });
-  }
 
-  @handle_api_errors_async(make_error_handler_func("delete_errors"))
-  delete_course() {
-    return toggle(this, "d_deleting", async () => {
-      await this.course.delete();
-      return this.$router.push({ name: "course_list" });
+    const delete_course = new_handle_api_errors_async(
+      new_make_error_handler_func(delete_errors),
+    )(() => {
+      return toggle(d_deleting, "value", async () => {
+        await props.course.delete();
+        return router.push({
+          name: "course_list",
+        });
+      });
     });
-  }
-}
+
+    created();
+
+    return {
+      d_course,
+      d_saving,
+      semesters,
+      d_settings_form_is_valid,
+      d_show_delete_course_modal,
+      d_deleting,
+      Semester,
+      is_non_negative,
+      is_not_empty,
+      is_integer,
+      is_number,
+      is_valid_course_year,
+      string_to_num,
+      format_datetime_short,
+      save_course_settings,
+      delete_course,
+      api_errors,
+      delete_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/forms.scss";
 @import "@/styles/loading.scss";

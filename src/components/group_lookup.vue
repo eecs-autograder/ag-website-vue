@@ -23,69 +23,86 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import { Group } from "ag-client-typescript";
-
 import DropdownTypeahead from "@/components/dropdown_typeahead.vue";
 import { Created } from "@/lifecycle";
 import { get_query_param } from "@/utils";
+import { useRoute, useRouter } from "vue-router/composables";
+import { PropType, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "GroupLookup",
   components: {
     DropdownTypeahead,
   },
-})
-export default class GroupLookup extends Vue implements Created {
-  @Prop({ required: true, type: Array })
-  groups!: Group[];
+  props: {
+    groups: {
+      type: Array as PropType<Group[]>,
+      required: true,
+    },
+    aria_label: {
+      type: String,
+      default: "Search for group by username",
+    },
+    initialize_from_url: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  emits: ["update_group_selected"],
+  setup(props, { emit }) {
+    const route = useRoute();
 
-  @Prop({ default: "Search for group by username", type: String })
-  aria_label!: string;
+    const router = useRouter();
 
-  // When true, emits an update_group_selected event containing
-  // the group specified by the "current_student_lookup" query param.
-  @Prop({ default: false, type: Boolean })
-  initialize_from_url!: boolean;
-
-  created() {
-    if (this.initialize_from_url) {
-      let requested_group_pk = get_query_param(
-        this.$route.query,
-        "current_student_lookup",
-      );
-      if (requested_group_pk !== null) {
-        this.on_group_selected(
-          this.groups.find((group) => group.pk === Number(requested_group_pk))!,
+    const created = () => {
+      if (props.initialize_from_url) {
+        let requested_group_pk = get_query_param(
+          route.query,
+          "current_student_lookup",
         );
+        if (requested_group_pk !== null) {
+          on_group_selected(
+            props.groups.find(
+              (group) => group.pk === Number(requested_group_pk),
+            )!,
+          );
+        }
       }
-    }
-  }
+    };
 
-  group_filter_fn(group: Group, filter_text: string) {
-    for (let member_name of group.member_names) {
-      if (member_name.toLowerCase().indexOf(filter_text.toLowerCase()) >= 0) {
-        return true;
+    const group_filter_fn = (group: Group, filter_text: string) => {
+      for (let member_name of group.member_names) {
+        if (member_name.toLowerCase().indexOf(filter_text.toLowerCase()) >= 0) {
+          return true;
+        }
       }
-    }
-    return false;
-  }
+      return false;
+    };
 
-  on_group_selected(group: Group) {
-    this.$emit("update_group_selected", group);
-    this.$router
-      .replace({
-        query: {
-          ...this.$route.query,
-          current_student_lookup: group.pk.toString(),
-        },
-      })
-      .catch((err) => {}); // Ignore "NavigationDuplicated"
-  }
-}
+    const on_group_selected = (group: Group) => {
+      emit("update_group_selected", group);
+      router
+        .replace({
+          query: {
+            ...route.query,
+            current_student_lookup: group.pk.toString(),
+          },
+        })
+        .catch((err) => {}); // Ignore "NavigationDuplicated"
+    };
+
+    created();
+
+    return {
+      group_filter_fn,
+      on_group_selected,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 
 .typeahead-row {

@@ -94,69 +94,130 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import Dropdown from "@/components/dropdown.vue";
+import { Ref, ref, defineComponent } from "vue";
 
-@Component({
-  components: { Dropdown },
-})
-export default class DropdownDemo extends Vue {
-  some_word = "";
+export default defineComponent({
+  name: "DropdownDemo",
+  components: {
+    Dropdown,
+  },
+  setup() {
+    const some_word = ref("");
 
-  menu_items = [
-    { option: "1 Passenger" },
-    { option: "2 Passengers" },
-    { option: "3 Passengers" },
-    { option: "4 Passengers" },
-    { option: "5 Passengers" },
-    { option: "6 Passengers" },
-    { option: "7 Passengers" },
-    { option: "8 Passengers" },
-    { option: "9 Passengers" },
-  ];
+    const menu_items = ref([
+      {
+        option: "1 Passenger",
+      },
+      {
+        option: "2 Passengers",
+      },
+      {
+        option: "3 Passengers",
+      },
+      {
+        option: "4 Passengers",
+      },
+      {
+        option: "5 Passengers",
+      },
+      {
+        option: "6 Passengers",
+      },
+      {
+        option: "7 Passengers",
+      },
+      {
+        option: "8 Passengers",
+      },
+      {
+        option: "9 Passengers",
+      },
+    ]);
 
-  selected_menu_item = { option: "2 Passengers" };
+    const selected_menu_item = ref({
+      option: "2 Passengers",
+    });
 
-  names = [
-    { first_name: "Elora", last_name: "Blue" },
-    { first_name: "Brittany", last_name: "Cost" },
-    { first_name: "Sam", last_name: "Sanchez" },
-    { first_name: "Jordan", last_name: "Johnson" },
-    { first_name: "Michelle", last_name: "Brandt" },
-  ];
+    const names = ref([
+      {
+        first_name: "Elora",
+        last_name: "Blue",
+      },
+      {
+        first_name: "Brittany",
+        last_name: "Cost",
+      },
+      {
+        first_name: "Sam",
+        last_name: "Sanchez",
+      },
+      {
+        first_name: "Jordan",
+        last_name: "Johnson",
+      },
+      {
+        first_name: "Michelle",
+        last_name: "Brandt",
+      },
+    ]);
 
-  food_menu_items = [
-    "Cheeseburger",
-    "Fries",
-    "Shake",
-    "Malt",
-    "Hamburger",
-    "Chicken Sandwich",
-  ];
+    const food_menu_items = ref([
+      "Cheeseburger",
+      "Fries",
+      "Shake",
+      "Malt",
+      "Hamburger",
+      "Chicken Sandwich",
+    ]);
 
-  contact_methods = [{ contact: "By Phone" }, { contact: "By Email" }];
+    const contact_methods = ref([
+      {
+        contact: "By Phone",
+      },
+      {
+        contact: "By Email",
+      },
+    ]);
 
-  add_item_1(item: { option: string }) {
-    this.selected_menu_item = item;
-    this.chosen_items_1.push(item);
-  }
+    const chosen_items_1 = ref([]) as Ref<object[]>;
 
-  add_item_2(item: string) {
-    this.chosen_items_2.push(item);
-  }
+    const chosen_items_2 = ref([]) as Ref<string[]>;
 
-  add_item_3(item: { first_name: string; last_name: string }) {
-    this.chosen_items_3.push(item);
-  }
+    const chosen_items_3 = ref([]) as Ref<object[]>;
 
-  chosen_items_1: object[] = [];
-  chosen_items_2: string[] = [];
-  chosen_items_3: object[] = [];
-}
+    const add_item_1 = (item: { option: string }) => {
+      selected_menu_item.value = item;
+      chosen_items_1.value.push(item);
+    };
+
+    const add_item_2 = (item: string) => {
+      chosen_items_2.value.push(item);
+    };
+
+    const add_item_3 = (item: { first_name: string; last_name: string }) => {
+      chosen_items_3.value.push(item);
+    };
+
+    return {
+      some_word,
+      menu_items,
+      selected_menu_item,
+      names,
+      food_menu_items,
+      contact_methods,
+      chosen_items_1,
+      chosen_items_2,
+      chosen_items_3,
+      add_item_1,
+      add_item_2,
+      add_item_3,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 
 .tabindex-explanation {

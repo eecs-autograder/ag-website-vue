@@ -104,40 +104,53 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import { AGTestSuiteFeedbackConfig } from "ag-client-typescript";
-
 import CollapsibleSection from "@/components/CollapsibleSection.vue";
 import Toggle from "@/components/toggle.vue";
+import { PropType, Ref, ref, watch, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "AGTestSuiteAdvancedFdbkSettings",
   components: {
     CollapsibleSection,
     Toggle,
   },
-})
-export default class AGTestSuiteAdvancedFdbkSettings extends Vue {
-  @Prop({ required: true, type: Object })
-  value!: AGTestSuiteFeedbackConfig | null;
+  props: {
+    value: {
+      type: Object as PropType<AGTestSuiteFeedbackConfig | null>,
+      required: true,
+    },
+  },
+  emits: ["input"],
+  setup(props) {
+    const d_feedback_config = ref(
+      null,
+    ) as Ref<AGTestSuiteFeedbackConfig | null>;
 
-  d_feedback_config: AGTestSuiteFeedbackConfig | null = null;
+    const on_value_changed = (
+      new_value: AGTestSuiteFeedbackConfig,
+      old_value: AGTestSuiteFeedbackConfig,
+    ) => {
+      d_feedback_config.value = JSON.parse(JSON.stringify(new_value));
+    };
 
-  @Watch("value")
-  on_value_changed(
-    new_value: AGTestSuiteFeedbackConfig,
-    old_value: AGTestSuiteFeedbackConfig,
-  ) {
-    this.d_feedback_config = JSON.parse(JSON.stringify(new_value));
-  }
+    const created = () => {
+      d_feedback_config.value = JSON.parse(JSON.stringify(props.value));
+    };
 
-  created() {
-    this.d_feedback_config = JSON.parse(JSON.stringify(this.value));
-  }
-}
+    created();
+
+    watch(() => props.value, on_value_changed);
+
+    return {
+      d_feedback_config,
+      on_value_changed,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/forms.scss";
 
 @import "../feedback_config_panel/feedback_config_panel.scss";

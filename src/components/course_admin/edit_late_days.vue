@@ -73,102 +73,121 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import { Course, HttpError, User } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import DropdownTypeahead from "@/components/dropdown_typeahead.vue";
 import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput from "@/components/validated_input.vue";
 import {
-  handle_api_errors_async,
-  handle_global_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_handle_global_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { toggle } from "@/utils";
 import { is_non_negative, string_to_num } from "@/validators";
+import { PropType, Ref, ref, defineComponent } from "vue";
+import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 
-@Component({
+export default defineComponent({
+  name: "EditLateDays",
   components: {
     APIErrors,
     DropdownTypeahead,
     ValidatedForm,
     ValidatedInput,
   },
-})
-export default class EditLateDays extends Vue {
-  @Prop({ required: true, type: Course })
-  course!: Course;
+  props: {
+    course: {
+      type: Object as PropType<Course>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  d_loading = true;
-  d_searching = false;
-  d_saving = false;
+    const d_loading = ref(true);
 
-  d_students: string[] = [];
+    const d_searching = ref(false);
 
-  d_selected_username = "";
-  d_num_late_days = 0;
+    const d_saving = ref(false);
 
-  // For showing a helpful message when the user uses the search button
-  // and the user doesn't exist.
-  d_show_not_found_message = false;
+    const d_students = ref([]) as Ref<string[]>;
 
-  d_late_day_form_is_valid = false;
+    const d_selected_username = ref("");
 
-  readonly is_non_negative = is_non_negative;
-  readonly string_to_num = string_to_num;
+    const d_num_late_days = ref(0);
 
-  @handle_global_errors_async
-  async created() {
-    this.d_students = (await this.course.get_students())
-      .map((user) => user.username)
-      .sort((first, second) => first.localeCompare(second));
-    this.d_loading = false;
-  }
+    const d_show_not_found_message = ref(false);
 
-  @handle_global_errors_async
-  async search(username: string) {
-    username = username.trim();
-    if (username === "") {
-      return;
-    }
+    const d_late_day_form_is_valid = ref(false);
 
-    this.d_saving = true;
-    this.d_show_not_found_message = false;
-    this.d_selected_username = "";
-    try {
-      this.d_num_late_days = (
-        await User.get_num_late_days(this.course.pk, username)
-      ).late_days_remaining;
-      this.d_selected_username = username;
-    } catch (e) {
-      if (!(e instanceof HttpError) || e.status !== 404) {
-        // istanbul ignore next
-        throw e;
-      }
-      this.d_show_not_found_message = true;
-      // Do NOT put this line in the finally block
-      this.d_selected_username = username;
-    } finally {
-      this.d_saving = false;
-    }
-  }
-
-  @handle_api_errors_async(make_error_handler_func())
-  save_late_days() {
-    return toggle(this, "d_saving", () => {
-      return User.set_num_late_days(
-        this.course.pk,
-        this.d_selected_username,
-        this.d_num_late_days,
-      );
+    const created = new_handle_global_errors_async(async () => {
+      d_students.value = (await props.course.get_students())
+        .map((user) => user.username)
+        .sort((first, second) => first.localeCompare(second));
+      d_loading.value = false;
     });
-  }
-}
+
+    const search = new_handle_global_errors_async(async (username: string) => {
+      username = username.trim();
+      if (username === "") {
+        return;
+      }
+      d_saving.value = true;
+      d_show_not_found_message.value = false;
+      d_selected_username.value = "";
+      try {
+        d_num_late_days.value = (
+          await User.get_num_late_days(props.course.pk, username)
+        ).late_days_remaining;
+        d_selected_username.value = username;
+      } catch (e) {
+        if (!(e instanceof HttpError) || e.status !== 404) {
+          // istanbul ignore next
+          throw e;
+        }
+        d_show_not_found_message.value = true;
+        // Do NOT put this line in the finally block
+        d_selected_username.value = username;
+      } finally {
+        d_saving.value = false;
+      }
+    });
+
+    const save_late_days = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )(() => {
+      return toggle(d_saving, "value", () => {
+        return User.set_num_late_days(
+          props.course.pk,
+          d_selected_username.value,
+          d_num_late_days.value,
+        );
+      });
+    });
+
+    created();
+
+    return {
+      d_loading,
+      d_searching,
+      d_saving,
+      d_students,
+      d_selected_username,
+      d_num_late_days,
+      d_show_not_found_message,
+      d_late_day_form_is_valid,
+      is_non_negative,
+      string_to_num,
+      search,
+      save_late_days,
+      api_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/colors.scss";
 @import "@/styles/forms.scss";

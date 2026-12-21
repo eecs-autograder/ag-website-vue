@@ -116,15 +116,6 @@
 
 <script lang="ts">
 import {
-  Component,
-  Inject,
-  Prop,
-  Provide,
-  Vue,
-  Watch,
-} from "vue-property-decorator";
-
-import {
   Course,
   FeedbackCategory,
   GradingStatus,
@@ -138,15 +129,13 @@ import {
   SubmissionResults,
   SubmissionWithResults,
 } from "ag-client-typescript";
-
 import { GlobalData } from "@/app.vue";
 import SubmissionDetail from "@/components/project_view/submission_detail/submission_detail.vue";
 import SubmissionPanel from "@/components/submission_list/submission_panel.vue";
-import { handle_global_errors_async } from "@/error_handling";
+import { new_handle_global_errors_async } from "@/error_handling";
 import { BeforeDestroy, Created } from "@/lifecycle";
 import { Poller } from "@/poller";
 import { safe_assign, zip } from "@/utils";
-
 import UnlockedHint from "../project_view/submission_detail/mutant_hints/unlocked_hint.vue";
 import {
   HintRatingData,
@@ -154,252 +143,298 @@ import {
   MutantHintService,
   UnlockedHintData,
 } from "../project_view/submission_detail/mutant_hints/mutant_hint_service";
+import {
+  PropType,
+  inject,
+  Ref,
+  provide,
+  ref,
+  computed,
+  onBeforeUnmount,
+  watch,
+  defineComponent,
+} from "vue";
 
 export class UnratedMutantHintData {
   unrated_hints: UnlockedHintData[] = [];
 }
 
-@Component({
+export default defineComponent({
+  name: "SubmissionList",
   components: {
     SubmissionDetail,
     SubmissionPanel,
     UnlockedHint,
   },
-})
-export default class SubmissionList
-  extends Vue
-  implements SubmissionObserver, MutantHintObserver, Created, BeforeDestroy
-{
-  @Inject({ from: "globals", default: new GlobalData() })
-  globals!: GlobalData;
-  d_globals = this.globals;
+  props: {
+    course: {
+      type: Object as PropType<Course>,
+      required: true,
+    },
+    project: {
+      type: Object as PropType<Project>,
+      required: true,
+    },
+    group: {
+      type: Object as PropType<Group>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const d_globals = inject<GlobalData>("globals", new GlobalData());
 
-  @Prop({ required: true, type: Course })
-  course!: Course;
+    const d_loading = ref(true);
 
-  @Prop({ required: true, type: Project })
-  project!: Project;
+    const d_submissions = ref([]) as Ref<SubmissionWithResults[]>;
 
-  @Prop({ required: true, type: Group })
-  group!: Group;
+    const d_selected_submission = ref(
+      null,
+    ) as Ref<SubmissionWithResults | null>;
 
-  d_loading = true;
+    const d_ultimate_submission = ref(
+      null,
+    ) as Ref<SubmissionWithResults | null>;
 
-  d_submissions: SubmissionWithResults[] = [];
-  d_selected_submission: SubmissionWithResults | null = null;
+    const plain_submissions_poller = ref(null) as Ref<Poller | null>;
 
-  d_ultimate_submission: SubmissionWithResults | null = null;
+    const d_collapsed = ref(false);
 
-  plain_submissions_poller: Poller | null = null;
+    const d_all_unlocked_mutant_hints = ref([]) as Ref<UnlockedHintData[]>;
 
-  d_collapsed = false;
+    const unrated_mutant_hint_data = ref(
+      new UnratedMutantHintData(),
+    ) as Ref<UnratedMutantHintData>;
 
-  // IMPORTANT: UPDATE THESE VARIABLES TOGETHER
-  d_all_unlocked_mutant_hints: UnlockedHintData[] = [];
-  @Provide("unrated_mutant_hint_data")
-  unrated_mutant_hint_data: UnratedMutantHintData = new UnratedMutantHintData();
+    const ultimateSubmissionAvailable = computed(() => {
+      return d_ultimate_submission.value !== null && !d_loading.value;
+    });
 
-  @Watch("group")
-  on_group_changed(new_value: Group, old_value: Group) {
-    return this.initialize(new_value);
-  }
-
-  created() {
-    Submission.subscribe(this);
-    MutantHintService.subscribe(this);
-    return this.initialize(this.group);
-  }
-
-  beforeDestroy() {
-    Submission.unsubscribe(this);
-    MutantHintService.unsubscribe(this);
-    if (this.plain_submissions_poller !== null) {
-      this.plain_submissions_poller.stop();
-    }
-  }
-
-  @handle_global_errors_async
-  private async initialize(group: Group) {
-    this.d_loading = true;
-
-    // Reset these two values in case we're changing submissions.
-    this.d_selected_submission = null;
-    this.d_ultimate_submission = null;
-    // We have to load d_submissions first, as get_ultimate_submission
-    // needs its value when the current user is staff.
-    this.d_submissions = await Submission.get_all_from_group_with_results(
-      group.pk,
-    );
-    await this.get_ultimate_submission();
-
-    if (this.d_submissions.length !== 0) {
-      let submission_being_graded = this.d_submissions.find(
-        (submission) =>
-          submission.status === GradingStatus.received ||
-          submission.status === GradingStatus.queued ||
-          submission.status === GradingStatus.being_graded,
+    const is_ultimate_submission = computed((): boolean => {
+      return (
+        d_selected_submission.value !== null &&
+        d_ultimate_submission.value !== null &&
+        d_selected_submission.value.pk === d_ultimate_submission.value.pk
       );
-      if (submission_being_graded !== undefined) {
-        this.d_selected_submission = submission_being_graded;
-      } else if (this.d_ultimate_submission !== null) {
-        this.d_selected_submission = this.d_ultimate_submission;
-      } else {
-        this.d_selected_submission = this.d_submissions[0];
-      }
-    }
+    });
 
-    if (this.plain_submissions_poller !== null) {
-      this.plain_submissions_poller.stop();
-    }
-    this.plain_submissions_poller = new Poller(
-      () => this.refresh_submissions(),
-      30,
-    );
-    // tslint:disable-next-line no-floating-promises
-    this.plain_submissions_poller.start_after_delay();
-
-    this.d_loading = false;
-
-    this.d_all_unlocked_mutant_hints =
-      await MutantHintService.get_all_unlocked_hints(this.group.pk);
-    this.d_all_unlocked_mutant_hints.sort((a, b) => a.pk - b.pk);
-    this.unrated_mutant_hint_data.unrated_hints = this.unrated_hints;
-  }
-
-  private get ultimateSubmissionAvailable() {
-    return this.d_ultimate_submission !== null && !this.d_loading;
-  }
-
-  private async refresh_submissions() {
-    let submissions = await Submission.get_all_from_group(this.group.pk);
-    if (this.submissions_differ(submissions)) {
-      this.d_submissions = await Submission.get_all_from_group_with_results(
-        this.group.pk,
+    const unrated_hints = computed(() => {
+      return d_all_unlocked_mutant_hints.value.filter(
+        (hint) => hint.hint_rating === null,
       );
+    });
 
-      if (this.d_selected_submission !== null) {
-        this.d_selected_submission = this.d_submissions.find(
-          (submission) => submission.pk === this.d_selected_submission!.pk,
-        )!;
-      }
-    }
-  }
-
-  private submissions_differ(new_submissions: Submission[]): boolean {
-    if (new_submissions.length !== this.d_submissions.length) {
-      return true;
-    }
-
-    let last_modified_pairs = zip(
-      this.d_submissions.map((s) => s.last_modified),
-      new_submissions.map((s) => s.last_modified),
-    );
-
-    return Array.from(last_modified_pairs).some((pair) => pair[0] !== pair[1]);
-  }
-
-  get is_ultimate_submission(): boolean {
-    return (
-      this.d_selected_submission !== null &&
-      this.d_ultimate_submission !== null &&
-      this.d_selected_submission.pk === this.d_ultimate_submission.pk
-    );
-  }
-
-  private async get_ultimate_submission() {
-    try {
-      let ultimate_submission =
-        await Submission.get_final_graded_submission_from_group(this.group.pk);
-      // For staff, we want to use the feedback config deduced by the server
-      // in Submission.get_all_from_group_with_results (could be max or
-      // staff viewer).
-      // For students, we want to request ultimate submission feedback and
-      // use that.
-      if (this.d_globals.user_roles.is_staff) {
-        this.d_ultimate_submission = this.d_submissions.find(
-          (submission) => submission.pk === ultimate_submission.pk,
-        )!;
-      } else {
-        let results = await SubmissionResults.get_submission_result(
-          ultimate_submission.pk,
-          FeedbackCategory.ultimate_submission,
-        );
-        this.d_ultimate_submission = {
-          results: results,
-          ...ultimate_submission,
-        };
-      }
-    } catch (e) {
-      // 403 status: can't view ultimate submission
-      // 404 status: no submissions
-      if (!(e instanceof HttpError) || (e.status !== 403 && e.status !== 404)) {
-        // istanbul ignore next
-        throw e;
-      }
-    }
-  }
-
-  update_submission_created(submission: Submission): void {
-    if (submission.group !== this.group.pk) {
-      return;
-    }
-
-    let submission_with_empty_results: SubmissionWithResults = {
-      results: {
-        pk: submission.pk,
-        total_points: 0,
-        total_points_possible: 0,
-        ag_test_suite_results: [],
-        mutation_test_suite_results: [],
-      },
-      ...JSON.parse(JSON.stringify(submission)),
+    const on_group_changed = (new_value: Group, old_value: Group) => {
+      return initialize(new_value);
     };
-    this.d_submissions.unshift(submission_with_empty_results);
-    // Future proofing: we only want to switch to the new submission
-    // if it was made by the current user.
-    if (submission.submitter === this.d_globals.current_user!.username) {
-      this.d_selected_submission = submission_with_empty_results;
-    }
-  }
 
-  update_submission_changed(submission: Submission): void {
-    if (submission.group !== this.group.pk) {
-      return;
-    }
+    const created = () => {
+      Submission.subscribe(observer);
+      MutantHintService.subscribe(observer);
+      return initialize(props.group);
+    };
 
-    let index = this.d_submissions.findIndex((s) => s.pk === submission.pk);
-    if (index !== -1) {
-      safe_assign(this.d_submissions[index], new SubmissionData(submission));
-    }
-  }
+    onBeforeUnmount(() => {
+      Submission.unsubscribe(observer);
+      MutantHintService.unsubscribe(observer);
+      if (plain_submissions_poller.value !== null) {
+        plain_submissions_poller.value.stop();
+      }
+    });
 
-  update_hint_unlocked(hint: UnlockedHintData): void {
-    this.d_all_unlocked_mutant_hints.push(hint);
-    this.unrated_mutant_hint_data.unrated_hints = this.unrated_hints;
-  }
+    const initialize = new_handle_global_errors_async(async (group: Group) => {
+      d_loading.value = true;
 
-  update_hint_rated(hint_pk: number, data: HintRatingData): void {
-    let index = this.d_all_unlocked_mutant_hints.findIndex(
-      (item) => item.pk === hint_pk,
-    );
-    if (index !== -1) {
-      // Since the top-level list of hints only shows unrated hints, we don't
-      // need to explicitly remove it from the list.
-      this.d_all_unlocked_mutant_hints[index].hint_rating = data.hint_rating;
-      this.d_all_unlocked_mutant_hints[index].user_comment = data.user_comment;
-      this.unrated_mutant_hint_data.unrated_hints = this.unrated_hints;
-    }
-  }
+      // Reset these two values in case we're changing submissions.
+      d_selected_submission.value = null;
+      d_ultimate_submission.value = null;
+      // We have to load d_submissions first, as get_ultimate_submission
+      // needs its value when the current user is staff.
+      d_submissions.value = await Submission.get_all_from_group_with_results(
+        group.pk,
+      );
+      await get_ultimate_submission();
+      if (d_submissions.value.length !== 0) {
+        let submission_being_graded = d_submissions.value.find(
+          (submission) =>
+            submission.status === GradingStatus.received ||
+            submission.status === GradingStatus.queued ||
+            submission.status === GradingStatus.being_graded,
+        );
+        if (submission_being_graded !== undefined) {
+          d_selected_submission.value = submission_being_graded;
+        } else if (d_ultimate_submission.value !== null) {
+          d_selected_submission.value = d_ultimate_submission.value;
+        } else {
+          d_selected_submission.value = d_submissions.value[0];
+        }
+      }
+      if (plain_submissions_poller.value !== null) {
+        plain_submissions_poller.value.stop();
+      }
+      plain_submissions_poller.value = new Poller(
+        () => refresh_submissions(),
+        30,
+      );
+      // tslint:disable-next-line no-floating-promises
+      plain_submissions_poller.value.start_after_delay();
+      d_loading.value = false;
+      d_all_unlocked_mutant_hints.value =
+        await MutantHintService.get_all_unlocked_hints(props.group.pk);
+      d_all_unlocked_mutant_hints.value.sort((a, b) => a.pk - b.pk);
+      unrated_mutant_hint_data.value.unrated_hints = unrated_hints.value;
+    });
 
-  get unrated_hints() {
-    return this.d_all_unlocked_mutant_hints.filter(
-      (hint) => hint.hint_rating === null,
-    );
-  }
-}
+    const refresh_submissions = async () => {
+      let submissions = await Submission.get_all_from_group(props.group.pk);
+      if (submissions_differ(submissions)) {
+        d_submissions.value = await Submission.get_all_from_group_with_results(
+          props.group.pk,
+        );
+        if (d_selected_submission.value !== null) {
+          d_selected_submission.value = d_submissions.value.find(
+            (submission) => submission.pk === d_selected_submission.value!.pk,
+          )!;
+        }
+      }
+    };
+
+    const submissions_differ = (new_submissions: Submission[]): boolean => {
+      if (new_submissions.length !== d_submissions.value.length) {
+        return true;
+      }
+      let last_modified_pairs = zip(
+        d_submissions.value.map((s) => s.last_modified),
+        new_submissions.map((s) => s.last_modified),
+      );
+      return Array.from(last_modified_pairs).some(
+        (pair) => pair[0] !== pair[1],
+      );
+    };
+
+    const get_ultimate_submission = async () => {
+      try {
+        let ultimate_submission =
+          await Submission.get_final_graded_submission_from_group(
+            props.group.pk,
+          );
+        // For staff, we want to use the feedback config deduced by the server
+        // in Submission.get_all_from_group_with_results (could be max or
+        // staff viewer).
+        // For students, we want to request ultimate submission feedback and
+        // use that.
+        if (d_globals.user_roles.is_staff) {
+          d_ultimate_submission.value = d_submissions.value.find(
+            (submission) => submission.pk === ultimate_submission.pk,
+          )!;
+        } else {
+          let results = await SubmissionResults.get_submission_result(
+            ultimate_submission.pk,
+            FeedbackCategory.ultimate_submission,
+          );
+          d_ultimate_submission.value = {
+            results: results,
+            ...ultimate_submission,
+          };
+        }
+      } catch (e) {
+        // 403 status: can't view ultimate submission
+        // 404 status: no submissions
+        if (
+          !(e instanceof HttpError) ||
+          (e.status !== 403 && e.status !== 404)
+        ) {
+          // istanbul ignore next
+          throw e;
+        }
+      }
+    };
+
+    const observer = {
+      update_submission_created: (submission: Submission): void => {
+        if (submission.group !== props.group.pk) {
+          return;
+        }
+        let submission_with_empty_results: SubmissionWithResults = {
+          results: {
+            pk: submission.pk,
+            total_points: 0,
+            total_points_possible: 0,
+            ag_test_suite_results: [],
+            mutation_test_suite_results: [],
+          },
+          ...JSON.parse(JSON.stringify(submission)),
+        };
+        d_submissions.value.unshift(submission_with_empty_results);
+        // Future proofing: we only want to switch to the new submission
+        // if it was made by the current user.
+        if (submission.submitter === d_globals.current_user!.username) {
+          d_selected_submission.value = submission_with_empty_results;
+        }
+      },
+      update_submission_changed: (submission: Submission): void => {
+        if (submission.group !== props.group.pk) {
+          return;
+        }
+        let index = d_submissions.value.findIndex(
+          (s) => s.pk === submission.pk,
+        );
+        if (index !== -1) {
+          safe_assign(
+            d_submissions.value[index],
+            new SubmissionData(submission),
+          );
+        }
+      },
+      update_hint_unlocked: (hint: UnlockedHintData): void => {
+        d_all_unlocked_mutant_hints.value.push(hint);
+        unrated_mutant_hint_data.value.unrated_hints = unrated_hints.value;
+      },
+      update_hint_rated: (hint_pk: number, data: HintRatingData): void => {
+        let index = d_all_unlocked_mutant_hints.value.findIndex(
+          (item) => item.pk === hint_pk,
+        );
+        if (index !== -1) {
+          // Since the top-level list of hints only shows unrated hints, we don't
+          // need to explicitly remove it from the list.
+          d_all_unlocked_mutant_hints.value[index].hint_rating =
+            data.hint_rating;
+          d_all_unlocked_mutant_hints.value[index].user_comment =
+            data.user_comment;
+          unrated_mutant_hint_data.value.unrated_hints = unrated_hints.value;
+        }
+      },
+    };
+
+    provide("unrated_mutant_hint_data", unrated_mutant_hint_data.value);
+
+    created();
+
+    watch(() => props.group, on_group_changed);
+
+    return {
+      d_globals,
+      d_loading,
+      d_submissions,
+      d_selected_submission,
+      d_ultimate_submission,
+      plain_submissions_poller,
+      d_collapsed,
+      d_all_unlocked_mutant_hints,
+      unrated_mutant_hint_data,
+      ultimateSubmissionAvailable,
+      is_ultimate_submission,
+      unrated_hints,
+      on_group_changed,
+      initialize,
+      refresh_submissions,
+      submissions_differ,
+      get_ultimate_submission,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/collapsible_sidebar.scss";
 @import "@/styles/loading.scss";

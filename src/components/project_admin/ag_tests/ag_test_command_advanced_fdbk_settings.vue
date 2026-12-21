@@ -169,49 +169,62 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import {
   AGTestCase,
   AGTestCommandFeedbackConfig,
   ValueFeedbackLevel,
 } from "ag-client-typescript";
-
 import CollapsibleSection from "@/components/CollapsibleSection.vue";
 import Toggle from "@/components/toggle.vue";
+import { PropType, Ref, ref, watch, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "AGTestCommandAdvancedFdbkSettings",
   components: {
     CollapsibleSection,
     Toggle,
   },
-})
-export default class AGTestCommandAdvancedFdbkSettings extends Vue {
-  @Prop({ required: false, type: Object })
-  value!: AGTestCommandFeedbackConfig | null;
+  props: {
+    value: {
+      type: Object as PropType<AGTestCommandFeedbackConfig | null>,
+      required: false,
+    },
+    ag_test_case: {
+      type: Object as PropType<AGTestCase>,
+      required: true,
+    },
+  },
+  emits: ["input"],
+  setup(props) {
+    const d_feedback_config = ref(
+      null,
+    ) as Ref<AGTestCommandFeedbackConfig | null>;
 
-  @Prop({ required: true, type: AGTestCase })
-  ag_test_case!: AGTestCase;
+    const on_value_changed = (
+      new_value: AGTestCommandFeedbackConfig,
+      old_value: AGTestCommandFeedbackConfig,
+    ) => {
+      d_feedback_config.value = JSON.parse(JSON.stringify(new_value));
+    };
 
-  d_feedback_config: AGTestCommandFeedbackConfig | null = null;
+    const created = () => {
+      d_feedback_config.value = JSON.parse(JSON.stringify(props.value));
+    };
 
-  readonly ValueFeedbackLevel = ValueFeedbackLevel;
+    created();
 
-  @Watch("value")
-  on_value_changed(
-    new_value: AGTestCommandFeedbackConfig,
-    old_value: AGTestCommandFeedbackConfig,
-  ) {
-    this.d_feedback_config = JSON.parse(JSON.stringify(new_value));
-  }
+    watch(() => props.value, on_value_changed);
 
-  created() {
-    this.d_feedback_config = JSON.parse(JSON.stringify(this.value));
-  }
-}
+    return {
+      d_feedback_config,
+      ValueFeedbackLevel,
+      on_value_changed,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/forms.scss";
 
 @import "../feedback_config_panel/feedback_config_panel.scss";

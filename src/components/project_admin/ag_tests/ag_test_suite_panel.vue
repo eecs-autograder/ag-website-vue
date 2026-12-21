@@ -195,11 +195,8 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
 import Draggable from "vuedraggable";
-
 import { AGTestCase, AGTestCommand, AGTestSuite } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import Modal from "@/components/modal.vue";
@@ -215,24 +212,34 @@ import ValidatedInput, {
 } from "@/components/validated_input.vue";
 import {
   GlobalErrorsSubject,
-  handle_api_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { OrderSyncer } from "@/order_syncer";
 import { generate_uid } from "@/utils";
 import { is_not_empty } from "@/validators";
+import {
+  PropType,
+  Ref,
+  ref,
+  computed,
+  onBeforeUnmount,
+  nextTick,
+  watch,
+  defineComponent,
+} from "vue";
 
 export class NewCommandFields {
   name: string;
   cmd: string;
-
   constructor({ name = "", cmd = "" }: { name?: string; cmd?: string }) {
     this.name = name;
     this.cmd = cmd;
   }
 }
 
-@Component({
+export default defineComponent({
+  name: "AGTestSuitePanel",
   components: {
     AGTestCasePanel,
     APIErrors,
@@ -243,196 +250,247 @@ export class NewCommandFields {
     ValidatedForm,
     ValidatedInput,
   },
-})
-export default class AGTestSuitePanel extends Vue {
-  @Prop({ default: null, type: AGTestSuite })
-  active_ag_test_suite!: AGTestSuite | null;
-
-  @Prop({ required: true })
-  active_ag_test_command!: AGTestCommand | null;
-
-  @Prop({ required: true, type: AGTestSuite })
-  ag_test_suite!: AGTestSuite;
-
-  @Prop({ required: true, type: Number })
-  index!: number;
-
-  @Prop({ required: true, type: Number })
-  suite_count!: number;
-
-  // Snapshot of the order before a drag starts, passed to the syncer as the rollback target.
-  private d_pre_drag_case_order: AGTestCase[] = [];
-
-  d_show_new_ag_test_case_modal = false;
-  d_add_case_form_is_valid = false;
-  d_cases_are_visible = false;
-  d_creating_case = false;
-  d_duplicate_command_name_in_case = false;
-  d_new_case_name = "";
-  d_new_commands: NewCommandFields[] = [new NewCommandFields({})];
-
-  readonly is_not_empty = is_not_empty;
-
-  private case_order_syncer = new OrderSyncer<AGTestCase>(
-    (cases) =>
-      AGTestCase.update_order(
-        this.ag_test_suite.pk,
-        cases.map((c) => c.pk),
-      ),
-    (saved) => {
-      this.ag_test_suite.ag_test_cases = saved.slice();
+  props: {
+    active_ag_test_suite: {
+      type: Object as PropType<AGTestSuite | null>,
+      default: null,
     },
-    (e) => {
-      GlobalErrorsSubject.get_instance().report_error(e);
+    active_ag_test_command: {
+      type: null as unknown as PropType<AGTestCommand | null>,
+      required: true,
     },
-  );
+    ag_test_suite: {
+      type: Object as PropType<AGTestSuite>,
+      required: true,
+    },
+    index: {
+      type: Number,
+      required: true,
+    },
+    suite_count: {
+      type: Number,
+      required: true,
+    },
+  },
+  emits: ["update_active_item", "move_up", "move_down"],
+  setup(props, { emit }) {
+    const new_case_name = ref(null) as Ref<ValidatedInputExposed | null>;
 
-  beforeDestroy() {
-    this.case_order_syncer.flush();
-  }
+    const new_ag_test_case_api_errors = ref(
+      null,
+    ) as Ref<APIErrorsExposed | null>;
 
-  get label_uid() {
-    return generate_uid();
-  }
+    const create_ag_test_case_form = ref(
+      null,
+    ) as Ref<ValidatedFormExposed | null>;
 
-  @Watch("active_ag_test_command")
-  on_active_ag_test_command_changed(
-    new_active_ag_test_command: AGTestCommand,
-    old_active_ag_test_command: AGTestCommand,
-  ) {
-    if (this.command_in_suite_is_active) {
-      this.d_cases_are_visible = true;
-    }
-  }
+    const d_pre_drag_case_order = ref([]) as Ref<AGTestCase[]>;
 
-  get command_in_suite_is_active() {
-    return (
-      this.active_ag_test_command !== null &&
-      this.ag_test_suite.ag_test_cases.findIndex(
-        (test_case: AGTestCase) =>
-          test_case.pk === this.active_ag_test_command!.ag_test_case,
-      ) !== -1
+    const d_show_new_ag_test_case_modal = ref(false);
+
+    const d_add_case_form_is_valid = ref(false);
+
+    const d_cases_are_visible = ref(false);
+
+    const d_creating_case = ref(false);
+
+    const d_duplicate_command_name_in_case = ref(false);
+
+    const d_new_case_name = ref("");
+
+    const d_new_commands = ref([new NewCommandFields({})]) as Ref<
+      NewCommandFields[]
+    >;
+
+    const case_order_syncer = new OrderSyncer<AGTestCase>(
+      (cases) =>
+        AGTestCase.update_order(
+          props.ag_test_suite.pk,
+          cases.map((c) => c.pk),
+        ),
+      (saved) => {
+        props.ag_test_suite.ag_test_cases = saved.slice();
+      },
+      (e) => {
+        GlobalErrorsSubject.get_instance().report_error(e);
+      },
     );
-  }
 
-  get is_open() {
-    return this.d_cases_are_visible;
-  }
-
-  format_ordinal_num(index: number) {
-    if (index === 0) {
-      return "First";
-    }
-    return index === 1 ? "Second" : "Third";
-  }
-
-  update_ag_test_suite_panel_when_clicked() {
-    if (!this.d_cases_are_visible) {
-      this.d_cases_are_visible = true;
-      this.$emit("update_active_item", this.ag_test_suite);
-    } else {
-      if (this.suite_is_active) {
-        this.d_cases_are_visible = false;
-      } else if (this.command_in_suite_is_active) {
-        this.$emit("update_active_item", this.ag_test_suite);
-      } else {
-        this.$emit("update_active_item", this.ag_test_suite);
-      }
-    }
-  }
-
-  add_command() {
-    if (this.d_new_commands.length === 1) {
-      this.d_new_commands[0].name = this.d_new_case_name;
-    }
-    this.d_new_commands.push(new NewCommandFields({}));
-  }
-
-  remove_command(index: number) {
-    this.d_new_commands.splice(index, 1);
-    if (this.d_new_commands.length === 1) {
-      this.d_duplicate_command_name_in_case = false;
-    }
-  }
-
-  get suite_is_active() {
-    return (
-      this.active_ag_test_suite !== null &&
-      this.active_ag_test_suite.pk === this.ag_test_suite.pk
-    );
-  }
-
-  open_new_ag_test_case_modal() {
-    this.$emit("update_active_item", this.ag_test_suite);
-    this.d_duplicate_command_name_in_case = false;
-    this.d_new_case_name = "";
-    this.d_show_new_ag_test_case_modal = true;
-    this.$nextTick(() => {
-      (<ValidatedInputExposed>this.$refs.new_case_name).focus();
+    const label_uid = computed(() => {
+      return generate_uid();
     });
-  }
 
-  get duplicate_command_name(): string {
-    let names = new Set();
-    for (let new_command of this.d_new_commands) {
-      if (names.has(new_command.name)) {
-        return new_command.name;
+    const command_in_suite_is_active = computed(() => {
+      return (
+        props.active_ag_test_command !== null &&
+        props.ag_test_suite.ag_test_cases.findIndex(
+          (test_case: AGTestCase) =>
+            test_case.pk === props.active_ag_test_command!.ag_test_case,
+        ) !== -1
+      );
+    });
+
+    const is_open = computed(() => {
+      return d_cases_are_visible.value;
+    });
+
+    const suite_is_active = computed(() => {
+      return (
+        props.active_ag_test_suite !== null &&
+        props.active_ag_test_suite.pk === props.ag_test_suite.pk
+      );
+    });
+
+    const duplicate_command_name = computed((): string => {
+      let names = new Set();
+      for (let new_command of d_new_commands.value) {
+        if (names.has(new_command.name)) {
+          return new_command.name;
+        }
+        names.add(new_command.name);
       }
-      names.add(new_command.name);
-    }
+      return "";
+    });
 
-    return "";
-  }
+    onBeforeUnmount(() => {
+      case_order_syncer.flush();
+    });
 
-  move_ag_test_case(index: number, delta: number) {
-    const cases = this.ag_test_suite.ag_test_cases;
-    const prev_order = cases.slice();
-    cases.splice(index + delta, 0, cases.splice(index, 1)[0]);
-    this.case_order_syncer.schedule(cases, prev_order);
-  }
+    const on_active_ag_test_command_changed = (
+      new_active_ag_test_command: AGTestCommand,
+      old_active_ag_test_command: AGTestCommand,
+    ) => {
+      if (command_in_suite_is_active.value) {
+        d_cases_are_visible.value = true;
+      }
+    };
 
-  @handle_api_errors_async(
-    make_error_handler_func("new_ag_test_case_api_errors"),
-  )
-  async create_ag_test_case() {
-    try {
-      this.d_creating_case = true;
-      this.d_duplicate_command_name_in_case = false;
+    const format_ordinal_num = (index: number) => {
+      if (index === 0) {
+        return "First";
+      }
+      return index === 1 ? "Second" : "Third";
+    };
 
-      if (this.d_new_commands.length === 1) {
-        this.d_new_commands[0].name = this.d_new_case_name;
+    const update_ag_test_suite_panel_when_clicked = () => {
+      if (!d_cases_are_visible.value) {
+        d_cases_are_visible.value = true;
+        emit("update_active_item", props.ag_test_suite);
       } else {
-        if (this.duplicate_command_name !== "") {
-          this.d_duplicate_command_name_in_case = true;
-          return;
+        if (suite_is_active.value) {
+          d_cases_are_visible.value = false;
+        } else if (command_in_suite_is_active.value) {
+          emit("update_active_item", props.ag_test_suite);
+        } else {
+          emit("update_active_item", props.ag_test_suite);
         }
       }
+    };
 
-      const api_errors = this.$refs.new_ag_test_case_api_errors as
-        APIErrorsExposed | undefined;
-      api_errors?.clear();
-      let created_case = await AGTestCase.create(this.ag_test_suite!.pk, {
-        name: this.d_new_case_name,
-      });
-
-      for (let i = 0; i < this.d_new_commands.length; ++i) {
-        await AGTestCommand.create(created_case.pk, {
-          name: this.d_new_commands[i].name,
-          cmd: this.d_new_commands[i].cmd,
-        });
+    const add_command = () => {
+      if (d_new_commands.value.length === 1) {
+        d_new_commands.value[0].name = d_new_case_name.value;
       }
-      (<ValidatedFormExposed>(
-        this.$refs.create_ag_test_case_form
-      )).reset_warning_state();
-      this.d_show_new_ag_test_case_modal = false;
-    } finally {
-      this.d_creating_case = false;
-    }
-  }
-}
+      d_new_commands.value.push(new NewCommandFields({}));
+    };
+
+    const remove_command = (index: number) => {
+      d_new_commands.value.splice(index, 1);
+      if (d_new_commands.value.length === 1) {
+        d_duplicate_command_name_in_case.value = false;
+      }
+    };
+
+    const open_new_ag_test_case_modal = () => {
+      emit("update_active_item", props.ag_test_suite);
+      d_duplicate_command_name_in_case.value = false;
+      d_new_case_name.value = "";
+      d_show_new_ag_test_case_modal.value = true;
+      nextTick(() => {
+        (<ValidatedInputExposed>new_case_name.value).focus();
+      });
+    };
+
+    const move_ag_test_case = (index: number, delta: number) => {
+      const cases = props.ag_test_suite.ag_test_cases;
+      const prev_order = cases.slice();
+      cases.splice(index + delta, 0, cases.splice(index, 1)[0]);
+      case_order_syncer.schedule(cases, prev_order);
+    };
+
+    const create_ag_test_case = new_handle_api_errors_async(
+      new_make_error_handler_func(new_ag_test_case_api_errors),
+    )(async () => {
+      try {
+        d_creating_case.value = true;
+        d_duplicate_command_name_in_case.value = false;
+        if (d_new_commands.value.length === 1) {
+          d_new_commands.value[0].name = d_new_case_name.value;
+        } else {
+          if (duplicate_command_name.value !== "") {
+            d_duplicate_command_name_in_case.value = true;
+            return;
+          }
+        }
+        const api_errors = new_ag_test_case_api_errors.value as
+          APIErrorsExposed | undefined;
+        api_errors?.clear();
+        let created_case = await AGTestCase.create(props.ag_test_suite!.pk, {
+          name: d_new_case_name.value,
+        });
+        for (let i = 0; i < d_new_commands.value.length; ++i) {
+          await AGTestCommand.create(created_case.pk, {
+            name: d_new_commands.value[i].name,
+            cmd: d_new_commands.value[i].cmd,
+          });
+        }
+        (<ValidatedFormExposed>(
+          create_ag_test_case_form.value
+        )).reset_warning_state();
+        d_show_new_ag_test_case_modal.value = false;
+      } finally {
+        d_creating_case.value = false;
+      }
+    });
+
+    watch(
+      () => props.active_ag_test_command,
+      on_active_ag_test_command_changed,
+    );
+
+    return {
+      d_pre_drag_case_order,
+      d_show_new_ag_test_case_modal,
+      d_add_case_form_is_valid,
+      d_cases_are_visible,
+      d_creating_case,
+      d_duplicate_command_name_in_case,
+      d_new_case_name,
+      d_new_commands,
+      is_not_empty,
+      case_order_syncer,
+      label_uid,
+      command_in_suite_is_active,
+      is_open,
+      suite_is_active,
+      duplicate_command_name,
+      on_active_ag_test_command_changed,
+      format_ordinal_num,
+      update_ag_test_suite_panel_when_clicked,
+      add_command,
+      remove_command,
+      open_new_ag_test_case_modal,
+      move_ag_test_case,
+      create_ag_test_case,
+      new_case_name,
+      new_ag_test_case_api_errors,
+      create_ag_test_case_form,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/button_styles.scss";
 @import "@/styles/forms.scss";

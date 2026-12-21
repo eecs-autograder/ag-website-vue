@@ -179,8 +179,6 @@
 </template>
 
 <script lang="ts">
-import { Component, Inject, Vue, Watch } from "vue-property-decorator";
-
 import {
   ExpectedStudentFile,
   ExpectedStudentFileObserver,
@@ -189,7 +187,6 @@ import {
   Project,
   ProjectObserver,
 } from "ag-client-typescript";
-
 import { GlobalData } from "@/app.vue";
 import { ArraySet } from "@/array_set";
 import AGTestSuites from "@/components/project_admin/ag_tests/ag_test_suites.vue";
@@ -203,8 +200,7 @@ import ProjectSettings from "@/components/project_admin/project_settings.vue";
 import ProjectStats from "@/components/project_admin/project_stats/project_stats.vue";
 import RerunSubmissions from "@/components/project_admin/rerun_submissions/rerun_submissions.vue";
 import { use_title } from "@/composables/use_title";
-import { CurrentTabMixin } from "@/current_tab_mixin";
-import { handle_global_errors_async } from "@/error_handling";
+import { new_handle_global_errors_async } from "@/error_handling";
 import { BeforeDestroy, Created, Destroyed, Mounted } from "@/lifecycle";
 import {
   assert_not_null,
@@ -213,8 +209,22 @@ import {
   get_query_param,
   safe_assign,
 } from "@/utils";
+import { useRoute } from "vue-router/composables";
+import {
+  inject,
+  Ref,
+  ref,
+  computed,
+  onMounted,
+  onBeforeUnmount,
+  watch,
+  defineComponent,
+} from "vue";
+import { use_current_tab } from "@/composables/use_current_tab";
 
-const TAB_LABELS: { [tab: string]: string } = {
+const TAB_LABELS: {
+  [tab: string]: string;
+} = {
   settings: "Settings",
   instructor_files: "Instructor Files",
   expected_student_files: "Student Files",
@@ -227,7 +237,8 @@ const TAB_LABELS: { [tab: string]: string } = {
   stats: "Stats (Beta)",
 };
 
-@Component({
+export default defineComponent({
+  name: "ProjectAdmin",
   components: {
     "ag-test-suites": AGTestSuites,
     DownloadGrades,
@@ -241,198 +252,198 @@ const TAB_LABELS: { [tab: string]: string } = {
     RerunSubmissions,
   },
   setup() {
-    return { d_title: use_title("Autograder.io") };
+    const route = useRoute();
+
+    const {
+      d_current_tab,
+      d_loaded_tabs,
+      current_tab,
+      loaded_tabs,
+      initialize_current_tab,
+      set_current_tab,
+      mark_tab_as_loaded,
+    } = use_current_tab();
+
+    const d_globals = inject<GlobalData>("globals", new GlobalData());
+
+    const d_loading = ref(true);
+
+    const d_project = ref(null) as Ref<Project | null>;
+
+    const d_title = ref<string>(null);
+
+    const page_title = computed(() => {
+      let course = d_globals.current_course;
+      if (d_project.value === null || course === null) {
+        return "Autograder.io";
+      }
+      let project_title = `${d_project.value.name} Admin – ${format_course_name(course)} | Autograder.io`;
+      let tab_label =
+        current_tab.value === null ? undefined : TAB_LABELS[current_tab.value];
+      return tab_label === undefined
+        ? project_title
+        : `${tab_label} – ${project_title}`;
+    });
+
+    const on_page_title_change = (new_value: string) => {
+      d_title.value = new_value;
+    };
+
+    const created = new_handle_global_errors_async(async () => {
+      d_project.value = await Project.get_by_pk(
+        Number(route.params.project_id),
+      );
+      await d_globals.set_current_project(d_project.value);
+      Project.subscribe(observer);
+      InstructorFile.subscribe(observer);
+      ExpectedStudentFile.subscribe(observer);
+      d_loading.value = false;
+    });
+
+    onMounted(() => {
+      return initialize_current_tab("settings");
+    });
+
+    onBeforeUnmount(() => {
+      Project.unsubscribe(observer);
+      InstructorFile.unsubscribe(observer);
+      ExpectedStudentFile.unsubscribe(observer);
+    });
+
+    const observer = {
+      update_project_created: (project: Project): void => {},
+      update_project_changed: (project: Project): void => {
+        if (project.pk === d_project.value!.pk) {
+          d_project.value = deep_copy(project, Project);
+        }
+      },
+      update_instructor_file_created: (instructor_file: InstructorFile) => {
+        if (
+          d_project.value === null ||
+          instructor_file.project !== d_project.value.pk
+        ) {
+          return;
+        }
+        assert_not_null(d_project.value.instructor_files);
+        d_project.value.instructor_files.push(instructor_file);
+        d_project.value.instructor_files.sort(
+          (first: InstructorFile, second: InstructorFile) =>
+            first.name.localeCompare(second.name),
+        );
+      },
+      update_instructor_file_deleted: (instructor_file: InstructorFile) => {
+        if (
+          d_project.value === null ||
+          instructor_file.project !== d_project.value.pk
+        ) {
+          return;
+        }
+        assert_not_null(d_project.value.instructor_files);
+        d_project.value.instructor_files.splice(
+          d_project.value.instructor_files.findIndex(
+            (file) => file.pk === instructor_file.pk,
+          ),
+          1,
+        );
+      },
+      update_instructor_file_renamed: (instructor_file: InstructorFile) => {
+        if (
+          d_project.value === null ||
+          instructor_file.project !== d_project.value.pk
+        ) {
+          return;
+        }
+        assert_not_null(d_project.value.instructor_files);
+        let index = d_project.value.instructor_files.findIndex(
+          (file) => file.pk === instructor_file.pk,
+        );
+        d_project.value.instructor_files[index] = instructor_file;
+        d_project.value.instructor_files.sort(
+          (first: InstructorFile, second: InstructorFile) =>
+            first.name.localeCompare(second.name),
+        );
+      },
+      update_expected_student_file_created: (
+        expected_student_file: ExpectedStudentFile,
+      ): void => {
+        if (
+          d_project.value === null ||
+          expected_student_file.project !== d_project.value.pk
+        ) {
+          return;
+        }
+        d_project.value.expected_student_files.push(expected_student_file);
+        d_project.value.expected_student_files.sort(
+          (first: ExpectedStudentFile, second: ExpectedStudentFile) => {
+            return first.pattern.localeCompare(second.pattern);
+          },
+        );
+      },
+      update_expected_student_file_changed: (
+        expected_student_file: ExpectedStudentFile,
+      ): void => {
+        if (
+          d_project.value === null ||
+          expected_student_file.project !== d_project.value.pk
+        ) {
+          return;
+        }
+        let index = d_project.value.expected_student_files.findIndex(
+          (file) => file.pk === expected_student_file.pk,
+        );
+        d_project.value.expected_student_files[index] = expected_student_file;
+        d_project.value.expected_student_files.sort(
+          (first: ExpectedStudentFile, second: ExpectedStudentFile) => {
+            return first.pattern.localeCompare(second.pattern);
+          },
+        );
+      },
+      update_expected_student_file_deleted: (
+        expected_student_file: ExpectedStudentFile,
+      ): void => {
+        if (
+          d_project.value === null ||
+          expected_student_file.project !== d_project.value.pk
+        ) {
+          return;
+        }
+        d_project.value.expected_student_files.splice(
+          d_project.value.expected_student_files.findIndex(
+            (item) => item.pk === expected_student_file.pk,
+          ),
+          1,
+        );
+      },
+      update_instructor_file_content_changed: (
+        instructor_file: InstructorFile,
+        new_content: Blob,
+      ): void => {},
+    };
+
+    created();
+
+    watch(() => page_title.value, on_page_title_change);
+
+    return {
+      d_globals,
+      d_current_tab,
+      d_loaded_tabs,
+      current_tab,
+      loaded_tabs,
+      initialize_current_tab,
+      set_current_tab,
+      mark_tab_as_loaded,
+      d_loading,
+      d_project,
+      d_title,
+      page_title,
+      on_page_title_change,
+    };
   },
-})
-export default class ProjectAdmin
-  extends CurrentTabMixin
-  implements
-    ProjectObserver,
-    InstructorFileObserver,
-    ExpectedStudentFileObserver,
-    Created,
-    Mounted,
-    BeforeDestroy
-{
-  @Inject({ from: "globals", default: new GlobalData() })
-  globals!: GlobalData;
-  d_globals = this.globals;
-
-  d_loading = true;
-  d_project: Project | null = null;
-
-  d_title!: string;
-
-  get page_title() {
-    let course = this.d_globals.current_course;
-    if (this.d_project === null || course === null) {
-      return "Autograder.io";
-    }
-    let project_title = `${this.d_project.name} Admin – ${format_course_name(course)} | Autograder.io`;
-    let tab_label =
-      this.current_tab === null ? undefined : TAB_LABELS[this.current_tab];
-    return tab_label === undefined
-      ? project_title
-      : `${tab_label} – ${project_title}`;
-  }
-
-  @Watch("page_title")
-  on_page_title_change(new_value: string) {
-    this.d_title = new_value;
-  }
-
-  @handle_global_errors_async
-  async created() {
-    this.d_project = await Project.get_by_pk(
-      Number(this.$route.params.project_id),
-    );
-
-    await this.d_globals.set_current_project(this.d_project);
-    Project.subscribe(this);
-    InstructorFile.subscribe(this);
-    ExpectedStudentFile.subscribe(this);
-    this.d_loading = false;
-  }
-
-  mounted() {
-    return this.initialize_current_tab("settings");
-  }
-
-  beforeDestroy() {
-    Project.unsubscribe(this);
-    InstructorFile.unsubscribe(this);
-    ExpectedStudentFile.unsubscribe(this);
-  }
-
-  update_project_created(project: Project): void {}
-
-  update_project_changed(project: Project): void {
-    if (project.pk === this.d_project!.pk) {
-      this.d_project = deep_copy(project, Project);
-    }
-  }
-
-  update_instructor_file_created(instructor_file: InstructorFile) {
-    if (
-      this.d_project === null ||
-      instructor_file.project !== this.d_project.pk
-    ) {
-      return;
-    }
-    assert_not_null(this.d_project.instructor_files);
-    this.d_project.instructor_files.push(instructor_file);
-    this.d_project.instructor_files.sort(
-      (first: InstructorFile, second: InstructorFile) =>
-        first.name.localeCompare(second.name),
-    );
-  }
-
-  update_instructor_file_deleted(instructor_file: InstructorFile) {
-    if (
-      this.d_project === null ||
-      instructor_file.project !== this.d_project.pk
-    ) {
-      return;
-    }
-    assert_not_null(this.d_project.instructor_files);
-    this.d_project.instructor_files.splice(
-      this.d_project.instructor_files.findIndex(
-        (file) => file.pk === instructor_file.pk,
-      ),
-      1,
-    );
-  }
-
-  update_instructor_file_renamed(instructor_file: InstructorFile) {
-    if (
-      this.d_project === null ||
-      instructor_file.project !== this.d_project.pk
-    ) {
-      return;
-    }
-
-    assert_not_null(this.d_project.instructor_files);
-    let index = this.d_project.instructor_files.findIndex(
-      (file) => file.pk === instructor_file.pk,
-    );
-    Vue.set(this.d_project.instructor_files, index, instructor_file);
-
-    this.d_project.instructor_files.sort(
-      (first: InstructorFile, second: InstructorFile) =>
-        first.name.localeCompare(second.name),
-    );
-  }
-
-  update_expected_student_file_created(
-    expected_student_file: ExpectedStudentFile,
-  ): void {
-    if (
-      this.d_project === null ||
-      expected_student_file.project !== this.d_project.pk
-    ) {
-      return;
-    }
-
-    this.d_project.expected_student_files.push(expected_student_file);
-    this.d_project.expected_student_files.sort(
-      (first: ExpectedStudentFile, second: ExpectedStudentFile) => {
-        return first.pattern.localeCompare(second.pattern);
-      },
-    );
-  }
-
-  update_expected_student_file_changed(
-    expected_student_file: ExpectedStudentFile,
-  ): void {
-    if (
-      this.d_project === null ||
-      expected_student_file.project !== this.d_project.pk
-    ) {
-      return;
-    }
-
-    let index = this.d_project.expected_student_files.findIndex(
-      (file) => file.pk === expected_student_file.pk,
-    );
-    Vue.set(
-      this.d_project.expected_student_files,
-      index,
-      expected_student_file,
-    );
-
-    this.d_project.expected_student_files.sort(
-      (first: ExpectedStudentFile, second: ExpectedStudentFile) => {
-        return first.pattern.localeCompare(second.pattern);
-      },
-    );
-  }
-
-  update_expected_student_file_deleted(
-    expected_student_file: ExpectedStudentFile,
-  ): void {
-    if (
-      this.d_project === null ||
-      expected_student_file.project !== this.d_project.pk
-    ) {
-      return;
-    }
-
-    this.d_project.expected_student_files.splice(
-      this.d_project.expected_student_files.findIndex(
-        (item) => item.pk === expected_student_file.pk,
-      ),
-      1,
-    );
-  }
-
-  update_instructor_file_content_changed(
-    instructor_file: InstructorFile,
-    new_content: Blob,
-  ): void {}
-}
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/global.scss";
 @import "@/styles/loading.scss";

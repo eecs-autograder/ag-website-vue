@@ -223,8 +223,6 @@
 </template>
 
 <script lang="ts">
-import { Component, Inject, Prop, Vue } from "vue-property-decorator";
-
 import {
   Course,
   Group,
@@ -232,7 +230,6 @@ import {
   Project,
   User,
 } from "ag-client-typescript";
-
 import { GlobalData } from "@/app.vue";
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
@@ -243,12 +240,14 @@ import InvitationReceived from "@/components/project_view/group_registration/inv
 import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput from "@/components/validated_input.vue";
 import {
-  handle_api_errors_async,
-  handle_global_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_handle_global_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
+import { PropType, inject, Ref, ref, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "GroupRegistration",
   components: {
     APIErrors,
     GroupMembersForm,
@@ -257,119 +256,157 @@ import {
     ValidatedForm,
     ValidatedInput,
   },
-})
-export default class GroupRegistration extends Vue {
-  @Inject({ from: "globals", default: new GlobalData() })
-  globals!: GlobalData;
-  d_globals = this.globals;
+  props: {
+    project: {
+      type: Object as PropType<Project>,
+      required: true,
+    },
+    course: {
+      type: Object as PropType<Course>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const delete_invitation_api_errors = ref(
+      null,
+    ) as Ref<APIErrorsExposed | null>;
 
-  @Prop({ required: true, type: Project })
-  project!: Project;
+    const send_invitation_api_errors = ref(
+      null,
+    ) as Ref<APIErrorsExposed | null>;
 
-  @Prop({ required: true, type: Course })
-  course!: Course;
+    const work_alone_api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  d_awaiting_action = false;
-  d_deleting_invitation = false;
-  d_loading = true;
-  d_sending_invitation = false;
-  invitation_sent: GroupInvitation | null = null;
-  invitations_received: GroupInvitation[] = [];
-  users_to_invite: GroupMember[] = [];
-  d_show_confirm_working_alone_modal = false;
-  d_show_send_group_invitation_modal = false;
-  d_show_delete_invitation_modal = false;
+    const d_globals = inject<GlobalData>("globals", new GlobalData());
 
-  @handle_global_errors_async
-  async created() {
-    if (this.project.disallow_group_registration) {
-      this.d_loading = false;
-      return;
-    }
-    if (this.project.max_group_size === 1) {
-      await this.work_alone();
-      this.d_loading = false;
-      return;
-    }
+    const d_awaiting_action = ref(false);
 
-    this.invitations_received =
-      await this.d_globals.current_user!.group_invitations_received();
-    this.invitations_received = this.invitations_received.filter(
-      (group_invitation: GroupInvitation) =>
-        group_invitation.project === this.project.pk,
-    );
+    const d_deleting_invitation = ref(false);
 
-    let invitations_sent =
-      await this.d_globals.current_user!.group_invitations_sent();
-    invitations_sent = invitations_sent.filter(
-      (group_invitation: GroupInvitation) =>
-        group_invitation.project === this.project.pk,
-    );
+    const d_loading = ref(true);
 
-    if (invitations_sent.length > 0) {
-      this.invitation_sent = invitations_sent[0];
-    }
+    const d_sending_invitation = ref(false);
 
-    this.d_loading = false;
-  }
+    const invitation_sent = ref(null) as Ref<GroupInvitation | null>;
 
-  @handle_api_errors_async(
-    make_error_handler_func("delete_invitation_api_errors"),
-  )
-  async delete_invitation() {
-    try {
-      this.d_deleting_invitation = true;
-      const api_errors = this.$refs.delete_invitation_api_errors as
-        APIErrorsExposed | undefined;
-      api_errors?.clear();
-      await this.invitation_sent!.reject();
-      this.invitation_sent = null;
-      this.d_show_delete_invitation_modal = false;
-    } finally {
-      this.d_deleting_invitation = false;
-    }
-  }
+    const invitations_received = ref([]) as Ref<GroupInvitation[]>;
 
-  invitee_acceptance_status(username: string) {
-    return this.invitation_sent!.recipients_who_accepted.findIndex(
-      (name: string) => username === name,
-    ) !== -1
-      ? "Accepted"
-      : "Pending";
-  }
+    const users_to_invite = ref([]) as Ref<GroupMember[]>;
 
-  @handle_api_errors_async(
-    make_error_handler_func("send_invitation_api_errors"),
-  )
-  async send_invitation(usernames: string[]) {
-    try {
-      this.d_sending_invitation = true;
-      const api_errors = this.$refs.send_invitation_api_errors as
-        APIErrorsExposed | undefined;
-      api_errors?.clear();
-      this.invitation_sent = await GroupInvitation.send_invitation(
-        this.project.pk,
-        usernames,
+    const d_show_confirm_working_alone_modal = ref(false);
+
+    const d_show_send_group_invitation_modal = ref(false);
+
+    const d_show_delete_invitation_modal = ref(false);
+
+    const created = new_handle_global_errors_async(async () => {
+      if (props.project.disallow_group_registration) {
+        d_loading.value = false;
+        return;
+      }
+      if (props.project.max_group_size === 1) {
+        await work_alone();
+        d_loading.value = false;
+        return;
+      }
+      invitations_received.value =
+        await d_globals.current_user!.group_invitations_received();
+      invitations_received.value = invitations_received.value.filter(
+        (group_invitation: GroupInvitation) =>
+          group_invitation.project === props.project.pk,
       );
-      this.d_show_send_group_invitation_modal = false;
-    } finally {
-      this.d_sending_invitation = false;
-    }
-  }
+      let invitations_sent =
+        await d_globals.current_user!.group_invitations_sent();
+      invitations_sent = invitations_sent.filter(
+        (group_invitation: GroupInvitation) =>
+          group_invitation.project === props.project.pk,
+      );
+      if (invitations_sent.length > 0) {
+        invitation_sent.value = invitations_sent[0];
+      }
+      d_loading.value = false;
+    });
 
-  @handle_api_errors_async(make_error_handler_func("work_alone_api_errors"))
-  async work_alone() {
-    try {
-      this.d_awaiting_action = true;
-      await Group.create_solo_group(this.project.pk);
-    } finally {
-      this.d_awaiting_action = false;
-    }
-  }
-}
+    const delete_invitation = new_handle_api_errors_async(
+      new_make_error_handler_func(delete_invitation_api_errors),
+    )(async () => {
+      try {
+        d_deleting_invitation.value = true;
+        const api_errors = delete_invitation_api_errors.value as
+          APIErrorsExposed | undefined;
+        api_errors?.clear();
+        await invitation_sent.value!.reject();
+        invitation_sent.value = null;
+        d_show_delete_invitation_modal.value = false;
+      } finally {
+        d_deleting_invitation.value = false;
+      }
+    });
+
+    const invitee_acceptance_status = (username: string) => {
+      return invitation_sent.value!.recipients_who_accepted.findIndex(
+        (name: string) => username === name,
+      ) !== -1
+        ? "Accepted"
+        : "Pending";
+    };
+
+    const send_invitation = new_handle_api_errors_async(
+      new_make_error_handler_func(send_invitation_api_errors),
+    )(async (usernames: string[]) => {
+      try {
+        d_sending_invitation.value = true;
+        const api_errors = send_invitation_api_errors.value as
+          APIErrorsExposed | undefined;
+        api_errors?.clear();
+        invitation_sent.value = await GroupInvitation.send_invitation(
+          props.project.pk,
+          usernames,
+        );
+        d_show_send_group_invitation_modal.value = false;
+      } finally {
+        d_sending_invitation.value = false;
+      }
+    });
+
+    const work_alone = new_handle_api_errors_async(
+      new_make_error_handler_func(work_alone_api_errors),
+    )(async () => {
+      try {
+        d_awaiting_action.value = true;
+        await Group.create_solo_group(props.project.pk);
+      } finally {
+        d_awaiting_action.value = false;
+      }
+    });
+
+    created();
+
+    return {
+      d_globals,
+      d_awaiting_action,
+      d_deleting_invitation,
+      d_loading,
+      d_sending_invitation,
+      invitation_sent,
+      invitations_received,
+      users_to_invite,
+      d_show_confirm_working_alone_modal,
+      d_show_send_group_invitation_modal,
+      d_show_delete_invitation_modal,
+      delete_invitation,
+      invitee_acceptance_status,
+      send_invitation,
+      work_alone,
+      delete_invitation_api_errors,
+      send_invitation_api_errors,
+      work_alone_api_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/button_styles.scss";
 @import "@/styles/forms.scss";

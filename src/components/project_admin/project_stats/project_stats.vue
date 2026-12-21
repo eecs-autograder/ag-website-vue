@@ -206,28 +206,26 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import * as ag_cli from "ag-client-typescript";
-
 import CollapsibleContent from "@/components/CollapsibleContent.vue";
 import ProgressBar from "@/components/progress_bar.vue";
-import { handle_global_errors_async } from "@/error_handling";
+import { new_handle_global_errors_async } from "@/error_handling";
 import { SafeMap } from "@/safe_map";
 import { assert_not_null, toggle } from "@/utils";
-
 import FirstSubmissionTimeVsFinalScore from "./first_submission_time_vs_final_score.vue";
 import PassFailCounts from "./pass_fail_counts.vue";
 import ScoreTable from "./score_table.vue";
 import SubmissionScoreHistogram from "./submission_score_histogram/submission_score_histogram.vue";
 import SubmissionsOverTimeGraph from "./submissions_over_time_graph.vue";
+import { PropType, Ref, ref, computed, defineComponent } from "vue";
 
 export interface FirstSubmissionData {
   group: ag_cli.Group;
   first_submission: ag_cli.Submission;
 }
 
-@Component({
+export default defineComponent({
+  name: "ProjectStats",
   components: {
     Collapsible: CollapsibleContent,
     PassFailCounts,
@@ -237,166 +235,201 @@ export interface FirstSubmissionData {
     SubmissionsOverTimeGraph,
     FirstSubmissionTimeVsFinalScore,
   },
-})
-export default class ProjectStats extends Vue {
-  @Prop({ type: ag_cli.Course, required: true })
-  course!: ag_cli.Course;
+  props: {
+    course: {
+      type: ag_cli.Course as PropType<ag_cli.Course>,
+      required: true,
+    },
+    project: {
+      type: ag_cli.Project as PropType<ag_cli.Project>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const d_include_staff = ref(true);
 
-  @Prop({ type: ag_cli.Project, required: true })
-  project!: ag_cli.Project;
+    const d_staff_usernames = ref(new Set<string>());
 
-  d_include_staff = true;
-  d_staff_usernames = new Set<string>();
+    const d_num_queued_submissions = ref<number | null>(null);
 
-  d_num_queued_submissions: number | null = null;
+    const d_loading_submission_results = ref(false);
 
-  d_loading_submission_results = false;
-  d_submission_results_progress = 0;
-  d_submission_results: ag_cli.FullUltimateSubmissionResult[] | null = null;
+    const d_submission_results_progress = ref(0);
 
-  d_loading_all_submissions = false;
-  d_all_submissions_progress = 0;
-  d_all_submissions: ag_cli.Submission[] | null = null;
+    const d_submission_results = ref(null) as Ref<
+      ag_cli.FullUltimateSubmissionResult[] | null
+    >;
 
-  d_loading_first_submissions_by_group = false;
-  d_first_submissions_by_group = new SafeMap<number, FirstSubmissionData>();
+    const d_loading_all_submissions = ref(false);
 
-  @handle_global_errors_async
-  async created() {
-    let [staff, admins] = await Promise.all([
-      this.course.get_staff(),
-      this.course.get_admins(),
-    ]);
-    this.d_staff_usernames = new Set(
-      [...staff, ...admins].map((user) => user.username),
+    const d_all_submissions_progress = ref(0);
+
+    const d_all_submissions = ref(null) as Ref<ag_cli.Submission[] | null>;
+
+    const d_loading_first_submissions_by_group = ref(false);
+
+    const d_first_submissions_by_group = ref(
+      new SafeMap<number, FirstSubmissionData>(),
     );
-    await this.load_num_queued_submissions();
-  }
 
-  @handle_global_errors_async
-  async load_num_queued_submissions() {
-    let response = await ag_cli.HttpClient.get_instance().get<number>(
-      `/projects/${this.project.pk}/num_queued_submissions/`,
-    );
-    this.d_num_queued_submissions = response.data;
-  }
-
-  get submission_results() {
-    if (this.d_submission_results === null || this.d_include_staff) {
-      return this.d_submission_results;
-    }
-
-    return this.d_submission_results.filter(
-      (result) => !this.d_staff_usernames.has(result.username),
-    );
-  }
-
-  async initial_load_submission_results() {
-    if (
-      this.d_submission_results === null &&
-      !this.d_loading_submission_results
-    ) {
-      await this.reload_submission_results();
-    }
-  }
-
-  @handle_global_errors_async
-  reload_submission_results() {
-    return toggle(this, "d_loading_submission_results", async () => {
-      this.d_submission_results = null;
-      this.d_submission_results_progress = 0;
-      let page_num = 1;
-      let page_size = 200;
-
-      let results = [];
-      let page: ag_cli.FullUltimateSubmissionResultPage;
-      do {
-        page =
-          await ag_cli.SubmissionResults.get_all_ultimate_submission_results(
-            this.project.pk,
-            {
-              page_num: page_num,
-              page_size: page_size,
-              // Staff will be filtered out after we load the data
-              include_staff: true,
-              // The less-surprising behavior for this is to include students with extensions.
-              // @ts-ignore
-              include_pending_extensions: true,
-            },
-          );
-        results.push(...page.results);
-
-        this.d_submission_results_progress =
-          ((page_num * page_size) / page.count) * 100;
-        page_num += 1;
-      } while (page.next !== null);
-
-      this.d_submission_results = results;
-    });
-  }
-
-  get all_submissions(): ag_cli.Submission[] | null {
-    if (this.d_all_submissions === null || this.d_include_staff) {
-      return this.d_all_submissions;
-    }
-
-    let result = this.d_all_submissions.filter(
-      (submission) => !this.d_staff_usernames.has(submission.submitter),
-    );
-    return result;
-  }
-
-  async initial_load_all_submissions() {
-    if (this.d_all_submissions === null && !this.d_loading_all_submissions) {
-      await this.reload_all_submissions();
-    }
-  }
-
-  @handle_global_errors_async
-  reload_all_submissions() {
-    return toggle(this, "d_loading_all_submissions", async () => {
-      this.d_all_submissions = null;
-      this.d_all_submissions_progress = 0;
-      this.d_first_submissions_by_group = new SafeMap();
-
-      let groups = await ag_cli.Group.get_all_from_project(this.project.pk);
-
-      let num_loaded_groups = 0;
-      let all_submissions = [];
-      for (let group of groups) {
-        let submissions = await ag_cli.Submission.get_all_from_group(group.pk);
-        all_submissions.push(...submissions);
-        if (submissions.length !== 0) {
-          this.d_first_submissions_by_group.set(group.pk, {
-            group: group,
-            first_submission: submissions[0],
-          });
-        }
-        num_loaded_groups += 1;
-        this.d_all_submissions_progress =
-          (num_loaded_groups / groups.length) * 100;
+    const submission_results = computed(() => {
+      if (d_submission_results.value === null || d_include_staff.value) {
+        return d_submission_results.value;
       }
-      this.d_all_submissions = all_submissions;
+      return d_submission_results.value.filter(
+        (result) => !d_staff_usernames.value.has(result.username),
+      );
     });
-  }
 
-  initial_load_final_score_vs_first_submission() {
-    return toggle(this, "d_loading_first_submissions_by_group", async () => {
-      await this.initial_load_submission_results();
-      await this.initial_load_all_submissions();
+    const all_submissions = computed((): ag_cli.Submission[] | null => {
+      if (d_all_submissions.value === null || d_include_staff.value) {
+        return d_all_submissions.value;
+      }
+      let result = d_all_submissions.value.filter(
+        (submission) => !d_staff_usernames.value.has(submission.submitter),
+      );
+      return result;
     });
-  }
 
-  reload_final_score_vs_first_submission() {
-    return toggle(this, "d_loading_first_submissions_by_group", async () => {
-      await this.reload_submission_results();
-      await this.reload_all_submissions();
+    const created = new_handle_global_errors_async(async () => {
+      let [staff, admins] = await Promise.all([
+        props.course.get_staff(),
+        props.course.get_admins(),
+      ]);
+      d_staff_usernames.value = new Set(
+        [...staff, ...admins].map((user) => user.username),
+      );
+      await load_num_queued_submissions();
     });
-  }
-}
+
+    const load_num_queued_submissions = new_handle_global_errors_async(
+      async () => {
+        let response = await ag_cli.HttpClient.get_instance().get<number>(
+          `/projects/${props.project.pk}/num_queued_submissions/`,
+        );
+        d_num_queued_submissions.value = response.data;
+      },
+    );
+
+    const initial_load_submission_results = async () => {
+      if (
+        d_submission_results.value === null &&
+        !d_loading_submission_results.value
+      ) {
+        await reload_submission_results();
+      }
+    };
+
+    const reload_submission_results = new_handle_global_errors_async(() => {
+      return toggle(d_loading_submission_results, "value", async () => {
+        d_submission_results.value = null;
+        d_submission_results_progress.value = 0;
+        let page_num = 1;
+        let page_size = 200;
+        let results = [];
+        let page: ag_cli.FullUltimateSubmissionResultPage;
+        do {
+          page =
+            await ag_cli.SubmissionResults.get_all_ultimate_submission_results(
+              props.project.pk,
+              {
+                page_num: page_num,
+                page_size: page_size,
+                // Staff will be filtered out after we load the data
+                include_staff: true,
+                // The less-surprising behavior for this is to include students with extensions.
+                // @ts-ignore
+                include_pending_extensions: true,
+              },
+            );
+          results.push(...page.results);
+          d_submission_results_progress.value =
+            ((page_num * page_size) / page.count) * 100;
+          page_num += 1;
+        } while (page.next !== null);
+        d_submission_results.value = results;
+      });
+    });
+
+    const initial_load_all_submissions = async () => {
+      if (
+        d_all_submissions.value === null &&
+        !d_loading_all_submissions.value
+      ) {
+        await reload_all_submissions();
+      }
+    };
+
+    const reload_all_submissions = new_handle_global_errors_async(() => {
+      return toggle(d_loading_all_submissions, "value", async () => {
+        d_all_submissions.value = null;
+        d_all_submissions_progress.value = 0;
+        d_first_submissions_by_group.value = new SafeMap();
+        let groups = await ag_cli.Group.get_all_from_project(props.project.pk);
+        let num_loaded_groups = 0;
+        let all_submissions = [];
+        for (let group of groups) {
+          let submissions = await ag_cli.Submission.get_all_from_group(
+            group.pk,
+          );
+          all_submissions.push(...submissions);
+          if (submissions.length !== 0) {
+            d_first_submissions_by_group.value.set(group.pk, {
+              group: group,
+              first_submission: submissions[0],
+            });
+          }
+          num_loaded_groups += 1;
+          d_all_submissions_progress.value =
+            (num_loaded_groups / groups.length) * 100;
+        }
+        d_all_submissions.value = all_submissions;
+      });
+    });
+
+    const initial_load_final_score_vs_first_submission = () => {
+      return toggle(d_loading_first_submissions_by_group, "value", async () => {
+        await initial_load_submission_results();
+        await initial_load_all_submissions();
+      });
+    };
+
+    const reload_final_score_vs_first_submission = () => {
+      return toggle(d_loading_first_submissions_by_group, "value", async () => {
+        await reload_submission_results();
+        await reload_all_submissions();
+      });
+    };
+
+    created();
+
+    return {
+      d_include_staff,
+      d_staff_usernames,
+      d_num_queued_submissions,
+      d_loading_submission_results,
+      d_submission_results_progress,
+      d_submission_results,
+      d_loading_all_submissions,
+      d_all_submissions_progress,
+      d_all_submissions,
+      d_loading_first_submissions_by_group,
+      d_first_submissions_by_group,
+      submission_results,
+      all_submissions,
+      load_num_queued_submissions,
+      initial_load_submission_results,
+      reload_submission_results,
+      initial_load_all_submissions,
+      reload_all_submissions,
+      initial_load_final_score_vs_first_submission,
+      reload_final_score_vs_first_submission,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/forms.scss";
 @import "@/styles/section_header.scss";

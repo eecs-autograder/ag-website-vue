@@ -92,10 +92,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import { NewExpectedStudentFileData } from "ag-client-typescript";
-
 import Tooltip from "@/components/tooltip.vue";
 import ValidatedForm, {
   ValidatedFormExposed,
@@ -105,12 +102,12 @@ import ValidatedInput, {
 } from "@/components/validated_input.vue";
 import { generate_uid } from "@/utils";
 import { is_non_negative, is_not_empty, is_number } from "@/validators";
+import { PropType, Ref, ref, computed, watch, defineComponent } from "vue";
 
 export class ExpectedStudentFileFormData implements NewExpectedStudentFileData {
   pattern: string;
   min_num_matches: number;
   max_num_matches: number;
-
   constructor({
     pattern = "",
     min_num_matches = 1,
@@ -126,70 +123,103 @@ export class ExpectedStudentFileFormData implements NewExpectedStudentFileData {
   }
 }
 
-@Component({
+export default defineComponent({
+  name: "ExpectedStudentFileForm",
   components: {
     Tooltip,
     ValidatedForm,
     ValidatedInput,
   },
-})
-export default class ExpectedStudentFileForm extends Vue {
-  @Prop({ default: () => new ExpectedStudentFileFormData({}) })
-  expected_student_file!: ExpectedStudentFileFormData;
+  props: {
+    expected_student_file: {
+      type: null as unknown as PropType<ExpectedStudentFileFormData>,
+      default: () => new ExpectedStudentFileFormData({}),
+    },
+  },
+  emits: ["submit", "on_form_validity_changed"],
+  setup(props, { emit }) {
+    const pattern = ref(null) as Ref<ValidatedInputExposed | null>;
 
-  d_expected_student_file: ExpectedStudentFileFormData =
-    new ExpectedStudentFileFormData({});
-  d_exact_match = true;
+    const expected_student_file_form = ref(
+      null,
+    ) as Ref<ValidatedFormExposed | null>;
 
-  readonly is_non_negative = is_non_negative;
-  readonly is_not_empty = is_not_empty;
-  readonly is_number = is_number;
+    const d_expected_student_file = ref(
+      new ExpectedStudentFileFormData({}),
+    ) as Ref<ExpectedStudentFileFormData>;
 
-  get label_uuid() {
-    return generate_uid();
-  }
+    const d_exact_match = ref(true);
 
-  created() {
-    this.d_expected_student_file = new ExpectedStudentFileFormData(
-      this.expected_student_file,
-    );
-  }
+    const label_uuid = computed(() => {
+      return generate_uid();
+    });
 
-  focus() {
-    (<ValidatedInputExposed>this.$refs.pattern).focus({ select: true });
-  }
+    const wildcard_is_present = computed(() => {
+      return d_expected_student_file.value.pattern.match("[*?![\\]]") !== null;
+    });
 
-  get wildcard_is_present() {
-    return this.d_expected_student_file.pattern.match("[*?![\\]]") !== null;
-  }
+    const created = () => {
+      d_expected_student_file.value = new ExpectedStudentFileFormData(
+        props.expected_student_file,
+      );
+    };
 
-  @Watch("wildcard_is_present")
-  on_wildcard_is_present_changed(new_val: boolean, old_val: boolean) {
-    if (new_val) {
-      this.d_exact_match = false;
-    }
-  }
+    const focus = () => {
+      (<ValidatedInputExposed>pattern.value).focus({
+        select: true,
+      });
+    };
 
-  submit_form() {
-    if (this.d_exact_match || !this.wildcard_is_present) {
-      this.d_expected_student_file.min_num_matches = 1;
-      this.d_expected_student_file.max_num_matches = 1;
-    }
-    this.$emit("submit", this.d_expected_student_file);
-  }
+    const on_wildcard_is_present_changed = (
+      new_val: boolean,
+      old_val: boolean,
+    ) => {
+      if (new_val) {
+        d_exact_match.value = false;
+      }
+    };
 
-  reset() {
-    (<ValidatedFormExposed>(
-      this.$refs.expected_student_file_form
-    )).reset_warning_state();
-    this.d_expected_student_file = new ExpectedStudentFileFormData(
-      this.expected_student_file,
-    );
-  }
-}
+    const submit_form = () => {
+      if (d_exact_match.value || !wildcard_is_present.value) {
+        d_expected_student_file.value.min_num_matches = 1;
+        d_expected_student_file.value.max_num_matches = 1;
+      }
+      emit("submit", d_expected_student_file.value);
+    };
+
+    const reset = () => {
+      (<ValidatedFormExposed>(
+        expected_student_file_form.value
+      )).reset_warning_state();
+      d_expected_student_file.value = new ExpectedStudentFileFormData(
+        props.expected_student_file,
+      );
+    };
+
+    created();
+
+    watch(() => wildcard_is_present.value, on_wildcard_is_present_changed);
+
+    return {
+      d_expected_student_file,
+      d_exact_match,
+      is_non_negative,
+      is_not_empty,
+      is_number,
+      label_uuid,
+      wildcard_is_present,
+      focus,
+      on_wildcard_is_present_changed,
+      submit_form,
+      reset,
+      pattern,
+      expected_student_file_form,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .radio-input {
   display: inline-block;
   padding: 4px 0;

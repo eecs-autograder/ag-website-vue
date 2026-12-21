@@ -130,7 +130,6 @@
 
 <script lang="ts">
 // istanbul ignore file
-import { Component, Inject, Prop, Vue, Watch } from "vue-property-decorator";
 
 import {
   FeedbackCategory,
@@ -139,9 +138,7 @@ import {
   MutationTestSuiteResultFeedback,
   Submission,
 } from "ag-client-typescript";
-
-import { handle_global_errors_async } from "@/error_handling";
-
+import { new_handle_global_errors_async } from "@/error_handling";
 import UnlockedHint from "./unlocked_hint.vue";
 import {
   HintRatingData,
@@ -154,6 +151,17 @@ import { toggle } from "@/utils";
 import { BeforeDestroy, Created } from "@/lifecycle";
 import Modal from "@/components/modal.vue";
 import { UnratedMutantHintData } from "@/components/submission_list/submission_list.vue";
+import {
+  PropType,
+  inject,
+  Ref,
+  ref,
+  computed,
+  onBeforeUnmount,
+  nextTick,
+  watch,
+  defineComponent,
+} from "vue";
 
 interface HintLimits {
   num_hints_unlocked: {
@@ -172,189 +180,215 @@ interface HintsRemaining {
   true_mutant_name?: string;
 }
 
-@Component({
+export default defineComponent({
+  name: "MutantHints",
   components: {
     Modal,
     UnlockedHint,
   },
-})
-export default class MutantHints
-  extends Vue
-  implements MutantHintObserver, Created, BeforeDestroy
-{
-  @Prop({ required: true, type: Object })
-  mutation_test_suite_result!: MutationTestSuiteResultFeedback;
+  props: {
+    mutation_test_suite_result: {
+      type: Object as PropType<MutationTestSuiteResultFeedback>,
+      required: true,
+    },
+    submission: {
+      type: Object as PropType<Submission>,
+      required: true,
+    },
+    fdbk_category: {
+      type: String as PropType<FeedbackCategory>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const unlocked_hint = ref(null) as Ref<Vue[] | null>;
 
-  @Prop({ required: true, type: Submission })
-  submission!: Submission;
+    const unrated_mutant_hint_data = inject<UnratedMutantHintData>(
+      "unrated_mutant_hint_data",
+    );
 
-  @Prop({ required: true, type: String })
-  fdbk_category!: FeedbackCategory;
+    const d_has_hints = ref<boolean | null>(null);
 
-  @Watch("mutation_test_suite_result")
-  on_mutation_test_suite_results_change(
-    new_value: MutationTestSuiteResultFeedback,
-    old_value: MutationTestSuiteResultFeedback,
-  ) {
-    return this.load_hint_info();
-  }
+    const d_hints_remaining = ref(null) as Ref<HintsRemaining | null>;
 
-  d_has_hints: boolean | null = null;
+    const d_unlocked_hints = ref([]) as Ref<UnlockedHintData[]>;
 
-  d_hints_remaining: HintsRemaining | null = null;
-  d_unlocked_hints: UnlockedHintData[] = [];
-  d_hint_limits: HintLimits | null = null;
+    const d_hint_limits = ref(null) as Ref<HintLimits | null>;
 
-  d_requesting_new_hint: boolean = false;
+    const d_requesting_new_hint = ref<boolean>(false);
 
-  @Inject({ from: "unrated_mutant_hint_data" })
-  unrated_mutant_hint_data!: UnratedMutantHintData;
+    const d_show_unrated_hints_modal = ref<boolean>(false);
 
-  readonly display_mutant_name = display_mutant_name;
+    const d_decline_to_give_feedback = ref<boolean>(false);
 
-  get unrated_hints() {
-    return this.unrated_mutant_hint_data.unrated_hints;
-  }
+    const unrated_hints = computed(() => {
+      return unrated_mutant_hint_data.unrated_hints;
+    });
 
-  d_show_unrated_hints_modal: boolean = false;
-  d_decline_to_give_feedback: boolean = false;
+    const has_unrated_hints = computed(() => {
+      return unrated_hints.value.length !== 0;
+    });
 
-  async created() {
-    await this.load_hint_info();
-    MutantHintService.subscribe(this);
-  }
-
-  beforeDestroy() {
-    MutantHintService.unsubscribe(this);
-  }
-
-  @handle_global_errors_async
-  async load_hint_info() {
-    try {
-      await this.load_hint_limits();
-
-      let unlocked_hints_response = await HttpClient.get_instance().get<
-        UnlockedHintData[]
-      >(
-        `/mutation_test_suite_results/${this.mutation_test_suite_result.pk}/hints/`,
-      );
-      this.d_unlocked_hints = unlocked_hints_response.data;
-      this.d_unlocked_hints.sort((a, b) => a.pk - b.pk);
-
-      this.d_has_hints = true;
-    } catch (e) {
-      if (e instanceof HttpError && e.status === 404) {
-        this.d_has_hints = false;
-      } else {
-        // istanbul ignore next
-        throw e;
+    const reached_daily_hint_limit = computed(() => {
+      if (
+        d_hint_limits.value?.num_hints_allowed.submission === null &&
+        d_hint_limits.value.num_hints_allowed.today === null
+      ) {
+        return false;
       }
-    }
-  }
+      if (
+        d_hint_limits.value?.num_hints_allowed.submission !== null &&
+        d_hint_limits.value?.num_hints_allowed.submission ===
+          d_hint_limits.value?.num_hints_unlocked.submission
+      ) {
+        return true;
+      }
+      if (
+        d_hint_limits.value?.num_hints_allowed.today !== null &&
+        d_hint_limits.value?.num_hints_allowed.today ===
+          d_hint_limits.value?.num_hints_unlocked.today
+      ) {
+        return true;
+      }
+      return false;
+    });
 
-  @handle_global_errors_async
-  async load_hint_limits() {
-    try {
-      let limits_response = await HttpClient.get_instance().get<HintLimits>(
-        `/mutation_test_suite_results/${this.mutation_test_suite_result.pk}/mutant_hint_limits/`,
-      );
-      this.d_hint_limits = limits_response.data;
+    const on_mutation_test_suite_results_change = (
+      new_value: MutationTestSuiteResultFeedback,
+      old_value: MutationTestSuiteResultFeedback,
+    ) => {
+      return load_hint_info();
+    };
 
-      let hints_available_response =
-        await HttpClient.get_instance().get<HintsRemaining>(
-          `/mutation_test_suite_results/${this.mutation_test_suite_result.pk}/num_hints_remaining/`,
+    const created = async () => {
+      await load_hint_info();
+      MutantHintService.subscribe(observer);
+    };
+
+    onBeforeUnmount(() => {
+      MutantHintService.unsubscribe(observer);
+    });
+
+    const load_hint_info = new_handle_global_errors_async(async () => {
+      try {
+        await load_hint_limits();
+        let unlocked_hints_response = await HttpClient.get_instance().get<
+          UnlockedHintData[]
+        >(
+          `/mutation_test_suite_results/${props.mutation_test_suite_result.pk}/hints/`,
         );
-      if (hints_available_response.status === 204) {
-        this.d_hints_remaining = null;
-      } else {
-        this.d_hints_remaining = hints_available_response.data;
-      }
-    } catch (e) {
-      if (e instanceof HttpError && e.status === 404) {
-        this.d_has_hints = false;
-      } else {
-        // istanbul ignore next
-        throw e;
-      }
-    }
-  }
-
-  get has_unrated_hints() {
-    return this.unrated_hints.length !== 0;
-  }
-
-  @handle_global_errors_async
-  async request_hint() {
-    return toggle(this, "d_requesting_new_hint", async () => {
-      if (this.has_unrated_hints && !this.d_show_unrated_hints_modal) {
-        this.d_show_unrated_hints_modal = true;
-      } else {
-        try {
-          await MutantHintService.request_new_hint(
-            this.mutation_test_suite_result.pk,
-          );
-        } finally {
-          this.d_show_unrated_hints_modal = false;
+        d_unlocked_hints.value = unlocked_hints_response.data;
+        d_unlocked_hints.value.sort((a, b) => a.pk - b.pk);
+        d_has_hints.value = true;
+      } catch (e) {
+        if (e instanceof HttpError && e.status === 404) {
+          d_has_hints.value = false;
+        } else {
+          // istanbul ignore next
+          throw e;
         }
       }
     });
-  }
 
-  get reached_daily_hint_limit() {
-    if (
-      this.d_hint_limits?.num_hints_allowed.submission === null &&
-      this.d_hint_limits.num_hints_allowed.today === null
-    ) {
-      return false;
-    }
-
-    if (
-      this.d_hint_limits?.num_hints_allowed.submission !== null &&
-      this.d_hint_limits?.num_hints_allowed.submission ===
-        this.d_hint_limits?.num_hints_unlocked.submission
-    ) {
-      return true;
-    }
-
-    if (
-      this.d_hint_limits?.num_hints_allowed.today !== null &&
-      this.d_hint_limits?.num_hints_allowed.today ===
-        this.d_hint_limits?.num_hints_unlocked.today
-    ) {
-      return true;
-    }
-
-    return false;
-  }
-
-  update_hint_unlocked(hint: UnlockedHintData): void {
-    if (
-      hint.mutation_test_suite_result === this.mutation_test_suite_result.pk
-    ) {
-      this.d_unlocked_hints.push(hint);
-    }
-
-    this.$nextTick(() => {
-      let component = (<Vue[]>this.$refs.unlocked_hint)[
-        this.d_unlocked_hints.length - 1
-      ];
-      (<HTMLElement>component.$el).focus();
+    const load_hint_limits = new_handle_global_errors_async(async () => {
+      try {
+        let limits_response = await HttpClient.get_instance().get<HintLimits>(
+          `/mutation_test_suite_results/${props.mutation_test_suite_result.pk}/mutant_hint_limits/`,
+        );
+        d_hint_limits.value = limits_response.data;
+        let hints_available_response =
+          await HttpClient.get_instance().get<HintsRemaining>(
+            `/mutation_test_suite_results/${props.mutation_test_suite_result.pk}/num_hints_remaining/`,
+          );
+        if (hints_available_response.status === 204) {
+          d_hints_remaining.value = null;
+        } else {
+          d_hints_remaining.value = hints_available_response.data;
+        }
+      } catch (e) {
+        if (e instanceof HttpError && e.status === 404) {
+          d_has_hints.value = false;
+        } else {
+          // istanbul ignore next
+          throw e;
+        }
+      }
     });
 
-    this.load_hint_limits();
-  }
+    const request_hint = new_handle_global_errors_async(async () => {
+      return toggle(d_requesting_new_hint, "value", async () => {
+        if (has_unrated_hints.value && !d_show_unrated_hints_modal.value) {
+          d_show_unrated_hints_modal.value = true;
+        } else {
+          try {
+            await MutantHintService.request_new_hint(
+              props.mutation_test_suite_result.pk,
+            );
+          } finally {
+            d_show_unrated_hints_modal.value = false;
+          }
+        }
+      });
+    });
 
-  update_hint_rated(hint_pk: number, data: HintRatingData): void {
-    let index = this.d_unlocked_hints.findIndex((item) => item.pk === hint_pk);
-    if (index !== -1) {
-      this.d_unlocked_hints[index].hint_rating = data.hint_rating;
-      this.d_unlocked_hints[index].user_comment = data.user_comment;
-    }
-  }
-}
+    const observer = {
+      update_hint_unlocked: (hint: UnlockedHintData): void => {
+        if (
+          hint.mutation_test_suite_result ===
+          props.mutation_test_suite_result.pk
+        ) {
+          d_unlocked_hints.value.push(hint);
+        }
+        nextTick(() => {
+          let component = (<Vue[]>unlocked_hint.value)[
+            d_unlocked_hints.value.length - 1
+          ];
+          (<HTMLElement>component.$el).focus();
+        });
+        load_hint_limits();
+      },
+      update_hint_rated: (hint_pk: number, data: HintRatingData): void => {
+        let index = d_unlocked_hints.value.findIndex(
+          (item) => item.pk === hint_pk,
+        );
+        if (index !== -1) {
+          d_unlocked_hints.value[index].hint_rating = data.hint_rating;
+          d_unlocked_hints.value[index].user_comment = data.user_comment;
+        }
+      },
+    };
+
+    created();
+
+    watch(
+      () => props.mutation_test_suite_result,
+      on_mutation_test_suite_results_change,
+    );
+
+    return {
+      unrated_mutant_hint_data,
+      d_has_hints,
+      d_hints_remaining,
+      d_unlocked_hints,
+      d_hint_limits,
+      d_requesting_new_hint,
+      display_mutant_name,
+      d_show_unrated_hints_modal,
+      d_decline_to_give_feedback,
+      unrated_hints,
+      has_unrated_hints,
+      reached_daily_hint_limit,
+      on_mutation_test_suite_results_change,
+      load_hint_info,
+      load_hint_limits,
+      request_hint,
+      unlocked_hint,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/forms.scss";
 @import "@/styles/button_styles.scss";

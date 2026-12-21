@@ -39,30 +39,51 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import SelectObject from "@/components/select_object.vue";
+import { ref, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "SelectObjectDemo",
   components: {
     SelectObject,
   },
-})
-export default class SelectObjectDemo extends Vue {
-  things = [
-    { id: 1, name: "Thing 1" },
-    { id: 4, name: "Thing 2" },
-    { id: 2, name: "Thing 3" },
-    { id: 3, name: "Thing 4" },
-  ];
+  setup() {
+    const things = ref([
+      {
+        id: 1,
+        name: "Thing 1",
+      },
+      {
+        id: 4,
+        name: "Thing 2",
+      },
+      {
+        id: 2,
+        name: "Thing 3",
+      },
+      {
+        id: 3,
+        name: "Thing 4",
+      },
+    ]);
 
-  selected = this.things[2];
-  initially_null = null;
-  recent_selection = null;
-}
+    const selected = ref(things.value[2]);
+
+    const initially_null = ref(null);
+
+    const recent_selection = ref(null);
+
+    return {
+      things,
+      selected,
+      initially_null,
+      recent_selection,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 #select-object-demo {
   padding: 15px;
 }

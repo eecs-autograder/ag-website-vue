@@ -26,38 +26,45 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import * as ag_cli from "ag-client-typescript";
-
 import {
   get_handgrading_status,
   HandgradingStatus,
 } from "./handgrading_status";
+import { PropType, computed, defineComponent } from "vue";
 
-@Component({})
-export default class GroupSummaryPanel extends Vue {
-  @Prop({ required: true })
-  group_summary!: ag_cli.GroupWithHandgradingResultSummary;
+export default defineComponent({
+  name: "GroupSummaryPanel",
+  props: {
+    group_summary: {
+      type: null as unknown as PropType<ag_cli.GroupWithHandgradingResultSummary>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const handgrading_status = computed(() => {
+      return get_handgrading_status(props.group_summary);
+    });
 
-  readonly HandgradingStatus = HandgradingStatus;
+    const status_text = computed(() => {
+      let status = get_handgrading_status(props.group_summary);
+      if (status === HandgradingStatus.graded) {
+        let result = props.group_summary.handgrading_result!;
+        return `${result.total_points}/${result.total_points_possible}`;
+      }
+      return status;
+    });
 
-  get handgrading_status() {
-    return get_handgrading_status(this.group_summary);
-  }
-
-  get status_text() {
-    let status = get_handgrading_status(this.group_summary);
-    if (status === HandgradingStatus.graded) {
-      let result = this.group_summary.handgrading_result!;
-      return `${result.total_points}/${result.total_points_possible}`;
-    }
-    return status;
-  }
-}
+    return {
+      HandgradingStatus,
+      handgrading_status,
+      status_text,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 
 * {

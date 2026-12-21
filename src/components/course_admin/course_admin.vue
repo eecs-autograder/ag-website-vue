@@ -147,10 +147,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Inject, Watch } from "vue-property-decorator";
-
 import { Course, CourseObserver } from "ag-client-typescript";
-
 import { GlobalData } from "@/app.vue";
 import CourseSettings from "@/components/course_admin/course_settings.vue";
 import EditLateDays from "@/components/course_admin/edit_late_days.vue";
@@ -162,12 +159,44 @@ import StudentRoster from "@/components/course_admin/roster/student_roster.vue";
 import Dropdown from "@/components/dropdown.vue";
 import SandboxImages from "@/components/sandbox_images/sandbox_images.vue";
 import { use_title } from "@/composables/use_title";
-import { CurrentTabMixin } from "@/current_tab_mixin";
-import { handle_global_errors_async } from "@/error_handling";
+import { new_handle_global_errors_async } from "@/error_handling";
 import { BeforeDestroy, Mounted } from "@/lifecycle";
 import { format_course_name, get_query_param, safe_assign } from "@/utils";
+import { useRoute } from "vue-router/composables";
+import {
+  inject,
+  Ref,
+  ref,
+  computed,
+  onMounted,
+  onBeforeUnmount,
+  watch,
+  defineComponent,
+} from "vue";
+import { use_current_tab } from "@/composables/use_current_tab";
 
-@Component({
+export enum RosterChoice {
+  admin = "Admin",
+  staff = "Staff",
+  student = "Student",
+  handgrader = "Handgrader",
+}
+
+const TAB_LABELS: {
+  [tab: string]: string;
+} = {
+  settings: "Settings",
+  [RosterChoice.admin + "_roster"]: "Admin Roster",
+  [RosterChoice.staff + "_roster"]: "Staff Roster",
+  [RosterChoice.student + "_roster"]: "Student Roster",
+  [RosterChoice.handgrader + "_roster"]: "Handgrader Roster",
+  projects: "Projects",
+  late_days: "Late Day Tokens",
+  sandbox_images: "Sandbox Images",
+};
+
+export default defineComponent({
+  name: "CourseAdmin",
   components: {
     AdminRoster,
     HandgraderRoster,
@@ -180,110 +209,117 @@ import { format_course_name, get_query_param, safe_assign } from "@/utils";
     Dropdown,
   },
   setup() {
-    return { d_title: use_title("Autograder.io") };
-  },
-})
-export default class CourseAdmin
-  extends CurrentTabMixin
-  implements CourseObserver, Mounted, BeforeDestroy
-{
-  @Inject({ from: "globals", default: new GlobalData() })
-  globals!: GlobalData;
-  d_globals = this.globals;
+    const route = useRoute();
 
-  d_loading = true;
-  role_selected = "";
-  readonly roles = [
-    RosterChoice.admin,
-    RosterChoice.staff,
-    RosterChoice.student,
-    RosterChoice.handgrader,
-  ];
-  d_course: Course | null = null;
+    const {
+      d_current_tab,
+      d_loaded_tabs,
+      current_tab,
+      loaded_tabs,
+      initialize_current_tab,
+      set_current_tab,
+      mark_tab_as_loaded,
+    } = use_current_tab();
 
-  readonly RosterChoice = RosterChoice;
+    const d_globals = inject<GlobalData>("globals", new GlobalData());
 
-  d_title!: string;
+    const d_loading = ref(true);
 
-  get page_title() {
-    if (this.d_course === null) {
-      return "Autograder.io";
-    }
-    let course_title = `${format_course_name(this.d_course)} Admin | Autograder.io`;
-    let tab_label =
-      this.current_tab === null ? undefined : TAB_LABELS[this.current_tab];
-    return tab_label === undefined
-      ? course_title
-      : `${tab_label} – ${course_title}`;
-  }
+    const role_selected = ref("");
 
-  @Watch("page_title")
-  on_page_title_change(new_value: string) {
-    this.d_title = new_value;
-  }
+    const roles = [
+      RosterChoice.admin,
+      RosterChoice.staff,
+      RosterChoice.student,
+      RosterChoice.handgrader,
+    ];
 
-  @handle_global_errors_async
-  async mounted() {
-    this.d_course = await Course.get_by_pk(
-      Number(this.$route.params.course_id),
+    const d_course = ref(null) as Ref<Course | null>;
+
+    const d_title = ref<string>(null);
+
+    const page_title = computed(() => {
+      if (d_course.value === null) {
+        return "Autograder.io";
+      }
+      let course_title = `${format_course_name(d_course.value)} Admin | Autograder.io`;
+      let tab_label =
+        current_tab.value === null ? undefined : TAB_LABELS[current_tab.value];
+      return tab_label === undefined
+        ? course_title
+        : `${tab_label} – ${course_title}`;
+    });
+
+    const on_page_title_change = (new_value: string) => {
+      d_title.value = new_value;
+    };
+
+    onMounted(
+      new_handle_global_errors_async(async () => {
+        d_course.value = await Course.get_by_pk(Number(route.params.course_id));
+        await d_globals.set_current_course(d_course.value);
+        let requested_tab = get_query_param(route.query, "current_tab");
+        if (
+          requested_tab === "late_days" &&
+          d_course.value!.num_late_days === 0
+        ) {
+          set_current_tab("settings");
+        } else {
+          initialize_current_tab("settings");
+        }
+        let query_val = get_query_param(route.query, "current_tab");
+        if (query_val === RosterChoice.admin + "_roster") {
+          role_selected.value = RosterChoice.admin;
+        } else if (query_val === RosterChoice.staff + "_roster") {
+          role_selected.value = RosterChoice.staff;
+        } else if (query_val === RosterChoice.student + "_roster") {
+          role_selected.value = RosterChoice.student;
+        } else if (query_val === RosterChoice.handgrader + "_roster") {
+          role_selected.value = RosterChoice.handgrader;
+        }
+        d_loading.value = false;
+        Course.subscribe(observer);
+      }),
     );
-    await this.d_globals.set_current_course(this.d_course);
 
-    let requested_tab = get_query_param(this.$route.query, "current_tab");
-    if (requested_tab === "late_days" && this.d_course!.num_late_days === 0) {
-      this.set_current_tab("settings");
-    } else {
-      this.initialize_current_tab("settings");
-    }
+    onBeforeUnmount(() => {
+      Course.unsubscribe(observer);
+    });
 
-    let query_val = get_query_param(this.$route.query, "current_tab");
-    if (query_val === RosterChoice.admin + "_roster") {
-      this.role_selected = RosterChoice.admin;
-    } else if (query_val === RosterChoice.staff + "_roster") {
-      this.role_selected = RosterChoice.staff;
-    } else if (query_val === RosterChoice.student + "_roster") {
-      this.role_selected = RosterChoice.student;
-    } else if (query_val === RosterChoice.handgrader + "_roster") {
-      this.role_selected = RosterChoice.handgrader;
-    }
+    const observer = {
+      update_course_created: (course: Course): void => {},
+      update_course_changed: (course: Course): void => {
+        if (d_course.value !== null && course.pk === d_course.value.pk) {
+          safe_assign(d_course.value, course);
+        }
+      },
+    };
 
-    this.d_loading = false;
-    Course.subscribe(this);
-  }
+    watch(() => page_title.value, on_page_title_change);
 
-  beforeDestroy() {
-    Course.unsubscribe(this);
-  }
-
-  update_course_created(course: Course): void {}
-
-  update_course_changed(course: Course): void {
-    if (this.d_course !== null && course.pk === this.d_course.pk) {
-      safe_assign(this.d_course, course);
-    }
-  }
-}
-
-export enum RosterChoice {
-  admin = "Admin",
-  staff = "Staff",
-  student = "Student",
-  handgrader = "Handgrader",
-}
-
-const TAB_LABELS: { [tab: string]: string } = {
-  settings: "Settings",
-  [RosterChoice.admin + "_roster"]: "Admin Roster",
-  [RosterChoice.staff + "_roster"]: "Staff Roster",
-  [RosterChoice.student + "_roster"]: "Student Roster",
-  [RosterChoice.handgrader + "_roster"]: "Handgrader Roster",
-  projects: "Projects",
-  late_days: "Late Day Tokens",
-  sandbox_images: "Sandbox Images",
-};
+    return {
+      d_globals,
+      d_current_tab,
+      d_loaded_tabs,
+      current_tab,
+      loaded_tabs,
+      initialize_current_tab,
+      set_current_tab,
+      mark_tab_as_loaded,
+      d_loading,
+      role_selected,
+      roles,
+      d_course,
+      RosterChoice,
+      d_title,
+      page_title,
+      on_page_title_change,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/global.scss";
 @import "@/styles/loading.scss";

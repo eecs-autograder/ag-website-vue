@@ -48,39 +48,49 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import { AGTestCaseFeedbackConfig } from "ag-client-typescript";
-
 import FeedbackConfigPanel from "../feedback_config_panel/feedback_config_panel.vue";
+import { PropType, Ref, ref, watch, defineComponent } from "vue";
 
-@Component({
-  components: { FeedbackConfigPanel },
-})
-export default class AGTestCaseFdbkConfigPanel extends Vue {
-  // @Prop({required: true, type: String})
-  // config_name!: string;
+export default defineComponent({
+  name: "AGTestCaseFdbkConfigPanel",
+  components: {
+    FeedbackConfigPanel,
+  },
+  props: {
+    value: {
+      type: Object as PropType<AGTestCaseFeedbackConfig>,
+      required: true,
+    },
+  },
+  emits: ["input"],
+  setup(props) {
+    const d_feedback_config = ref(null) as Ref<AGTestCaseFeedbackConfig | null>;
 
-  @Prop({ required: true, type: Object })
-  value!: AGTestCaseFeedbackConfig;
+    const on_value_changed = (
+      new_value: AGTestCaseFeedbackConfig,
+      old_value: AGTestCaseFeedbackConfig,
+    ) => {
+      d_feedback_config.value = JSON.parse(JSON.stringify(new_value));
+    };
 
-  d_feedback_config: AGTestCaseFeedbackConfig | null = null;
+    const created = () => {
+      d_feedback_config.value = JSON.parse(JSON.stringify(props.value));
+    };
 
-  @Watch("value")
-  on_value_changed(
-    new_value: AGTestCaseFeedbackConfig,
-    old_value: AGTestCaseFeedbackConfig,
-  ) {
-    this.d_feedback_config = JSON.parse(JSON.stringify(new_value));
-  }
+    created();
 
-  created() {
-    this.d_feedback_config = JSON.parse(JSON.stringify(this.value));
-  }
-}
+    watch(() => props.value, on_value_changed);
+
+    return {
+      d_feedback_config,
+      on_value_changed,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/forms.scss";
 

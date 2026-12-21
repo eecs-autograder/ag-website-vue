@@ -52,122 +52,162 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import { CorrectnessLevel } from "@/components/project_view/submission_detail/correctness";
 import CorrectnessIcon from "@/components/project_view/submission_detail/correctness_icon.vue";
 import { generate_uid } from "@/utils";
+import {
+  PropType,
+  Ref,
+  ref,
+  computed,
+  onMounted,
+  onBeforeUnmount,
+  nextTick,
+  watch,
+  defineComponent,
+} from "vue";
 
-@Component({
+export default defineComponent({
+  name: "ResultPanel",
   components: {
     CorrectnessIcon,
   },
-})
-export default class ResultPanel extends Vue {
-  @Prop({ required: true, type: String })
-  name!: string;
+  props: {
+    name: {
+      type: String,
+      required: true,
+    },
+    correctness_level: {
+      type: String as PropType<CorrectnessLevel>,
+      required: true,
+    },
+    points_awarded: {
+      type: Number,
+      default: 0,
+    },
+    points_possible: {
+      type: Number,
+      default: 0,
+    },
+    open_initially: {
+      type: Boolean,
+      default: false,
+    },
+    is_command: {
+      type: Boolean,
+      default: false,
+    },
+    is_multi_command_case: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  setup(props) {
+    const header = ref(null) as Ref<HTMLElement | null>;
 
-  @Prop({ required: true, type: String })
-  correctness_level!: CorrectnessLevel;
+    const body = ref(null) as Ref<HTMLElement | null>;
 
-  @Prop({ default: 0, type: Number })
-  points_awarded!: number;
+    const result_panel = ref(null) as Ref<HTMLElement | null>;
 
-  @Prop({ default: 0, type: Number })
-  points_possible!: number;
+    const d_is_open = ref(false);
 
-  @Prop({ default: false, type: Boolean })
-  open_initially!: boolean;
+    const d_body_is_below_header = ref(true);
 
-  @Prop({ default: false, type: Boolean })
-  is_command!: boolean;
+    const d_body_observer = ref(null) as Ref<IntersectionObserver | null>;
 
-  @Prop({ default: false, type: Boolean })
-  is_multi_command_case!: boolean;
+    const panel_correctness = computed(() => {
+      if (props.correctness_level === CorrectnessLevel.not_available) {
+        return CorrectnessLevel.not_available;
+      } else if (props.correctness_level === CorrectnessLevel.all_correct) {
+        return CorrectnessLevel.all_correct;
+      } else if (props.correctness_level === CorrectnessLevel.none_correct) {
+        return CorrectnessLevel.none_correct;
+      } else if (props.correctness_level === CorrectnessLevel.info_only) {
+        return CorrectnessLevel.info_only;
+      }
+      return CorrectnessLevel.some_correct;
+    });
 
-  d_is_open = false;
-  d_body_is_below_header = true;
-  d_body_observer: IntersectionObserver | null = null;
+    const panel_body_uid = computed(() => {
+      return `result-panel-${generate_uid()}`;
+    });
 
-  created() {
-    this.d_is_open = this.open_initially;
-  }
+    const can_open = computed(() => {
+      return props.correctness_level !== CorrectnessLevel.not_available;
+    });
 
-  mounted() {
-    this.update_body_observer();
-  }
+    const created = () => {
+      d_is_open.value = props.open_initially;
+    };
 
-  beforeDestroy() {
-    this.d_body_observer?.disconnect();
-  }
+    onMounted(() => {
+      update_body_observer();
+    });
 
-  @Watch("d_is_open")
-  on_is_open_changed() {
-    this.update_body_observer();
-  }
+    onBeforeUnmount(() => {
+      d_body_observer.value?.disconnect();
+    });
 
-  // Sticky table rows are bounded by the whole table rather than their
-  // <tbody>, so without this an open header would stay pinned over the
-  // panels below it after its own body scrolls out of view.
-  // The main example of this is a test case with many commands that take up
-  // the height of the screen.
-  private update_body_observer() {
-    this.d_body_observer?.disconnect();
-    this.d_body_observer = null;
-    if (!this.d_is_open || this.is_command) {
-      return;
-    }
+    const on_is_open_changed = () => {
+      update_body_observer();
+    };
 
-    let header_height = (<HTMLElement>this.$refs.header).offsetHeight;
-    this.d_body_observer = new IntersectionObserver(
-      ([entry]) => {
-        this.d_body_is_below_header = entry.isIntersecting;
-      },
-      { rootMargin: `-${header_height}px 0px 0px 0px` },
-    );
-    this.d_body_observer.observe(<HTMLElement>this.$refs.body);
-  }
+    const update_body_observer = () => {
+      d_body_observer.value?.disconnect();
+      d_body_observer.value = null;
+      if (!d_is_open.value || props.is_command) {
+        return;
+      }
+      let header_height = (<HTMLElement>header.value).offsetHeight;
+      d_body_observer.value = new IntersectionObserver(
+        ([entry]) => {
+          d_body_is_below_header.value = entry.isIntersecting;
+        },
+        {
+          rootMargin: `-${header_height}px 0px 0px 0px`,
+        },
+      );
+      d_body_observer.value.observe(<HTMLElement>body.value);
+    };
 
-  get panel_correctness() {
-    if (this.correctness_level === CorrectnessLevel.not_available) {
-      return CorrectnessLevel.not_available;
-    } else if (this.correctness_level === CorrectnessLevel.all_correct) {
-      return CorrectnessLevel.all_correct;
-    } else if (this.correctness_level === CorrectnessLevel.none_correct) {
-      return CorrectnessLevel.none_correct;
-    } else if (this.correctness_level === CorrectnessLevel.info_only) {
-      return CorrectnessLevel.info_only;
-    }
-    return CorrectnessLevel.some_correct;
-  }
+    const toggle_d_is_open = () => {
+      let top = (<HTMLElement>result_panel.value).getBoundingClientRect().top;
+      if (can_open.value) {
+        d_is_open.value = !d_is_open.value;
+      }
+      // This prevents any open panels below this one from being pushed
+      // into the top of the viewport due to the size change of the parent.
+      // istanbul ignore next
+      if (!d_is_open.value && top < 0) {
+        nextTick(() => {
+          (<HTMLElement>result_panel.value).scrollIntoView();
+        });
+      }
+    };
 
-  get panel_body_uid() {
-    return `result-panel-${generate_uid()}`;
-  }
+    created();
 
-  get can_open() {
-    return this.correctness_level !== CorrectnessLevel.not_available;
-  }
+    watch(() => d_is_open.value, on_is_open_changed);
 
-  toggle_d_is_open() {
-    let top = (<HTMLElement>this.$refs.result_panel).getBoundingClientRect()
-      .top;
-    if (this.can_open) {
-      this.d_is_open = !this.d_is_open;
-    }
-    // This prevents any open panels below this one from being pushed
-    // into the top of the viewport due to the size change of the parent.
-    // istanbul ignore next
-    if (!this.d_is_open && top < 0) {
-      this.$nextTick(() => {
-        (<HTMLElement>this.$refs.result_panel).scrollIntoView();
-      });
-    }
-  }
-}
+    return {
+      d_is_open,
+      d_body_is_below_header,
+      d_body_observer,
+      panel_correctness,
+      panel_body_uid,
+      can_open,
+      on_is_open_changed,
+      update_body_observer,
+      toggle_d_is_open,
+      header,
+      body,
+      result_panel,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 
 $border-radius-value: 3px;

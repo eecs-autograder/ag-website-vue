@@ -123,124 +123,140 @@
 </template>
 
 <script lang="ts">
-import { Component, Inject, Prop, Vue, Watch } from "vue-property-decorator";
-
 import {
   BuildImageStatus,
   BuildSandboxDockerImageTask,
 } from "ag-client-typescript";
 import FileSaver from "file-saver";
-
 import { GlobalData } from "@/app.vue";
 import ProgressOverlay from "@/components/progress_overlay.vue";
 import ViewFile from "@/components/view_file/view_file.vue";
 import { SYSADMIN_CONTACT } from "@/constants";
-import { handle_global_errors_async } from "@/error_handling";
+import { new_handle_global_errors_async } from "@/error_handling";
 import { blob_to_string, format_datetime, toggle } from "@/utils";
-
 import BuildImageStatusIcon from "./build_image_status_icon.vue";
+import { PropType, inject, Ref, ref, watch, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "BuildImageTaskDetail",
   components: {
     BuildImageStatusIcon,
     ProgressOverlay,
     ViewFile,
   },
-})
-export default class BuildImageTaskDetail extends Vue {
-  @Inject({ from: "globals", default: new GlobalData() })
-  globals!: GlobalData;
-  d_globals = this.globals;
+  props: {
+    build_task: {
+      type: Object as PropType<BuildSandboxDockerImageTask>,
+      required: true,
+    },
+    refresh_in_progress: {
+      type: Boolean,
+      required: true,
+    },
+  },
+  emits: ["refresh_images_and_build_tasks"],
+  setup(props, { emit }) {
+    const d_globals = inject<GlobalData>("globals", new GlobalData());
 
-  @Prop({ required: true, type: BuildSandboxDockerImageTask })
-  build_task!: BuildSandboxDockerImageTask;
+    const d_output_download_progress = ref<number | null>(null);
 
-  @Prop({ required: true, type: Boolean })
-  refresh_in_progress!: boolean;
+    const d_output = ref(null) as Ref<Promise<string> | null>;
 
-  readonly format_datetime = format_datetime;
-  readonly SYSADMIN_CONTACT = SYSADMIN_CONTACT;
-  readonly BuildImageStatus = BuildImageStatus;
+    const d_files_download_progress = ref<number | null>(null);
 
-  private d_output_download_progress: number | null = null;
-  private d_output: Promise<string> | null = null;
+    const d_downloading_files = ref(false);
 
-  private d_files_download_progress: number | null = null;
-  d_downloading_files = false;
+    const d_cancelling_build = ref(false);
 
-  d_cancelling_build = false;
+    const tips_and_tricks_url = ref(
+      "https://eecs-autograder.github.io/autograder.io" +
+        "/topics/custom_sandbox_images.html#tips-and-tricks",
+    );
 
-  tips_and_tricks_url =
-    "https://eecs-autograder.github.io/autograder.io" +
-    "/topics/custom_sandbox_images.html#tips-and-tricks";
+    const created = () => {
+      return load_output();
+    };
 
-  created() {
-    return this.load_output();
-  }
+    const on_build_task_change = (
+      new_task: BuildSandboxDockerImageTask,
+      old_task: BuildSandboxDockerImageTask,
+    ) => {
+      if (
+        new_task.status !== old_task.status ||
+        new_task.status === BuildImageStatus.in_progress
+      ) {
+        return load_output();
+      }
+    };
 
-  @Watch("build_task")
-  on_build_task_change(
-    new_task: BuildSandboxDockerImageTask,
-    old_task: BuildSandboxDockerImageTask,
-  ) {
-    if (
-      new_task.status !== old_task.status ||
-      new_task.status === BuildImageStatus.in_progress
-    ) {
-      return this.load_output();
-    }
-  }
+    const refresh_images_and_build_tasks = () => {
+      if (!props.refresh_in_progress) {
+        emit("refresh_images_and_build_tasks");
+      }
+    };
 
-  refresh_images_and_build_tasks() {
-    if (!this.refresh_in_progress) {
-      this.$emit("refresh_images_and_build_tasks");
-    }
-  }
+    const download_files = new_handle_global_errors_async(() => {
+      d_files_download_progress.value = null;
+      return toggle(d_downloading_files, "value", async () => {
+        let content = props.build_task.get_files((event: ProgressEvent) => {
+          if (event.lengthComputable) {
+            d_files_download_progress.value =
+              100 * ((1.0 * event.loaded) / event.total);
+          }
+        });
+        FileSaver.saveAs(
+          new File([await content], `build${props.build_task.pk}_files.zip`),
+        );
+      });
+    });
 
-  @handle_global_errors_async
-  private download_files() {
-    this.d_files_download_progress = null;
-    return toggle(this, "d_downloading_files", async () => {
-      let content = this.build_task.get_files((event: ProgressEvent) => {
+    const load_output = (): void => {
+      if (props.build_task.status === BuildImageStatus.queued) {
+        // Output file might not exist yet.
+        return;
+      }
+      d_output_download_progress.value = null;
+      let output = props.build_task.get_output((event: ProgressEvent) => {
         if (event.lengthComputable) {
-          this.d_files_download_progress =
+          d_output_download_progress.value =
             100 * ((1.0 * event.loaded) / event.total);
         }
       });
-      FileSaver.saveAs(
-        new File([await content], `build${this.build_task.pk}_files.zip`),
-      );
-    });
-  }
+      d_output.value = blob_to_string(output);
+    };
 
-  // Note: This function never awaits on any promises, so it
-  // doesn't need a global error handler decorator.
-  load_output(): void {
-    if (this.build_task.status === BuildImageStatus.queued) {
-      // Output file might not exist yet.
-      return;
-    }
-
-    this.d_output_download_progress = null;
-    let output = this.build_task.get_output((event: ProgressEvent) => {
-      if (event.lengthComputable) {
-        this.d_output_download_progress =
-          100 * ((1.0 * event.loaded) / event.total);
-      }
+    const cancel_build = new_handle_global_errors_async(() => {
+      return toggle(d_cancelling_build, "value", () => {
+        return props.build_task.cancel();
+      });
     });
-    this.d_output = blob_to_string(output);
-  }
 
-  @handle_global_errors_async
-  cancel_build() {
-    return toggle(this, "d_cancelling_build", () => {
-      return this.build_task.cancel();
-    });
-  }
-}
+    created();
+
+    watch(() => props.build_task, on_build_task_change);
+
+    return {
+      d_globals,
+      format_datetime,
+      SYSADMIN_CONTACT,
+      BuildImageStatus,
+      d_output_download_progress,
+      d_output,
+      d_files_download_progress,
+      d_downloading_files,
+      d_cancelling_build,
+      tips_and_tricks_url,
+      on_build_task_change,
+      refresh_images_and_build_tasks,
+      download_files,
+      load_output,
+      cancel_build,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/colors.scss";
 

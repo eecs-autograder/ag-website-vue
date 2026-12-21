@@ -89,17 +89,18 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import Tooltip from "@/components/tooltip.vue";
+import { defineComponent } from "vue";
 
-@Component({
-  components: { Tooltip },
-})
-export default class TooltipDemo extends Vue {}
+export default defineComponent({
+  name: "TooltipDemo",
+  components: {
+    Tooltip,
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .tooltip-example {
   display: inline-block;
   margin: 80px 100px;

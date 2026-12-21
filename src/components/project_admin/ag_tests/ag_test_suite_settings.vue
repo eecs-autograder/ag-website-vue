@@ -323,8 +323,6 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import {
   AGTestSuite,
   ExpectedStudentFile,
@@ -332,7 +330,6 @@ import {
   Project,
   SandboxDockerImage,
 } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import Dropdown from "@/components/dropdown.vue";
 import DropdownTypeahead from "@/components/dropdown_typeahead.vue";
@@ -353,18 +350,19 @@ import ValidatedInput, {
   ValidatorResponse,
 } from "@/components/validated_input.vue";
 import {
-  handle_api_errors_async,
-  handle_global_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_handle_global_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import { SafeMap } from "@/safe_map";
 import { deep_copy, format_datetime, toggle } from "@/utils";
 import { is_not_empty } from "@/validators";
-
 import FeedbackConfigPanel from "../feedback_config_panel/feedback_config_panel.vue";
+import { PropType, Ref, ref, watch, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "AGTestSuiteSettings",
   components: {
     AGTestSuiteAdvancedFdbkSettings,
     APIErrors,
@@ -379,108 +377,141 @@ import FeedbackConfigPanel from "../feedback_config_panel/feedback_config_panel.
     ValidatedForm,
     ValidatedInput,
   },
-})
-export default class AGTestSuiteSettings extends Vue {
-  @Prop({ required: true, type: AGTestSuite })
-  ag_test_suite!: AGTestSuite;
+  props: {
+    ag_test_suite: {
+      type: Object as PropType<AGTestSuite>,
+      required: true,
+    },
+    project: {
+      type: Object as PropType<Project>,
+      required: true,
+    },
+    is_first_suite: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  setup(props) {
+    const delete_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  @Prop({ required: true, type: Project })
-  project!: Project;
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  @Prop({ default: false, type: Boolean })
-  is_first_suite!: boolean;
+    const d_ag_test_suite = ref(null) as Ref<AGTestSuite | null>;
 
-  // {deep: true} is needed so that we detect changes to instructor_files_needed
-  // and student_files_needed. Such changes can happen when an InstructorFile
-  // or ExpectedStudentFile is deleted. AGTestSuites (this component's parent)
-  // observes deletion of those two types and updates the _files_needed arrays.
-  @Watch("ag_test_suite", { deep: true })
-  on_test_suite_change(
-    new_test_suite: AGTestSuite,
-    old_test_suite: AGTestSuite,
-  ) {
-    this.d_ag_test_suite = deep_copy(new_test_suite, AGTestSuite);
-  }
+    const d_docker_images = ref([]) as Ref<SandboxDockerImage[]>;
 
-  d_ag_test_suite: AGTestSuite | null = null;
-  d_docker_images: SandboxDockerImage[] = [];
-  d_loading = true;
-  d_saving = false;
-  d_num_api_errors = 0;
-  d_settings_form_is_valid = true;
-  d_deleting = false;
-  d_show_delete_ag_test_suite_modal = false;
+    const d_loading = ref(true);
 
-  readonly FeedbackConfigLabel = FeedbackConfigLabel;
-  readonly FeedbackDescriptions = FeedbackDescriptions;
-  readonly is_not_empty = is_not_empty;
-  readonly format_datetime = format_datetime;
+    const d_saving = ref(false);
 
-  @handle_global_errors_async
-  async created() {
-    // FIXME: Add tests for suite deep copy behavior
-    this.d_ag_test_suite = deep_copy(this.ag_test_suite, AGTestSuite);
-    let global_images = await SandboxDockerImage.get_images(null);
-    let course_images = await SandboxDockerImage.get_images(
-      this.project.course,
-    );
-    this.d_docker_images = global_images.concat(course_images);
-    this.d_loading = false;
-  }
+    const d_num_api_errors = ref(0);
 
-  @handle_api_errors_async(make_error_handler_func("delete_errors"))
-  delete_ag_test_suite() {
-    return toggle(this, "d_deleting", async () => {
-      await this.d_ag_test_suite!.delete();
-      this.d_show_delete_ag_test_suite_modal = false;
+    const d_settings_form_is_valid = ref(true);
+
+    const d_deleting = ref(false);
+
+    const d_show_delete_ag_test_suite_modal = ref(false);
+
+    const fdbk_presets = new SafeMap<string, AGTestSuiteFeedbackPreset>([
+      [
+        "Public Setup",
+        {
+          show_individual_tests: true,
+          show_setup_return_code: true,
+          show_setup_timed_out: true,
+          show_setup_stdout: true,
+          show_setup_stderr: true,
+        },
+      ],
+      [
+        "Pass/Fail Setup",
+        {
+          show_individual_tests: true,
+          show_setup_return_code: true,
+          show_setup_timed_out: true,
+          show_setup_stdout: false,
+          show_setup_stderr: false,
+        },
+      ],
+      [
+        "Private Setup",
+        {
+          show_individual_tests: true,
+          show_setup_return_code: false,
+          show_setup_timed_out: false,
+          show_setup_stdout: false,
+          show_setup_stderr: false,
+        },
+      ],
+    ]);
+
+    const on_test_suite_change = (
+      new_test_suite: AGTestSuite,
+      old_test_suite: AGTestSuite,
+    ) => {
+      d_ag_test_suite.value = deep_copy(new_test_suite, AGTestSuite);
+    };
+
+    const created = new_handle_global_errors_async(async () => {
+      // FIXME: Add tests for suite deep copy behavior
+      d_ag_test_suite.value = deep_copy(props.ag_test_suite, AGTestSuite);
+      let global_images = await SandboxDockerImage.get_images(null);
+      let course_images = await SandboxDockerImage.get_images(
+        props.project.course,
+      );
+      d_docker_images.value = global_images.concat(course_images);
+      d_loading.value = false;
     });
-  }
 
-  @handle_api_errors_async(make_error_handler_func("api_errors", true))
-  save_ag_test_suite_settings() {
-    return toggle(this, "d_saving", () => {
-      const api_errors = this.$refs.api_errors as APIErrorsExposed | undefined;
-      api_errors?.clear();
-      return this.d_ag_test_suite!.save();
+    const delete_ag_test_suite = new_handle_api_errors_async(
+      new_make_error_handler_func(delete_errors),
+    )(() => {
+      return toggle(d_deleting, "value", async () => {
+        await d_ag_test_suite.value!.delete();
+        d_show_delete_ag_test_suite_modal.value = false;
+      });
     });
-  }
 
-  readonly fdbk_presets = new SafeMap<string, AGTestSuiteFeedbackPreset>([
-    [
-      "Public Setup",
-      {
-        show_individual_tests: true,
-        show_setup_return_code: true,
-        show_setup_timed_out: true,
-        show_setup_stdout: true,
-        show_setup_stderr: true,
-      },
-    ],
-    [
-      "Pass/Fail Setup",
-      {
-        show_individual_tests: true,
-        show_setup_return_code: true,
-        show_setup_timed_out: true,
-        show_setup_stdout: false,
-        show_setup_stderr: false,
-      },
-    ],
-    [
-      "Private Setup",
-      {
-        show_individual_tests: true,
-        show_setup_return_code: false,
-        show_setup_timed_out: false,
-        show_setup_stdout: false,
-        show_setup_stderr: false,
-      },
-    ],
-  ]);
-}
+    const save_ag_test_suite_settings = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors, true),
+    )(() => {
+      return toggle(d_saving, "value", () => {
+        api_errors.value?.clear();
+        return d_ag_test_suite.value!.save();
+      });
+    });
+
+    created();
+
+    watch(() => props.ag_test_suite, on_test_suite_change, {
+      deep: true,
+    });
+
+    return {
+      d_ag_test_suite,
+      d_docker_images,
+      d_loading,
+      d_saving,
+      d_num_api_errors,
+      d_settings_form_is_valid,
+      d_deleting,
+      d_show_delete_ag_test_suite_modal,
+      FeedbackConfigLabel,
+      FeedbackDescriptions,
+      is_not_empty,
+      format_datetime,
+      fdbk_presets,
+      on_test_suite_change,
+      delete_ag_test_suite,
+      save_ag_test_suite_settings,
+      delete_errors,
+      api_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/colors.scss";
 @import "@/styles/forms.scss";

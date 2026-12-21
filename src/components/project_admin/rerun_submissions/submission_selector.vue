@@ -80,63 +80,83 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import * as ag_cli from "ag-client-typescript";
-
 import { ArraySet, pk_more } from "@/array_set";
-import { handle_global_errors_async } from "@/error_handling";
+import { new_handle_global_errors_async } from "@/error_handling";
 import { format_datetime } from "@/utils";
+import { PropType, Ref, ref, defineComponent } from "vue";
 
-@Component
-export default class SubmissionSelector extends Vue {
-  @Prop({ required: true, type: ag_cli.Group })
-  group!: ag_cli.Group;
+export default defineComponent({
+  name: "SubmissionSelector",
+  props: {
+    group: {
+      type: ag_cli.Group as PropType<ag_cli.Group>,
+      required: true,
+    },
+  },
+  emits: ["submissions_unselected", "submissions_selected", "remove_group"],
+  setup(props, { emit }) {
+    const d_submissions = ref([]) as Ref<ag_cli.Submission[]>;
 
-  d_submissions: ag_cli.Submission[] = [];
-  d_selected_submissions = new ArraySet<ag_cli.Submission>([], {
-    less_func: pk_more,
-  });
-
-  d_loading = true;
-  d_collapsed = false;
-
-  readonly format_datetime = format_datetime;
-
-  @handle_global_errors_async
-  async created() {
-    this.d_submissions = await ag_cli.Submission.get_all_from_group(
-      this.group.pk,
+    const d_selected_submissions = ref(
+      new ArraySet<ag_cli.Submission>([], {
+        less_func: pk_more,
+      }),
     );
-    this.d_loading = false;
-  }
 
-  toggle_submission(submission: ag_cli.Submission) {
-    if (this.d_selected_submissions.has(submission)) {
-      this.d_selected_submissions.remove(submission);
-      this.$emit("submissions_unselected", [submission]);
-    } else {
-      this.d_selected_submissions.insert(submission);
-      this.$emit("submissions_selected", [submission]);
-    }
-  }
+    const d_loading = ref(true);
 
-  select_all() {
-    this.d_selected_submissions = new ArraySet(this.d_submissions.slice(), {
-      less_func: pk_more,
+    const d_collapsed = ref(false);
+
+    const created = new_handle_global_errors_async(async () => {
+      d_submissions.value = await ag_cli.Submission.get_all_from_group(
+        props.group.pk,
+      );
+      d_loading.value = false;
     });
-    this.$emit("submissions_selected", this.d_selected_submissions.data);
-  }
 
-  clear_all() {
-    let to_emit = this.d_selected_submissions.data;
-    this.d_selected_submissions = new ArraySet([], { less_func: pk_more });
-    this.$emit("submissions_unselected", to_emit);
-  }
-}
+    const toggle_submission = (submission: ag_cli.Submission) => {
+      if (d_selected_submissions.value.has(submission)) {
+        d_selected_submissions.value.remove(submission);
+        emit("submissions_unselected", [submission]);
+      } else {
+        d_selected_submissions.value.insert(submission);
+        emit("submissions_selected", [submission]);
+      }
+    };
+
+    const select_all = () => {
+      d_selected_submissions.value = new ArraySet(d_submissions.value.slice(), {
+        less_func: pk_more,
+      });
+      emit("submissions_selected", d_selected_submissions.value.data);
+    };
+
+    const clear_all = () => {
+      let to_emit = d_selected_submissions.value.data;
+      d_selected_submissions.value = new ArraySet([], {
+        less_func: pk_more,
+      });
+      emit("submissions_unselected", to_emit);
+    };
+
+    created();
+
+    return {
+      d_submissions,
+      d_selected_submissions,
+      d_loading,
+      d_collapsed,
+      format_datetime,
+      toggle_submission,
+      select_all,
+      clear_all,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/button_styles.scss";
 @import "@/styles/forms.scss";

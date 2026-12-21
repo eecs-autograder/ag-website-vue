@@ -25,56 +25,68 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import { Course, Group, NewGroupData, Project } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import GroupMembersForm from "@/components/group_members_form.vue";
 import ValidatedForm from "@/components/validated_form.vue";
 import {
-  handle_api_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
+import { PropType, ref, Ref, defineComponent } from "vue";
 
 export interface GroupMember {
   id: number;
   username: string;
 }
 
-@Component({
+export default defineComponent({
+  name: "CreateSingleGroup",
   components: {
     APIErrors,
     GroupMembersForm,
     ValidatedForm,
   },
-})
-export default class CreateSingleGroup extends Vue {
-  @Prop({ required: true, type: Course })
-  course!: Course;
+  props: {
+    course: {
+      type: Object as PropType<Course>,
+      required: true,
+    },
+    project: {
+      type: Object as PropType<Project>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  @Prop({ required: true, type: Project })
-  project!: Project;
+    const d_creating_group = ref(false);
 
-  d_creating_group = false;
+    const create_group = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )(async (usernames: string[]) => {
+      try {
+        d_creating_group.value = true;
+        api_errors.value?.clear();
+        await Group.create(props.project.pk, {
+          member_names: usernames,
+        });
+      } finally {
+        d_creating_group.value = false;
+      }
+    });
 
-  @handle_api_errors_async(make_error_handler_func())
-  async create_group(usernames: string[]) {
-    try {
-      this.d_creating_group = true;
-      const api_errors = this.$refs.api_errors as APIErrorsExposed | undefined;
-      api_errors?.clear();
-
-      await Group.create(this.project.pk, { member_names: usernames });
-    } finally {
-      this.d_creating_group = false;
-    }
-  }
-}
+    return {
+      d_creating_group,
+      create_group,
+      api_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/colors.scss";
 @import "@/styles/forms.scss";

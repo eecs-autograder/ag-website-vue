@@ -298,9 +298,15 @@
 </template>
 
 <script lang="ts">
-import { CreateElement } from "vue";
-import { Component, Prop, Vue } from "vue-property-decorator";
-
+import {
+  CreateElement,
+  PropType,
+  Ref,
+  ref,
+  computed,
+  onBeforeUnmount,
+  defineComponent,
+} from "vue";
 import {
   BuildImageStatus,
   BuildSandboxDockerImageTask,
@@ -308,7 +314,6 @@ import {
   ID,
   SandboxDockerImage,
 } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import CollapsibleContent from "@/components/CollapsibleContent.vue";
 import FileUpload from "@/components/file_upload.vue";
@@ -316,9 +321,9 @@ import Modal from "@/components/modal.vue";
 import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput from "@/components/validated_input.vue";
 import {
-  handle_api_errors_async,
-  handle_global_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_handle_global_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { Poller } from "@/poller";
 import { SafeMap } from "@/safe_map";
@@ -330,17 +335,18 @@ import {
   toggle,
 } from "@/utils";
 import { is_not_empty } from "@/validators";
-
 import BuildImageStatusIcon from "./build_image_status_icon.vue";
 import BuildImageTaskDetail from "./build_image_task_detail.vue";
 import BuildSandboxImage from "./build_sandbox_image.vue";
+import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 
 interface BuildTasksForImage {
   image: SandboxDockerImage;
   build_tasks: BuildSandboxDockerImageTask[];
 }
 
-@Component({
+export default defineComponent({
+  name: "SandboxImages",
   components: {
     APIErrors,
     BuildSandboxImage,
@@ -352,187 +358,219 @@ interface BuildTasksForImage {
     ValidatedForm,
     ValidatedInput,
   },
-})
-export default class SandboxImages extends Vue {
-  @Prop({ default: null, type: Course })
-  course!: Course;
+  props: {
+    course: {
+      type: Object as PropType<Course>,
+      default: null,
+    },
+  },
+  setup(props) {
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  d_loading = true;
-  d_sandbox_images: SandboxDockerImage[] = [];
-  d_build_tasks: BuildSandboxDockerImageTask[] = [];
+    const delete_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  private d_selected_image_pk: number | null = null;
-  private d_selected_build_task_pk: number | null = null;
+    const d_loading = ref(true);
 
-  image_poller: Poller | null = null;
+    const d_sandbox_images = ref([]) as Ref<SandboxDockerImage[]>;
 
-  d_sidebar_collapsed = false;
+    const d_build_tasks = ref([]) as Ref<BuildSandboxDockerImageTask[]>;
 
-  d_starting_build = false;
+    const d_selected_image_pk = ref<number | null>(null);
 
-  readonly format_datetime_short = format_datetime_short;
+    const d_selected_build_task_pk = ref<number | null>(null);
 
-  d_edited_image_name = "";
-  d_saving_image_name = false;
-  d_image_name_is_valid = false;
+    const image_poller = ref(null) as Ref<Poller | null>;
 
-  readonly is_not_empty = is_not_empty;
+    const d_sidebar_collapsed = ref(false);
 
-  d_show_delete_image_modal = false;
-  d_deleting = false;
+    const d_starting_build = ref(false);
 
-  d_loading_images_and_tasks = false;
+    const d_edited_image_name = ref("");
 
-  async created() {
-    await this.load_images_and_build_tasks();
-    this.d_loading = false;
+    const d_saving_image_name = ref(false);
 
-    this.image_poller = new Poller(
-      () => this.load_images_and_build_tasks(),
-      30,
-    );
-    // tslint:disable-next-line no-floating-promises
-    this.image_poller.start_after_delay();
-  }
+    const d_image_name_is_valid = ref(false);
 
-  beforeDestroy() {
-    if (this.image_poller !== null) {
-      this.image_poller.stop();
-    }
-  }
+    const d_show_delete_image_modal = ref(false);
 
-  @handle_global_errors_async
-  async load_images_and_build_tasks() {
-    return toggle(this, "d_loading_images_and_tasks", async () => {
-      [this.d_sandbox_images, this.d_build_tasks] = await Promise.all([
-        await SandboxDockerImage.get_images(this.course?.pk ?? null),
-        await BuildSandboxDockerImageTask.get_build_tasks(
-          this.course?.pk ?? null,
-        ),
-      ]);
-    });
-  }
+    const d_deleting = ref(false);
 
-  // Returns an array of pairs. The first item in each pair is a
-  // SandboxDockerImage, and the second item is an array
-  // of BuildSandboxDockerImageTasks associated with that image.
-  get completed_tasks_by_image(): BuildTasksForImage[] {
-    assert_not_null(this.d_sandbox_images);
-    assert_not_null(this.d_build_tasks);
-    let tasks_by_image_pk = new SafeMap<ID, BuildSandboxDockerImageTask[]>();
+    const d_loading_images_and_tasks = ref(false);
 
-    for (let task of this.d_build_tasks) {
-      if (task.image === null) {
-        continue;
+    const completed_tasks_by_image = computed((): BuildTasksForImage[] => {
+      assert_not_null(d_sandbox_images.value);
+      assert_not_null(d_build_tasks.value);
+      let tasks_by_image_pk = new SafeMap<ID, BuildSandboxDockerImageTask[]>();
+      for (let task of d_build_tasks.value) {
+        if (task.image === null) {
+          continue;
+        }
+        tasks_by_image_pk.get(task.image.pk, [], true).push(task);
       }
-      tasks_by_image_pk.get(task.image.pk, [], true).push(task);
-    }
+      let result: BuildTasksForImage[] = [];
+      for (let image of d_sandbox_images.value) {
+        result.push({
+          image: image,
+          build_tasks: tasks_by_image_pk.get(image.pk, []),
+        });
+      }
+      return result;
+    });
 
-    let result: BuildTasksForImage[] = [];
-    for (let image of this.d_sandbox_images) {
-      result.push({
-        image: image,
-        build_tasks: tasks_by_image_pk.get(image.pk, []),
+    const in_progress_tasks = computed(() => {
+      return d_build_tasks.value.filter((task) => {
+        return (
+          task.status === BuildImageStatus.queued ||
+          task.status === BuildImageStatus.in_progress
+        );
       });
-    }
-
-    return result;
-  }
-
-  get in_progress_tasks() {
-    return this.d_build_tasks.filter((task) => {
-      return (
-        task.status === BuildImageStatus.queued ||
-        task.status === BuildImageStatus.in_progress
-      );
     });
-  }
 
-  get full_build_history() {
-    return this.d_build_tasks.sort((first, second) => second.pk - first.pk);
-  }
+    const full_build_history = computed(() => {
+      return d_build_tasks.value.sort((first, second) => second.pk - first.pk);
+    });
 
-  show_new_image_build() {
-    this.d_selected_image_pk = null;
-    this.d_selected_build_task_pk = null;
-  }
+    const selected_image = computed(() => {
+      if (d_selected_image_pk.value === null) {
+        return null;
+      }
+      let image = d_sandbox_images.value.find(
+        (item) => item.pk === d_selected_image_pk.value,
+      );
+      assert_not_null(image);
+      return image;
+    });
 
-  select_image(image: SandboxDockerImage) {
-    this.d_selected_image_pk = image.pk;
-    this.d_selected_build_task_pk = null;
-    this.d_edited_image_name = image.display_name;
-  }
+    const selected_build_task = computed(() => {
+      if (d_selected_build_task_pk.value === null) {
+        return null;
+      }
+      let task = d_build_tasks.value.find(
+        (item) => item.pk === d_selected_build_task_pk.value,
+      );
+      assert_not_null(task);
+      return task;
+    });
 
-  select_build_task(build_task: BuildSandboxDockerImageTask) {
-    this.d_selected_build_task_pk = build_task.pk;
-    this.d_selected_image_pk = null;
-  }
+    const created = async () => {
+      await load_images_and_build_tasks();
+      d_loading.value = false;
+      image_poller.value = new Poller(() => load_images_and_build_tasks(), 30);
+      // tslint:disable-next-line no-floating-promises
+      image_poller.value.start_after_delay();
+    };
 
-  get selected_image() {
-    if (this.d_selected_image_pk === null) {
-      return null;
-    }
+    onBeforeUnmount(() => {
+      if (image_poller.value !== null) {
+        image_poller.value.stop();
+      }
+    });
 
-    let image = this.d_sandbox_images.find(
-      (item) => item.pk === this.d_selected_image_pk,
+    const load_images_and_build_tasks = new_handle_global_errors_async(
+      async () => {
+        return toggle(d_loading_images_and_tasks, "value", async () => {
+          [d_sandbox_images.value, d_build_tasks.value] = await Promise.all([
+            await SandboxDockerImage.get_images(props.course?.pk ?? null),
+            await BuildSandboxDockerImageTask.get_build_tasks(
+              props.course?.pk ?? null,
+            ),
+          ]);
+        });
+      },
     );
-    assert_not_null(image);
-    return image;
-  }
 
-  get selected_build_task() {
-    if (this.d_selected_build_task_pk === null) {
-      return null;
-    }
+    const show_new_image_build = () => {
+      d_selected_image_pk.value = null;
+      d_selected_build_task_pk.value = null;
+    };
 
-    let task = this.d_build_tasks.find(
-      (item) => item.pk === this.d_selected_build_task_pk,
-    );
-    assert_not_null(task);
-    return task;
-  }
+    const select_image = (image: SandboxDockerImage) => {
+      d_selected_image_pk.value = image.pk;
+      d_selected_build_task_pk.value = null;
+      d_edited_image_name.value = image.display_name;
+    };
 
-  @handle_api_errors_async(make_error_handler_func())
-  save_selected_image_name() {
-    assert_not_null(this.selected_image);
-    let to_update = deep_copy(this.selected_image, SandboxDockerImage);
-    to_update.display_name = this.d_edited_image_name;
-    return toggle(this, "d_saving_image_name", async () => {
-      await to_update.save();
-      let index = this.d_sandbox_images.findIndex(
-        (image) => image.pk === this.d_selected_image_pk,
-      );
-      Vue.set(this.d_sandbox_images, index, to_update);
-      this.d_sandbox_images.sort((first, second) =>
-        first.display_name.localeCompare(second.display_name),
-      );
+    const select_build_task = (build_task: BuildSandboxDockerImageTask) => {
+      d_selected_build_task_pk.value = build_task.pk;
+      d_selected_image_pk.value = null;
+    };
+
+    const save_selected_image_name = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )(() => {
+      assert_not_null(selected_image.value);
+      let to_update = deep_copy(selected_image.value, SandboxDockerImage);
+      to_update.display_name = d_edited_image_name.value;
+      return toggle(d_saving_image_name, "value", async () => {
+        await to_update.save();
+        let index = d_sandbox_images.value.findIndex(
+          (image) => image.pk === d_selected_image_pk.value,
+        );
+        d_sandbox_images.value[index] = to_update;
+        d_sandbox_images.value.sort((first, second) =>
+          first.display_name.localeCompare(second.display_name),
+        );
+      });
     });
-  }
 
-  @handle_api_errors_async(make_error_handler_func("delete_errors"))
-  delete_selected_image() {
-    return toggle(this, "d_deleting", async () => {
-      assert_not_null(this.selected_image);
-      await this.selected_image.delete();
-
-      this.d_sandbox_images.splice(
-        this.d_sandbox_images.findIndex(
-          (image) => image.pk === this.d_selected_image_pk,
-        ),
-        1,
-      );
-      this.d_build_tasks = this.d_build_tasks.filter(
-        (build_task) => build_task.image?.pk !== this.d_selected_image_pk,
-      );
-
-      this.d_selected_image_pk = null;
-      this.d_show_delete_image_modal = false;
+    const delete_selected_image = new_handle_api_errors_async(
+      new_make_error_handler_func(delete_errors),
+    )(() => {
+      return toggle(d_deleting, "value", async () => {
+        assert_not_null(selected_image.value);
+        await selected_image.value.delete();
+        d_sandbox_images.value.splice(
+          d_sandbox_images.value.findIndex(
+            (image) => image.pk === d_selected_image_pk.value,
+          ),
+          1,
+        );
+        d_build_tasks.value = d_build_tasks.value.filter(
+          (build_task) => build_task.image?.pk !== d_selected_image_pk.value,
+        );
+        d_selected_image_pk.value = null;
+        d_show_delete_image_modal.value = false;
+      });
     });
-  }
-}
+
+    created();
+
+    return {
+      d_loading,
+      d_sandbox_images,
+      d_build_tasks,
+      d_selected_image_pk,
+      d_selected_build_task_pk,
+      image_poller,
+      d_sidebar_collapsed,
+      d_starting_build,
+      format_datetime_short,
+      d_edited_image_name,
+      d_saving_image_name,
+      d_image_name_is_valid,
+      is_not_empty,
+      d_show_delete_image_modal,
+      d_deleting,
+      d_loading_images_and_tasks,
+      completed_tasks_by_image,
+      in_progress_tasks,
+      full_build_history,
+      selected_image,
+      selected_build_task,
+      load_images_and_build_tasks,
+      show_new_image_build,
+      select_image,
+      select_build_task,
+      save_selected_image_name,
+      delete_selected_image,
+      api_errors,
+      delete_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/collapsible_sidebar.scss";
 @import "@/styles/forms.scss";

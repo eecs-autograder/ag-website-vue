@@ -113,10 +113,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Inject, Prop, Vue } from "vue-property-decorator";
-
 import { Course, Project, User } from "ag-client-typescript";
-
 import { GlobalData } from "@/app.vue";
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
@@ -128,14 +125,16 @@ import ValidatedInput, {
   ValidatedInputExposed,
 } from "@/components/validated_input.vue";
 import {
-  handle_api_errors_async,
-  handle_global_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_handle_global_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { format_course_name, toggle } from "@/utils";
 import { is_not_empty } from "@/validators";
+import { PropType, inject, Ref, ref, nextTick, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "SingleProject",
   components: {
     APIErrors,
     Modal,
@@ -144,64 +143,92 @@ import { is_not_empty } from "@/validators";
     ValidatedForm,
     ValidatedInput,
   },
-})
-export default class SingleProject extends Vue {
-  @Inject({ from: "globals", default: new GlobalData() })
-  globals!: GlobalData;
-  d_globals = this.globals;
+  props: {
+    course: {
+      type: Object as PropType<Course>,
+      required: true,
+    },
+    project: {
+      type: Object as PropType<Project>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const cloned_project_name_input = ref(null) as Ref<HTMLElement | null>;
 
-  @Prop({ required: true, type: Course })
-  course!: Course;
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  @Prop({ required: true, type: Project })
-  project!: Project;
+    const d_globals = inject<GlobalData>("globals", new GlobalData());
 
-  readonly is_not_empty = is_not_empty;
-  readonly format_course_name = format_course_name;
+    const cloning_destinations = ref([]) as Ref<Course[]>;
 
-  cloning_destinations: Course[] = [];
-  course_to_clone_to: Course | null = null;
-  cloned_project_name: string = "";
-  cloned_project_name_is_valid = false;
-  d_show_clone_project_modal = false;
-  d_cloning = false;
-  course_index: number = 0;
+    const course_to_clone_to = ref(null) as Ref<Course | null>;
 
-  @handle_global_errors_async
-  async created() {
-    this.course_to_clone_to = this.course;
-    this.cloning_destinations =
-      await this.d_globals.current_user!.courses_is_admin_for();
-    this.course_index = this.cloning_destinations.findIndex(
-      (course) => course.pk === this.course.pk,
-    );
-  }
+    const cloned_project_name = ref<string>("");
 
-  async start_clone_dialog() {
-    this.cloned_project_name = "";
-    this.course_to_clone_to = this.course;
-    this.d_show_clone_project_modal = true;
-    await this.$nextTick();
-    (<HTMLElement>this.$refs.cloned_project_name_input).focus();
-  }
+    const cloned_project_name_is_valid = ref(false);
 
-  @handle_api_errors_async(make_error_handler_func())
-  clone_project() {
-    return toggle(this, "d_cloning", async () => {
-      let new_project = await this.project.copy_to_course(
-        this.course_to_clone_to!.pk,
-        this.cloned_project_name,
+    const d_show_clone_project_modal = ref(false);
+
+    const d_cloning = ref(false);
+
+    const course_index = ref<number>(0);
+
+    const created = new_handle_global_errors_async(async () => {
+      course_to_clone_to.value = props.course;
+      cloning_destinations.value =
+        await d_globals.current_user!.courses_is_admin_for();
+      course_index.value = cloning_destinations.value.findIndex(
+        (course) => course.pk === props.course.pk,
       );
-      (<ValidatedInputExposed>(
-        this.$refs.cloned_project_name_input
-      )).reset_warning_state();
-      this.d_show_clone_project_modal = false;
     });
-  }
-}
+
+    const start_clone_dialog = async () => {
+      cloned_project_name.value = "";
+      course_to_clone_to.value = props.course;
+      d_show_clone_project_modal.value = true;
+      await nextTick();
+      (<HTMLElement>cloned_project_name_input.value).focus();
+    };
+
+    const clone_project = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )(() => {
+      return toggle(d_cloning, "value", async () => {
+        let new_project = await props.project.copy_to_course(
+          course_to_clone_to.value!.pk,
+          cloned_project_name.value,
+        );
+        (<ValidatedInputExposed>(
+          cloned_project_name_input.value
+        )).reset_warning_state();
+        d_show_clone_project_modal.value = false;
+      });
+    });
+
+    created();
+
+    return {
+      d_globals,
+      is_not_empty,
+      format_course_name,
+      cloning_destinations,
+      course_to_clone_to,
+      cloned_project_name,
+      cloned_project_name_is_valid,
+      d_show_clone_project_modal,
+      d_cloning,
+      course_index,
+      start_clone_dialog,
+      clone_project,
+      cloned_project_name_input,
+      api_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/components/entity_with_toolbox.scss";
 @import "@/styles/colors.scss";

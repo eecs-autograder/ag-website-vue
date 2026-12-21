@@ -396,9 +396,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
 import Draggable from "vuedraggable";
-
 import {
   BugsExposedFeedbackLevel,
   ExpectedStudentFile,
@@ -410,7 +408,6 @@ import {
   Project,
   SandboxDockerImage,
 } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import LastSaved from "@/components/last_saved.vue";
@@ -433,18 +430,26 @@ import ValidatedInput, {
 } from "@/components/validated_input.vue";
 import {
   GlobalErrorsSubject,
-  handle_api_errors_async,
-  handle_global_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_handle_global_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { OrderSyncer } from "@/order_syncer";
 import { SafeMap } from "@/safe_map";
 import { deep_copy, format_datetime, toggle } from "@/utils";
 import { is_not_empty } from "@/validators";
-
 import FeedbackConfigPanel from "../feedback_config_panel/feedback_config_panel.vue";
+import {
+  PropType,
+  Ref,
+  ref,
+  onBeforeUnmount,
+  nextTick,
+  defineComponent,
+} from "vue";
 
-@Component({
+export default defineComponent({
+  name: "MutationSuites",
   components: {
     APIErrors,
     BuggyImplementations,
@@ -461,380 +466,426 @@ import FeedbackConfigPanel from "../feedback_config_panel/feedback_config_panel.
     ValidatedForm,
     ValidatedInput,
   },
-})
-export default class MutationSuites
-  extends Vue
-  implements
-    MutationTestSuiteObserver,
-    InstructorFileObserver,
-    ExpectedStudentFileObserver
-{
-  @Prop({ required: true, type: Project })
-  project!: Project;
+  props: {
+    project: {
+      type: Object as PropType<Project>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const create_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  readonly FeedbackConfigLabel = FeedbackConfigLabel;
-  readonly FeedbackDescriptions = FeedbackDescriptions;
-  readonly is_not_empty = is_not_empty;
-  readonly format_datetime = format_datetime;
+    const delete_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  d_docker_images: SandboxDockerImage[] = [];
+    const new_mutation_test_suite_name = ref(
+      null,
+    ) as Ref<ValidatedInputExposed | null>;
 
-  d_active_mutation_test_suite: MutationTestSuite | null = null;
-  d_add_mutation_test_suite_form_is_valid = true;
-  d_adding_suite = false;
-  d_loading = true;
-  d_mutation_test_suites: MutationTestSuite[] = [];
-  d_new_mutation_test_suite_name = "";
-  d_deleting = false;
-  d_saving = false;
-  d_num_save_api_errors = 0;
-  d_settings_form_is_valid = true;
-  d_show_new_mutation_test_suite_modal = false;
-  d_show_delete_mutation_test_suite_modal = false;
+    const save_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  // Snapshot of the order before a drag starts, passed to the syncer as the rollback target.
-  private d_pre_drag_suite_order: MutationTestSuite[] = [];
+    const d_docker_images = ref([]) as Ref<SandboxDockerImage[]>;
 
-  // Must be initialized in created(), not as a class property: arrow functions in class
-  // property initializers capture 'this' = vue-class-component's dummy instance, so
-  // accessing data properties like d_mutation_test_suites would mutate the dummy, not the vm.
-  private suite_order_syncer!: OrderSyncer<MutationTestSuite>;
+    const d_active_mutation_test_suite = ref(
+      null,
+    ) as Ref<MutationTestSuite | null>;
 
-  d_collapsed = false;
+    const d_add_mutation_test_suite_form_is_valid = ref(true);
 
-  @handle_global_errors_async
-  async created() {
-    this.suite_order_syncer = new OrderSyncer<MutationTestSuite>(
-      (suites) =>
-        MutationTestSuite.update_order(
-          this.project.pk,
-          suites.map((s) => s.pk),
-        ),
-      (saved) => {
-        this.d_mutation_test_suites = saved.slice();
-      },
-      (e) => {
-        GlobalErrorsSubject.get_instance().report_error(e);
-      },
-    );
-    MutationTestSuite.subscribe(this);
-    InstructorFile.subscribe(this);
-    ExpectedStudentFile.subscribe(this);
-    this.d_mutation_test_suites = await MutationTestSuite.get_all_from_project(
-      this.project.pk,
-    );
-    let global_images = await SandboxDockerImage.get_images(null);
-    let course_images = await SandboxDockerImage.get_images(
-      this.project.course,
-    );
-    this.d_docker_images = global_images.concat(course_images);
-    this.d_loading = false;
-  }
+    const d_adding_suite = ref(false);
 
-  set_active_mutation_test_suite(
-    active_mutation_test_suite: MutationTestSuite,
-  ) {
-    this.d_active_mutation_test_suite = active_mutation_test_suite;
-  }
+    const d_loading = ref(true);
 
-  beforeDestroy() {
-    MutationTestSuite.unsubscribe(this);
-    InstructorFile.unsubscribe(this);
-    ExpectedStudentFile.unsubscribe(this);
-    void this.suite_order_syncer.flush();
-  }
+    const d_mutation_test_suites = ref([]) as Ref<MutationTestSuite[]>;
 
-  @handle_api_errors_async(make_error_handler_func("create_errors"))
-  async add_mutation_test_suite() {
-    try {
-      this.d_adding_suite = true;
-      await MutationTestSuite.create(this.project.pk, {
-        name: this.d_new_mutation_test_suite_name,
+    const d_new_mutation_test_suite_name = ref("");
+
+    const d_deleting = ref(false);
+
+    const d_saving = ref(false);
+
+    const d_num_save_api_errors = ref(0);
+
+    const d_settings_form_is_valid = ref(true);
+
+    const d_show_new_mutation_test_suite_modal = ref(false);
+
+    const d_show_delete_mutation_test_suite_modal = ref(false);
+
+    const d_pre_drag_suite_order = ref([]) as Ref<MutationTestSuite[]>;
+
+    let suite_order_syncer!: OrderSyncer<MutationTestSuite>;
+
+    const d_collapsed = ref(false);
+
+    const fdbk_presets = new SafeMap<string, MutationTestSuiteFeedbackPreset>([
+      [
+        "Everything",
+        {
+          show_setup_return_code: true,
+          show_setup_stdout: true,
+          show_setup_stderr: true,
+          show_get_test_names_return_code: true,
+          show_get_test_names_stdout: true,
+          show_get_test_names_stderr: true,
+          show_validity_check_stdout: true,
+          show_validity_check_stderr: true,
+          show_grade_buggy_impls_stdout: true,
+          show_grade_buggy_impls_stderr: true,
+          show_invalid_test_names: true,
+          show_points: true,
+          bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.all_bug_names,
+        },
+      ],
+      [
+        "Bugs Exposed + All Output",
+        {
+          show_setup_return_code: true,
+          show_setup_stdout: true,
+          show_setup_stderr: true,
+          show_get_test_names_return_code: true,
+          show_get_test_names_stdout: true,
+          show_get_test_names_stderr: true,
+          show_validity_check_stdout: true,
+          show_validity_check_stderr: true,
+          show_grade_buggy_impls_stdout: true,
+          show_grade_buggy_impls_stderr: true,
+          show_invalid_test_names: true,
+          show_points: true,
+          bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.exposed_bug_names,
+        },
+      ],
+      [
+        "Num Bugs + Prep Output",
+        {
+          show_setup_return_code: true,
+          show_setup_stdout: true,
+          show_setup_stderr: true,
+          show_get_test_names_return_code: true,
+          show_get_test_names_stdout: true,
+          show_get_test_names_stderr: true,
+          show_validity_check_stdout: true,
+          show_validity_check_stderr: true,
+          show_grade_buggy_impls_stdout: false,
+          show_grade_buggy_impls_stderr: false,
+          show_invalid_test_names: true,
+          show_points: true,
+          bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.num_bugs_exposed,
+        },
+      ],
+      [
+        "Num Bugs Exposed",
+        {
+          show_setup_return_code: true,
+          show_setup_stdout: false,
+          show_setup_stderr: false,
+          show_get_test_names_return_code: false,
+          show_get_test_names_stdout: false,
+          show_get_test_names_stderr: false,
+          show_validity_check_stdout: false,
+          show_validity_check_stderr: false,
+          show_grade_buggy_impls_stdout: false,
+          show_grade_buggy_impls_stderr: false,
+          show_invalid_test_names: true,
+          show_points: true,
+          bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.num_bugs_exposed,
+        },
+      ],
+      [
+        "False Positives",
+        {
+          show_setup_return_code: true,
+          show_setup_stdout: false,
+          show_setup_stderr: false,
+          show_get_test_names_return_code: false,
+          show_get_test_names_stdout: false,
+          show_get_test_names_stderr: false,
+          show_validity_check_stdout: false,
+          show_validity_check_stderr: false,
+          show_grade_buggy_impls_stdout: false,
+          show_grade_buggy_impls_stderr: false,
+          show_invalid_test_names: true,
+          show_points: false,
+          bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.no_feedback,
+        },
+      ],
+      [
+        "Private",
+        {
+          show_setup_return_code: false,
+          show_setup_stdout: false,
+          show_setup_stderr: false,
+          show_get_test_names_return_code: false,
+          show_get_test_names_stdout: false,
+          show_get_test_names_stderr: false,
+          show_validity_check_stdout: false,
+          show_validity_check_stderr: false,
+          show_grade_buggy_impls_stdout: false,
+          show_grade_buggy_impls_stderr: false,
+          show_invalid_test_names: false,
+          show_points: false,
+          bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.no_feedback,
+        },
+      ],
+      [
+        "Num Bugs Exposed (Old)",
+        {
+          show_setup_return_code: true,
+          show_setup_stdout: false,
+          show_setup_stderr: false,
+          show_get_test_names_return_code: true,
+          show_get_test_names_stdout: false,
+          show_get_test_names_stderr: false,
+          show_validity_check_stdout: false,
+          show_validity_check_stderr: false,
+          show_grade_buggy_impls_stdout: false,
+          show_grade_buggy_impls_stderr: false,
+          show_invalid_test_names: true,
+          show_points: true,
+          bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.num_bugs_exposed,
+        },
+      ],
+      [
+        "False Positives (old)",
+        {
+          show_setup_return_code: true,
+          show_setup_stdout: false,
+          show_setup_stderr: false,
+          show_get_test_names_return_code: true,
+          show_get_test_names_stdout: false,
+          show_get_test_names_stderr: false,
+          show_validity_check_stdout: false,
+          show_validity_check_stderr: false,
+          show_grade_buggy_impls_stdout: false,
+          show_grade_buggy_impls_stderr: false,
+          show_invalid_test_names: true,
+          show_points: true,
+          bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.no_feedback,
+        },
+      ],
+    ]);
+
+    const created = new_handle_global_errors_async(async () => {
+      suite_order_syncer = new OrderSyncer<MutationTestSuite>(
+        (suites) =>
+          MutationTestSuite.update_order(
+            props.project.pk,
+            suites.map((s) => s.pk),
+          ),
+        (saved) => {
+          d_mutation_test_suites.value = saved.slice();
+        },
+        (e) => {
+          GlobalErrorsSubject.get_instance().report_error(e);
+        },
+      );
+      MutationTestSuite.subscribe(observer);
+      InstructorFile.subscribe(observer);
+      ExpectedStudentFile.subscribe(observer);
+      d_mutation_test_suites.value =
+        await MutationTestSuite.get_all_from_project(props.project.pk);
+      let global_images = await SandboxDockerImage.get_images(null);
+      let course_images = await SandboxDockerImage.get_images(
+        props.project.course,
+      );
+      d_docker_images.value = global_images.concat(course_images);
+      d_loading.value = false;
+    });
+
+    const set_active_mutation_test_suite = (
+      active_mutation_test_suite: MutationTestSuite,
+    ) => {
+      d_active_mutation_test_suite.value = active_mutation_test_suite;
+    };
+
+    onBeforeUnmount(() => {
+      MutationTestSuite.unsubscribe(observer);
+      InstructorFile.unsubscribe(observer);
+      ExpectedStudentFile.unsubscribe(observer);
+      void suite_order_syncer.flush();
+    });
+
+    const add_mutation_test_suite = new_handle_api_errors_async(
+      new_make_error_handler_func(create_errors),
+    )(async () => {
+      try {
+        d_adding_suite.value = true;
+        await MutationTestSuite.create(props.project.pk, {
+          name: d_new_mutation_test_suite_name.value,
+        });
+        d_show_new_mutation_test_suite_modal.value = false;
+        d_new_mutation_test_suite_name.value = "";
+      } finally {
+        d_adding_suite.value = false;
+      }
+    });
+
+    const delete_mutation_test_suite = new_handle_api_errors_async(
+      new_make_error_handler_func(delete_errors),
+    )(async () => {
+      return toggle(d_deleting, "value", async () => {
+        await d_active_mutation_test_suite.value!.delete();
+        d_show_delete_mutation_test_suite_modal.value = false;
+        d_active_mutation_test_suite.value = null;
       });
-      this.d_show_new_mutation_test_suite_modal = false;
-      this.d_new_mutation_test_suite_name = "";
-    } finally {
-      this.d_adding_suite = false;
-    }
-  }
-
-  @handle_api_errors_async(make_error_handler_func("delete_errors"))
-  async delete_mutation_test_suite() {
-    return toggle(this, "d_deleting", async () => {
-      await this.d_active_mutation_test_suite!.delete();
-      this.d_show_delete_mutation_test_suite_modal = false;
-      this.d_active_mutation_test_suite = null;
     });
-  }
 
-  move_mutation_test_suite(index: number, delta: number) {
-    const suites = this.d_mutation_test_suites;
-    const prev_order = suites.slice();
-    suites.splice(index + delta, 0, suites.splice(index, 1)[0]);
-    this.suite_order_syncer.schedule(suites, prev_order);
-  }
+    const move_mutation_test_suite = (index: number, delta: number) => {
+      const suites = d_mutation_test_suites.value;
+      const prev_order = suites.slice();
+      suites.splice(index + delta, 0, suites.splice(index, 1)[0]);
+      suite_order_syncer.schedule(suites, prev_order);
+    };
 
-  open_new_mutation_test_suite_modal() {
-    this.d_new_mutation_test_suite_name = "";
-    this.d_show_new_mutation_test_suite_modal = true;
-    this.$nextTick(() => {
-      (<ValidatedInputExposed>this.$refs.new_mutation_test_suite_name).focus();
+    const open_new_mutation_test_suite_modal = () => {
+      d_new_mutation_test_suite_name.value = "";
+      d_show_new_mutation_test_suite_modal.value = true;
+      nextTick(() => {
+        (<ValidatedInputExposed>new_mutation_test_suite_name.value).focus();
+      });
+    };
+
+    const save_mutation_test_suite = new_handle_api_errors_async(
+      new_make_error_handler_func(save_errors, true),
+    )(async () => {
+      try {
+        d_saving.value = true;
+        const api_errors = save_errors.value as APIErrorsExposed | undefined;
+        api_errors?.clear();
+        await d_active_mutation_test_suite.value!.save();
+      } finally {
+        d_saving.value = false;
+      }
     });
-  }
 
-  update_instructor_file_created(instructor_file: InstructorFile): void {}
-  update_instructor_file_renamed(
-    instructor_file: InstructorFile,
-    old_name: string,
-  ): void {}
-  update_instructor_file_content_changed(
-    instructor_file: InstructorFile,
-    new_content: Blob,
-  ): void {}
-  update_instructor_file_deleted(instructor_file: InstructorFile): void {
-    for (let suite of this.d_mutation_test_suites) {
-      suite.instructor_files_needed.splice(
-        suite.instructor_files_needed.findIndex(
-          (file) => file.pk === instructor_file.pk,
-        ),
-        1,
-      );
-    }
-  }
-  update_expected_student_file_created(
-    expected_student_file: ExpectedStudentFile,
-  ): void {}
-  update_expected_student_file_changed(
-    expected_student_file: ExpectedStudentFile,
-  ): void {}
-  update_expected_student_file_deleted(
-    expected_student_file: ExpectedStudentFile,
-  ): void {
-    for (let suite of this.d_mutation_test_suites) {
-      suite.student_files_needed.splice(
-        suite.student_files_needed.findIndex(
-          (file) => file.pk === expected_student_file.pk,
-        ),
-        1,
-      );
-    }
-  }
-
-  update_mutation_test_suite_created(
-    mutation_test_suite: MutationTestSuite,
-  ): void {
-    if (mutation_test_suite.project === this.project.pk) {
-      this.d_mutation_test_suites.push(mutation_test_suite);
-      this.set_active_mutation_test_suite(mutation_test_suite);
-    }
-  }
-
-  update_mutation_test_suite_changed(
-    mutation_test_suite: MutationTestSuite,
-  ): void {
-    if (mutation_test_suite.project !== this.project.pk) {
-      return;
-    }
-
-    let index = this.d_mutation_test_suites.findIndex(
-      (mutation_suite: MutationTestSuite) =>
-        mutation_suite.pk === mutation_test_suite.pk,
-    );
-    let changed_suite_is_active =
-      this.d_mutation_test_suites[index] === this.d_active_mutation_test_suite;
-    Vue.set(
-      this.d_mutation_test_suites,
-      index,
-      deep_copy(mutation_test_suite, MutationTestSuite),
-    );
-    if (changed_suite_is_active) {
-      this.set_active_mutation_test_suite(this.d_mutation_test_suites[index]);
-    }
-  }
-
-  update_mutation_test_suite_deleted(
-    mutation_test_suite: MutationTestSuite,
-  ): void {
-    if (mutation_test_suite.project !== this.project.pk) {
-      return;
-    }
-
-    let index = this.d_mutation_test_suites.findIndex(
-      (mutation_suite: MutationTestSuite) =>
-        mutation_suite.pk === mutation_test_suite.pk,
-    );
-    this.d_mutation_test_suites.splice(index, 1);
-  }
-
-  update_mutation_test_suites_order_changed(
-    project_pk: number,
-    mutation_test_suite_order: number[],
-  ): void {}
-
-  readonly fdbk_presets = new SafeMap<string, MutationTestSuiteFeedbackPreset>([
-    [
-      "Everything",
-      {
-        show_setup_return_code: true,
-        show_setup_stdout: true,
-        show_setup_stderr: true,
-        show_get_test_names_return_code: true,
-        show_get_test_names_stdout: true,
-        show_get_test_names_stderr: true,
-        show_validity_check_stdout: true,
-        show_validity_check_stderr: true,
-        show_grade_buggy_impls_stdout: true,
-        show_grade_buggy_impls_stderr: true,
-        show_invalid_test_names: true,
-        show_points: true,
-        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.all_bug_names,
+    const observer = {
+      update_instructor_file_created: (
+        instructor_file: InstructorFile,
+      ): void => {},
+      update_instructor_file_renamed: (
+        instructor_file: InstructorFile,
+        old_name: string,
+      ): void => {},
+      update_instructor_file_content_changed: (
+        instructor_file: InstructorFile,
+        new_content: Blob,
+      ): void => {},
+      update_instructor_file_deleted: (
+        instructor_file: InstructorFile,
+      ): void => {
+        for (let suite of d_mutation_test_suites.value) {
+          suite.instructor_files_needed.splice(
+            suite.instructor_files_needed.findIndex(
+              (file) => file.pk === instructor_file.pk,
+            ),
+            1,
+          );
+        }
       },
-    ],
-    [
-      "Bugs Exposed + All Output",
-      {
-        show_setup_return_code: true,
-        show_setup_stdout: true,
-        show_setup_stderr: true,
-        show_get_test_names_return_code: true,
-        show_get_test_names_stdout: true,
-        show_get_test_names_stderr: true,
-        show_validity_check_stdout: true,
-        show_validity_check_stderr: true,
-        show_grade_buggy_impls_stdout: true,
-        show_grade_buggy_impls_stderr: true,
-        show_invalid_test_names: true,
-        show_points: true,
-        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.exposed_bug_names,
+      update_expected_student_file_created: (
+        expected_student_file: ExpectedStudentFile,
+      ): void => {},
+      update_expected_student_file_changed: (
+        expected_student_file: ExpectedStudentFile,
+      ): void => {},
+      update_expected_student_file_deleted: (
+        expected_student_file: ExpectedStudentFile,
+      ): void => {
+        for (let suite of d_mutation_test_suites.value) {
+          suite.student_files_needed.splice(
+            suite.student_files_needed.findIndex(
+              (file) => file.pk === expected_student_file.pk,
+            ),
+            1,
+          );
+        }
       },
-    ],
-    [
-      "Num Bugs + Prep Output",
-      {
-        show_setup_return_code: true,
-        show_setup_stdout: true,
-        show_setup_stderr: true,
-        show_get_test_names_return_code: true,
-        show_get_test_names_stdout: true,
-        show_get_test_names_stderr: true,
-        show_validity_check_stdout: true,
-        show_validity_check_stderr: true,
-        show_grade_buggy_impls_stdout: false,
-        show_grade_buggy_impls_stderr: false,
-        show_invalid_test_names: true,
-        show_points: true,
-        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.num_bugs_exposed,
+      update_mutation_test_suite_created: (
+        mutation_test_suite: MutationTestSuite,
+      ): void => {
+        if (mutation_test_suite.project === props.project.pk) {
+          d_mutation_test_suites.value.push(mutation_test_suite);
+          set_active_mutation_test_suite(mutation_test_suite);
+        }
       },
-    ],
-    [
-      "Num Bugs Exposed",
-      {
-        show_setup_return_code: true,
-        show_setup_stdout: false,
-        show_setup_stderr: false,
-        show_get_test_names_return_code: false,
-        show_get_test_names_stdout: false,
-        show_get_test_names_stderr: false,
-        show_validity_check_stdout: false,
-        show_validity_check_stderr: false,
-        show_grade_buggy_impls_stdout: false,
-        show_grade_buggy_impls_stderr: false,
-        show_invalid_test_names: true,
-        show_points: true,
-        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.num_bugs_exposed,
+      update_mutation_test_suite_changed: (
+        mutation_test_suite: MutationTestSuite,
+      ): void => {
+        if (mutation_test_suite.project !== props.project.pk) {
+          return;
+        }
+        let index = d_mutation_test_suites.value.findIndex(
+          (mutation_suite: MutationTestSuite) =>
+            mutation_suite.pk === mutation_test_suite.pk,
+        );
+        let changed_suite_is_active =
+          d_mutation_test_suites.value[index] ===
+          d_active_mutation_test_suite.value;
+        d_mutation_test_suites.value[index] = deep_copy(
+          mutation_test_suite,
+          MutationTestSuite,
+        );
+        if (changed_suite_is_active) {
+          set_active_mutation_test_suite(d_mutation_test_suites.value[index]);
+        }
       },
-    ],
-    [
-      "False Positives",
-      {
-        show_setup_return_code: true,
-        show_setup_stdout: false,
-        show_setup_stderr: false,
-        show_get_test_names_return_code: false,
-        show_get_test_names_stdout: false,
-        show_get_test_names_stderr: false,
-        show_validity_check_stdout: false,
-        show_validity_check_stderr: false,
-        show_grade_buggy_impls_stdout: false,
-        show_grade_buggy_impls_stderr: false,
-        show_invalid_test_names: true,
-        show_points: false,
-        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.no_feedback,
+      update_mutation_test_suite_deleted: (
+        mutation_test_suite: MutationTestSuite,
+      ): void => {
+        if (mutation_test_suite.project !== props.project.pk) {
+          return;
+        }
+        let index = d_mutation_test_suites.value.findIndex(
+          (mutation_suite: MutationTestSuite) =>
+            mutation_suite.pk === mutation_test_suite.pk,
+        );
+        d_mutation_test_suites.value.splice(index, 1);
       },
-    ],
+      update_mutation_test_suites_order_changed: (
+        project_pk: number,
+        mutation_test_suite_order: number[],
+      ): void => {},
+    };
 
-    [
-      "Private",
-      {
-        show_setup_return_code: false,
-        show_setup_stdout: false,
-        show_setup_stderr: false,
-        show_get_test_names_return_code: false,
-        show_get_test_names_stdout: false,
-        show_get_test_names_stderr: false,
-        show_validity_check_stdout: false,
-        show_validity_check_stderr: false,
-        show_grade_buggy_impls_stdout: false,
-        show_grade_buggy_impls_stderr: false,
-        show_invalid_test_names: false,
-        show_points: false,
-        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.no_feedback,
-      },
-    ],
+    created();
 
-    [
-      "Num Bugs Exposed (Old)",
-      {
-        show_setup_return_code: true,
-        show_setup_stdout: false,
-        show_setup_stderr: false,
-        show_get_test_names_return_code: true,
-        show_get_test_names_stdout: false,
-        show_get_test_names_stderr: false,
-        show_validity_check_stdout: false,
-        show_validity_check_stderr: false,
-        show_grade_buggy_impls_stdout: false,
-        show_grade_buggy_impls_stderr: false,
-        show_invalid_test_names: true,
-        show_points: true,
-        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.num_bugs_exposed,
-      },
-    ],
-    [
-      "False Positives (old)",
-      {
-        show_setup_return_code: true,
-        show_setup_stdout: false,
-        show_setup_stderr: false,
-        show_get_test_names_return_code: true,
-        show_get_test_names_stdout: false,
-        show_get_test_names_stderr: false,
-        show_validity_check_stdout: false,
-        show_validity_check_stderr: false,
-        show_grade_buggy_impls_stdout: false,
-        show_grade_buggy_impls_stderr: false,
-        show_invalid_test_names: true,
-        show_points: true,
-        bugs_exposed_fdbk_level: BugsExposedFeedbackLevel.no_feedback,
-      },
-    ],
-  ]);
-
-  @handle_api_errors_async(make_error_handler_func("save_errors", true))
-  async save_mutation_test_suite() {
-    try {
-      this.d_saving = true;
-      const api_errors = this.$refs.save_errors as APIErrorsExposed | undefined;
-      api_errors?.clear();
-      await this.d_active_mutation_test_suite!.save();
-    } finally {
-      this.d_saving = false;
-    }
-  }
-}
+    return {
+      FeedbackConfigLabel,
+      FeedbackDescriptions,
+      is_not_empty,
+      format_datetime,
+      d_docker_images,
+      d_active_mutation_test_suite,
+      d_add_mutation_test_suite_form_is_valid,
+      d_adding_suite,
+      d_loading,
+      d_mutation_test_suites,
+      d_new_mutation_test_suite_name,
+      d_deleting,
+      d_saving,
+      d_num_save_api_errors,
+      d_settings_form_is_valid,
+      d_show_new_mutation_test_suite_modal,
+      d_show_delete_mutation_test_suite_modal,
+      d_pre_drag_suite_order,
+      suite_order_syncer,
+      d_collapsed,
+      fdbk_presets,
+      set_active_mutation_test_suite,
+      add_mutation_test_suite,
+      delete_mutation_test_suite,
+      move_mutation_test_suite,
+      open_new_mutation_test_suite_modal,
+      save_mutation_test_suite,
+      create_errors,
+      delete_errors,
+      new_mutation_test_suite_name,
+      save_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/collapsible_sidebar.scss";
 @import "@/styles/colors.scss";

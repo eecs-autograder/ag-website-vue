@@ -46,26 +46,33 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from "vue-property-decorator";
-
 import ViewFile from "@/components/view_file/view_file.vue";
+import { ref, defineComponent } from "vue";
 
-@Component({
-  components: { ViewFile },
-})
-export default class ViewFileDemo extends Vue {
-  height_in = "300px";
-  filename_1 = "long_lines.txt";
-  file_contents_1 = Promise.resolve(
-    "I watch two episodes of family fued back to back every " +
-      "night. \nThey're supposed to pick the 5 7 or 9 most " +
-      "probable answers from \na survey \nof 100 people. Like " +
-      "if the show was called 'hey that's possible' the show \n" +
-      "would be called Family Feud",
-  );
-  filename_2 = "many_lines.txt";
-  file_contents_2 = Promise.resolve(
-    `#file-container {
+export default defineComponent({
+  name: "ViewFileDemo",
+  components: {
+    ViewFile,
+  },
+  setup() {
+    const height_in = ref("300px");
+
+    const filename_1 = ref("long_lines.txt");
+
+    const file_contents_1 = ref(
+      Promise.resolve(
+        "I watch two episodes of family fued back to back every " +
+          "night. \nThey're supposed to pick the 5 7 or 9 most " +
+          "probable answers from \na survey \nof 100 people. Like " +
+          "if the show was called 'hey that's possible' the show \n" +
+          "would be called Family Feud",
+      ),
+    );
+
+    const filename_2 = ref("many_lines.txt");
+
+    const file_contents_2 = ref(
+      Promise.resolve(`#file-container {
     border: 0px solid lightgray;
     border-radius: 0px 0px 3px 3px;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -84,19 +91,35 @@ export default class ViewFileDemo extends Vue {
 
 #current-file {
     background-color: #E8EEFE;
-}`,
-  );
-  filename_3 = "Ice_Cream.cpp";
-  file_contents_3 = Promise.resolve("Mint Chocolate Chip");
-  alternate_file_contents_3 = Promise.resolve("Blue Moon");
+}`),
+    );
 
-  change_contents() {
-    this.file_contents_3 = this.alternate_file_contents_3;
-  }
-}
+    const filename_3 = ref("Ice_Cream.cpp");
+
+    const file_contents_3 = ref(Promise.resolve("Mint Chocolate Chip"));
+
+    const alternate_file_contents_3 = ref(Promise.resolve("Blue Moon"));
+
+    const change_contents = () => {
+      file_contents_3.value = alternate_file_contents_3.value;
+    };
+
+    return {
+      height_in,
+      filename_1,
+      file_contents_1,
+      filename_2,
+      file_contents_2,
+      filename_3,
+      file_contents_3,
+      alternate_file_contents_3,
+      change_contents,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .view-file-ex-1 {
   width: 50%;
   margin: 20px;

@@ -111,10 +111,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Inject, Prop, Vue, Watch } from "vue-property-decorator";
-
 import { Annotation } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import Modal from "@/components/modal.vue";
@@ -123,84 +120,124 @@ import AnnotationForm, {
   AnnotationFormData,
 } from "@/components/project_admin/handgrading_settings/annotation_form.vue";
 import {
-  handle_api_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { deep_copy, format_datetime, generate_uid, safe_assign } from "@/utils";
+import { PropType, Ref, ref, watch, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "SingleAnnotation",
   components: {
     APIErrors,
     AnnotationForm,
     Modal,
     MoveButtons,
   },
-})
-export default class SingleAnnotation extends Vue {
-  @Prop({ type: Annotation })
-  annotation!: Annotation;
+  props: {
+    annotation: {
+      type: Object as PropType<Annotation>,
+      required: true,
+    },
+    index: {
+      type: Number,
+      required: true,
+    },
+    count: {
+      type: Number,
+      required: true,
+    },
+  },
+  emits: ["move_up", "move_down"],
+  setup(props) {
+    const save_annotation_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  @Prop({ required: true, type: Number })
-  index!: number;
+    const delete_annotation_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  @Prop({ required: true, type: Number })
-  count!: number;
+    const d_annotation = ref(
+      new Annotation({
+        pk: 0,
+        handgrading_rubric: 0,
+        last_modified: "",
+        short_description: "",
+        long_description: "",
+        deduction: 0,
+        max_deduction: null,
+      }),
+    ) as Ref<Annotation>;
 
-  d_annotation: Annotation = new Annotation({
-    pk: 0,
-    handgrading_rubric: 0,
-    last_modified: "",
-    short_description: "",
-    long_description: "",
-    deduction: 0,
-    max_deduction: null,
-  });
+    const d_deleting = ref(false);
 
-  d_deleting = false;
-  d_delete_modal_is_open = false;
+    const d_delete_modal_is_open = ref(false);
 
-  d_edit_mode = false;
-  d_saving = false;
-  d_annotation_form_is_valid = false;
+    const d_edit_mode = ref(false);
 
-  readonly format_datetime = format_datetime;
-  readonly modal_uid = generate_uid();
+    const d_saving = ref(false);
 
-  created() {
-    this.d_annotation = deep_copy(this.annotation, Annotation);
-  }
+    const d_annotation_form_is_valid = ref(false);
 
-  @Watch("annotation")
-  on_annotation_changed(new_val: Annotation, old_val: Annotation) {
-    this.d_annotation = deep_copy(new_val, Annotation);
-  }
+    const modal_uid = generate_uid();
 
-  @handle_api_errors_async(make_error_handler_func("save_annotation_errors"))
-  async save(form_data: AnnotationFormData) {
-    try {
-      this.d_saving = true;
-      safe_assign(this.d_annotation, form_data);
-      await this.d_annotation.save();
-      this.d_edit_mode = false;
-    } finally {
-      this.d_saving = false;
-    }
-  }
+    const created = () => {
+      d_annotation.value = deep_copy(props.annotation, Annotation);
+    };
 
-  @handle_api_errors_async(make_error_handler_func("delete_annotation_errors"))
-  async delete_annotation() {
-    try {
-      this.d_deleting = true;
-      await this.d_annotation.delete();
-      this.d_delete_modal_is_open = false;
-    } finally {
-      this.d_deleting = false;
-    }
-  }
-}
+    const on_annotation_changed = (
+      new_val: Annotation,
+      old_val: Annotation,
+    ) => {
+      d_annotation.value = deep_copy(new_val, Annotation);
+    };
+
+    const save = new_handle_api_errors_async(
+      new_make_error_handler_func(save_annotation_errors),
+    )(async (form_data: AnnotationFormData) => {
+      try {
+        d_saving.value = true;
+        safe_assign(d_annotation.value, form_data);
+        await d_annotation.value.save();
+        d_edit_mode.value = false;
+      } finally {
+        d_saving.value = false;
+      }
+    });
+
+    const delete_annotation = new_handle_api_errors_async(
+      new_make_error_handler_func(delete_annotation_errors),
+    )(async () => {
+      try {
+        d_deleting.value = true;
+        await d_annotation.value.delete();
+        d_delete_modal_is_open.value = false;
+      } finally {
+        d_deleting.value = false;
+      }
+    });
+
+    created();
+
+    watch(() => props.annotation, on_annotation_changed);
+
+    return {
+      d_annotation,
+      d_deleting,
+      d_delete_modal_is_open,
+      d_edit_mode,
+      d_saving,
+      d_annotation_form_is_valid,
+      format_datetime,
+      modal_uid,
+      on_annotation_changed,
+      save,
+      delete_annotation,
+      save_annotation_errors,
+      delete_annotation_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/button_styles.scss";
 @import "@/styles/forms.scss";

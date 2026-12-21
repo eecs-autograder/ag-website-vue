@@ -30,71 +30,86 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import { HandgradingResult } from "ag-client-typescript";
-
 import ViewFile from "@/components/view_file/view_file.vue";
 import { generate_uid } from "@/utils";
+import { PropType, Ref, ref, computed, nextTick, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "FilePanel",
   components: {
     ViewFile,
   },
-})
-export default class FilePanel extends Vue {
-  @Prop({ required: true, type: HandgradingResult })
-  handgrading_result!: HandgradingResult;
+  props: {
+    handgrading_result: {
+      type: Object as PropType<HandgradingResult>,
+      required: true,
+    },
+    filename: {
+      type: String,
+      required: true,
+    },
+    enable_custom_comments: {
+      type: Boolean,
+      required: true,
+    },
+    readonly_handgrading_results: {
+      type: Boolean,
+      required: true,
+    },
+  },
+  setup(props) {
+    const file_panel = ref(null) as Ref<HTMLElement | null>;
 
-  @Prop({ required: true, type: String })
-  filename!: string;
+    const d_is_open = ref(false);
 
-  @Prop({ required: true, type: Boolean })
-  enable_custom_comments!: boolean;
+    const d_content = ref(null) as Ref<Promise<string> | null>;
 
-  // When true, editing handgrading results will be disabled.
-  @Prop({ required: true, type: Boolean })
-  readonly_handgrading_results!: boolean;
+    const d_progress = ref<number | null>(null);
 
-  d_is_open = false;
+    const component_uid = computed(() => {
+      return generate_uid();
+    });
 
-  d_content: Promise<string> | null = null;
-  d_progress: number | null = null;
+    const toggle_open = () => {
+      let top = (<HTMLElement>file_panel.value).getBoundingClientRect().top;
+      d_progress.value = null;
+      d_is_open.value = !d_is_open.value;
+      if (d_content.value === null) {
+        d_content.value = HandgradingResult.get_file_from_handgrading_result(
+          props.handgrading_result.group,
+          props.filename,
+          (event: ProgressEvent) => {
+            if (event.lengthComputable) {
+              d_progress.value = 100 * ((1.0 * event.loaded) / event.total);
+            }
+          },
+        );
+      }
 
-  toggle_open() {
-    let top = (<HTMLElement>this.$refs.file_panel).getBoundingClientRect().top;
+      // This prevents any open files below this one from being pushed
+      // into the top of the viewport due to the size change of the parent.
+      // istanbul ignore next
+      if (!d_is_open.value && top < 0) {
+        nextTick(() => {
+          (<HTMLElement>file_panel.value).scrollIntoView();
+        });
+      }
+    };
 
-    this.d_progress = null;
-    this.d_is_open = !this.d_is_open;
-    if (this.d_content === null) {
-      this.d_content = HandgradingResult.get_file_from_handgrading_result(
-        this.handgrading_result.group,
-        this.filename,
-        (event: ProgressEvent) => {
-          if (event.lengthComputable) {
-            this.d_progress = 100 * ((1.0 * event.loaded) / event.total);
-          }
-        },
-      );
-    }
-
-    // This prevents any open files below this one from being pushed
-    // into the top of the viewport due to the size change of the parent.
-    // istanbul ignore next
-    if (!this.d_is_open && top < 0) {
-      this.$nextTick(() => {
-        (<HTMLElement>this.$refs.file_panel).scrollIntoView();
-      });
-    }
-  }
-
-  get component_uid() {
-    return generate_uid();
-  }
-}
+    return {
+      d_is_open,
+      d_content,
+      d_progress,
+      component_uid,
+      toggle_open,
+      file_panel,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/button_styles.scss";
 

@@ -22,24 +22,33 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
+import { computed, defineComponent } from "vue";
 
-@Component
-export default class ProgressBar extends Vue {
-  @Prop({ required: true, type: Number })
-  progress!: number;
+export default defineComponent({
+  name: "ProgressBar",
+  props: {
+    progress: {
+      type: Number,
+      required: true,
+    },
+  },
+  setup(props) {
+    const processed_progress = computed(() => {
+      // In some cases (e.g. downloading files), the Content-Length response
+      // header is not set properly. In those cases we fall back on the size
+      // of the file, which is probably smaller than the size of the
+      // full response. For those cases, we cap progress here at 100%.
+      return Math.min(100, Math.round(props.progress));
+    });
 
-  get processed_progress() {
-    // In some cases (e.g. downloading files), the Content-Length response
-    // header is not set properly. In those cases we fall back on the size
-    // of the file, which is probably smaller than the size of the
-    // full response. For those cases, we cap progress here at 100%.
-    return Math.min(100, Math.round(this.progress));
-  }
-}
+    return {
+      processed_progress,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 
 $border-radius: 4px;

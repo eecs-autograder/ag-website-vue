@@ -128,116 +128,164 @@
 </template>
 
 <script lang="ts">
-import { Component, Inject, Prop, Vue, Watch } from "vue-property-decorator";
-
 import { Group, GroupInvitation, Project, User } from "ag-client-typescript";
-
 import { GlobalData } from "@/app.vue";
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import Modal from "@/components/modal.vue";
 import {
-  handle_api_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { deep_copy } from "@/utils";
+import {
+  PropType,
+  inject,
+  Ref,
+  ref,
+  computed,
+  watch,
+  defineComponent,
+} from "vue";
 
-@Component({
+export default defineComponent({
+  name: "InvitationReceived",
   components: {
     APIErrors,
     Modal,
   },
-})
-export default class InvitationReceived extends Vue {
-  @Inject({ from: "globals", default: new GlobalData() })
-  globals!: GlobalData;
-  d_globals = this.globals;
+  props: {
+    value: {
+      type: Object as PropType<GroupInvitation>,
+      required: true,
+    },
+    project: {
+      type: Object as PropType<Project>,
+      required: true,
+    },
+  },
+  emits: ["input", "invitation_rejected"],
+  setup(props, { emit }) {
+    const accept_invitation_api_errors = ref(
+      null,
+    ) as Ref<APIErrorsExposed | null>;
 
-  @Prop({ required: true, type: GroupInvitation })
-  value!: GroupInvitation;
+    const reject_invitation_api_errors = ref(
+      null,
+    ) as Ref<APIErrorsExposed | null>;
 
-  @Prop({ required: true, type: Project })
-  project!: Project;
+    const d_globals = inject<GlobalData>("globals", new GlobalData());
 
-  @Watch("value")
-  on_value_changed(new_value: GroupInvitation, old_value: GroupInvitation) {
-    this.d_invitation = deep_copy(new_value, GroupInvitation);
-  }
+    const d_accepting = ref(false);
 
-  d_accepting = false;
-  d_invitation: GroupInvitation | null = null;
-  d_loading = true;
-  d_rejecting = false;
-  d_show_confirm_accept_invitation_modal = false;
-  d_show_confirm_reject_invitation_modal = false;
+    const d_invitation = ref(null) as Ref<GroupInvitation | null>;
 
-  created() {
-    this.d_invitation = deep_copy(this.value, GroupInvitation);
-  }
+    const d_loading = ref(true);
 
-  member_acceptance_status(username: string) {
-    if (username === this.d_invitation!.sender_username) {
-      return "Sender";
-    }
-    return this.d_invitation!.recipients_who_accepted.findIndex(
-      (name: string) => username === name,
-    ) !== -1
-      ? "Accepted"
-      : "Pending";
-  }
+    const d_rejecting = ref(false);
 
-  @handle_api_errors_async(
-    make_error_handler_func("accept_invitation_api_errors"),
-  )
-  async accept_invitation() {
-    try {
-      this.d_accepting = true;
-      (
-        this.$refs.accept_invitation_api_errors as APIErrorsExposed | undefined
-      )?.clear();
-      await this.d_invitation!.accept();
-      let copy_of_invitation = deep_copy(this.d_invitation!, GroupInvitation);
-      this.$emit("input", copy_of_invitation);
-      this.d_show_confirm_accept_invitation_modal = false;
-    } finally {
-      this.d_accepting = false;
-    }
-  }
+    const d_show_confirm_accept_invitation_modal = ref(false);
 
-  get already_accepted() {
-    let index = this.d_invitation!.recipients_who_accepted.findIndex(
-      (invitee: string) => invitee === this.d_globals.current_user!.username,
-    );
-    return index !== -1;
-  }
+    const d_show_confirm_reject_invitation_modal = ref(false);
 
-  get other_group_members() {
-    let other_invitees = [this.d_invitation!.sender_username];
-    this.d_invitation!.recipient_usernames.forEach((invitee: string) => {
-      if (invitee !== this.d_globals.current_user!.username) {
-        other_invitees.push(invitee);
+    const already_accepted = computed(() => {
+      let index = d_invitation.value!.recipients_who_accepted.findIndex(
+        (invitee: string) => invitee === d_globals.current_user!.username,
+      );
+      return index !== -1;
+    });
+
+    const other_group_members = computed(() => {
+      let other_invitees = [d_invitation.value!.sender_username];
+      d_invitation.value!.recipient_usernames.forEach((invitee: string) => {
+        if (invitee !== d_globals.current_user!.username) {
+          other_invitees.push(invitee);
+        }
+      });
+      return other_invitees;
+    });
+
+    const on_value_changed = (
+      new_value: GroupInvitation,
+      old_value: GroupInvitation,
+    ) => {
+      d_invitation.value = deep_copy(new_value, GroupInvitation);
+    };
+
+    const created = () => {
+      d_invitation.value = deep_copy(props.value, GroupInvitation);
+    };
+
+    const member_acceptance_status = (username: string) => {
+      if (username === d_invitation.value!.sender_username) {
+        return "Sender";
+      }
+      return d_invitation.value!.recipients_who_accepted.findIndex(
+        (name: string) => username === name,
+      ) !== -1
+        ? "Accepted"
+        : "Pending";
+    };
+
+    const accept_invitation = new_handle_api_errors_async(
+      new_make_error_handler_func(accept_invitation_api_errors),
+    )(async () => {
+      try {
+        d_accepting.value = true;
+        (
+          accept_invitation_api_errors.value as APIErrorsExposed | undefined
+        )?.clear();
+        await d_invitation.value!.accept();
+        let copy_of_invitation = deep_copy(
+          d_invitation.value!,
+          GroupInvitation,
+        );
+        emit("input", copy_of_invitation);
+        d_show_confirm_accept_invitation_modal.value = false;
+      } finally {
+        d_accepting.value = false;
       }
     });
-    return other_invitees;
-  }
 
-  @handle_api_errors_async(
-    make_error_handler_func("reject_invitation_api_errors"),
-  )
-  async reject_invitation() {
-    const api_errors = this.$refs.reject_invitation_api_errors as
-      APIErrorsExposed | undefined;
-    api_errors?.clear();
-    this.d_rejecting = true;
-    await this.d_invitation!.reject();
-    this.d_show_confirm_reject_invitation_modal = false;
-    this.$emit("invitation_rejected");
-    this.d_rejecting = false;
-  }
-}
+    const reject_invitation = new_handle_api_errors_async(
+      new_make_error_handler_func(reject_invitation_api_errors),
+    )(async () => {
+      const api_errors = reject_invitation_api_errors.value as
+        APIErrorsExposed | undefined;
+      api_errors?.clear();
+      d_rejecting.value = true;
+      await d_invitation.value!.reject();
+      d_show_confirm_reject_invitation_modal.value = false;
+      emit("invitation_rejected");
+      d_rejecting.value = false;
+    });
+
+    created();
+
+    watch(() => props.value, on_value_changed);
+
+    return {
+      d_globals,
+      d_accepting,
+      d_invitation,
+      d_loading,
+      d_rejecting,
+      d_show_confirm_accept_invitation_modal,
+      d_show_confirm_reject_invitation_modal,
+      already_accepted,
+      other_group_members,
+      on_value_changed,
+      member_acceptance_status,
+      accept_invitation,
+      reject_invitation,
+      accept_invitation_api_errors,
+      reject_invitation_api_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/forms.scss";
 @import "@/styles/modal.scss";

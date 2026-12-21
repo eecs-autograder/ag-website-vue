@@ -28,20 +28,26 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import { CorrectnessLevel } from "@/components/project_view/submission_detail/correctness";
+import { defineComponent } from "vue";
 
-@Component
-export default class CorrectnessIcon extends Vue {
-  @Prop({ required: true, type: String })
-  correctness_level!: string;
-
-  readonly CorrectnessLevel = CorrectnessLevel;
-}
+export default defineComponent({
+  name: "CorrectnessIcon",
+  props: {
+    correctness_level: {
+      type: String,
+      required: true,
+    },
+  },
+  setup() {
+    return {
+      CorrectnessLevel,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 
 #correctness-icon {

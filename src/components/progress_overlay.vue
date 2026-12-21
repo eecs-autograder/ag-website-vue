@@ -11,22 +11,24 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import ProgressBar from "@/components/progress_bar.vue";
+import { PropType, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "ProgressOverlay",
   components: {
     ProgressBar,
   },
-})
-export default class ProgressOverlay extends Vue {
-  @Prop({ default: null, type: Number })
-  progress!: number | null;
-}
+  props: {
+    progress: {
+      type: Number as PropType<number | null>,
+      default: null,
+    },
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .progress-overlay {
   z-index: 15;
   position: fixed;

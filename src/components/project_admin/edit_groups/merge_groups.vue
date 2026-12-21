@@ -49,63 +49,81 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import { Group, Project } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import GroupLookup from "@/components/group_lookup.vue";
 import ValidatedForm from "@/components/validated_form.vue";
 import {
-  handle_api_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
+import { PropType, Ref, ref, computed, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "MergeGroups",
   components: {
     APIErrors,
     GroupLookup,
     ValidatedForm,
   },
-})
-export default class MergeGroups extends Vue {
-  @Prop({ required: true, type: Project })
-  project!: Project;
+  props: {
+    project: {
+      type: Object as PropType<Project>,
+      required: true,
+    },
+    groups: {
+      type: Array as PropType<Group[]>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  @Prop({ required: true, type: Array })
-  groups!: Group[];
+    const group_1 = ref(null) as Ref<Group | null>;
 
-  group_1: Group | null = null;
-  group_2: Group | null = null;
-  d_merging = false;
+    const group_2 = ref(null) as Ref<Group | null>;
 
-  get available_groups() {
-    if (this.group_1 === null && this.group_2 === null) {
-      return this.groups;
-    } else if (this.group_1 === null) {
-      return this.groups.filter((group) => group.pk !== this.group_2!.pk);
-    } else if (this.group_2 === null) {
-      return this.groups.filter((group) => group.pk !== this.group_1!.pk);
-    }
-    return this.groups.filter(
-      (group) => group.pk !== this.group_1!.pk && group.pk !== this.group_2!.pk,
-    );
-  }
+    const d_merging = ref(false);
 
-  @handle_api_errors_async(make_error_handler_func())
-  async merge_groups() {
-    try {
-      this.d_merging = true;
-      await this.group_1!.merge_groups(this.group_2!.pk);
-    } finally {
-      this.d_merging = false;
-    }
-  }
-}
+    const available_groups = computed(() => {
+      if (group_1.value === null && group_2.value === null) {
+        return props.groups;
+      } else if (group_1.value === null) {
+        return props.groups.filter((group) => group.pk !== group_2.value!.pk);
+      } else if (group_2.value === null) {
+        return props.groups.filter((group) => group.pk !== group_1.value!.pk);
+      }
+      return props.groups.filter(
+        (group) =>
+          group.pk !== group_1.value!.pk && group.pk !== group_2.value!.pk,
+      );
+    });
+
+    const merge_groups = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )(async () => {
+      try {
+        d_merging.value = true;
+        await group_1.value!.merge_groups(group_2.value!.pk);
+      } finally {
+        d_merging.value = false;
+      }
+    });
+
+    return {
+      group_1,
+      group_2,
+      d_merging,
+      available_groups,
+      merge_groups,
+      api_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/forms.scss";
 

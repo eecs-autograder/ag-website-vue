@@ -86,11 +86,8 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import { InstructorFile } from "ag-client-typescript";
 import * as FileSaver from "file-saver";
-
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import Modal from "@/components/modal.vue";
@@ -100,14 +97,16 @@ import ValidatedInput, {
   ValidatedInputExposed,
 } from "@/components/validated_input.vue";
 import {
-  handle_api_errors_async,
-  handle_global_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_handle_global_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { format_datetime, generate_uid, toggle } from "@/utils";
 import { is_not_empty } from "@/validators";
+import { PropType, ref, computed, Ref, nextTick, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "SingleInstructorFile",
   components: {
     APIErrors,
     Modal,
@@ -115,67 +114,94 @@ import { is_not_empty } from "@/validators";
     ValidatedForm,
     ValidatedInput,
   },
-})
-export default class SingleInstructorFile extends Vue {
-  @Prop({ required: true, type: InstructorFile })
-  file!: InstructorFile;
+  props: {
+    file: {
+      type: Object as PropType<InstructorFile>,
+      required: true,
+    },
+    selected_for_deletion: {
+      type: Boolean,
+      required: false,
+    },
+  },
+  emits: ["selected_for_deletion", "delete_requested"],
+  setup(props) {
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  @Prop({ required: false, type: Boolean })
-  selected_for_deletion!: boolean;
+    const file_name = ref(null) as Ref<ValidatedInputExposed | null>;
 
-  readonly is_not_empty = is_not_empty;
-  readonly format_datetime = format_datetime;
+    const editing = ref(false);
 
-  editing = false;
-  new_file_name: string = "";
-  new_name_is_valid = true;
+    const new_file_name = ref<string>("");
 
-  d_download_progress: number | null = null;
-  d_downloading = false;
+    const new_name_is_valid = ref(true);
 
-  @handle_api_errors_async(make_error_handler_func())
-  async rename_file() {
-    if (this.new_file_name !== this.file.name) {
-      await this.file.rename(this.new_file_name);
-    }
-    this.editing = false;
-  }
+    const d_download_progress = ref<number | null>(null);
 
-  begin_renaming_file() {
-    this.editing = true;
-    this.new_file_name = this.file.name;
-    this.$nextTick(() => {
-      (this.$refs.file_name as ValidatedInputExposed).focus({ select: true });
+    const d_downloading = ref(false);
+
+    const label_uuid = computed(() => {
+      return generate_uid();
     });
-  }
 
-  cancel_renaming_file() {
-    this.editing = false;
-  }
+    const rename_file = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )(async () => {
+      if (new_file_name.value !== props.file.name) {
+        await props.file.rename(new_file_name.value);
+      }
+      editing.value = false;
+    });
 
-  @handle_global_errors_async
-  download_file() {
-    this.d_download_progress = null;
-    return toggle(this, "d_downloading", async () => {
-      let file_content = this.file.get_content((event: ProgressEvent) => {
-        if (event.lengthComputable) {
-          this.d_download_progress = 100 * ((1.0 * event.loaded) / event.total);
-        }
+    const begin_renaming_file = () => {
+      editing.value = true;
+      new_file_name.value = props.file.name;
+      nextTick(() => {
+        (file_name.value as ValidatedInputExposed).focus({
+          select: true,
+        });
       });
-      FileSaver.saveAs(new File([await file_content], this.file.name));
-      this.d_download_progress = null;
-    });
-  }
+    };
 
-  // This only needs to be unique across instances of the component.
-  // We combine it with unique id fragrments for each form input label.
-  get label_uuid() {
-    return generate_uid();
-  }
-}
+    const cancel_renaming_file = () => {
+      editing.value = false;
+    };
+
+    const download_file = new_handle_global_errors_async(() => {
+      d_download_progress.value = null;
+      return toggle(d_downloading, "value", async () => {
+        let file_content = props.file.get_content((event: ProgressEvent) => {
+          if (event.lengthComputable) {
+            d_download_progress.value =
+              100 * ((1.0 * event.loaded) / event.total);
+          }
+        });
+        FileSaver.saveAs(new File([await file_content], props.file.name));
+        d_download_progress.value = null;
+      });
+    });
+
+    return {
+      is_not_empty,
+      format_datetime,
+      editing,
+      new_file_name,
+      new_name_is_valid,
+      d_download_progress,
+      d_downloading,
+      label_uuid,
+      rename_file,
+      begin_renaming_file,
+      cancel_renaming_file,
+      download_file,
+      api_errors,
+      file_name,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/colors.scss";
 @import "@/styles/forms.scss";

@@ -79,146 +79,197 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import _ from "lodash";
-
 import Modal from "@/components/modal.vue";
 import { assert_not_null, generate_uid } from "@/utils";
 
 // types for function props
+import {
+  PropType,
+  Ref,
+  ref,
+  computed,
+  nextTick,
+  watch,
+  defineComponent,
+} from "vue";
+
 type Comparator = (lhs: unknown, rhs: unknown) => boolean;
+
 type Filter = (item: unknown, filter_text: string) => boolean;
 
-@Component({
+export default defineComponent({
+  name: "BatchSelect",
   components: {
     Modal,
   },
-})
-export default class BatchSelect extends Vue {
-  @Prop({ required: true, type: Array })
-  choices!: unknown[];
+  props: {
+    choices: {
+      type: Array as PropType<unknown[]>,
+      required: true,
+    },
+    value: {
+      type: Array as PropType<unknown[]>,
+      required: true,
+    },
+    are_items_equal: {
+      type: Function as PropType<Comparator>,
+      required: true,
+    },
+    filter_fn: {
+      type: Function as PropType<Filter>,
+      required: true,
+    },
+    aria_label: {
+      type: String,
+      required: true,
+    },
+  },
+  emits: ["input"],
+  setup(props, { emit }) {
+    const listbox_element = ref(null) as Ref<HTMLElement | null>;
 
-  @Prop({ type: Array })
-  value!: unknown[];
+    const d_show_batch_select_modal = ref(false);
 
-  @Prop({ type: Function })
-  are_items_equal!: Comparator;
+    const d_batch_search_query = ref<string>("");
 
-  @Prop({ type: Function })
-  filter_fn!: Filter;
+    const d_selected_items = ref([]) as Ref<unknown[]>;
 
-  @Prop({ required: true, type: String })
-  aria_label!: string;
+    const d_current_focus_index = ref<number | null>(null);
 
-  d_show_batch_select_modal = false;
-  d_batch_search_query: string = "";
-  d_selected_items: unknown[] = [];
+    const batch_filtered_items = computed(() => {
+      return _.isEmpty(d_batch_search_query.value)
+        ? props.choices
+        : _.filter(props.choices, (item) =>
+            props.filter_fn(item, d_batch_search_query.value),
+          );
+    });
 
-  d_current_focus_index: number | null = null;
+    const component_uid = computed(() => {
+      return generate_uid();
+    });
 
-  created() {
-    this.d_selected_items = this.value.slice();
-  }
+    const active_option_id = computed(() => {
+      if (
+        d_current_focus_index.value === null ||
+        d_current_focus_index.value >= batch_filtered_items.value.length
+      ) {
+        return undefined;
+      }
+      return option_id(d_current_focus_index.value);
+    });
 
-  async show_batch_select_modal() {
-    this.d_show_batch_select_modal = true;
-    await this.$nextTick();
-    (<HTMLElement>this.$refs.listbox_element).focus();
-  }
+    const created = () => {
+      d_selected_items.value = props.value.slice();
+    };
 
-  @Watch("value", { deep: true })
-  on_value_change(new_value: unknown[], old_value: unknown[]) {
-    this.d_selected_items = this.value.slice();
-  }
+    const show_batch_select_modal = async () => {
+      d_show_batch_select_modal.value = true;
+      await nextTick();
+      (<HTMLElement>listbox_element.value).focus();
+    };
 
-  focus_enter() {
-    if (this.batch_filtered_items.length === 0) {
-      return;
-    }
-    const first_selected_index = this.batch_filtered_items.findIndex((item) =>
-      this.item_is_selected(item),
-    );
-    this.focus_index(first_selected_index === -1 ? 0 : first_selected_index);
-  }
+    const on_value_change = (new_value: unknown[], old_value: unknown[]) => {
+      d_selected_items.value = props.value.slice();
+    };
 
-  focus_prev() {
-    assert_not_null(this.d_current_focus_index);
-    this.focus_index(Math.max(0, this.d_current_focus_index - 1));
-  }
-
-  focus_next() {
-    assert_not_null(this.d_current_focus_index);
-    this.focus_index(
-      Math.min(
-        this.batch_filtered_items.length - 1,
-        this.d_current_focus_index + 1,
-      ),
-    );
-  }
-
-  focus_index(index: number) {
-    this.d_current_focus_index = index;
-  }
-
-  toggle_focused_element() {
-    if (this.d_current_focus_index !== null) {
-      this.batch_toggle_select(
-        this.batch_filtered_items[this.d_current_focus_index],
+    const focus_enter = () => {
+      if (batch_filtered_items.value.length === 0) {
+        return;
+      }
+      const first_selected_index = batch_filtered_items.value.findIndex(
+        (item) => item_is_selected(item),
       );
-    }
-  }
+      focus_index(first_selected_index === -1 ? 0 : first_selected_index);
+    };
 
-  batch_toggle_select(item: unknown) {
-    if (_.some(this.d_selected_items, (el) => this.are_items_equal(el, item))) {
-      this.d_selected_items = _.filter(
-        this.d_selected_items,
-        (el) => !this.are_items_equal(el, item),
+    const focus_prev = () => {
+      assert_not_null(d_current_focus_index.value);
+      focus_index(Math.max(0, d_current_focus_index.value - 1));
+    };
+
+    const focus_next = () => {
+      assert_not_null(d_current_focus_index.value);
+      focus_index(
+        Math.min(
+          batch_filtered_items.value.length - 1,
+          d_current_focus_index.value + 1,
+        ),
       );
-    } else {
-      this.d_selected_items.push(item);
-    }
-  }
+    };
 
-  get batch_filtered_items() {
-    return _.isEmpty(this.d_batch_search_query)
-      ? this.choices
-      : _.filter(this.choices, (item) =>
-          this.filter_fn(item, this.d_batch_search_query),
+    const focus_index = (index: number) => {
+      d_current_focus_index.value = index;
+    };
+
+    const toggle_focused_element = () => {
+      if (d_current_focus_index.value !== null) {
+        batch_toggle_select(
+          batch_filtered_items.value[d_current_focus_index.value],
         );
-  }
+      }
+    };
 
-  item_is_selected(item: unknown) {
-    return this.d_selected_items.some((el) => this.are_items_equal(el, item));
-  }
+    const batch_toggle_select = (item: unknown) => {
+      if (
+        _.some(d_selected_items.value, (el) => props.are_items_equal(el, item))
+      ) {
+        d_selected_items.value = _.filter(
+          d_selected_items.value,
+          (el) => !props.are_items_equal(el, item),
+        );
+      } else {
+        d_selected_items.value.push(item);
+      }
+    };
 
-  get component_uid() {
-    return generate_uid();
-  }
+    const item_is_selected = (item: unknown) => {
+      return d_selected_items.value.some((el) =>
+        props.are_items_equal(el, item),
+      );
+    };
 
-  option_id(index: number) {
-    return `batch-option-${this.component_uid}-${index}`;
-  }
+    const option_id = (index: number) => {
+      return `batch-option-${component_uid.value}-${index}`;
+    };
 
-  get active_option_id() {
-    if (
-      this.d_current_focus_index === null ||
-      this.d_current_focus_index >= this.batch_filtered_items.length
-    ) {
-      return undefined;
-    }
-    return this.option_id(this.d_current_focus_index);
-  }
+    const confirm_selection = () => {
+      emit("input", d_selected_items.value);
+      d_show_batch_select_modal.value = false;
+    };
 
-  // Call when user clicks the "confirm" button.
-  confirm_selection() {
-    this.$emit("input", this.d_selected_items);
-    this.d_show_batch_select_modal = false;
-  }
-}
+    created();
+
+    watch(() => props.value, on_value_change, {
+      deep: true,
+    });
+
+    return {
+      d_show_batch_select_modal,
+      d_batch_search_query,
+      d_selected_items,
+      d_current_focus_index,
+      batch_filtered_items,
+      component_uid,
+      active_option_id,
+      show_batch_select_modal,
+      on_value_change,
+      focus_enter,
+      focus_prev,
+      focus_next,
+      focus_index,
+      toggle_focused_element,
+      batch_toggle_select,
+      item_is_selected,
+      option_id,
+      confirm_selection,
+      listbox_element,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/button_styles.scss";
 @import "@/styles/forms.scss";

@@ -78,13 +78,11 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import {
-  handle_api_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { assert_not_null, generate_uid, toggle } from "@/utils";
 import {
@@ -92,46 +90,70 @@ import {
   MutantHintService,
   UnlockedHintData,
 } from "./mutant_hint_service";
+import { PropType, ref, Ref, watch, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "UnlockedHint",
   components: {
     APIErrors,
   },
-})
-export default class UnlockedHint extends Vue {
-  @Prop({ required: true, type: Object })
-  hint!: UnlockedHintData;
+  props: {
+    hint: {
+      type: Object as PropType<UnlockedHintData>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  d_hint_rating: number | null = null;
-  d_user_comment: string = "";
-  d_saving = false;
+    const d_hint_rating = ref<number | null>(null);
 
-  d_radio_button_uid = generate_uid();
+    const d_user_comment = ref<string>("");
 
-  readonly display_mutant_name = display_mutant_name;
+    const d_saving = ref(false);
 
-  @Watch("hint", { deep: true })
-  on_hint_change(new_value: UnlockedHintData, old_value: UnlockedHintData) {
-    this.d_hint_rating = new_value.hint_rating;
-    this.d_user_comment = new_value.user_comment;
-  }
+    const d_radio_button_uid = ref(generate_uid());
 
-  @handle_api_errors_async(make_error_handler_func())
-  rate_hint() {
-    return toggle(this, "d_saving", () => {
-      assert_not_null(this.d_hint_rating);
-      const api_errors = this.$refs.api_errors as APIErrorsExposed | undefined;
-      api_errors?.clear();
-      return MutantHintService.rate_hint(this.hint.pk, {
-        hint_rating: this.d_hint_rating,
-        user_comment: this.d_user_comment,
+    const on_hint_change = (
+      new_value: UnlockedHintData,
+      old_value: UnlockedHintData,
+    ) => {
+      d_hint_rating.value = new_value.hint_rating;
+      d_user_comment.value = new_value.user_comment;
+    };
+
+    const rate_hint = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )(() => {
+      return toggle(d_saving, "value", () => {
+        assert_not_null(d_hint_rating.value);
+        api_errors.value?.clear();
+        return MutantHintService.rate_hint(props.hint.pk, {
+          hint_rating: d_hint_rating.value,
+          user_comment: d_user_comment.value,
+        });
       });
     });
-  }
-}
+
+    watch(() => props.hint, on_hint_change, {
+      deep: true,
+    });
+
+    return {
+      d_hint_rating,
+      d_user_comment,
+      d_saving,
+      d_radio_button_uid,
+      display_mutant_name,
+      on_hint_change,
+      rate_hint,
+      api_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/forms.scss";
 @import "@/styles/button_styles.scss";

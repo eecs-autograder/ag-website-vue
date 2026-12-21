@@ -32,13 +32,10 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import {
   AGTestCommandFeedbackConfig,
   AGTestSuiteFeedbackConfig,
 } from "ag-client-typescript";
-
 import {
   AGTestCommandFeedbackPreset,
   AGTestSuiteFeedbackPreset,
@@ -46,6 +43,7 @@ import {
 } from "@/components/project_admin/feedback_config_panel/feedback_config_utils";
 import { SafeMap } from "@/safe_map";
 import { safe_assign } from "@/utils";
+import { PropType, Ref, ref, computed, watch, defineComponent } from "vue";
 
 export type FeedbackPresetType =
   | MutationTestSuiteFeedbackPreset
@@ -57,93 +55,120 @@ export type FeedbackConfigType =
   | AGTestSuiteFeedbackConfig
   | MutationTestSuiteFeedbackPreset
   | null;
-@Component
-export default class FeedbackConfigPanel extends Vue {
-  @Prop({ default: null, type: SafeMap })
-  preset_options!: SafeMap<string, FeedbackPresetType> | null;
 
-  @Prop({ required: false, type: Object })
-  value!: FeedbackConfigType | null;
+export default defineComponent({
+  name: "FeedbackConfigPanel",
+  props: {
+    preset_options: {
+      type: Object as PropType<SafeMap<string, FeedbackPresetType> | null>,
+      default: null,
+    },
+    value: {
+      type: Object as PropType<FeedbackConfigType | null>,
+      required: false,
+    },
+  },
+  emits: ["input"],
+  setup(props, { emit }) {
+    const d_configuration = ref(null) as Ref<FeedbackConfigType | null>;
 
-  d_configuration: FeedbackConfigType | null = null;
-  preset_names: string[] = [];
-  get selected_preset_name() {
-    return this.d_selected_preset_name;
-  }
-  d_selected_preset_name: string = "Custom";
+    const preset_names = ref([]) as Ref<string[]>;
 
-  @Watch("value", { deep: true })
-  on_value_changed(
-    new_value: FeedbackConfigType,
-    old_value: FeedbackConfigType,
-  ) {
-    this.set_d_configuration(new_value);
-  }
+    const d_selected_preset_name = ref<string>("Custom");
 
-  created() {
-    if (this.preset_options !== null) {
-      for (let [preset_label, preset_settings] of this.preset_options) {
-        this.preset_names.push(preset_label);
+    const selected_preset_name = computed(() => {
+      return d_selected_preset_name.value;
+    });
+
+    const is_enabled = computed(() => {
+      return d_configuration.value !== null && preset_names.value.length !== 0;
+    });
+
+    const on_value_changed = (
+      new_value: FeedbackConfigType,
+      old_value: FeedbackConfigType,
+    ) => {
+      set_d_configuration(new_value);
+    };
+
+    const created = () => {
+      if (props.preset_options !== null) {
+        for (let [preset_label, preset_settings] of props.preset_options) {
+          preset_names.value.push(preset_label);
+        }
       }
-    }
-    this.set_d_configuration(this.value);
-  }
+      set_d_configuration(props.value);
+    };
 
-  private get is_enabled() {
-    return this.d_configuration !== null && this.preset_names.length !== 0;
-  }
+    const set_d_configuration = (feedback_config: FeedbackConfigType) => {
+      d_configuration.value = JSON.parse(JSON.stringify(feedback_config));
+      d_selected_preset_name.value = detect_current_preset();
+    };
 
-  private set_d_configuration(feedback_config: FeedbackConfigType) {
-    this.d_configuration = JSON.parse(JSON.stringify(feedback_config));
-    this.d_selected_preset_name = this.detect_current_preset();
-  }
-
-  private detect_current_preset(): string {
-    if (this.preset_options === null) {
-      return "";
-    }
-
-    for (let [label, preset] of this.preset_options) {
-      if (this.config_matches_preset(this.d_configuration, preset)) {
-        return label;
+    const detect_current_preset = (): string => {
+      if (props.preset_options === null) {
+        return "";
       }
-    }
-    return "Custom";
-  }
+      for (let [label, preset] of props.preset_options) {
+        if (config_matches_preset(d_configuration.value, preset)) {
+          return label;
+        }
+      }
+      return "Custom";
+    };
 
-  private config_matches_preset(
-    config: FeedbackConfigType,
-    preset: FeedbackPresetType,
-  ) {
-    if (config === null) {
-      return false;
-    }
-
-    // We have to use the keys of preset because they do not have the "visible"
-    // option that the config has.
-    for (let key of Object.keys(preset)) {
-      // @ts-ignore
-      if (config[key] !== preset[key]) {
+    const config_matches_preset = (
+      config: FeedbackConfigType,
+      preset: FeedbackPresetType,
+    ) => {
+      if (config === null) {
         return false;
       }
-    }
 
-    return true;
-  }
+      // We have to use the keys of preset because they do not have the "visible"
+      // option that the config has.
+      for (let key of Object.keys(preset)) {
+        // @ts-ignore
+        if (config[key] !== preset[key]) {
+          return false;
+        }
+      }
+      return true;
+    };
 
-  private change_preset() {
-    console.assert(this.d_selected_preset_name !== "Custom");
-    let updated_config = JSON.parse(JSON.stringify(this.d_configuration));
-    safe_assign(
-      updated_config,
-      this.preset_options!.get(this.d_selected_preset_name),
-    );
-    this.$emit("input", updated_config);
-  }
-}
+    const change_preset = () => {
+      console.assert(d_selected_preset_name.value !== "Custom");
+      let updated_config = JSON.parse(JSON.stringify(d_configuration.value));
+      safe_assign(
+        updated_config,
+        props.preset_options!.get(d_selected_preset_name.value),
+      );
+      emit("input", updated_config);
+    };
+
+    created();
+
+    watch(() => props.value, on_value_changed, {
+      deep: true,
+    });
+
+    return {
+      d_configuration,
+      preset_names,
+      d_selected_preset_name,
+      selected_preset_name,
+      is_enabled,
+      on_value_changed,
+      set_d_configuration,
+      detect_current_preset,
+      config_matches_preset,
+      change_preset,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/forms.scss";
 @import "@/styles/section_box.scss";
 

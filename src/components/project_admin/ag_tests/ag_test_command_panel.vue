@@ -27,31 +27,38 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import { AGTestCommand } from "ag-client-typescript";
-
 import MoveButtons from "@/components/MoveButtons.vue";
+import { PropType, defineComponent } from "vue";
 
-@Component({
-  components: { MoveButtons },
-})
-export default class AGTestCommandPanel extends Vue {
-  @Prop({ required: true, type: AGTestCommand })
-  ag_test_command!: AGTestCommand;
-
-  @Prop({ required: false, type: AGTestCommand })
-  active_ag_test_command!: AGTestCommand | null;
-
-  @Prop({ required: true, type: Number })
-  index!: number;
-
-  @Prop({ required: true, type: Number })
-  command_count!: number;
-}
+export default defineComponent({
+  name: "AGTestCommandPanel",
+  components: {
+    MoveButtons,
+  },
+  props: {
+    ag_test_command: {
+      type: Object as PropType<AGTestCommand>,
+      required: true,
+    },
+    active_ag_test_command: {
+      type: Object as PropType<AGTestCommand | null>,
+      required: false,
+    },
+    index: {
+      type: Number,
+      required: true,
+    },
+    command_count: {
+      type: Number,
+      required: true,
+    },
+  },
+  emits: ["update_active_item", "move_up", "move_down"],
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/colors.scss";
 @import "@/styles/list_panels.scss";

@@ -29,80 +29,94 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import {
   BuildSandboxDockerImageTask,
   Course,
   SandboxDockerImage,
 } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import FileUpload from "@/components/file_upload.vue";
 import { FileUploadExposed } from "@/exposed_component_types/file_upload_exposed";
 import ProgressBar from "@/components/progress_bar.vue";
 import {
-  handle_api_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { toggle } from "@/utils";
+import { PropType, ref, Ref, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "BuildSandboxImage",
   components: {
     APIErrors,
     FileUpload,
     ProgressBar,
   },
-})
-export default class BuildSandboxImage extends Vue {
-  @Prop({
-    required: true,
-    validator: (prop) => prop instanceof Course || prop === null,
-  })
-  course!: Course;
+  props: {
+    course: {
+      type: null as unknown as PropType<Course>,
+      required: true,
+      validator: (prop) => prop instanceof Course || prop === null,
+    },
+    sandbox_image: {
+      type: null as unknown as PropType<SandboxDockerImage>,
+      required: true,
+      validator: (prop) => prop instanceof SandboxDockerImage || prop === null,
+    },
+  },
+  emits: ["new_build_task"],
+  setup(props, { emit }) {
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  @Prop({
-    required: true,
-    validator: (prop) => prop instanceof SandboxDockerImage || prop === null,
-  })
-  sandbox_image!: SandboxDockerImage;
+    const file_upload = ref(null) as Ref<FileUploadExposed | null>;
 
-  d_starting_build = false;
-  d_file_upload_progress: number | null = null;
+    const d_starting_build = ref(false);
 
-  @handle_api_errors_async(make_error_handler_func())
-  start_build_task(files: File[]) {
-    this.d_file_upload_progress = null;
-    const api_errors = this.$refs.api_errors as APIErrorsExposed | undefined;
-    api_errors?.clear();
-    return toggle(this, "d_starting_build", async () => {
-      let progress_listener = (event: ProgressEvent) => {
-        if (event.lengthComputable) {
-          this.d_file_upload_progress =
-            100 * ((1.0 * event.loaded) / event.total);
+    const d_file_upload_progress = ref<number | null>(null);
+
+    const start_build_task = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )((files: File[]) => {
+      d_file_upload_progress.value = null;
+      api_errors.value?.clear();
+      return toggle(d_starting_build, "value", async () => {
+        let progress_listener = (event: ProgressEvent) => {
+          if (event.lengthComputable) {
+            d_file_upload_progress.value =
+              100 * ((1.0 * event.loaded) / event.total);
+          }
+        };
+        let build_task: BuildSandboxDockerImageTask;
+        if (props.sandbox_image !== null) {
+          build_task = await props.sandbox_image.rebuild(
+            files,
+            progress_listener,
+          );
+        } else {
+          build_task = await SandboxDockerImage.create_image(
+            files,
+            props.course?.pk ?? null,
+            progress_listener,
+          );
         }
-      };
-
-      let build_task: BuildSandboxDockerImageTask;
-      if (this.sandbox_image !== null) {
-        build_task = await this.sandbox_image.rebuild(files, progress_listener);
-      } else {
-        build_task = await SandboxDockerImage.create_image(
-          files,
-          this.course?.pk ?? null,
-          progress_listener,
-        );
-      }
-
-      (this.$refs.file_upload as FileUploadExposed).clear_files();
-      this.$emit("new_build_task", build_task);
+        (file_upload.value as FileUploadExposed).clear_files();
+        emit("new_build_task", build_task);
+      });
     });
-  }
-}
+
+    return {
+      d_starting_build,
+      d_file_upload_progress,
+      start_build_task,
+      api_errors,
+      file_upload,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .progress-bar {
   margin-top: 0.25rem;
 }

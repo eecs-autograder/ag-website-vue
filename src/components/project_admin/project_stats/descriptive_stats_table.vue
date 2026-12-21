@@ -38,94 +38,109 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
+import { PropType, computed, defineComponent } from "vue";
 
-@Component
-export default class DescriptiveStatsTable extends Vue {
-  @Prop({ required: true })
-  values!: number[];
+export default defineComponent({
+  name: "DescriptiveStatsTable",
+  props: {
+    values: {
+      type: null as unknown as PropType<number[]>,
+      required: true,
+    },
+    precision: {
+      type: Number,
+      default: 2,
+    },
+  },
+  setup(props) {
+    const mean = computed(() => {
+      let sum = props.values.reduce(
+        (total, current_val) => total + current_val,
+        0,
+      );
+      return sum / props.values.length;
+    });
 
-  @Prop({ default: 2 })
-  precision!: number;
+    const median = computed(() => {
+      let sorted = sorted_values.value;
+      if (sorted.length % 2 !== 0) {
+        return sorted[Math.floor(sorted.length / 2)];
+      }
+      let left = Math.floor(sorted.length / 2);
+      let right = left - 1;
+      return (sorted[left] + sorted[right]) / 2;
+    });
 
-  get mean() {
-    let sum = this.values.reduce(
-      (total, current_val) => total + current_val,
-      0,
-    );
-    return sum / this.values.length;
-  }
+    const stdev = computed(() => {
+      let sum_of_squares = props.values.reduce(
+        (sum, current_value) => sum + Math.pow(current_value - mean.value, 2),
+        0,
+      );
+      return Math.sqrt(sum_of_squares / props.values.length);
+    });
 
-  get median() {
-    let sorted = this.sorted_values;
+    const min = computed(() => {
+      return Math.min(...props.values);
+    });
 
-    if (sorted.length % 2 !== 0) {
-      return sorted[Math.floor(sorted.length / 2)];
-    }
+    const max = computed(() => {
+      return Math.max(...props.values);
+    });
 
-    let left = Math.floor(sorted.length / 2);
-    let right = left - 1;
-    return (sorted[left] + sorted[right]) / 2;
-  }
+    const q1 = computed(() => {
+      return percentile(25);
+    });
 
-  get stdev() {
-    let sum_of_squares = this.values.reduce(
-      (sum, current_value) => sum + Math.pow(current_value - this.mean, 2),
-      0,
-    );
-    return Math.sqrt(sum_of_squares / this.values.length);
-  }
+    const q3 = computed(() => {
+      return percentile(75);
+    });
 
-  get min() {
-    return Math.min(...this.values);
-  }
+    const sorted_values = computed(() => {
+      return props.values.slice().sort((first, second) => first - second);
+    });
 
-  get max() {
-    return Math.max(...this.values);
-  }
+    const percentile = (p: number) => {
+      let rank = (p / 100) * (sorted_values.value.length - 1) + 1;
+      let int_part = Math.floor(rank);
+      let float_part = rank % 1;
+      if (rank === 0) {
+        // istanbul ignore next
+        return 0;
+      }
+      if (rank === sorted_values.value.length) {
+        return sorted_values.value[sorted_values.value.length - 1];
+      }
+      return (
+        sorted_values.value[int_part - 1] +
+        float_part *
+          (sorted_values.value[int_part] - sorted_values.value[int_part - 1])
+      );
+    };
 
-  get q1() {
-    return this.percentile(25);
-  }
+    const to_precision = (value: number) => {
+      if (Math.floor(value) === value) {
+        return value;
+      }
+      return value.toFixed(props.precision);
+    };
 
-  get q3() {
-    return this.percentile(75);
-  }
-
-  private percentile(p: number) {
-    let rank = (p / 100) * (this.sorted_values.length - 1) + 1;
-    let int_part = Math.floor(rank);
-    let float_part = rank % 1;
-
-    if (rank === 0) {
-      // istanbul ignore next
-      return 0;
-    }
-    if (rank === this.sorted_values.length) {
-      return this.sorted_values[this.sorted_values.length - 1];
-    }
-    return (
-      this.sorted_values[int_part - 1] +
-      float_part *
-        (this.sorted_values[int_part] - this.sorted_values[int_part - 1])
-    );
-  }
-
-  get sorted_values() {
-    return this.values.slice().sort((first, second) => first - second);
-  }
-
-  to_precision(value: number) {
-    if (Math.floor(value) === value) {
-      return value;
-    }
-
-    return value.toFixed(this.precision);
-  }
-}
+    return {
+      mean,
+      median,
+      stdev,
+      min,
+      max,
+      q1,
+      q3,
+      sorted_values,
+      percentile,
+      to_precision,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 
 .stats-table {

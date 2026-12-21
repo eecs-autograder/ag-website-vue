@@ -124,10 +124,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import { MutationTestSuite } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import Toggle from "@/components/toggle.vue";
 import ValidatedInput, {
@@ -143,93 +140,128 @@ import {
   make_num_decimal_places_validator,
   string_to_num,
 } from "@/validators";
+import { PropType, Ref, ref, watch, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "BuggyImplementations",
   components: {
     APIErrors,
     Toggle,
     ValidatedInput,
   },
-})
-export default class BuggyImplementations extends Vue {
-  @Prop({ required: true, type: MutationTestSuite })
-  value!: MutationTestSuite;
+  props: {
+    value: {
+      type: Object as PropType<MutationTestSuite>,
+      required: true,
+    },
+  },
+  emits: ["input"],
+  setup(props, { emit }) {
+    const has_less_than_or_equal_to_four_digits =
+      make_max_num_digits_validator(4);
 
-  readonly is_integer = is_integer;
-  readonly is_not_empty = is_not_empty;
-  readonly is_number = is_number;
-  readonly has_less_than_or_equal_to_four_digits =
-    make_max_num_digits_validator(4);
-  readonly has_less_than_or_equal_to_two_decimal_places =
-    make_num_decimal_places_validator(2);
-  readonly is_non_negative = is_non_negative;
-  readonly string_to_num = string_to_num;
-  readonly format_datetime = format_datetime;
+    const has_less_than_or_equal_to_two_decimal_places =
+      make_num_decimal_places_validator(2);
 
-  d_buggy_impl_names_text = "";
-  d_mutation_test_suite: MutationTestSuite | null = null;
-  d_saving = false;
-  d_override_max_points = false;
+    const d_buggy_impl_names_text = ref("");
 
-  @Watch("value", { deep: true })
-  on_value_changed(new_value: MutationTestSuite, old_value: MutationTestSuite) {
-    this.d_mutation_test_suite = deep_copy(new_value, MutationTestSuite);
-  }
+    const d_mutation_test_suite = ref(null) as Ref<MutationTestSuite | null>;
 
-  created() {
-    this.d_mutation_test_suite = deep_copy(this.value, MutationTestSuite);
-    this.d_override_max_points =
-      this.d_mutation_test_suite!.max_points !== null;
-    this.sort_buggy_impl_names();
-  }
+    const d_saving = ref(false);
 
-  toggle_override_max_points() {
-    if (this.d_override_max_points) {
-      this.d_mutation_test_suite!.max_points = 0;
-    } else {
-      this.d_mutation_test_suite!.max_points = null;
-    }
-    this.$emit("input", this.d_mutation_test_suite);
-  }
+    const d_override_max_points = ref(false);
 
-  sort_buggy_impl_names() {
-    this.d_mutation_test_suite!.buggy_impl_names.sort(
-      (buggy_name_a: string, buggy_name_b: string) =>
-        buggy_name_a.localeCompare(buggy_name_b, undefined, { numeric: true }),
-    );
-  }
+    const on_value_changed = (
+      new_value: MutationTestSuite,
+      old_value: MutationTestSuite,
+    ) => {
+      d_mutation_test_suite.value = deep_copy(new_value, MutationTestSuite);
+    };
 
-  add_buggy_implementation_names() {
-    let split_regex = /\s+/g;
-    let replace_regex = /,+/g;
-    let trimmed_input = this.d_buggy_impl_names_text.trim();
-    if (trimmed_input.length === 0) {
-      return;
-    }
-    let split_buggy_impl_names = trimmed_input
-      .replace(replace_regex, " ")
-      .split(split_regex);
-    split_buggy_impl_names = split_buggy_impl_names.filter(
-      (name: string) =>
-        this.d_mutation_test_suite!.buggy_impl_names.findIndex(
-          (buggy_name: string) => buggy_name === name,
-        ) === -1 && name.trim() !== "",
-    );
-    for (let buggy_name of split_buggy_impl_names) {
-      this.d_mutation_test_suite!.buggy_impl_names.push(buggy_name);
-    }
-    this.d_buggy_impl_names_text = "";
-    this.$emit("input", this.d_mutation_test_suite);
-    this.sort_buggy_impl_names();
-  }
-  remove_buggy_implementation_name(index: number) {
-    this.d_mutation_test_suite!.buggy_impl_names.splice(index, 1);
-    this.$emit("input", this.d_mutation_test_suite);
-  }
-}
+    const created = () => {
+      d_mutation_test_suite.value = deep_copy(props.value, MutationTestSuite);
+      d_override_max_points.value =
+        d_mutation_test_suite.value!.max_points !== null;
+      sort_buggy_impl_names();
+    };
+
+    const toggle_override_max_points = () => {
+      if (d_override_max_points.value) {
+        d_mutation_test_suite.value!.max_points = 0;
+      } else {
+        d_mutation_test_suite.value!.max_points = null;
+      }
+      emit("input", d_mutation_test_suite.value);
+    };
+
+    const sort_buggy_impl_names = () => {
+      d_mutation_test_suite.value!.buggy_impl_names.sort(
+        (buggy_name_a: string, buggy_name_b: string) =>
+          buggy_name_a.localeCompare(buggy_name_b, undefined, {
+            numeric: true,
+          }),
+      );
+    };
+
+    const add_buggy_implementation_names = () => {
+      let split_regex = /\s+/g;
+      let replace_regex = /,+/g;
+      let trimmed_input = d_buggy_impl_names_text.value.trim();
+      if (trimmed_input.length === 0) {
+        return;
+      }
+      let split_buggy_impl_names = trimmed_input
+        .replace(replace_regex, " ")
+        .split(split_regex);
+      split_buggy_impl_names = split_buggy_impl_names.filter(
+        (name: string) =>
+          d_mutation_test_suite.value!.buggy_impl_names.findIndex(
+            (buggy_name: string) => buggy_name === name,
+          ) === -1 && name.trim() !== "",
+      );
+      for (let buggy_name of split_buggy_impl_names) {
+        d_mutation_test_suite.value!.buggy_impl_names.push(buggy_name);
+      }
+      d_buggy_impl_names_text.value = "";
+      emit("input", d_mutation_test_suite.value);
+      sort_buggy_impl_names();
+    };
+
+    const remove_buggy_implementation_name = (index: number) => {
+      d_mutation_test_suite.value!.buggy_impl_names.splice(index, 1);
+      emit("input", d_mutation_test_suite.value);
+    };
+
+    created();
+
+    watch(() => props.value, on_value_changed, {
+      deep: true,
+    });
+
+    return {
+      is_integer,
+      is_not_empty,
+      is_number,
+      has_less_than_or_equal_to_four_digits,
+      has_less_than_or_equal_to_two_decimal_places,
+      is_non_negative,
+      string_to_num,
+      format_datetime,
+      d_buggy_impl_names_text,
+      d_mutation_test_suite,
+      d_saving,
+      d_override_max_points,
+      on_value_changed,
+      toggle_override_max_points,
+      sort_buggy_impl_names,
+      add_buggy_implementation_names,
+      remove_buggy_implementation_name,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/forms.scss";
 

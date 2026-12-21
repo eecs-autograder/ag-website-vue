@@ -393,8 +393,6 @@
 </template>
 
 <script lang="ts">
-import { Component, Inject, Prop, Vue, Watch } from "vue-property-decorator";
-
 import {
   Annotation,
   AppliedAnnotation,
@@ -405,7 +403,6 @@ import {
   HandgradingResult,
   UltimateSubmissionPolicy,
 } from "ag-client-typescript";
-
 import { GlobalData } from "@/app.vue";
 import APIErrors from "@/components/api_errors.vue";
 import CollapsibleSection from "@/components/CollapsibleSection.vue";
@@ -413,27 +410,36 @@ import Modal from "@/components/modal.vue";
 import ValidatedInput from "@/components/validated_input.vue";
 import CodeThemeToggle from "@/components/view_file/code_theme_toggle.vue";
 import {
-  handle_api_errors_async,
-  handle_global_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_handle_global_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { BeforeDestroy, Created } from "@/lifecycle";
 import { deep_copy, toggle } from "@/utils";
 import { is_integer, is_not_empty, string_to_num } from "@/validators";
-
 import FilePanel from "./file_panel.vue";
 import {
   handgrading_comment_factory,
   HandgradingComment,
 } from "./handgrading_comment";
+import {
+  PropType,
+  inject,
+  Ref,
+  ref,
+  computed,
+  onMounted,
+  onBeforeUnmount,
+  watch,
+  defineComponent,
+} from "vue";
+import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 
 class ProcessingSemaphore {
   private count = 0;
-
   get processing() {
     return this.count !== 0;
   }
-
   async process<T>(body: () => Promise<T>) {
     try {
       this.count += 1;
@@ -444,7 +450,8 @@ class ProcessingSemaphore {
   }
 }
 
-@Component({
+export default defineComponent({
+  name: "Handgrading",
   components: {
     APIErrors,
     CodeThemeToggle,
@@ -453,302 +460,340 @@ class ProcessingSemaphore {
     Modal,
     ValidatedInput,
   },
-})
-export default class Handgrading
-  extends Vue
-  implements AppliedAnnotationObserver, CommentObserver, Created, BeforeDestroy
-{
-  @Inject({ from: "globals", default: new GlobalData() })
-  globals!: GlobalData;
-  d_globals = this.globals;
+  props: {
+    handgrading_result: {
+      type: Object as PropType<HandgradingResult>,
+      required: true,
+    },
+    readonly_handgrading_results: {
+      type: Boolean,
+      required: true,
+    },
+    is_first: {
+      type: Boolean,
+      default: false,
+    },
+    is_last: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  emits: ["prev_group", "next_group"],
+  setup(props) {
+    const reset_api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  @Prop({ required: true, type: HandgradingResult })
-  handgrading_result!: HandgradingResult;
+    const d_globals = inject<GlobalData>("globals", new GlobalData());
 
-  // When true, editing handgrading results will be disabled.
-  @Prop({ required: true, type: Boolean })
-  readonly_handgrading_results!: boolean;
+    const d_handgrading_result = ref(null) as Ref<HandgradingResult | null>;
 
-  // When true, the "prev" buttion will be disabled.
-  @Prop({ default: false, type: Boolean })
-  is_first!: boolean;
+    const d_has_correct_submission = ref<boolean | null>(null);
 
-  // When true, the "skip/next" buttion will be disabled.
-  @Prop({ default: false, type: Boolean })
-  is_last!: boolean;
+    const d_saving = ref(new ProcessingSemaphore());
 
-  d_handgrading_result: HandgradingResult | null = null;
-  d_has_correct_submission: boolean | null = null;
+    const d_show_reset_handgrading_modal = ref(false);
 
-  get saving() {
-    return this.d_saving.processing;
-  }
-  d_saving = new ProcessingSemaphore();
+    const d_resetting = ref(false);
 
-  d_show_reset_handgrading_modal = false;
-  d_resetting = false;
+    const d_criteria_collapsed = ref(false);
 
-  d_criteria_collapsed = false;
-  d_comments_collapsed = false;
-  d_annotations_collapsed = true;
+    const d_comments_collapsed = ref(false);
 
-  d_new_comment_text = "";
+    const d_annotations_collapsed = ref(true);
 
-  d_adjust_points_is_valid = true;
+    const d_new_comment_text = ref("");
 
-  readonly string_to_num = string_to_num;
-  readonly is_integer = is_integer;
-  readonly is_not_empty = is_not_empty;
+    const d_adjust_points_is_valid = ref(true);
 
-  readonly UltimateSubmissionPolicy = UltimateSubmissionPolicy;
-
-  created() {
-    this.d_handgrading_result = deep_copy(
-      this.handgrading_result,
-      HandgradingResult,
-    );
-    AppliedAnnotation.subscribe(this);
-    Comment.subscribe(this);
-  }
-
-  @handle_global_errors_async
-  async mounted() {
-    this.d_has_correct_submission =
-      await this.d_handgrading_result!.has_correct_submission();
-  }
-
-  beforeDestroy() {
-    AppliedAnnotation.unsubscribe(this);
-    Comment.unsubscribe(this);
-  }
-
-  @Watch("handgrading_result")
-  on_handgrading_result_changed(
-    new_result: HandgradingResult,
-    old_result: HandgradingResult,
-  ) {
-    this.d_handgrading_result = deep_copy(new_result, HandgradingResult);
-  }
-
-  toggle_criterion(criterion_result: CriterionResult) {
-    if (this.saving || this.readonly_handgrading_results) {
-      return;
-    }
-    return this.d_saving.process(async () => {
-      criterion_result.selected = !criterion_result.selected;
-      await criterion_result.save();
-      let adjustment = criterion_result.criterion.points;
-      if (!criterion_result.selected) {
-        adjustment *= -1;
-      }
-      return this.update_score(adjustment);
+    const saving = computed(() => {
+      return d_saving.value.processing;
     });
-  }
 
-  @handle_global_errors_async
-  add_comment() {
-    return this.d_saving.process(async () => {
-      let comment = await Comment.create(this.d_handgrading_result!.pk, {
-        text: this.d_new_comment_text,
+    const handgrading_comments = computed(() => {
+      let comments = d_handgrading_result
+        .value!.comments.filter((comment) => comment.location !== null)
+        .map(handgrading_comment_factory);
+      let applied_annotations =
+        d_handgrading_result.value!.applied_annotations.map(
+          handgrading_comment_factory,
+        );
+      return comments
+        .concat(applied_annotations)
+        .sort((first, second) => first.compare(second));
+    });
+
+    const general_comments = computed(() => {
+      return d_handgrading_result.value!.comments.filter(
+        (comment) => comment.location === null,
+      );
+    });
+
+    const can_leave_comments = computed(() => {
+      return (
+        !props.readonly_handgrading_results &&
+        (d_globals.user_roles.is_staff ||
+          d_handgrading_result.value!.handgrading_rubric
+            .handgraders_can_leave_comments)
+      );
+    });
+
+    const can_adjust_points = computed(() => {
+      return (
+        !props.readonly_handgrading_results &&
+        (d_globals.user_roles.is_staff ||
+          d_handgrading_result.value!.handgrading_rubric
+            .handgraders_can_adjust_points)
+      );
+    });
+
+    const created = () => {
+      d_handgrading_result.value = deep_copy(
+        props.handgrading_result,
+        HandgradingResult,
+      );
+      AppliedAnnotation.subscribe(observer);
+      Comment.subscribe(observer);
+    };
+
+    onMounted(
+      new_handle_global_errors_async(async () => {
+        d_has_correct_submission.value =
+          await d_handgrading_result.value!.has_correct_submission();
+      }),
+    );
+
+    onBeforeUnmount(() => {
+      AppliedAnnotation.unsubscribe(observer);
+      Comment.unsubscribe(observer);
+    });
+
+    const on_handgrading_result_changed = (
+      new_result: HandgradingResult,
+      old_result: HandgradingResult,
+    ) => {
+      d_handgrading_result.value = deep_copy(new_result, HandgradingResult);
+    };
+
+    const toggle_criterion = (criterion_result: CriterionResult) => {
+      if (saving.value || props.readonly_handgrading_results) {
+        return;
+      }
+      return d_saving.value.process(async () => {
+        criterion_result.selected = !criterion_result.selected;
+        await criterion_result.save();
+        let adjustment = criterion_result.criterion.points;
+        if (!criterion_result.selected) {
+          adjustment *= -1;
+        }
+        return update_score(adjustment);
       });
-      this.d_handgrading_result!.comments.push(comment);
-      this.d_new_comment_text = "";
+    };
+
+    const add_comment = new_handle_global_errors_async(() => {
+      return d_saving.value.process(async () => {
+        let comment = await Comment.create(d_handgrading_result.value!.pk, {
+          text: d_new_comment_text.value,
+        });
+        d_handgrading_result.value!.comments.push(comment);
+        d_new_comment_text.value = "";
+      });
     });
-  }
 
-  // Returns a list of AppliedAnnotations and Comments that have a location,
-  // sorted by filename first, then by first line of the location.
-  get handgrading_comments() {
-    let comments = this.d_handgrading_result!.comments.filter(
-      (comment) => comment.location !== null,
-    ).map(handgrading_comment_factory);
-
-    let applied_annotations =
-      this.d_handgrading_result!.applied_annotations.map(
-        handgrading_comment_factory,
-      );
-
-    return comments
-      .concat(applied_annotations)
-      .sort((first, second) => first.compare(second));
-  }
-
-  get general_comments() {
-    return this.d_handgrading_result!.comments.filter(
-      (comment) => comment.location === null,
-    );
-  }
-
-  get can_leave_comments() {
-    return (
-      !this.readonly_handgrading_results &&
-      (this.d_globals.user_roles.is_staff ||
-        this.d_handgrading_result!.handgrading_rubric
-          .handgraders_can_leave_comments)
-    );
-  }
-
-  @handle_global_errors_async
-  save_points_adjustment() {
-    return this.d_saving.process(() => {
-      return this.d_handgrading_result!.save_points_adjustment();
+    const save_points_adjustment = new_handle_global_errors_async(() => {
+      return d_saving.value.process(() => {
+        return d_handgrading_result.value!.save_points_adjustment();
+      });
     });
-  }
 
-  @handle_global_errors_async
-  save_finished_grading() {
-    return this.d_saving.process(async () => {
-      return this.d_handgrading_result!.save_finished_grading();
+    const save_finished_grading = new_handle_global_errors_async(() => {
+      return d_saving.value.process(async () => {
+        return d_handgrading_result.value!.save_finished_grading();
+      });
     });
-  }
 
-  get can_adjust_points() {
-    return (
-      !this.readonly_handgrading_results &&
-      (this.d_globals.user_roles.is_staff ||
-        this.d_handgrading_result!.handgrading_rubric
-          .handgraders_can_adjust_points)
+    const delete_comment = new_handle_global_errors_async(
+      (comment: Comment | HandgradingComment) => {
+        if (saving.value) {
+          // istanbul ignore next
+          return Promise.resolve();
+        }
+        return d_saving.value.process(() => {
+          return comment.delete();
+        });
+      },
     );
-  }
 
-  @handle_global_errors_async
-  delete_comment(comment: Comment | HandgradingComment) {
-    if (this.saving) {
-      // istanbul ignore next
-      return Promise.resolve();
-    }
-
-    return this.d_saving.process(() => {
-      return comment.delete();
+    const reset_handgrading = new_handle_api_errors_async(
+      new_make_error_handler_func(reset_api_errors),
+    )(() => {
+      return toggle(d_resetting, "value", async () => {
+        d_handgrading_result.value = await HandgradingResult.reset(
+          d_handgrading_result.value!.group,
+        );
+        d_has_correct_submission.value = true;
+        d_show_reset_handgrading_modal.value = false;
+      });
     });
-  }
 
-  @handle_api_errors_async(make_error_handler_func("reset_api_errors"))
-  reset_handgrading() {
-    return toggle(this, "d_resetting", async () => {
-      this.d_handgrading_result = await HandgradingResult.reset(
-        this.d_handgrading_result!.group,
-      );
-      this.d_has_correct_submission = true;
-      this.d_show_reset_handgrading_modal = false;
-    });
-  }
+    const unchecked_total_deduction_by_annotation_pk = (
+      annotation: Annotation,
+    ) => {
+      return d_handgrading_result
+        .value!.applied_annotations.filter(
+          (result_annotation) =>
+            result_annotation.annotation.pk === annotation.pk,
+        )
+        .map((applied_annotation) => applied_annotation.annotation.deduction)
+        .reduce((a, b) => a + b, 0);
+    };
 
-  unchecked_total_deduction_by_annotation_pk(annotation: Annotation) {
-    return this.d_handgrading_result!.applied_annotations.filter(
-      (result_annotation) => result_annotation.annotation.pk === annotation.pk,
-    )
-      .map((applied_annotation) => applied_annotation.annotation.deduction)
-      .reduce((a, b) => a + b, 0);
-  }
-
-  limited_deduction_by_annotation_pk(
-    unchecked_total_deduction: number,
-    annotation: Annotation,
-  ) {
-    if (
-      annotation.max_deduction !== null &&
-      unchecked_total_deduction < annotation.max_deduction
-    ) {
-      return annotation.max_deduction;
-    }
-    return unchecked_total_deduction;
-  }
-
-  // Must call before applying change to this.d_handgrading_result.applied_annotations
-  deduction_change(annotation: Annotation, unchecked_score_change: number) {
-    const unchecked_deduction_before =
-      this.unchecked_total_deduction_by_annotation_pk(annotation);
-    const actual_deduction_before = this.limited_deduction_by_annotation_pk(
-      unchecked_deduction_before,
-      annotation,
-    );
-    const unchecked_deduction_after =
-      unchecked_deduction_before + unchecked_score_change;
-    const actual_deduction_after = this.limited_deduction_by_annotation_pk(
-      unchecked_deduction_after,
-      annotation,
-    );
-    return actual_deduction_after - actual_deduction_before;
-  }
-
-  update_applied_annotation_created(
-    applied_annotation: AppliedAnnotation,
-  ): void {
-    if (
-      applied_annotation.handgrading_result === this.d_handgrading_result!.pk
-    ) {
-      const score_change = this.deduction_change(
-        applied_annotation.annotation,
-        applied_annotation.annotation.deduction,
-      );
-      this.d_handgrading_result!.applied_annotations.push(applied_annotation);
-      // tslint:disable-next-line no-floating-promises
-      this.update_score(score_change);
-    }
-  }
-
-  update_applied_annotation_deleted(
-    applied_annotation: AppliedAnnotation,
-  ): void {
-    if (
-      applied_annotation.handgrading_result === this.d_handgrading_result!.pk
-    ) {
-      const score_change = this.deduction_change(
-        applied_annotation.annotation,
-        -applied_annotation.annotation.deduction,
-      );
-      this.d_handgrading_result!.applied_annotations.splice(
-        this.d_handgrading_result!.applied_annotations.findIndex(
-          (item) => item.pk === applied_annotation.pk,
-        ),
-        1,
-      );
-      // tslint:disable-next-line no-floating-promises
-      this.update_score(score_change);
-    }
-  }
-
-  update_comment_created(comment: Comment): void {
-    if (
-      comment.handgrading_result === this.d_handgrading_result!.pk &&
-      comment.location !== null
-    ) {
-      this.d_handgrading_result!.comments.push(comment);
-    }
-  }
-
-  update_comment_deleted(comment: Comment): void {
-    if (comment.handgrading_result === this.d_handgrading_result!.pk) {
-      this.d_handgrading_result!.comments.splice(
-        this.d_handgrading_result!.comments.findIndex(
-          (item) => item.pk === comment.pk,
-        ),
-        1,
-      );
-    }
-  }
-
-  update_comment_changed(comment: Comment): void {}
-
-  // If d_handgrading_result.finished_grading is false,
-  // adds adjustment points to d_handgrading_result.total_points.
-  // Otherwise, also d_handgrading_result
-  update_score(adjustment: number) {
-    return this.d_saving.process(async () => {
-      // If this is marked as finished grading, we want observers to be
-      // notified if the score changed (so we refresh).
-      if (this.d_handgrading_result!.finished_grading) {
-        await this.d_handgrading_result!.refresh();
-      } else {
-        this.d_handgrading_result!.total_points += adjustment;
+    const limited_deduction_by_annotation_pk = (
+      unchecked_total_deduction: number,
+      annotation: Annotation,
+    ) => {
+      if (
+        annotation.max_deduction !== null &&
+        unchecked_total_deduction < annotation.max_deduction
+      ) {
+        return annotation.max_deduction;
       }
-    });
-  }
-}
+      return unchecked_total_deduction;
+    };
+
+    const deduction_change = (
+      annotation: Annotation,
+      unchecked_score_change: number,
+    ) => {
+      const unchecked_deduction_before =
+        unchecked_total_deduction_by_annotation_pk(annotation);
+      const actual_deduction_before = limited_deduction_by_annotation_pk(
+        unchecked_deduction_before,
+        annotation,
+      );
+      const unchecked_deduction_after =
+        unchecked_deduction_before + unchecked_score_change;
+      const actual_deduction_after = limited_deduction_by_annotation_pk(
+        unchecked_deduction_after,
+        annotation,
+      );
+      return actual_deduction_after - actual_deduction_before;
+    };
+
+    const update_score = (adjustment: number) => {
+      return d_saving.value.process(async () => {
+        // If this is marked as finished grading, we want observers to be
+        // notified if the score changed (so we refresh).
+        if (d_handgrading_result.value!.finished_grading) {
+          await d_handgrading_result.value!.refresh();
+        } else {
+          d_handgrading_result.value!.total_points += adjustment;
+        }
+      });
+    };
+
+    const observer = {
+      update_applied_annotation_created: (
+        applied_annotation: AppliedAnnotation,
+      ): void => {
+        if (
+          applied_annotation.handgrading_result ===
+          d_handgrading_result.value!.pk
+        ) {
+          const score_change = deduction_change(
+            applied_annotation.annotation,
+            applied_annotation.annotation.deduction,
+          );
+          d_handgrading_result.value!.applied_annotations.push(
+            applied_annotation,
+          );
+          // tslint:disable-next-line no-floating-promises
+          update_score(score_change);
+        }
+      },
+      update_applied_annotation_deleted: (
+        applied_annotation: AppliedAnnotation,
+      ): void => {
+        if (
+          applied_annotation.handgrading_result ===
+          d_handgrading_result.value!.pk
+        ) {
+          const score_change = deduction_change(
+            applied_annotation.annotation,
+            -applied_annotation.annotation.deduction,
+          );
+          d_handgrading_result.value!.applied_annotations.splice(
+            d_handgrading_result.value!.applied_annotations.findIndex(
+              (item) => item.pk === applied_annotation.pk,
+            ),
+            1,
+          );
+          // tslint:disable-next-line no-floating-promises
+          update_score(score_change);
+        }
+      },
+      update_comment_created: (comment: Comment): void => {
+        if (
+          comment.handgrading_result === d_handgrading_result.value!.pk &&
+          comment.location !== null
+        ) {
+          d_handgrading_result.value!.comments.push(comment);
+        }
+      },
+      update_comment_deleted: (comment: Comment): void => {
+        if (comment.handgrading_result === d_handgrading_result.value!.pk) {
+          d_handgrading_result.value!.comments.splice(
+            d_handgrading_result.value!.comments.findIndex(
+              (item) => item.pk === comment.pk,
+            ),
+            1,
+          );
+        }
+      },
+      update_comment_changed: (comment: Comment): void => {},
+    };
+
+    created();
+
+    watch(() => props.handgrading_result, on_handgrading_result_changed);
+
+    return {
+      d_globals,
+      d_handgrading_result,
+      d_has_correct_submission,
+      d_saving,
+      d_show_reset_handgrading_modal,
+      d_resetting,
+      d_criteria_collapsed,
+      d_comments_collapsed,
+      d_annotations_collapsed,
+      d_new_comment_text,
+      d_adjust_points_is_valid,
+      string_to_num,
+      is_integer,
+      is_not_empty,
+      UltimateSubmissionPolicy,
+      saving,
+      handgrading_comments,
+      general_comments,
+      can_leave_comments,
+      can_adjust_points,
+      on_handgrading_result_changed,
+      toggle_criterion,
+      add_comment,
+      save_points_adjustment,
+      save_finished_grading,
+      delete_comment,
+      reset_handgrading,
+      unchecked_total_deduction_by_annotation_pk,
+      limited_deduction_by_annotation_pk,
+      deduction_change,
+      update_score,
+      reset_api_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/colors.scss";
 @import "@/styles/forms.scss";

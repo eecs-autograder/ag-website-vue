@@ -143,14 +143,11 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import {
   InstructorFile,
   InstructorFileObserver,
   Project,
 } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import FileUpload from "@/components/file_upload.vue";
@@ -159,18 +156,27 @@ import Modal from "@/components/modal.vue";
 import ProgressBar from "@/components/progress_bar.vue";
 import ViewFile from "@/components/view_file/view_file.vue";
 import {
-  handle_api_errors_async,
-  handle_global_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_handle_global_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { BeforeDestroy, Created } from "@/lifecycle";
-import { OpenFilesMixin } from "@/open_files_mixin";
 import { SafeMap } from "@/safe_map";
 import { toggle } from "@/utils";
-
 import SingleInstructorFile from "./single_instructor_file.vue";
+import {
+  PropType,
+  ref,
+  computed,
+  onBeforeUnmount,
+  Ref,
+  nextTick,
+  defineComponent,
+} from "vue";
+import { use_open_files } from "@/composables/use_open_files";
 
-@Component({
+export default defineComponent({
+  name: "InstructorFiles",
   components: {
     APIErrors,
     Modal,
@@ -179,171 +185,217 @@ import SingleInstructorFile from "./single_instructor_file.vue";
     SingleInstructorFile,
     ViewFile,
   },
-})
-export default class InstructorFiles
-  extends OpenFilesMixin
-  implements InstructorFileObserver, Created, BeforeDestroy
-{
-  @Prop({ required: true, type: Project })
-  project!: Project;
+  props: {
+    project: {
+      type: Object as PropType<Project>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const {
+      current_filename,
+      load_contents_progress,
+      current_file_contents,
+      open_file,
+      update_file,
+      delete_file,
+      close_all_files,
+      rename_file,
+    } = use_open_files();
 
-  d_collapsed = false;
-  d_uploading = false;
-  d_upload_progress: number | null = null;
+    const modal_cancel_button = ref(null) as Ref<HTMLElement | null>;
 
-  // Array of files that will be deleted after the user confirms any kind of
-  // deletion (single or batch); allows us to reuse 1 modal for both kinds of
-  // deletion
-  d_to_be_deleted = new Array<InstructorFile>();
-  d_delete_pending = false;
-  d_show_delete_modal = false;
+    const delete_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  // Array of files selected for deletion in batch mode
-  d_batch_to_be_deleted = new Array<InstructorFile>();
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  // Toggle a file to be included or excluded for a batch operation
-  toggle_file_for_batch_operation(file: InstructorFile, value: boolean) {
-    if (value) {
-      this.d_batch_to_be_deleted.push(file);
-    } else {
-      this.d_batch_to_be_deleted = this.d_batch_to_be_deleted.filter(
-        (f) => f.pk !== file.pk,
-      );
-    }
-  }
+    const instructor_files_upload = ref(null) as Ref<FileUploadExposed | null>;
 
-  // Called when a user presses the delete button inside of child SingleInstructorFile component
-  request_single_delete(file: InstructorFile) {
-    this.d_to_be_deleted = [];
-    this.d_to_be_deleted.push(file);
-    this.d_show_delete_modal = true;
-    this.$nextTick(() =>
-      (this.$refs.modal_cancel_button as HTMLElement).focus(),
+    const d_collapsed = ref(false);
+
+    const d_uploading = ref(false);
+
+    const d_upload_progress = ref<number | null>(null);
+
+    const d_to_be_deleted = ref(new Array<InstructorFile>());
+
+    const d_delete_pending = ref(false);
+
+    const d_show_delete_modal = ref(false);
+
+    const d_batch_to_be_deleted = ref(new Array<InstructorFile>());
+
+    const in_batch_mode = computed(() => {
+      return d_batch_to_be_deleted.value.length > 0;
+    });
+
+    const instructor_files = computed(
+      (): ReadonlyArray<Readonly<InstructorFile>> => {
+        // Since this component is only used in project admin, we know that
+        // this.project.instructor files will never be undefined.
+        return props.project.instructor_files!;
+      },
     );
-  }
 
-  // Called when a user presses the batch delete button from this component
-  request_batch_delete() {
-    this.d_to_be_deleted = this.d_batch_to_be_deleted;
-    this.d_show_delete_modal = true;
-    this.$nextTick(() =>
-      (this.$refs.modal_cancel_button as HTMLElement).focus(),
-    );
-  }
-
-  @handle_api_errors_async(make_error_handler_func("delete_errors"))
-  async delete_files_permanently() {
-    try {
-      this.d_delete_pending = true;
-
-      // Delete all files in parallel
-      await Promise.all(
-        this.d_to_be_deleted.map(async (file) => {
-          await file.delete();
-          this.d_batch_to_be_deleted = this.d_batch_to_be_deleted.filter(
-            (f) => f.pk !== file.pk,
-          );
-        }),
-      );
-
-      this.d_show_delete_modal = false;
-    } finally {
-      this.d_delete_pending = false;
-      this.d_to_be_deleted = [];
-    }
-  }
-
-  // Returns whether we are in batch deletion mode
-  get in_batch_mode() {
-    return this.d_batch_to_be_deleted.length > 0;
-  }
-
-  // Do NOT modify the contents of this array!!
-  get instructor_files(): ReadonlyArray<Readonly<InstructorFile>> {
-    // Since this component is only used in project admin, we know that
-    // this.project.instructor files will never be undefined.
-    return this.project.instructor_files!;
-  }
-
-  created() {
-    InstructorFile.subscribe(this);
-  }
-
-  beforeDestroy() {
-    InstructorFile.unsubscribe(this);
-  }
-
-  view_file(file: InstructorFile) {
-    this.open_file(file.name, (progress_callback) =>
-      file.get_content(progress_callback),
-    );
-  }
-
-  @handle_api_errors_async(make_error_handler_func())
-  add_instructor_files(files: File[]) {
-    this.d_upload_progress = null;
-    const api_errors = this.$refs.api_errors as APIErrorsExposed | undefined;
-    api_errors?.clear();
-    return toggle(this, "d_uploading", async () => {
-      for (let file of files) {
-        let file_to_update = this.instructor_files.find(
-          (item) => item.name === file.name,
+    const toggle_file_for_batch_operation = (
+      file: InstructorFile,
+      value: boolean,
+    ) => {
+      if (value) {
+        d_batch_to_be_deleted.value.push(file);
+      } else {
+        d_batch_to_be_deleted.value = d_batch_to_be_deleted.value.filter(
+          (f) => f.pk !== file.pk,
         );
-        if (file_to_update !== undefined) {
-          await file_to_update.set_content(file, (event: ProgressEvent) => {
-            if (event.lengthComputable) {
-              this.d_upload_progress =
-                100 * ((1.0 * event.loaded) / event.total);
-            }
-          });
-        } else {
-          await InstructorFile.create(
-            this.project.pk,
-            file.name,
-            file,
-            (event: ProgressEvent) => {
+      }
+    };
+
+    const request_single_delete = (file: InstructorFile) => {
+      d_to_be_deleted.value = [];
+      d_to_be_deleted.value.push(file);
+      d_show_delete_modal.value = true;
+      nextTick(() => (modal_cancel_button.value as HTMLElement).focus());
+    };
+
+    const request_batch_delete = () => {
+      d_to_be_deleted.value = d_batch_to_be_deleted.value;
+      d_show_delete_modal.value = true;
+      nextTick(() => (modal_cancel_button.value as HTMLElement).focus());
+    };
+
+    const delete_files_permanently = new_handle_api_errors_async(
+      new_make_error_handler_func(delete_errors),
+    )(async () => {
+      try {
+        d_delete_pending.value = true;
+
+        // Delete all files in parallel
+        await Promise.all(
+          d_to_be_deleted.value.map(async (file) => {
+            await file.delete();
+            d_batch_to_be_deleted.value = d_batch_to_be_deleted.value.filter(
+              (f) => f.pk !== file.pk,
+            );
+          }),
+        );
+        d_show_delete_modal.value = false;
+      } finally {
+        d_delete_pending.value = false;
+        d_to_be_deleted.value = [];
+      }
+    });
+
+    const created = () => {
+      InstructorFile.subscribe(observer);
+    };
+
+    onBeforeUnmount(() => {
+      InstructorFile.unsubscribe(observer);
+    });
+
+    const view_file = (file: InstructorFile) => {
+      open_file(file.name, (progress_callback) =>
+        file.get_content(progress_callback),
+      );
+    };
+
+    const add_instructor_files = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )((files: File[]) => {
+      d_upload_progress.value = null;
+      api_errors.value?.clear();
+      return toggle(d_uploading, "value", async () => {
+        for (let file of files) {
+          let file_to_update = instructor_files.value.find(
+            (item) => item.name === file.name,
+          );
+          if (file_to_update !== undefined) {
+            await file_to_update.set_content(file, (event: ProgressEvent) => {
               if (event.lengthComputable) {
-                this.d_upload_progress =
+                d_upload_progress.value =
                   100 * ((1.0 * event.loaded) / event.total);
               }
-            },
-          );
+            });
+          } else {
+            await InstructorFile.create(
+              props.project.pk,
+              file.name,
+              file,
+              (event: ProgressEvent) => {
+                if (event.lengthComputable) {
+                  d_upload_progress.value =
+                    100 * ((1.0 * event.loaded) / event.total);
+                }
+              },
+            );
+          }
         }
-      }
-      this.d_upload_progress = null;
-      (this.$refs.instructor_files_upload as FileUploadExposed).clear_files();
+        d_upload_progress.value = null;
+        (instructor_files_upload.value as FileUploadExposed).clear_files();
+      });
     });
-  }
 
-  update_instructor_file_content_changed(
-    instructor_file: InstructorFile,
-    file_content: Blob,
-  ) {
-    if (instructor_file.project === this.project.pk) {
-      this.update_file(instructor_file.name, Promise.resolve(file_content));
-    }
-  }
+    const observer = {
+      update_instructor_file_content_changed: (
+        instructor_file: InstructorFile,
+        file_content: Blob,
+      ) => {
+        if (instructor_file.project === props.project.pk) {
+          update_file(instructor_file.name, Promise.resolve(file_content));
+        }
+      },
+      update_instructor_file_deleted: (instructor_file: InstructorFile) => {
+        if (instructor_file.project === props.project.pk) {
+          delete_file(instructor_file.name);
+        }
+      },
+      update_instructor_file_renamed: (
+        instructor_file: InstructorFile,
+        old_name: string,
+      ) => {
+        if (instructor_file.project === props.project.pk) {
+          rename_file(old_name, instructor_file.name);
+        }
+      },
+      update_instructor_file_created: (instructor_file: InstructorFile) => {},
+    };
 
-  update_instructor_file_deleted(instructor_file: InstructorFile) {
-    if (instructor_file.project === this.project.pk) {
-      this.delete_file(instructor_file.name);
-    }
-  }
+    created();
 
-  update_instructor_file_renamed(
-    instructor_file: InstructorFile,
-    old_name: string,
-  ) {
-    if (instructor_file.project === this.project.pk) {
-      this.rename_file(old_name, instructor_file.name);
-    }
-  }
-
-  update_instructor_file_created(instructor_file: InstructorFile) {}
-}
+    return {
+      current_filename,
+      load_contents_progress,
+      current_file_contents,
+      open_file,
+      update_file,
+      delete_file,
+      close_all_files,
+      rename_file,
+      d_collapsed,
+      d_uploading,
+      d_upload_progress,
+      d_to_be_deleted,
+      d_delete_pending,
+      d_show_delete_modal,
+      d_batch_to_be_deleted,
+      in_batch_mode,
+      instructor_files,
+      toggle_file_for_batch_operation,
+      request_single_delete,
+      request_batch_delete,
+      delete_files_permanently,
+      view_file,
+      add_instructor_files,
+      modal_cancel_button,
+      delete_errors,
+      api_errors,
+      instructor_files_upload,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/button_styles.scss";
 @import "@/styles/collapsible_sidebar.scss";

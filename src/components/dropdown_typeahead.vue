@@ -40,67 +40,90 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import Dropdown from "@/components/dropdown.vue";
 import { DropdownExposed } from "@/exposed_component_types/dropdown_exposed";
+import { PropType, Ref, ref, computed, onMounted, defineComponent } from "vue";
 
-@Component({
-  components: { Dropdown },
-})
-export default class DropdownTypeahead extends Vue {
-  @Prop({ required: true, type: Array })
-  choices!: object[];
+export default defineComponent({
+  name: "DropdownTypeahead",
+  components: {
+    Dropdown,
+  },
+  props: {
+    choices: {
+      type: Array as PropType<object[]>,
+      required: true,
+    },
+    placeholder_text: {
+      type: String,
+      required: true,
+    },
+    filter_fn: {
+      type: Function as PropType<(item: object, filter: string) => boolean>,
+      required: true,
+    },
+    typeahead_class: {
+      type: String,
+      default: "search-field",
+    },
+    aria_label: {
+      type: String,
+      default: "",
+    },
+  },
+  emits: ["item_selected"],
+  setup(props) {
+    const dropdown_component = ref(null) as Ref<DropdownExposed | null>;
 
-  @Prop({ required: true, type: String })
-  placeholder_text!: string;
+    const filter_text = ref<string>("");
 
-  @Prop({ required: true, type: Function })
-  filter_fn!: (item: object, filter: string) => boolean;
+    const _filtered_choices = ref([]) as Ref<object[]>;
 
-  @Prop({ default: "search-field", type: String })
-  typeahead_class!: string;
+    const d_mounted_called = ref(false);
 
-  @Prop({ default: "", type: String })
-  aria_label!: string;
-
-  filter_text: string = "";
-  private _filtered_choices: object[] = [];
-  private d_mounted_called = false;
-
-  mounted() {
-    // When this is true, we can safely access $refs in the template.
-    this.d_mounted_called = true;
-  }
-
-  resume_search(key: KeyboardEvent) {
-    const dropdown = this.$refs.dropdown_component as
-      DropdownExposed | undefined;
-    if (!dropdown?.state.is_open) {
-      // don't want to automatically select what was previously selected
-      if (key.code !== "Enter") {
-        dropdown?.show();
+    const filtered_choices = computed(() => {
+      if (filter_text.value === "") {
+        return props.choices;
       }
-    }
-  }
+      _filtered_choices.value = props.choices.filter((item) =>
+        props.filter_fn(item, filter_text.value),
+      );
+      return _filtered_choices.value;
+    });
 
-  clear_filter_text() {
-    this.filter_text = "";
-  }
+    onMounted(() => {
+      // When this is true, we can safely access $refs in the template.
+      d_mounted_called.value = true;
+    });
 
-  get filtered_choices() {
-    if (this.filter_text === "") {
-      return this.choices;
-    }
-    this._filtered_choices = this.choices.filter((item) =>
-      this.filter_fn(item, this.filter_text),
-    );
-    return this._filtered_choices;
-  }
-}
+    const resume_search = (key: KeyboardEvent) => {
+      const dropdown = dropdown_component.value as DropdownExposed | undefined;
+      if (!dropdown?.state.is_open) {
+        // don't want to automatically select what was previously selected
+        if (key.code !== "Enter") {
+          dropdown?.show();
+        }
+      }
+    };
+
+    const clear_filter_text = () => {
+      filter_text.value = "";
+    };
+
+    return {
+      filter_text,
+      _filtered_choices,
+      d_mounted_called,
+      filtered_choices,
+      resume_search,
+      clear_filter_text,
+      dropdown_component,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/components/dropdown_styles.scss";
 

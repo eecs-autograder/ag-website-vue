@@ -40,8 +40,6 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import { Submission } from "ag-client-typescript";
 import {
   BarController,
@@ -55,172 +53,212 @@ import {
 import "chartjs-adapter-moment";
 import * as zoom_plugin from "chartjs-plugin-zoom";
 import moment from "moment-timezone";
-
 import { assert_not_null } from "@/utils";
+import {
+  PropType,
+  Ref,
+  ref,
+  computed,
+  onMounted,
+  onUnmounted,
+  watch,
+  defineComponent,
+} from "vue";
 
 Chart.register(LinearScale, TimeScale, BarElement, BarController);
+
 Chart.register(zoom_plugin.default, Legend, Tooltip);
 
-@Component
-export default class SubmissionsOverTimeGraph extends Vue {
-  @Prop({ required: true })
-  submissions!: Submission[];
+export default defineComponent({
+  name: "SubmissionsOverTimeGraph",
+  props: {
+    submissions: {
+      type: null as unknown as PropType<Submission[]>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const submissions_over_time_canvas = ref(
+      null,
+    ) as Ref<HTMLCanvasElement | null>;
 
-  d_timezone: string = moment.tz.guess();
-  d_chart: Chart<"bar", { x: moment.Moment; y: number }[]> | null = null;
+    const d_timezone = ref<string>(moment.tz.guess());
 
-  mounted() {
-    this.create_chart();
-  }
+    const d_chart = ref(null) as Ref<Chart<
+      "bar",
+      {
+        x: moment.Moment;
+        y: number;
+      }[]
+    > | null>;
 
-  destroyed() {
-    this.d_chart?.destroy();
-  }
+    const timezones = computed(() => {
+      return moment.tz.names();
+    });
 
-  @Watch("submissions")
-  on_submissions_change() {
-    if (this.d_chart !== null) {
-      this.d_chart.data.datasets[0].data = this.compute_data_points();
-      this.d_chart.update();
-    }
-  }
+    onMounted(() => {
+      create_chart();
+    });
 
-  @Watch("d_timezone")
-  on_timezone_change(new_value: string, old_value: string) {
-    this.d_chart?.update();
-  }
+    onUnmounted(() => {
+      d_chart.value?.destroy();
+    });
 
-  get timezones() {
-    return moment.tz.names();
-  }
+    const on_submissions_change = () => {
+      if (d_chart.value !== null) {
+        d_chart.value.data.datasets[0].data = compute_data_points();
+        d_chart.value.update();
+      }
+    };
 
-  create_chart() {
-    let context = (<HTMLCanvasElement>(
-      this.$refs.submissions_over_time_canvas
-    )).getContext("2d");
-    assert_not_null(context);
-    this.d_chart = new Chart(context, {
-      type: "bar",
-      data: {
-        datasets: [
-          {
-            label: "Submissions Per Hour",
-            backgroundColor: "#f87979",
-            data: this.compute_data_points(),
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-          x: {
-            type: "time",
-            title: {
-              display: true,
-              text: "Time",
+    const on_timezone_change = (new_value: string, old_value: string) => {
+      d_chart.value?.update();
+    };
+
+    const create_chart = () => {
+      let context = (<HTMLCanvasElement>(
+        submissions_over_time_canvas.value
+      )).getContext("2d");
+      assert_not_null(context);
+      d_chart.value = new Chart(context, {
+        type: "bar",
+        data: {
+          datasets: [
+            {
+              label: "Submissions Per Hour",
+              backgroundColor: "#f87979",
+              data: compute_data_points(),
             },
-            time: {
-              unit: "hour",
-              stepSize: 1,
-            },
-            bounds: "data",
-            ticks: {
-              callback: (value, index, values) => {
-                let res = moment(values[index].value)
-                  .tz(this.d_timezone)
-                  .format("MMM D, h:mm a z");
-                return res;
-              },
-            },
-          },
-          y: {
-            type: "linear",
-            ticks: {
-              // Only use integer y ticks
-              callback: (value) =>
-                Number(value) % 1 === 0 ? value : undefined,
-            },
-            title: {
-              display: true,
-              text: "# of Submissions",
-            },
-          },
+          ],
         },
-        plugins: {
-          tooltip: {
-            callbacks: {
-              label: (ctx) => {
-                return moment(ctx.parsed.x)
-                  .tz(this.d_timezone)
-                  .format("MMM D, YYYY, h:mm a z");
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              type: "time",
+              title: {
+                display: true,
+                text: "Time",
               },
-              title: (ctx) => "",
+              time: {
+                unit: "hour",
+                stepSize: 1,
+              },
+              bounds: "data",
+              ticks: {
+                callback: (value, index, values) => {
+                  let res = moment(values[index].value)
+                    .tz(d_timezone.value)
+                    .format("MMM D, h:mm a z");
+                  return res;
+                },
+              },
+            },
+            y: {
+              type: "linear",
+              ticks: {
+                // Only use integer y ticks
+                callback: (value) =>
+                  Number(value) % 1 === 0 ? value : undefined,
+              },
+              title: {
+                display: true,
+                text: "# of Submissions",
+              },
             },
           },
-          zoom: {
-            pan: {
-              enabled: true,
-              mode: "x",
+          plugins: {
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  return moment(ctx.parsed.x)
+                    .tz(d_timezone.value)
+                    .format("MMM D, YYYY, h:mm a z");
+                },
+                title: (ctx) => "",
+              },
             },
             zoom: {
-              mode: "x",
-              wheel: {
+              pan: {
                 enabled: true,
-                modifierKey: "shift",
+                mode: "x",
               },
-              pinch: {
-                enabled: true,
+              zoom: {
+                mode: "x",
+                wheel: {
+                  enabled: true,
+                  modifierKey: "shift",
+                },
+                pinch: {
+                  enabled: true,
+                },
               },
             },
           },
         },
-      },
-    });
-  }
-
-  compute_data_points() {
-    if (this.submissions.length === 0) {
-      return [];
-    }
-
-    let timestamps = this.submissions.map((submission) =>
-      moment(submission.timestamp),
-    );
-    timestamps.sort((first, second) => first.diff(second));
-
-    // The first and last ticks should be the nearest hour before/after the
-    // first and last submissions.
-    let start = moment(timestamps[0]).minutes(0).seconds(0).milliseconds(0);
-    let end = moment(timestamps[timestamps.length - 1])
-      .add(1, "hour")
-      .minutes(0)
-      .seconds(0)
-      .milliseconds(0);
-
-    let num_hours = Math.ceil(moment.duration(end.diff(start)).asHours());
-    // console.log(num_hours);
-    let buckets: number[] = Array(num_hours).fill(0);
-
-    for (let timestamp of timestamps) {
-      // console.log(timestamp)
-      let offset = moment.duration(timestamp.diff(start));
-      // console.log(offset.asHours());
-      buckets[Math.floor(offset.asHours())] += 1;
-    }
-
-    let result = [];
-    for (let i = 0; i < num_hours; ++i) {
-      result.push({
-        x: start.clone().add(i, "hour").set("second", 0).set("millisecond", 0),
-        y: buckets[i],
       });
-    }
-    return result;
-  }
-}
+    };
+
+    const compute_data_points = () => {
+      if (props.submissions.length === 0) {
+        return [];
+      }
+      let timestamps = props.submissions.map((submission) =>
+        moment(submission.timestamp),
+      );
+      timestamps.sort((first, second) => first.diff(second));
+
+      // The first and last ticks should be the nearest hour before/after the
+      // first and last submissions.
+      let start = moment(timestamps[0]).minutes(0).seconds(0).milliseconds(0);
+      let end = moment(timestamps[timestamps.length - 1])
+        .add(1, "hour")
+        .minutes(0)
+        .seconds(0)
+        .milliseconds(0);
+      let num_hours = Math.ceil(moment.duration(end.diff(start)).asHours());
+      // console.log(num_hours);
+      let buckets: number[] = Array(num_hours).fill(0);
+      for (let timestamp of timestamps) {
+        // console.log(timestamp)
+        let offset = moment.duration(timestamp.diff(start));
+        // console.log(offset.asHours());
+        buckets[Math.floor(offset.asHours())] += 1;
+      }
+      let result = [];
+      for (let i = 0; i < num_hours; ++i) {
+        result.push({
+          x: start
+            .clone()
+            .add(i, "hour")
+            .set("second", 0)
+            .set("millisecond", 0),
+          y: buckets[i],
+        });
+      }
+      return result;
+    };
+
+    watch(() => props.submissions, on_submissions_change);
+
+    watch(() => d_timezone.value, on_timezone_change);
+
+    return {
+      d_timezone,
+      d_chart,
+      timezones,
+      on_submissions_change,
+      on_timezone_change,
+      create_chart,
+      compute_data_points,
+      submissions_over_time_canvas,
+    };
+  },
+});
 </script>
-<style scoped lang="scss">
+
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/forms.scss";
 

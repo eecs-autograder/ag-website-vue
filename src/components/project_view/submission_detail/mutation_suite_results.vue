@@ -46,141 +46,139 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import {
   MutationTestSuiteResultFeedback,
   Submission,
 } from "ag-client-typescript";
-
 import {
   CorrectnessLevel,
   setup_return_code_correctness,
 } from "@/components/project_view/submission_detail/correctness";
 import MutationSuiteResult from "@/components/project_view/submission_detail/mutation_suite_result.vue";
 import ResultPanel from "@/components/project_view/submission_detail/result_panel.vue";
+import { PropType, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "MutationSuiteResults",
   components: {
     MutationSuiteResult,
     ResultPanel,
   },
-})
-export default class MutationSuiteResults extends Vue {
-  @Prop({ required: true, type: Array })
-  mutation_test_suite_results!: MutationTestSuiteResultFeedback[];
+  props: {
+    mutation_test_suite_results: {
+      type: Array as PropType<MutationTestSuiteResultFeedback[]>,
+      required: true,
+    },
+    submission: {
+      type: Object as PropType<Submission>,
+      required: true,
+    },
+    fdbk_category: {
+      type: String,
+      required: true,
+    },
+  },
+  setup() {
+    const get_student_tests_validity_correctness = (
+      suite_result: MutationTestSuiteResultFeedback,
+    ) => {
+      if (suite_result.invalid_tests === null) {
+        return suite_result.discarded_tests.length === 0
+          ? CorrectnessLevel.not_available
+          : CorrectnessLevel.some_correct;
+      }
+      if (
+        suite_result.invalid_tests.length === 0 &&
+        suite_result.discarded_tests.length === 0
+      ) {
+        return CorrectnessLevel.all_correct;
+      }
+      if (
+        suite_result.invalid_tests.length === suite_result.student_tests.length
+      ) {
+        return CorrectnessLevel.none_correct;
+      }
+      return CorrectnessLevel.some_correct;
+    };
 
-  @Prop({ required: true, type: Submission })
-  submission!: Submission;
+    const get_bugs_exposed_correctness = (
+      suite_result: MutationTestSuiteResultFeedback,
+    ) => {
+      if (suite_result.num_bugs_exposed === null) {
+        return CorrectnessLevel.not_available;
+      }
+      if (suite_result.num_bugs_exposed === 0) {
+        return CorrectnessLevel.none_correct;
+      }
+      let total_points =
+        typeof suite_result.total_points === "string"
+          ? parseFloat(suite_result.total_points)
+          : suite_result.total_points;
+      let total_points_possible =
+        typeof suite_result.total_points_possible === "string"
+          ? parseFloat(suite_result.total_points_possible)
+          : suite_result.total_points_possible;
+      if (total_points_possible === 0 && suite_result.num_bugs_exposed > 0) {
+        return CorrectnessLevel.info_only;
+      }
+      if (total_points === total_points_possible) {
+        return CorrectnessLevel.all_correct;
+      }
+      return CorrectnessLevel.some_correct;
+    };
 
-  @Prop({ required: true, type: String })
-  fdbk_category!: string;
+    const mutation_suite_correctness = (
+      suite_result: MutationTestSuiteResultFeedback,
+    ) => {
+      let return_code_correctness = setup_return_code_correctness(
+        suite_result.setup_return_code,
+        suite_result.setup_timed_out,
+      );
+      let points_correctness = get_bugs_exposed_correctness(suite_result);
+      let student_tests_validity_correctness =
+        get_student_tests_validity_correctness(suite_result);
 
-  // setup_return_code_correctness(suite_result: MutationTestSuiteResultFeedback) {
-  //   return setup_return_code_correctness(suite_result.setup_return_code,
-  //                                        suite_result.setup_timed_out);
-  // }
+      // received no points
+      if (points_correctness === CorrectnessLevel.none_correct) {
+        return CorrectnessLevel.none_correct;
+      }
+      let correctnesses = [
+        return_code_correctness,
+        points_correctness,
+        student_tests_validity_correctness,
+      ];
+      correctnesses = correctnesses.filter(
+        (val) => val !== CorrectnessLevel.not_available,
+      );
+      if (correctnesses.length === 0) {
+        // All 3 were not_available
+        return CorrectnessLevel.info_only;
+      }
+      correctnesses = correctnesses.filter(
+        (val) => val !== CorrectnessLevel.info_only,
+      );
+      if (correctnesses.length === 0) {
+        // All remaining were info_only
+        return CorrectnessLevel.info_only;
+      }
+      if (correctnesses.every((val) => val === CorrectnessLevel.all_correct)) {
+        return CorrectnessLevel.all_correct;
+      }
 
-  get_student_tests_validity_correctness(
-    suite_result: MutationTestSuiteResultFeedback,
-  ) {
-    if (suite_result.invalid_tests === null) {
-      return suite_result.discarded_tests.length === 0
-        ? CorrectnessLevel.not_available
-        : CorrectnessLevel.some_correct;
-    }
+      // We have a mix of all, some, and none correct
+      return CorrectnessLevel.some_correct;
+    };
 
-    if (
-      suite_result.invalid_tests.length === 0 &&
-      suite_result.discarded_tests.length === 0
-    ) {
-      return CorrectnessLevel.all_correct;
-    }
-
-    if (
-      suite_result.invalid_tests.length === suite_result.student_tests.length
-    ) {
-      return CorrectnessLevel.none_correct;
-    }
-
-    return CorrectnessLevel.some_correct;
-  }
-
-  get_bugs_exposed_correctness(suite_result: MutationTestSuiteResultFeedback) {
-    if (suite_result.num_bugs_exposed === null) {
-      return CorrectnessLevel.not_available;
-    }
-
-    if (suite_result.num_bugs_exposed === 0) {
-      return CorrectnessLevel.none_correct;
-    }
-
-    let total_points =
-      typeof suite_result.total_points === "string"
-        ? parseFloat(suite_result.total_points)
-        : suite_result.total_points;
-    let total_points_possible =
-      typeof suite_result.total_points_possible === "string"
-        ? parseFloat(suite_result.total_points_possible)
-        : suite_result.total_points_possible;
-
-    if (total_points_possible === 0 && suite_result.num_bugs_exposed > 0) {
-      return CorrectnessLevel.info_only;
-    }
-
-    if (total_points === total_points_possible) {
-      return CorrectnessLevel.all_correct;
-    }
-    return CorrectnessLevel.some_correct;
-  }
-
-  mutation_suite_correctness(suite_result: MutationTestSuiteResultFeedback) {
-    let return_code_correctness = setup_return_code_correctness(
-      suite_result.setup_return_code,
-      suite_result.setup_timed_out,
-    );
-    let points_correctness = this.get_bugs_exposed_correctness(suite_result);
-    let student_tests_validity_correctness =
-      this.get_student_tests_validity_correctness(suite_result);
-
-    // received no points
-    if (points_correctness === CorrectnessLevel.none_correct) {
-      return CorrectnessLevel.none_correct;
-    }
-
-    let correctnesses = [
-      return_code_correctness,
-      points_correctness,
-      student_tests_validity_correctness,
-    ];
-    correctnesses = correctnesses.filter(
-      (val) => val !== CorrectnessLevel.not_available,
-    );
-
-    if (correctnesses.length === 0) {
-      // All 3 were not_available
-      return CorrectnessLevel.info_only;
-    }
-
-    correctnesses = correctnesses.filter(
-      (val) => val !== CorrectnessLevel.info_only,
-    );
-    if (correctnesses.length === 0) {
-      // All remaining were info_only
-      return CorrectnessLevel.info_only;
-    }
-
-    if (correctnesses.every((val) => val === CorrectnessLevel.all_correct)) {
-      return CorrectnessLevel.all_correct;
-    }
-
-    // We have a mix of all, some, and none correct
-    return CorrectnessLevel.some_correct;
-  }
-}
+    return {
+      get_student_tests_validity_correctness,
+      get_bugs_exposed_correctness,
+      mutation_suite_correctness,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/components/submission_detail.scss";
 
 #mutation-test-suites-title {

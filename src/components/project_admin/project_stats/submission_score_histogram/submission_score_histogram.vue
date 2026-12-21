@@ -25,84 +25,92 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import { FullUltimateSubmissionResult } from "ag-client-typescript";
-
 import DescriptiveStatsTable from "../descriptive_stats_table.vue";
-
 import SubmissionScoreHistogramChart from "./submission_score_histogram_chart.vue";
+import { PropType, computed, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "SubmissionScoreHistogram",
   components: {
     SubmissionScoreHistogramChart,
     DescriptiveStatsTable,
   },
-})
-export default class SubmissionScoreHistogram extends Vue {
-  @Prop({ required: true })
-  ultimate_submission_entries!: FullUltimateSubmissionResult[];
+  props: {
+    ultimate_submission_entries: {
+      type: null as unknown as PropType<FullUltimateSubmissionResult[]>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const num_buckets = 20;
 
-  readonly num_buckets = 20;
+    const percentages = computed((): number[] => {
+      return percentages_by_entry.value.map((tuple) => tuple[1]);
+    });
 
-  // All scores
-  get percentages(): number[] {
-    return this.percentages_by_entry.map((tuple) => tuple[1]);
-  }
+    const individual_percentages = computed((): number[] => {
+      return percentages_by_entry.value
+        .filter((tuple) => {
+          let [entry, percent] = tuple;
+          return entry.group.members.length === 1;
+        })
+        .map((tuple) => tuple[1]);
+    });
 
-  // Scores for students working alone
-  get individual_percentages(): number[] {
-    return this.percentages_by_entry
-      .filter((tuple) => {
-        let [entry, percent] = tuple;
-        return entry.group.members.length === 1;
-      })
-      .map((tuple) => tuple[1]);
-  }
-
-  // Scores for students working in a group
-  get group_percentages(): number[] {
-    let groups_seen = new Set<number>();
-    let result: number[] = [];
-
-    for (let [entry, percent] of this.percentages_by_entry) {
-      if (
-        entry.group.members.length !== 1 &&
-        !groups_seen.has(entry.group.pk)
-      ) {
-        result.push(percent);
-        groups_seen.add(entry.group.pk);
+    const group_percentages = computed((): number[] => {
+      let groups_seen = new Set<number>();
+      let result: number[] = [];
+      for (let [entry, percent] of percentages_by_entry.value) {
+        if (
+          entry.group.members.length !== 1 &&
+          !groups_seen.has(entry.group.pk)
+        ) {
+          result.push(percent);
+          groups_seen.add(entry.group.pk);
+        }
       }
-    }
+      return result;
+    });
 
-    return result;
-  }
-
-  get percentages_by_entry(): [FullUltimateSubmissionResult, number][] {
-    return this.ultimate_submission_entries.reduce(
-      (so_far, entry) => {
-        if (entry.ultimate_submission === null) {
-          return so_far;
-        }
-        let submission_result = entry.ultimate_submission.results;
-        let percent = 0;
-        let points_possible = Number(submission_result.total_points_possible);
-        if (points_possible !== 0) {
-          percent = Math.floor(
-            (Number(submission_result.total_points) / points_possible) * 100,
-          );
-        }
-
-        so_far.push([entry, percent]);
-        return so_far;
+    const percentages_by_entry = computed(
+      (): [FullUltimateSubmissionResult, number][] => {
+        return props.ultimate_submission_entries.reduce(
+          (so_far, entry) => {
+            if (entry.ultimate_submission === null) {
+              return so_far;
+            }
+            let submission_result = entry.ultimate_submission.results;
+            let percent = 0;
+            let points_possible = Number(
+              submission_result.total_points_possible,
+            );
+            if (points_possible !== 0) {
+              percent = Math.floor(
+                (Number(submission_result.total_points) / points_possible) *
+                  100,
+              );
+            }
+            so_far.push([entry, percent]);
+            return so_far;
+          },
+          [] as [FullUltimateSubmissionResult, number][],
+        );
       },
-      [] as [FullUltimateSubmissionResult, number][],
     );
-  }
-}
+
+    return {
+      num_buckets,
+      percentages,
+      individual_percentages,
+      group_percentages,
+      percentages_by_entry,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .descriptive-stats-wrapper {
   display: flex;
   flex-wrap: wrap;

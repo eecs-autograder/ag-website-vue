@@ -337,8 +337,6 @@
 </template>
 
 <script lang="ts">
-import { Component, Inject, Prop, Vue, Watch } from "vue-property-decorator";
-
 import {
   Course,
   FeedbackCategory,
@@ -350,7 +348,6 @@ import {
   SubmissionWithResults,
 } from "ag-client-typescript";
 import * as FileSaver from "file-saver";
-
 import { GlobalData } from "@/app.vue";
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
@@ -364,14 +361,24 @@ import CodeThemeToggle from "@/components/view_file/code_theme_toggle.vue";
 import ViewFile from "@/components/view_file/view_file.vue";
 import { SYSADMIN_CONTACT } from "@/constants";
 import {
-  handle_api_errors_async,
-  handle_global_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_handle_global_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
-import { OpenFilesMixin } from "@/open_files_mixin";
 import { format_datetime, toggle } from "@/utils";
+import {
+  PropType,
+  inject,
+  Ref,
+  ref,
+  computed,
+  watch,
+  defineComponent,
+} from "vue";
+import { use_open_files } from "@/composables/use_open_files";
 
-@Component({
+export default defineComponent({
+  name: "SubmissionDetail",
   components: {
     APIErrors,
     AGTestSuiteResultDetail,
@@ -382,159 +389,216 @@ import { format_datetime, toggle } from "@/utils";
     ResultPanel,
     ViewFile,
   },
-})
-export default class SubmissionDetail extends OpenFilesMixin {
-  @Inject({ from: "globals", default: new GlobalData() })
-  globals!: GlobalData;
-  d_globals = this.globals;
+  props: {
+    submission_with_results: {
+      type: Object as PropType<SubmissionWithResults>,
+      required: true,
+    },
+    course: {
+      type: Object as PropType<Course>,
+      required: true,
+    },
+    group: {
+      type: Object as PropType<Group>,
+      required: true,
+    },
+    is_ultimate_submission: {
+      type: Boolean,
+      required: true,
+    },
+  },
+  setup(props) {
+    const {
+      current_filename,
+      load_contents_progress,
+      current_file_contents,
+      open_file,
+      update_file,
+      delete_file,
+      close_all_files,
+      rename_file,
+    } = use_open_files();
 
-  @Prop({ required: true, type: Object })
-  submission_with_results!: SubmissionWithResults;
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  @Prop({ required: true, type: Course })
-  course!: Course;
+    const d_globals = inject<GlobalData>("globals", new GlobalData());
 
-  @Prop({ required: true, type: Group })
-  group!: Group;
+    const d_submission_fdbk_override = ref(
+      null,
+    ) as Ref<null | SubmissionResultFeedback>;
 
-  @Prop({ required: true, type: Boolean })
-  is_ultimate_submission!: boolean;
+    const d_fdbk_category_override = ref(null) as Ref<FeedbackCategory | null>;
 
-  @Watch("submission_with_results")
-  on_selected_submission_change(
-    new_value: SubmissionWithResults,
-    old_value: SubmissionWithResults,
-  ) {
-    this.d_submission_fdbk_override = null;
-    this.d_fdbk_category_override = null;
-    this.close_all_files();
-  }
+    const d_show_remove_submission_from_queue_modal = ref(false);
 
-  d_submission_fdbk_override: null | SubmissionResultFeedback = null;
-  d_fdbk_category_override: FeedbackCategory | null = null;
-  d_show_remove_submission_from_queue_modal = false;
-  d_loading_results = false;
-  d_removing_from_queue = false;
-  d_downloading_file = false;
-  d_download_progress: number | null = null;
+    const d_loading_results = ref(false);
 
-  readonly CorrectnessLevel = CorrectnessLevel;
-  readonly FeedbackCategory = FeedbackCategory;
-  readonly GradingStatus = GradingStatus;
-  readonly format_datetime = format_datetime;
+    const d_removing_from_queue = ref(false);
 
-  readonly SYSADMIN_CONTACT = SYSADMIN_CONTACT;
+    const d_downloading_file = ref(false);
 
-  get submission() {
-    return new Submission(this.submission_with_results);
-  }
+    const d_download_progress = ref<number | null>(null);
 
-  get submission_result() {
-    return this.d_submission_fdbk_override === null
-      ? this.submission_with_results.results
-      : this.d_submission_fdbk_override;
-  }
+    const submission = computed(() => {
+      return new Submission(props.submission_with_results);
+    });
 
-  private get show_score() {
-    return (
-      (this.submission.status === GradingStatus.waiting_for_deferred ||
-        this.submission.status === GradingStatus.finished_grading) &&
-      this.submission_result !== null &&
-      Number(this.submission_result.total_points_possible) !== 0
-    );
-  }
+    const submission_result = computed(() => {
+      return d_submission_fdbk_override.value === null
+        ? props.submission_with_results.results
+        : d_submission_fdbk_override.value;
+    });
 
-  get feedback_category(): FeedbackCategory {
-    if (this.d_fdbk_category_override !== null) {
-      return this.d_fdbk_category_override;
-    }
+    const show_score = computed(() => {
+      return (
+        (submission.value.status === GradingStatus.waiting_for_deferred ||
+          submission.value.status === GradingStatus.finished_grading) &&
+        submission_result.value !== null &&
+        Number(submission_result.value.total_points_possible) !== 0
+      );
+    });
 
-    if (this.d_globals.user_roles!.is_staff) {
-      if (
-        this.is_group_member ||
-        (this.is_ultimate_submission && this.d_globals.user_roles!.is_admin)
-      ) {
-        return FeedbackCategory.max;
+    const feedback_category = computed((): FeedbackCategory => {
+      if (d_fdbk_category_override.value !== null) {
+        return d_fdbk_category_override.value;
       }
-      return FeedbackCategory.staff_viewer;
-    }
-    if (this.is_ultimate_submission) {
-      return FeedbackCategory.ultimate_submission;
-    }
-    if (this.submission.is_past_daily_limit) {
-      return FeedbackCategory.past_limit_submission;
-    }
-    return FeedbackCategory.normal;
-  }
-
-  private get show_auto_update_msg() {
-    return (
-      this.submission.status === GradingStatus.received ||
-      this.submission.status === GradingStatus.queued ||
-      this.submission.status === GradingStatus.being_graded ||
-      (this.d_globals.user_roles.is_staff &&
-        this.submission.status === GradingStatus.waiting_for_deferred)
-    );
-  }
-
-  @handle_global_errors_async
-  private load_adjusted_fdbk(fdbk_category: FeedbackCategory) {
-    return toggle(this, "d_loading_results", async () => {
-      this.d_submission_fdbk_override =
-        await SubmissionResults.get_submission_result(
-          this.submission.pk,
-          fdbk_category,
-        );
-      this.d_fdbk_category_override = fdbk_category;
-    });
-  }
-
-  private get does_not_count_for_current_user() {
-    return (
-      this.submission.does_not_count_for.findIndex(
-        (username) => username === this.d_globals.current_user!.username,
-      ) !== -1
-    );
-  }
-
-  private get is_group_member() {
-    return (
-      this.group.member_names.findIndex(
-        (member_name) => member_name === this.d_globals.current_user!.username,
-      ) !== -1
-    );
-  }
-
-  private view_file(filename: string) {
-    this.open_file(filename, (progress_callback) =>
-      this.submission.get_file_content(filename, progress_callback),
-    );
-  }
-
-  @handle_global_errors_async
-  private download_file(filename: string) {
-    this.d_download_progress = null;
-    return toggle(this, "d_downloading_file", async () => {
-      let content = this.submission.get_file_content(filename, (event) => {
-        if (event.lengthComputable) {
-          this.d_download_progress = 100 * ((1.0 * event.loaded) / event.total);
+      if (d_globals.user_roles!.is_staff) {
+        if (
+          is_group_member.value ||
+          (props.is_ultimate_submission && d_globals.user_roles!.is_admin)
+        ) {
+          return FeedbackCategory.max;
         }
-      });
-      FileSaver.saveAs(new File([await content], filename));
+        return FeedbackCategory.staff_viewer;
+      }
+      if (props.is_ultimate_submission) {
+        return FeedbackCategory.ultimate_submission;
+      }
+      if (submission.value.is_past_daily_limit) {
+        return FeedbackCategory.past_limit_submission;
+      }
+      return FeedbackCategory.normal;
     });
-  }
 
-  @handle_api_errors_async(make_error_handler_func())
-  private remove_submission_from_queue() {
-    return toggle(this, "d_removing_from_queue", async () => {
-      await this.submission.remove_from_queue();
-      this.d_show_remove_submission_from_queue_modal = false;
+    const show_auto_update_msg = computed(() => {
+      return (
+        submission.value.status === GradingStatus.received ||
+        submission.value.status === GradingStatus.queued ||
+        submission.value.status === GradingStatus.being_graded ||
+        (d_globals.user_roles.is_staff &&
+          submission.value.status === GradingStatus.waiting_for_deferred)
+      );
     });
-  }
-}
+
+    const does_not_count_for_current_user = computed(() => {
+      return (
+        submission.value.does_not_count_for.findIndex(
+          (username) => username === d_globals.current_user!.username,
+        ) !== -1
+      );
+    });
+
+    const is_group_member = computed(() => {
+      return (
+        props.group.member_names.findIndex(
+          (member_name) => member_name === d_globals.current_user!.username,
+        ) !== -1
+      );
+    });
+
+    const on_selected_submission_change = (
+      new_value: SubmissionWithResults,
+      old_value: SubmissionWithResults,
+    ) => {
+      d_submission_fdbk_override.value = null;
+      d_fdbk_category_override.value = null;
+      close_all_files();
+    };
+
+    const load_adjusted_fdbk = new_handle_global_errors_async(
+      (fdbk_category: FeedbackCategory) => {
+        return toggle(d_loading_results, "value", async () => {
+          d_submission_fdbk_override.value =
+            await SubmissionResults.get_submission_result(
+              submission.value.pk,
+              fdbk_category,
+            );
+          d_fdbk_category_override.value = fdbk_category;
+        });
+      },
+    );
+
+    const view_file = (filename: string) => {
+      open_file(filename, (progress_callback) =>
+        submission.value.get_file_content(filename, progress_callback),
+      );
+    };
+
+    const download_file = new_handle_global_errors_async((filename: string) => {
+      d_download_progress.value = null;
+      return toggle(d_downloading_file, "value", async () => {
+        let content = submission.value.get_file_content(filename, (event) => {
+          if (event.lengthComputable) {
+            d_download_progress.value =
+              100 * ((1.0 * event.loaded) / event.total);
+          }
+        });
+        FileSaver.saveAs(new File([await content], filename));
+      });
+    });
+
+    const remove_submission_from_queue = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )(() => {
+      return toggle(d_removing_from_queue, "value", async () => {
+        await submission.value.remove_from_queue();
+        d_show_remove_submission_from_queue_modal.value = false;
+      });
+    });
+
+    watch(() => props.submission_with_results, on_selected_submission_change);
+
+    return {
+      d_globals,
+      current_filename,
+      load_contents_progress,
+      current_file_contents,
+      open_file,
+      update_file,
+      delete_file,
+      close_all_files,
+      rename_file,
+      d_submission_fdbk_override,
+      d_fdbk_category_override,
+      d_show_remove_submission_from_queue_modal,
+      d_loading_results,
+      d_removing_from_queue,
+      d_downloading_file,
+      d_download_progress,
+      CorrectnessLevel,
+      FeedbackCategory,
+      GradingStatus,
+      format_datetime,
+      SYSADMIN_CONTACT,
+      submission,
+      submission_result,
+      show_score,
+      feedback_category,
+      show_auto_update_msg,
+      does_not_count_for_current_user,
+      is_group_member,
+      on_selected_submission_change,
+      load_adjusted_fdbk,
+      view_file,
+      download_file,
+      remove_submission_from_queue,
+      api_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/colors.scss";
 @import "@/styles/forms.scss";

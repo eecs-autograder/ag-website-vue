@@ -36,36 +36,43 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import * as ag_cli from "ag-client-typescript";
-
 import Tooltip from "@/components/tooltip.vue";
 import { SYSADMIN_CONTACT } from "@/constants";
-import { handle_global_errors_async } from "@/error_handling";
+import { new_handle_global_errors_async } from "@/error_handling";
 import { format_datetime, safe_assign } from "@/utils";
+import { PropType, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "RerunTaskDetail",
   components: {
     Tooltip,
   },
-})
-export default class RerunTaskDetail extends Vue {
-  @Prop({ required: true, type: ag_cli.RerunSubmissionTask })
-  task!: ag_cli.RerunSubmissionTask;
+  props: {
+    task: {
+      type: ag_cli.RerunSubmissionTask as PropType<ag_cli.RerunSubmissionTask>,
+      required: true,
+    },
+  },
+  emits: ["request-cancel"],
+  setup() {
+    const refresh_task = new_handle_global_errors_async(
+      async (task: ag_cli.RerunSubmissionTask) => {
+        let refreshed = await ag_cli.RerunSubmissionTask.get_by_pk(task.pk);
+        safe_assign(task, refreshed);
+      },
+    );
 
-  readonly format_datetime = format_datetime;
-  readonly SYSADMIN_CONTACT = SYSADMIN_CONTACT;
-
-  @handle_global_errors_async
-  async refresh_task(task: ag_cli.RerunSubmissionTask) {
-    let refreshed = await ag_cli.RerunSubmissionTask.get_by_pk(task.pk);
-    safe_assign(task, refreshed);
-  }
-}
+    return {
+      format_datetime,
+      SYSADMIN_CONTACT,
+      refresh_task,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/forms.scss";
 

@@ -67,10 +67,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import { AGCommand } from "ag-client-typescript";
-
 import ResourceLimitSettings from "@/components/project_admin/resource_limit_settings.vue";
 import ValidatedInput, {
   ValidatorResponse,
@@ -83,49 +80,69 @@ import {
   make_min_value_validator,
   string_to_num,
 } from "@/validators";
+import { PropType, Ref, ref, computed, watch, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "MutationCommand",
   components: {
     ResourceLimitSettings,
     ValidatedInput,
   },
-})
-export default class MutationCommand extends Vue {
-  @Prop({ required: true, type: Object })
-  value!: AGCommand;
+  props: {
+    value: {
+      type: Object as PropType<AGCommand>,
+      required: true,
+    },
+    include_command_name_input: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  emits: ["input"],
+  setup(props) {
+    const d_is_open = ref(false);
 
-  @Prop({ default: false, type: Boolean })
-  include_command_name_input!: boolean;
+    const d_ag_command = ref(null) as Ref<AGCommand | null>;
 
-  d_is_open = false;
-  d_ag_command: AGCommand | null = null;
+    const is_greater_than_or_equal_to_one = make_min_value_validator(1);
 
-  get label_uid() {
-    return generate_uid();
-  }
+    const label_uid = computed(() => {
+      return generate_uid();
+    });
 
-  readonly is_not_empty = is_not_empty;
-  readonly is_integer = is_integer;
-  readonly is_non_negative = is_non_negative;
-  readonly is_greater_than_or_equal_to_one = make_min_value_validator(1);
-  readonly string_to_num = string_to_num;
+    const toggle_is_open = () => {
+      d_is_open.value = !d_is_open.value;
+    };
 
-  toggle_is_open() {
-    this.d_is_open = !this.d_is_open;
-  }
+    const on_value_changed = (new_value: AGCommand, old_value: AGCommand) => {
+      d_ag_command.value = JSON.parse(JSON.stringify(new_value));
+    };
 
-  @Watch("value")
-  on_value_changed(new_value: AGCommand, old_value: AGCommand) {
-    this.d_ag_command = JSON.parse(JSON.stringify(new_value));
-  }
+    const created = () => {
+      d_ag_command.value = JSON.parse(JSON.stringify(props.value));
+    };
 
-  created() {
-    this.d_ag_command = JSON.parse(JSON.stringify(this.value));
-  }
-}
+    created();
+
+    watch(() => props.value, on_value_changed);
+
+    return {
+      d_is_open,
+      d_ag_command,
+      is_not_empty,
+      is_integer,
+      is_non_negative,
+      is_greater_than_or_equal_to_one,
+      string_to_num,
+      label_uid,
+      toggle_is_open,
+      on_value_changed,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/forms.scss";
 @import "@/styles/section_header.scss";

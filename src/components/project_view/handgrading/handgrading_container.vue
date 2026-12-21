@@ -179,216 +179,258 @@
 </template>
 
 <script lang="ts">
-import { Component, Inject, Prop, Vue } from "vue-property-decorator";
-
 import * as ag_cli from "ag-client-typescript";
-
 import { GlobalData } from "@/app.vue";
-import { handle_global_errors_async } from "@/error_handling";
+import { new_handle_global_errors_async } from "@/error_handling";
 import { SafeMap } from "@/safe_map";
 import { assert_not_null, toggle } from "@/utils";
-
 import GroupSummaryPanel from "./group_summary_panel.vue";
 import Handgrading from "./handgrading.vue";
 import {
   get_handgrading_status,
   HandgradingStatus,
 } from "./handgrading_status";
+import {
+  PropType,
+  Ref,
+  ref,
+  computed,
+  onBeforeUnmount,
+  defineComponent,
+} from "vue";
 
-@Component({
+export default defineComponent({
+  name: "HandgradingContainer",
   components: {
     GroupSummaryPanel,
     Handgrading,
   },
-})
-export default class HandgradingContainer
-  extends Vue
-  implements ag_cli.HandgradingResultObserver
-{
-  @Prop({ required: true, type: ag_cli.Course })
-  course!: ag_cli.Course;
+  props: {
+    course: {
+      type: ag_cli.Course as PropType<ag_cli.Course>,
+      required: true,
+    },
+    project: {
+      type: ag_cli.Project as PropType<ag_cli.Project>,
+      required: true,
+    },
+    handgrading_rubric: {
+      type: ag_cli.HandgradingRubric as PropType<ag_cli.HandgradingRubric>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const d_currently_grading = ref(
+      null,
+    ) as Ref<ag_cli.HandgradingResult | null>;
 
-  @Prop({ required: true, type: ag_cli.Project })
-  project!: ag_cli.Project;
+    const d_result_summaries = ref([]) as Ref<
+      ag_cli.GroupWithHandgradingResultSummary[]
+    >;
 
-  @Prop({ required: true, type: ag_cli.HandgradingRubric })
-  handgrading_rubric!: ag_cli.HandgradingRubric;
+    const d_loading_result_summaries = ref(true);
 
-  d_currently_grading: ag_cli.HandgradingResult | null = null;
+    const d_group_sidebar_collapsed = ref(false);
 
-  d_result_summaries: ag_cli.GroupWithHandgradingResultSummary[] = [];
-  d_loading_result_summaries = true;
+    const d_grading_sidebar_collapsed = ref(false);
 
-  d_group_sidebar_collapsed = false;
-  d_grading_sidebar_collapsed = false;
+    const d_filters_collapsed = ref(true);
 
-  d_filters_collapsed = true;
+    const d_search_text = ref("");
 
-  d_search_text = "";
-  d_status_filter: HandgradingStatus | null = null;
-  d_include_staff = false;
+    const d_status_filter = ref(null) as Ref<HandgradingStatus | null>;
 
-  d_staff: Set<string> = new Set<string>();
+    const d_include_staff = ref(false);
 
-  readonly HandgradingStatus = HandgradingStatus;
+    const d_staff = ref(new Set<string>()) as Ref<Set<string>>;
 
-  d_loading_result = false;
+    const d_loading_result = ref(false);
 
-  @handle_global_errors_async
-  async created() {
-    let [staff, admins] = await Promise.all([
-      this.course.get_staff(),
-      this.course.get_admins(),
-    ]);
-    this.d_staff = new Set([...staff, ...admins].map((user) => user.username));
-    await this.load_result_summaries();
-    ag_cli.HandgradingResult.subscribe(this);
-  }
-
-  beforeDestroy() {
-    ag_cli.HandgradingResult.unsubscribe(this);
-  }
-
-  async load_result_summaries() {
-    // Because the page urls aren't correct in the dev stack,
-    // we'll just keep track of the current page number.
-    let page_num = 1;
-    let page_size = 500;
-
-    let page: ag_cli.HandgradingResultPage;
-    do {
-      page = await ag_cli.HandgradingResult.get_all_summaries_from_project(
-        this.project.pk,
-        { page_size: page_size, page_num: page_num },
+    const staff_filtered_groups = computed(() => {
+      if (d_include_staff.value) {
+        return d_result_summaries.value;
+      }
+      return d_result_summaries.value.filter(
+        (group) => !d_staff.value.has(group.member_names[0]),
       );
-      this.d_result_summaries.push(...page.results);
-      page_num += 1;
-    } while (page.next !== null);
+    });
 
-    this.d_loading_result_summaries = false;
-  }
+    const status_filtered_groups = computed(() => {
+      if (d_status_filter.value === null) {
+        return staff_filtered_groups.value;
+      }
+      return staff_filtered_groups.value.filter(
+        (group) => get_handgrading_status(group) === d_status_filter.value,
+      );
+    });
 
-  get staff_filtered_groups() {
-    if (this.d_include_staff) {
-      return this.d_result_summaries;
-    }
+    const username_filtered_groups = computed(() => {
+      let search = d_search_text.value.trim();
+      if (search === "") {
+        return status_filtered_groups.value;
+      }
+      return status_filtered_groups.value.filter((group) =>
+        group.member_names.some((username) => username.includes(search)),
+      );
+    });
 
-    return this.d_result_summaries.filter(
-      (group) => !this.d_staff.has(group.member_names[0]),
-    );
-  }
+    const num_finished = computed((): number => {
+      return staff_filtered_groups.value.filter(
+        (group) => get_handgrading_status(group) === HandgradingStatus.graded,
+      ).length;
+    });
 
-  get status_filtered_groups() {
-    if (this.d_status_filter === null) {
-      return this.staff_filtered_groups;
-    }
+    const total_num_to_grade = computed(() => {
+      return staff_filtered_groups.value.filter(
+        (group) =>
+          get_handgrading_status(group) !==
+          HandgradingStatus.no_handgradeable_submission,
+      ).length;
+    });
 
-    return this.staff_filtered_groups.filter(
-      (group) => get_handgrading_status(group) === this.d_status_filter,
-    );
-  }
+    const previous = computed(() => {
+      let index = index_of_currently_grading.value - 1;
+      while (index >= 0) {
+        if (staff_filtered_groups.value[index].has_handgradeable_submission) {
+          return staff_filtered_groups.value[index];
+        }
+        index -= 1;
+      }
+      return null;
+    });
 
-  get username_filtered_groups() {
-    let search = this.d_search_text.trim();
-    if (search === "") {
-      return this.status_filtered_groups;
-    }
-    return this.status_filtered_groups.filter((group) =>
-      group.member_names.some((username) => username.includes(search)),
-    );
-  }
+    const next = computed(() => {
+      let index = index_of_currently_grading.value + 1;
+      while (index < staff_filtered_groups.value.length) {
+        if (staff_filtered_groups.value[index].has_handgradeable_submission) {
+          return staff_filtered_groups.value[index];
+        }
+        index += 1;
+      }
+      return null;
+    });
 
-  get num_finished(): number {
-    return this.staff_filtered_groups.filter(
-      (group) => get_handgrading_status(group) === HandgradingStatus.graded,
-    ).length;
-  }
+    const index_of_currently_grading = computed(() => {
+      assert_not_null(d_currently_grading.value);
+      return staff_filtered_groups.value.findIndex(
+        (group) => group.pk === d_currently_grading.value!.group,
+      );
+    });
 
-  get total_num_to_grade() {
-    return this.staff_filtered_groups.filter(
-      (group) =>
-        get_handgrading_status(group) !==
-        HandgradingStatus.no_handgradeable_submission,
-    ).length;
-  }
+    const created = new_handle_global_errors_async(async () => {
+      let [staff, admins] = await Promise.all([
+        props.course.get_staff(),
+        props.course.get_admins(),
+      ]);
+      d_staff.value = new Set(
+        [...staff, ...admins].map((user) => user.username),
+      );
+      await load_result_summaries();
+      ag_cli.HandgradingResult.subscribe(observer);
+    });
 
-  @handle_global_errors_async
-  async select_for_grading(group: ag_cli.GroupWithHandgradingResultSummary) {
-    if (group.has_handgradeable_submission) {
-      await toggle(this, "d_loading_result", async () => {
-        this.d_currently_grading = await ag_cli.HandgradingResult.get_or_create(
-          group.pk,
+    onBeforeUnmount(() => {
+      ag_cli.HandgradingResult.unsubscribe(observer);
+    });
+
+    const load_result_summaries = async () => {
+      // Because the page urls aren't correct in the dev stack,
+      // we'll just keep track of the current page number.
+      let page_num = 1;
+      let page_size = 500;
+      let page: ag_cli.HandgradingResultPage;
+      do {
+        page = await ag_cli.HandgradingResult.get_all_summaries_from_project(
+          props.project.pk,
+          {
+            page_size: page_size,
+            page_num: page_num,
+          },
         );
-      });
-    }
-  }
-
-  get previous() {
-    let index = this.index_of_currently_grading - 1;
-    while (index >= 0) {
-      if (this.staff_filtered_groups[index].has_handgradeable_submission) {
-        return this.staff_filtered_groups[index];
-      }
-      index -= 1;
-    }
-    return null;
-  }
-
-  get next() {
-    let index = this.index_of_currently_grading + 1;
-    while (index < this.staff_filtered_groups.length) {
-      if (this.staff_filtered_groups[index].has_handgradeable_submission) {
-        return this.staff_filtered_groups[index];
-      }
-      index += 1;
-    }
-    return null;
-  }
-
-  private get index_of_currently_grading() {
-    assert_not_null(this.d_currently_grading);
-    return this.staff_filtered_groups.findIndex(
-      (group) => group.pk === this.d_currently_grading!.group,
-    );
-  }
-
-  update_handgrading_result_created(
-    handgrading_result: ag_cli.HandgradingResult,
-  ): void {
-    this.update_summary(handgrading_result);
-  }
-
-  update_handgrading_result_changed(
-    handgrading_result: ag_cli.HandgradingResult,
-  ): void {
-    this.update_summary(handgrading_result);
-  }
-
-  update_summary(handgrading_result: ag_cli.HandgradingResult) {
-    if (
-      handgrading_result.handgrading_rubric.pk !== this.handgrading_rubric.pk
-    ) {
-      return;
-    }
-    let to_update = this.d_result_summaries.find(
-      (summary) => summary.pk === handgrading_result.group,
-    );
-
-    assert_not_null(to_update);
-    to_update.handgrading_result = {
-      finished_grading: handgrading_result.finished_grading,
-      total_points: handgrading_result.total_points,
-      total_points_possible: handgrading_result.total_points_possible,
+        d_result_summaries.value.push(...page.results);
+        page_num += 1;
+      } while (page.next !== null);
+      d_loading_result_summaries.value = false;
     };
-  }
 
-  update_handgrading_result_deleted(
-    handgrading_result: ag_cli.HandgradingResult,
-  ): void {}
-}
+    const select_for_grading = new_handle_global_errors_async(
+      async (group: ag_cli.GroupWithHandgradingResultSummary) => {
+        if (group.has_handgradeable_submission) {
+          await toggle(d_loading_result, "value", async () => {
+            d_currently_grading.value =
+              await ag_cli.HandgradingResult.get_or_create(group.pk);
+          });
+        }
+      },
+    );
+
+    const update_summary = (handgrading_result: ag_cli.HandgradingResult) => {
+      if (
+        handgrading_result.handgrading_rubric.pk !== props.handgrading_rubric.pk
+      ) {
+        return;
+      }
+      let to_update = d_result_summaries.value.find(
+        (summary) => summary.pk === handgrading_result.group,
+      );
+      assert_not_null(to_update);
+      to_update.handgrading_result = {
+        finished_grading: handgrading_result.finished_grading,
+        total_points: handgrading_result.total_points,
+        total_points_possible: handgrading_result.total_points_possible,
+      };
+    };
+
+    const update_handgrading_result_deleted = (
+      handgrading_result: ag_cli.HandgradingResult,
+    ): void => {};
+
+    const observer = {
+      update_handgrading_result_created: (
+        handgrading_result: ag_cli.HandgradingResult,
+      ): void => {
+        update_summary(handgrading_result);
+      },
+      update_handgrading_result_changed: (
+        handgrading_result: ag_cli.HandgradingResult,
+      ): void => {
+        update_summary(handgrading_result);
+      },
+    };
+
+    created();
+
+    return {
+      d_currently_grading,
+      d_result_summaries,
+      d_loading_result_summaries,
+      d_group_sidebar_collapsed,
+      d_grading_sidebar_collapsed,
+      d_filters_collapsed,
+      d_search_text,
+      d_status_filter,
+      d_include_staff,
+      d_staff,
+      HandgradingStatus,
+      d_loading_result,
+      staff_filtered_groups,
+      status_filtered_groups,
+      username_filtered_groups,
+      num_finished,
+      total_num_to_grade,
+      previous,
+      next,
+      index_of_currently_grading,
+      load_result_summaries,
+      select_for_grading,
+      update_summary,
+      update_handgrading_result_deleted,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/colors.scss";
 @import "@/styles/collapsible_sidebar.scss";

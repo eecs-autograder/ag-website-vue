@@ -149,22 +149,28 @@
 </template>
 
 <script lang="ts">
-import { Component, Inject, Prop, Vue } from "vue-property-decorator";
-
 import { HttpClient, Project } from "ag-client-typescript";
 import * as FileSaver from "file-saver";
-
 import { GlobalData } from "@/app.vue";
 import APIErrors from "@/components/api_errors.vue";
 import ProgressOverlay from "@/components/progress_overlay.vue";
 import {
-  handle_api_errors_async,
-  handle_global_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_handle_global_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { BeforeDestroy, Created } from "@/lifecycle";
 import { Poller } from "@/poller";
 import { format_datetime_short, sleep, toggle, zip } from "@/utils";
+import {
+  PropType,
+  inject,
+  Ref,
+  ref,
+  onBeforeUnmount,
+  defineComponent,
+} from "vue";
+import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 
 export enum DownloadType {
   all_scores = "all_scores",
@@ -175,6 +181,7 @@ export enum DownloadType {
 
 // The API for DownloadTask has significant design issues, and it will likely
 // be rewritten or replaced in the future.
+
 export interface DownloadTask {
   pk: number;
   project: number;
@@ -185,162 +192,194 @@ export interface DownloadTask {
   created_at: string;
 }
 
-@Component({
+export default defineComponent({
+  name: "DownloadGrades",
   components: {
     APIErrors,
     ProgressOverlay,
   },
-})
-export default class DownloadGrades
-  extends Vue
-  implements Created, BeforeDestroy
-{
-  @Inject({ from: "globals", default: new GlobalData() })
-  globals!: GlobalData;
-  d_globals = this.globals;
+  props: {
+    project: {
+      type: Object as PropType<Project>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  @Prop({ required: true, type: Project })
-  project!: Project;
+    const d_globals = inject<GlobalData>("globals", new GlobalData());
 
-  d_loading = true;
-  d_downloads: DownloadTask[] = [];
+    const d_loading = ref(true);
 
-  d_download_grades = true;
-  d_include_staff = false;
-  d_include_pending_extensions = false;
-  d_final_graded_submissions_only = true;
-  d_creating_download_task = false;
+    const d_downloads = ref([]) as Ref<DownloadTask[]>;
 
-  d_downloading_result = false;
-  d_downloading_result_progress: number | null = null;
+    const d_download_grades = ref(true);
 
-  downloads_poller: Poller | null = null;
+    const d_include_staff = ref(false);
 
-  readonly format_datetime_short = format_datetime_short;
+    const d_include_pending_extensions = ref(false);
 
-  @handle_global_errors_async
-  async created() {
-    await this.load_download_tasks();
-    this.d_loading = false;
-    this.downloads_poller = new Poller(() => this.load_download_tasks(), 15);
-    // tslint:disable-next-line no-floating-promises
-    this.downloads_poller.start_after_delay();
-  }
+    const d_final_graded_submissions_only = ref(true);
 
-  async load_download_tasks() {
-    let response = await HttpClient.get_instance().get<DownloadTask[]>(
-      `/projects/${this.project.pk}/download_tasks/`,
-    );
-    this.d_downloads = response.data.sort(
-      (first, second) => second.pk - first.pk,
-    );
-  }
+    const d_creating_download_task = ref(false);
 
-  beforeDestroy() {
-    if (this.downloads_poller !== null) {
-      this.downloads_poller.stop();
-    }
-  }
+    const d_downloading_result = ref(false);
 
-  @handle_api_errors_async(make_error_handler_func())
-  create_download_task() {
-    return toggle(this, "d_creating_download_task", async () => {
-      let download_type: DownloadType;
-      if (this.d_download_grades) {
-        download_type = this.d_final_graded_submissions_only
-          ? DownloadType.final_graded_submission_scores
-          : DownloadType.all_scores;
-      } else {
-        download_type = this.d_final_graded_submissions_only
-          ? DownloadType.final_graded_submission_files
-          : DownloadType.all_submission_files;
+    const d_downloading_result_progress = ref<number | null>(null);
+
+    const downloads_poller = ref(null) as Ref<Poller | null>;
+
+    const created = new_handle_global_errors_async(async () => {
+      await load_download_tasks();
+      d_loading.value = false;
+      downloads_poller.value = new Poller(() => load_download_tasks(), 15);
+      // tslint:disable-next-line no-floating-promises
+      downloads_poller.value.start_after_delay();
+    });
+
+    const load_download_tasks = async () => {
+      let response = await HttpClient.get_instance().get<DownloadTask[]>(
+        `/projects/${props.project.pk}/download_tasks/`,
+      );
+      d_downloads.value = response.data.sort(
+        (first, second) => second.pk - first.pk,
+      );
+    };
+
+    onBeforeUnmount(() => {
+      if (downloads_poller.value !== null) {
+        downloads_poller.value.stop();
       }
-
-      let response = await HttpClient.get_instance().post<DownloadTask>(
-        this.get_create_task_url(download_type),
-        { download_type: download_type },
-      );
-
-      this.d_downloads.unshift(response.data);
     });
-  }
 
-  get_create_task_url(download_type: DownloadType) {
-    let base_url = `/projects/${this.project.pk}/`;
-    if (download_type === DownloadType.all_scores) {
-      base_url += "all_submission_scores/";
-    } else if (download_type === DownloadType.final_graded_submission_scores) {
-      base_url += "ultimate_submission_scores/";
-    } else if (download_type === DownloadType.all_submission_files) {
-      base_url += "all_submission_files/";
-    } else if (download_type === DownloadType.final_graded_submission_files) {
-      base_url += "ultimate_submission_files/";
-    }
-
-    let query_options: { [param_name: string]: boolean } = {};
-    if (this.d_include_staff) {
-      query_options["include_staff"] = true;
-    }
-    if (this.d_include_pending_extensions) {
-      query_options["include_pending_extensions"] = true;
-    }
-    if (Object.keys(query_options).length !== 0) {
-      base_url += "?";
-      base_url += Object.entries(query_options)
-        .filter((entry) => entry[1])
-        .map((entry) => `${entry[0]}=true`)
-        .join("&");
-    }
-
-    return base_url;
-  }
-
-  get_filename(download_task: DownloadTask) {
-    let file_suffix = null;
-    if (download_task.download_type === DownloadType.all_scores) {
-      file_suffix = "_all_scores.csv";
-    } else if (
-      download_task.download_type ===
-      DownloadType.final_graded_submission_scores
-    ) {
-      file_suffix = "_final_graded_submission_scores.csv";
-    } else if (
-      download_task.download_type === DownloadType.all_submission_files
-    ) {
-      file_suffix = "_all_submission_files.zip";
-    } else if (
-      download_task.download_type === DownloadType.final_graded_submission_files
-    ) {
-      file_suffix = "_final_graded_submission_files.zip";
-    }
-    return this.project.name + file_suffix;
-  }
-
-  @handle_global_errors_async
-  download_task_result(download_task: DownloadTask) {
-    this.d_downloading_result_progress = null;
-    return toggle(this, "d_downloading_result", async () => {
-      let response = await HttpClient.get_instance().get_file(
-        `/download_tasks/${download_task.pk}/result/`,
-        {
-          on_download_progress: (event: ProgressEvent) => {
-            if (event.lengthComputable) {
-              this.d_downloading_result_progress =
-                100 * ((1.0 * event.loaded) / event.total);
-            }
+    const create_download_task = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )(() => {
+      return toggle(d_creating_download_task, "value", async () => {
+        let download_type: DownloadType;
+        if (d_download_grades.value) {
+          download_type = d_final_graded_submissions_only.value
+            ? DownloadType.final_graded_submission_scores
+            : DownloadType.all_scores;
+        } else {
+          download_type = d_final_graded_submissions_only.value
+            ? DownloadType.final_graded_submission_files
+            : DownloadType.all_submission_files;
+        }
+        let response = await HttpClient.get_instance().post<DownloadTask>(
+          get_create_task_url(download_type),
+          {
+            download_type: download_type,
           },
-        },
-      );
-      FileSaver.saveAs(
-        new File([response.data], this.get_filename(download_task)),
-      );
-      this.d_downloading_result_progress = null;
+        );
+        d_downloads.value.unshift(response.data);
+      });
     });
-  }
-}
+
+    const get_create_task_url = (download_type: DownloadType) => {
+      let base_url = `/projects/${props.project.pk}/`;
+      if (download_type === DownloadType.all_scores) {
+        base_url += "all_submission_scores/";
+      } else if (
+        download_type === DownloadType.final_graded_submission_scores
+      ) {
+        base_url += "ultimate_submission_scores/";
+      } else if (download_type === DownloadType.all_submission_files) {
+        base_url += "all_submission_files/";
+      } else if (download_type === DownloadType.final_graded_submission_files) {
+        base_url += "ultimate_submission_files/";
+      }
+      let query_options: {
+        [param_name: string]: boolean;
+      } = {};
+      if (d_include_staff.value) {
+        query_options["include_staff"] = true;
+      }
+      if (d_include_pending_extensions.value) {
+        query_options["include_pending_extensions"] = true;
+      }
+      if (Object.keys(query_options).length !== 0) {
+        base_url += "?";
+        base_url += Object.entries(query_options)
+          .filter((entry) => entry[1])
+          .map((entry) => `${entry[0]}=true`)
+          .join("&");
+      }
+      return base_url;
+    };
+
+    const get_filename = (download_task: DownloadTask) => {
+      let file_suffix = null;
+      if (download_task.download_type === DownloadType.all_scores) {
+        file_suffix = "_all_scores.csv";
+      } else if (
+        download_task.download_type ===
+        DownloadType.final_graded_submission_scores
+      ) {
+        file_suffix = "_final_graded_submission_scores.csv";
+      } else if (
+        download_task.download_type === DownloadType.all_submission_files
+      ) {
+        file_suffix = "_all_submission_files.zip";
+      } else if (
+        download_task.download_type ===
+        DownloadType.final_graded_submission_files
+      ) {
+        file_suffix = "_final_graded_submission_files.zip";
+      }
+      return props.project.name + file_suffix;
+    };
+
+    const download_task_result = new_handle_global_errors_async(
+      (download_task: DownloadTask) => {
+        d_downloading_result_progress.value = null;
+        return toggle(d_downloading_result, "value", async () => {
+          let response = await HttpClient.get_instance().get_file(
+            `/download_tasks/${download_task.pk}/result/`,
+            {
+              on_download_progress: (event: ProgressEvent) => {
+                if (event.lengthComputable) {
+                  d_downloading_result_progress.value =
+                    100 * ((1.0 * event.loaded) / event.total);
+                }
+              },
+            },
+          );
+          FileSaver.saveAs(
+            new File([response.data], get_filename(download_task)),
+          );
+          d_downloading_result_progress.value = null;
+        });
+      },
+    );
+
+    created();
+
+    return {
+      d_globals,
+      d_loading,
+      d_downloads,
+      d_download_grades,
+      d_include_staff,
+      d_include_pending_extensions,
+      d_final_graded_submissions_only,
+      d_creating_download_task,
+      d_downloading_result,
+      d_downloading_result_progress,
+      downloads_poller,
+      format_datetime_short,
+      load_download_tasks,
+      create_download_task,
+      get_create_task_url,
+      get_filename,
+      download_task_result,
+      api_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/colors.scss";
 @import "@/styles/forms.scss";

@@ -54,78 +54,86 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import { Course, Group, GroupObserver, Project } from "ag-client-typescript";
-
 import { ArraySet, member_names_less } from "@/array_set";
 import GroupLookup from "@/components/group_lookup.vue";
 import GroupMembers from "@/components/project_view/group_members.vue";
 import SubmissionList from "@/components/submission_list/submission_list.vue";
-import { handle_global_errors_async } from "@/error_handling";
+import { new_handle_global_errors_async } from "@/error_handling";
 import { Created, Destroyed } from "@/lifecycle";
 import { format_datetime, safe_assign } from "@/utils";
+import { PropType, Ref, ref, onUnmounted, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "StudentLookup",
   components: {
     GroupLookup,
     GroupMembers,
     SubmissionList,
   },
-})
-export default class StudentLookup
-  extends Vue
-  implements GroupObserver, Created, Destroyed
-{
-  @Prop({ required: true, type: Course })
-  course!: Course;
-
-  @Prop({ required: true, type: Project })
-  project!: Project;
-
-  d_groups = new ArraySet<Group>([], { less_func: member_names_less });
-
-  d_selected_group: Group | null = null;
-
-  d_loading = true;
-
-  readonly format_datetime = format_datetime;
-
-  @handle_global_errors_async
-  async created() {
-    this.d_groups = new ArraySet<Group>(
-      await Group.get_all_from_project(this.project.pk),
-      { less_func: member_names_less },
+  props: {
+    course: {
+      type: Object as PropType<Course>,
+      required: true,
+    },
+    project: {
+      type: Object as PropType<Project>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const d_groups = ref(
+      new ArraySet<Group>([], {
+        less_func: member_names_less,
+      }),
     );
 
-    Group.subscribe(this);
-    this.d_loading = false;
-  }
+    const d_selected_group = ref(null) as Ref<Group | null>;
 
-  destroyed() {
-    Group.unsubscribe(this);
-  }
+    const d_loading = ref(true);
 
-  // Currently the only Group event we care about is when a group
-  // is created. This can happen in the ProjectView when the current user
-  // completes the group registration process.
-  update_group_created(group: Group): void {
-    if (group.project === this.project.pk) {
-      this.d_groups.insert(group);
-    }
-  }
+    const created = new_handle_global_errors_async(async () => {
+      d_groups.value = new ArraySet<Group>(
+        await Group.get_all_from_project(props.project.pk),
+        {
+          less_func: member_names_less,
+        },
+      );
+      Group.subscribe(observer);
+      d_loading.value = false;
+    });
 
-  update_group_changed(group: Group): void {}
+    onUnmounted(() => {
+      Group.unsubscribe(observer);
+    });
 
-  update_group_merged(
-    new_group: Group,
-    group1_pk: number,
-    group2_pk: number,
-  ): void {}
-}
+    const observer = {
+      update_group_created: (group: Group): void => {
+        if (group.project === props.project.pk) {
+          d_groups.value.insert(group);
+        }
+      },
+      update_group_changed: (group: Group): void => {},
+      update_group_merged: (
+        new_group: Group,
+        group1_pk: number,
+        group2_pk: number,
+      ): void => {},
+    };
+
+    created();
+
+    return {
+      d_groups,
+      d_selected_group,
+      d_loading,
+      format_datetime,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/loading.scss";
 

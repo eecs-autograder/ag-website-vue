@@ -119,10 +119,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import { ExpectedStudentFile } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import Modal from "@/components/modal.vue";
@@ -130,110 +127,159 @@ import ExpectedStudentFileForm, {
   ExpectedStudentFileFormData,
 } from "@/components/project_admin/expected_student_files/expected_student_file_form.vue";
 import {
-  handle_api_errors_async,
-  handle_global_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_handle_global_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { generate_uid, safe_assign } from "@/utils";
+import {
+  PropType,
+  Ref,
+  ref,
+  computed,
+  nextTick,
+  watch,
+  defineComponent,
+} from "vue";
 
-@Component({
+export default defineComponent({
+  name: "SingleExpectedStudentFile",
   components: {
     APIErrors,
     ExpectedStudentFileForm,
     Modal,
   },
-})
-export default class SingleExpectedStudentFile extends Vue {
-  @Prop({ required: true, type: Object })
-  expected_student_file!: ExpectedStudentFile;
+  props: {
+    expected_student_file: {
+      type: Object as PropType<ExpectedStudentFile>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  editing = false;
-  d_delete_pending = false;
+    const form = ref(null) as Ref<InstanceType<
+      typeof ExpectedStudentFileForm
+    > | null>;
 
-  // Using a default value here is cleaner than making this field nullable and using
-  // the non-null assertion operator at all use points
-  d_expected_student_file: ExpectedStudentFile = new ExpectedStudentFile({
-    pk: 0,
-    project: 0,
-    pattern: "",
-    min_num_matches: 1,
-    max_num_matches: 1,
-    last_modified: "",
-  });
-  d_saving = false;
-  pattern_is_valid = false;
-  d_show_delete_expected_student_file_modal = false;
+    const modal_cancel_button = ref(null) as Ref<HTMLElement | null>;
 
-  created() {
-    this.d_expected_student_file = new ExpectedStudentFile(
-      this.expected_student_file,
+    const editing = ref(false);
+
+    const d_delete_pending = ref(false);
+
+    const d_expected_student_file = ref(
+      new ExpectedStudentFile({
+        pk: 0,
+        project: 0,
+        pattern: "",
+        min_num_matches: 1,
+        max_num_matches: 1,
+        last_modified: "",
+      }),
+    ) as Ref<ExpectedStudentFile>;
+
+    const d_saving = ref(false);
+
+    const pattern_is_valid = ref(false);
+
+    const d_show_delete_expected_student_file_modal = ref(false);
+
+    const wildcard_is_present = computed(() => {
+      return props.expected_student_file.pattern.match("[*?![\\]]") !== null;
+    });
+
+    const component_uuid = computed(() => {
+      return generate_uid();
+    });
+
+    const created = () => {
+      d_expected_student_file.value = new ExpectedStudentFile(
+        props.expected_student_file,
+      );
+    };
+
+    const on_expected_student_file_changed = (
+      new_file: ExpectedStudentFile,
+      old_file: ExpectedStudentFile,
+    ) => {
+      d_expected_student_file.value.pattern = new_file.pattern;
+      d_expected_student_file.value.min_num_matches = new_file.min_num_matches;
+      d_expected_student_file.value.max_num_matches = new_file.max_num_matches;
+    };
+
+    const update_expected_student_file = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )(async (file: ExpectedStudentFileFormData) => {
+      try {
+        d_saving.value = true;
+        api_errors.value?.clear();
+        safe_assign(d_expected_student_file.value, file);
+        await d_expected_student_file.value.save();
+        (<InstanceType<typeof ExpectedStudentFileForm>>form.value).reset();
+        editing.value = false;
+      } finally {
+        d_saving.value = false;
+      }
+    });
+
+    const cancel_update = () => {
+      (<InstanceType<typeof ExpectedStudentFileForm>>form.value).reset();
+      editing.value = false;
+    };
+
+    const edit_expected_student_file = async () => {
+      editing.value = true;
+      await nextTick();
+      (<InstanceType<typeof ExpectedStudentFileForm>>form.value).focus();
+    };
+
+    const show_delete_modal = async () => {
+      d_show_delete_expected_student_file_modal.value = true;
+      await nextTick();
+      (<HTMLElement>modal_cancel_button.value).focus();
+    };
+
+    const delete_expected_student_file = new_handle_global_errors_async(
+      async () => {
+        try {
+          d_delete_pending.value = true;
+          await props.expected_student_file.delete();
+          d_show_delete_expected_student_file_modal.value = false;
+        } finally {
+          d_delete_pending.value = false;
+        }
+      },
     );
-  }
 
-  @Watch("expected_student_file")
-  on_expected_student_file_changed(
-    new_file: ExpectedStudentFile,
-    old_file: ExpectedStudentFile,
-  ) {
-    this.d_expected_student_file.pattern = new_file.pattern;
-    this.d_expected_student_file.min_num_matches = new_file.min_num_matches;
-    this.d_expected_student_file.max_num_matches = new_file.max_num_matches;
-  }
+    created();
 
-  get wildcard_is_present() {
-    return this.expected_student_file.pattern.match("[*?![\\]]") !== null;
-  }
+    watch(() => props.expected_student_file, on_expected_student_file_changed);
 
-  @handle_api_errors_async(make_error_handler_func())
-  async update_expected_student_file(file: ExpectedStudentFileFormData) {
-    try {
-      this.d_saving = true;
-      const api_errors = this.$refs.api_errors as APIErrorsExposed | undefined;
-      api_errors?.clear();
-      safe_assign(this.d_expected_student_file, file);
-      await this.d_expected_student_file.save();
-      (<ExpectedStudentFileForm>this.$refs.form).reset();
-      this.editing = false;
-    } finally {
-      this.d_saving = false;
-    }
-  }
-
-  cancel_update() {
-    (<ExpectedStudentFileForm>this.$refs.form).reset();
-    this.editing = false;
-  }
-
-  async edit_expected_student_file() {
-    this.editing = true;
-    await this.$nextTick();
-    (<ExpectedStudentFileForm>this.$refs.form).focus();
-  }
-
-  async show_delete_modal() {
-    this.d_show_delete_expected_student_file_modal = true;
-    await this.$nextTick();
-    (<HTMLElement>this.$refs.modal_cancel_button).focus();
-  }
-
-  @handle_global_errors_async
-  async delete_expected_student_file() {
-    try {
-      this.d_delete_pending = true;
-      await this.expected_student_file.delete();
-      this.d_show_delete_expected_student_file_modal = false;
-    } finally {
-      this.d_delete_pending = false;
-    }
-  }
-
-  get component_uuid() {
-    return generate_uid();
-  }
-}
+    return {
+      editing,
+      d_delete_pending,
+      d_expected_student_file,
+      d_saving,
+      pattern_is_valid,
+      d_show_delete_expected_student_file_modal,
+      wildcard_is_present,
+      component_uuid,
+      on_expected_student_file_changed,
+      update_expected_student_file,
+      cancel_update,
+      edit_expected_student_file,
+      show_delete_modal,
+      delete_expected_student_file,
+      api_errors,
+      form,
+      modal_cancel_button,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/colors.scss";
 @import "@/styles/forms.scss";

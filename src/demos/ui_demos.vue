@@ -172,13 +172,10 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from "vue-property-decorator";
-
 import Dropdown from "@/components/dropdown.vue";
 import Toggle from "@/components/toggle.vue";
 import ViewFile from "@/components/view_file/view_file.vue";
 import { use_title } from "@/composables/use_title";
-
 import ButtonDemo from "./button_demo.vue";
 import ColorPaletteDemo from "./color_palette_demo.vue";
 import ContextMenuDemo from "./context_menu_demo.vue";
@@ -195,8 +192,10 @@ import ValidatedInputDemo from "./validated_input_demo.vue";
 import ViewFileDemo from "./view_file_demo.vue";
 import NewValidatedInputDemo from "./new_validated_input_demo/NewValidatedInputDemo.vue";
 import NewValidatedFormDemo from "./new_validated_form_demo/NewValidatedFormDemo.vue";
+import { ref, onMounted, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "UIDemos",
   components: {
     ButtonDemo,
     ColorPaletteDemo,
@@ -219,21 +218,23 @@ import NewValidatedFormDemo from "./new_validated_form_demo/NewValidatedFormDemo
     NewValidatedFormDemo,
   },
   setup() {
-    use_title("UI Demos | Autograder.io");
+    const d_show_sidebar = ref(false);
+
+    const d_current_tab = ref<string>("buttons");
+
+    onMounted(() => {
+      d_show_sidebar.value = window.matchMedia("(min-width: 768px)").matches;
+    });
+
+    return {
+      d_show_sidebar,
+      d_current_tab,
+    };
   },
-})
-export default class UIDemos extends Vue {
-  d_show_sidebar = false;
-
-  d_current_tab: string = "buttons";
-
-  mounted() {
-    this.d_show_sidebar = window.matchMedia("(min-width: 768px)").matches;
-  }
-}
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/collapsible_sidebar.scss";
 

@@ -3,25 +3,33 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import DOMPurify from "dompurify";
 import showdown from "showdown";
+import { computed, defineComponent } from "vue";
 
 const converter = new showdown.Converter();
 
-@Component({})
-export default class DescriptionRenderer extends Vue {
-  @Prop({ required: true, type: String })
-  text!: string;
+export default defineComponent({
+  name: "DescriptionRenderer",
+  props: {
+    text: {
+      type: String,
+      required: true,
+    },
+  },
+  setup(props) {
+    const markdown_rendered = computed((): string => {
+      return DOMPurify.sanitize(<string>converter.makeHtml(props.text));
+    });
 
-  get markdown_rendered(): string {
-    return DOMPurify.sanitize(<string>converter.makeHtml(this.text));
-  }
-}
+    return {
+      markdown_rendered,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 
 .description-markdown {

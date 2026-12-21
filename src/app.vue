@@ -160,8 +160,6 @@
 </template>
 
 <script lang="ts">
-import { Component, Provide, Vue } from "vue-property-decorator";
-
 import {
   Course,
   HttpClient,
@@ -170,16 +168,14 @@ import {
   User,
   UserRoles,
 } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import DevToUserMessages from "@/components/dev_to_user_messages.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import {
   GlobalErrorsObserver,
   GlobalErrorsSubject,
-  handle_global_errors_async,
+  new_handle_global_errors_async,
 } from "@/error_handling";
-
 import { delete_all_cookies, get_cookie } from "./cookie";
 import { BeforeDestroy, Created } from "./lifecycle";
 
@@ -191,6 +187,15 @@ globals!: GlobalData;
 // ALWAYS ACCESS GLOBALS THROUGH THIS VARIABLE!
 d_globals = this.globals;
 */
+import {
+  Ref,
+  provide,
+  ref,
+  onBeforeUnmount,
+  nextTick,
+  defineComponent,
+} from "vue";
+
 export class GlobalData {
   current_user: User | null = null;
   current_course: Course | null = null;
@@ -203,7 +208,6 @@ export class GlobalData {
     is_student: false,
     is_handgrader: false,
   });
-
   async set_current_course(course: Course | null) {
     if (course === null) {
       this.user_roles = new UserRoles({
@@ -217,10 +221,8 @@ export class GlobalData {
       this.user_roles = await User.get_current_user_roles(course.pk);
       this.current_course = course;
     }
-
     this.current_project = null;
   }
-
   async set_current_project(project: Project, course?: Course) {
     if (course === undefined) {
       course = await Course.get_by_pk(project.course);
@@ -234,91 +236,95 @@ export class GlobalData {
   }
 }
 
-@Component({
+export let window_location = {
+  assign: (url: string) => window.location.assign(url),
+};
+
+export default defineComponent({
+  name: "App",
   components: {
     APIErrors,
     DevToUserMessages,
   },
-})
-export default class App
-  extends Vue
-  implements GlobalErrorsObserver, Created, BeforeDestroy
-{
-  /* IMPORTANT! How to use the provided globals:
-  @Inject({from: 'globals', default: new GlobalData()})
-  globals!: GlobalData;
-  // We need the provided globals to be one of our reactive data members,
-  // so we alias it here.
-  // ALWAYS ACCESS GLOBALS THROUGH THIS VARIABLE!
-  d_globals = this.globals;
-  */
-  @Provide()
-  globals: GlobalData = new GlobalData();
+  setup() {
+    const global_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  d_global_error_count = 0;
+    const globals = ref(new GlobalData()) as Ref<GlobalData>;
 
-  d_loading = true;
+    const d_global_error_count = ref(0);
 
-  @handle_global_errors_async
-  async created() {
-    GlobalErrorsSubject.get_instance().subscribe(this);
-    try {
-      // If no token is available, we want to just show the welcome
-      // page and let the user click the sign in button to avoid login loops.
-      if (get_cookie("token") !== null) {
-        await this.login();
+    const d_loading = ref(true);
+
+    const created = new_handle_global_errors_async(async () => {
+      GlobalErrorsSubject.get_instance().subscribe(observer);
+      try {
+        // If no token is available, we want to just show the welcome
+        // page and let the user click the sign in button to avoid login loops.
+        if (get_cookie("token") !== null) {
+          await login();
+        }
+      } finally {
+        // If we encountered an error loading the current user,
+        // we want that to be displayed.
+        d_loading.value = false;
+        await nextTick();
       }
-    } finally {
-      // If we encountered an error loading the current user,
-      // we want that to be displayed.
-      this.d_loading = false;
-      await this.$nextTick();
-    }
-  }
+    });
 
-  beforeDestroy() {
-    GlobalErrorsSubject.get_instance().unsubscribe(this);
-  }
+    onBeforeUnmount(() => {
+      GlobalErrorsSubject.get_instance().unsubscribe(observer);
+    });
 
-  @handle_global_errors_async
-  async login() {
-    let auth_token = get_cookie("token");
-    if (auth_token !== null) {
-      HttpClient.get_instance().authenticate(auth_token);
-    }
-
-    try {
-      this.globals.current_user = await User.get_current();
-    } catch (e) {
-      if (!(e instanceof HttpError) || e.status !== 401) {
-        throw e;
-      }
-      // If logging in with the available token didn't work, delete
-      // the token so that the user can start a fresh auth flow.
-      // If no token is available, start the auth flow.
+    const login = new_handle_global_errors_async(async () => {
+      let auth_token = get_cookie("token");
       if (auth_token !== null) {
-        delete_all_cookies();
-      } else {
-        let oauth_url = e.headers["www-authenticate"].split("Redirect_to: ")[1];
-        window_location.assign(oauth_url);
+        HttpClient.get_instance().authenticate(auth_token);
       }
-    }
-  }
+      try {
+        globals.value.current_user = await User.get_current();
+      } catch (e) {
+        if (!(e instanceof HttpError) || e.status !== 401) {
+          throw e;
+        }
+        // If logging in with the available token didn't work, delete
+        // the token so that the user can start a fresh auth flow.
+        // If no token is available, start the auth flow.
+        if (auth_token !== null) {
+          delete_all_cookies();
+        } else {
+          let oauth_url =
+            e.headers["www-authenticate"].split("Redirect_to: ")[1];
+          window_location.assign(oauth_url);
+        }
+      }
+    });
 
-  logout() {
-    delete_all_cookies();
-    this.globals.current_user = null;
-  }
+    const logout = () => {
+      delete_all_cookies();
+      globals.value.current_user = null;
+    };
 
-  handle_error(error: unknown): void {
-    const api_errors = this.$refs.global_errors as APIErrorsExposed | undefined;
-    api_errors?.show_errors_from_response(error);
-  }
-}
+    const observer = {
+      handle_error: (error: unknown): void => {
+        const api_errors = global_errors.value as APIErrorsExposed | undefined;
+        api_errors?.show_errors_from_response(error);
+      },
+    };
 
-export let window_location = {
-  assign: (url: string) => window.location.assign(url),
-};
+    provide("globals", globals.value);
+
+    created();
+
+    return {
+      globals,
+      d_global_error_count,
+      d_loading,
+      login,
+      logout,
+      global_errors,
+    };
+  },
+});
 </script>
 
 <style lang="scss" scoped>
@@ -504,7 +510,6 @@ $breadcrumb-font-size: 1.5rem;
   width: 100%;
 }
 </style>
-
 <style lang="scss">
 @import "@/styles/colors.scss";
 @import "@/styles/global.scss";

@@ -172,9 +172,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
 import Draggable from "vuedraggable";
-
 import {
   AGTestCase,
   AGTestCaseObserver,
@@ -188,7 +186,6 @@ import {
   InstructorFileObserver,
   Project,
 } from "ag-client-typescript";
-
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import Modal from "@/components/modal.vue";
@@ -202,21 +199,30 @@ import ValidatedInput, {
 } from "@/components/validated_input.vue";
 import {
   GlobalErrorsSubject,
-  handle_api_errors_async,
-  handle_global_errors_async,
-  make_error_handler_func,
+  new_handle_api_errors_async,
+  new_handle_global_errors_async,
+  new_make_error_handler_func,
 } from "@/error_handling";
 import { OrderSyncer } from "@/order_syncer";
 import { deep_copy } from "@/utils";
 import { is_not_empty } from "@/validators";
-
 import {
   find_parent_suite,
   find_parent_suite_and_test_case,
-  update_changed_ag_test_case,
+  new_update_changed_ag_test_case,
 } from "../suite_observer_utils";
+import {
+  PropType,
+  Ref,
+  ref,
+  computed,
+  onBeforeUnmount,
+  nextTick,
+  defineComponent,
+} from "vue";
 
-@Component({
+export default defineComponent({
+  name: "AGTestSuites",
   components: {
     AGTestCaseSettings,
     AGTestCommandSettings,
@@ -228,513 +234,522 @@ import {
     ValidatedForm,
     ValidatedInput,
   },
-})
-export default class AGTestSuites
-  extends Vue
-  implements
-    AGTestSuiteObserver,
-    AGTestCaseObserver,
-    AGTestCommandObserver,
-    InstructorFileObserver,
-    ExpectedStudentFileObserver
-{
-  @Prop({ required: true, type: Project })
-  project!: Project;
+  props: {
+    project: {
+      type: Object as PropType<Project>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const new_ag_test_suite_name = ref(
+      null,
+    ) as Ref<ValidatedInputExposed | null>;
 
-  readonly is_not_empty = is_not_empty;
+    const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
-  d_add_ag_test_suite_form_is_valid = false;
-  d_new_ag_test_suite_name = "";
-  d_adding_suite = false;
-  d_show_new_ag_test_suite_modal = false;
+    const d_add_ag_test_suite_form_is_valid = ref(false);
 
-  d_active_ag_test_suite: AGTestSuite | null = null;
-  d_active_ag_test_command: AGTestCommand | null = null;
+    const d_new_ag_test_suite_name = ref("");
 
-  d_loading = true;
-  d_ag_test_suites: AGTestSuite[] = [];
-  // Snapshot of the order before a drag starts, passed to the syncer as the rollback target.
-  private d_pre_drag_suite_order: AGTestSuite[] = [];
+    const d_adding_suite = ref(false);
 
-  // Must be initialized in created(), not as a class property: arrow functions in class
-  // property initializers capture 'this' = vue-class-component's dummy instance, so
-  // accessing data properties like d_ag_test_suites would mutate the dummy, not the vm.
-  private suite_order_syncer!: OrderSyncer<AGTestSuite>;
+    const d_show_new_ag_test_suite_modal = ref(false);
 
-  d_collapsed = false;
+    const d_active_ag_test_suite = ref(null) as Ref<AGTestSuite | null>;
 
-  @handle_global_errors_async
-  async created() {
-    this.suite_order_syncer = new OrderSyncer<AGTestSuite>(
-      (suites) =>
-        AGTestSuite.update_order(
-          this.project.pk,
-          suites.map((s) => s.pk),
-        ),
-      (saved) => {
-        this.d_ag_test_suites = saved.slice();
-      },
-      (e) => {
-        GlobalErrorsSubject.get_instance().report_error(e);
-      },
-    );
-    AGTestSuite.subscribe(this);
-    AGTestCase.subscribe(this);
-    AGTestCommand.subscribe(this);
-    InstructorFile.subscribe(this);
-    ExpectedStudentFile.subscribe(this);
-    this.d_ag_test_suites = await AGTestSuite.get_all_from_project(
-      this.project.pk,
-    );
-    this.d_loading = false;
-  }
+    const d_active_ag_test_command = ref(null) as Ref<AGTestCommand | null>;
 
-  beforeDestroy() {
-    AGTestSuite.unsubscribe(this);
-    AGTestCase.unsubscribe(this);
-    AGTestCommand.unsubscribe(this);
-    InstructorFile.unsubscribe(this);
-    ExpectedStudentFile.unsubscribe(this);
-    this.suite_order_syncer.flush();
-  }
+    const d_loading = ref(true);
 
-  get parent_ag_test_case(): AGTestCase | null {
-    let [parent_suite, parent_test_case] = this.parent_suite_and_test;
-    return parent_test_case;
-  }
+    const d_ag_test_suites = ref([]) as Ref<AGTestSuite[]>;
 
-  get parent_ag_test_suite(): AGTestSuite | null {
-    let [parent_suite, parent_test_case] = this.parent_suite_and_test;
-    return parent_suite;
-  }
+    const d_pre_drag_suite_order = ref([]) as Ref<AGTestSuite[]>;
 
-  private get parent_suite_and_test() {
-    if (this.d_active_ag_test_command !== null) {
-      let parent_tuple = find_parent_suite_and_test_case(
-        this.d_active_ag_test_command,
-        this.d_ag_test_suites,
-      );
-      return parent_tuple === null ? [null, null] : parent_tuple;
-    }
-    return [null, null];
-  }
+    let suite_order_syncer!: OrderSyncer<AGTestSuite>;
 
-  update_active_item(item: AGTestSuite | AGTestCase | AGTestCommand | null) {
-    if (item instanceof AGTestSuite) {
-      this.d_active_ag_test_suite = item;
-      this.d_active_ag_test_command = null;
-    } else if (item instanceof AGTestCase) {
-      if (item.ag_test_commands.length > 0) {
-        this.d_active_ag_test_suite = null;
-        this.d_active_ag_test_command = item.ag_test_commands[0];
-      }
-    } else if (item instanceof AGTestCommand) {
-      this.d_active_ag_test_suite = null;
-      this.d_active_ag_test_command = item;
-    } else {
-      this.d_active_ag_test_suite = null;
-      this.d_active_ag_test_command = null;
-    }
-  }
+    const d_collapsed = ref(false);
 
-  open_new_ag_test_suite_modal() {
-    this.d_show_new_ag_test_suite_modal = true;
-    this.$nextTick(() => {
-      (<ValidatedInputExposed>this.$refs.new_ag_test_suite_name).focus();
+    const parent_ag_test_case = computed((): AGTestCase | null => {
+      let [parent_suite, parent_test_case] = parent_suite_and_test.value;
+      return parent_test_case;
     });
-  }
 
-  move_ag_test_suite(index: number, delta: number) {
-    const suites = this.d_ag_test_suites;
-    const prev_order = suites.slice();
-    suites.splice(index + delta, 0, suites.splice(index, 1)[0]);
-    this.suite_order_syncer.schedule(suites, prev_order);
-  }
+    const parent_ag_test_suite = computed((): AGTestSuite | null => {
+      let [parent_suite, parent_test_case] = parent_suite_and_test.value;
+      return parent_suite;
+    });
 
-  get prev_ag_test_case_is_available() {
-    if (this.d_active_ag_test_command !== null) {
-      let [parent_ag_test_suite, parent_ag_test_case] =
-        this.parent_suite_and_test;
-      if (parent_ag_test_suite === null || parent_ag_test_case === null) {
-        // istanbul ignore next
-        return;
+    const parent_suite_and_test = computed(() => {
+      if (d_active_ag_test_command.value !== null) {
+        let parent_tuple = find_parent_suite_and_test_case(
+          d_active_ag_test_command.value,
+          d_ag_test_suites.value,
+        );
+        return parent_tuple === null ? [null, null] : parent_tuple;
       }
+      return [null, null];
+    });
 
-      let suite_index = this.d_ag_test_suites.findIndex(
-        (ag_suite: AGTestSuite) => ag_suite.pk === parent_ag_test_suite!.pk,
-      );
-      let case_index = parent_ag_test_suite.ag_test_cases.findIndex(
-        (ag_case: AGTestCase) => ag_case.pk === parent_ag_test_case!.pk,
-      );
-      let command_index = parent_ag_test_case.ag_test_commands.findIndex(
-        (ag_command: AGTestCommand) =>
-          ag_command.pk === this.d_active_ag_test_command!.pk,
-      );
+    const prev_ag_test_case_is_available = computed(() => {
+      if (d_active_ag_test_command.value !== null) {
+        let [parent_ag_test_suite, parent_ag_test_case] =
+          parent_suite_and_test.value;
+        if (parent_ag_test_suite === null || parent_ag_test_case === null) {
+          // istanbul ignore next
+          return;
+        }
+        let suite_index = d_ag_test_suites.value.findIndex(
+          (ag_suite: AGTestSuite) => ag_suite.pk === parent_ag_test_suite!.pk,
+        );
+        let case_index = parent_ag_test_suite.ag_test_cases.findIndex(
+          (ag_case: AGTestCase) => ag_case.pk === parent_ag_test_case!.pk,
+        );
+        let command_index = parent_ag_test_case.ag_test_commands.findIndex(
+          (ag_command: AGTestCommand) =>
+            ag_command.pk === d_active_ag_test_command.value!.pk,
+        );
 
-      // if there is a command at the same index in the previous case
-      if (case_index !== 0) {
-        let prev_case = parent_ag_test_suite.ag_test_cases[case_index - 1];
-        return prev_case.ag_test_commands.length > command_index;
-      }
-      // you can go to the previous suite
-      else if (suite_index !== 0) {
-        let prev_suite = this.d_ag_test_suites[suite_index - 1];
-        let num_cases = prev_suite.ag_test_cases.length;
-        if (num_cases > 0) {
-          let prev_case = prev_suite.ag_test_cases[num_cases - 1];
+        // if there is a command at the same index in the previous case
+        if (case_index !== 0) {
+          let prev_case = parent_ag_test_suite.ag_test_cases[case_index - 1];
           return prev_case.ag_test_commands.length > command_index;
         }
+        // you can go to the previous suite
+        else if (suite_index !== 0) {
+          let prev_suite = d_ag_test_suites.value[suite_index - 1];
+          let num_cases = prev_suite.ag_test_cases.length;
+          if (num_cases > 0) {
+            let prev_case = prev_suite.ag_test_cases[num_cases - 1];
+            return prev_case.ag_test_commands.length > command_index;
+          }
+        }
       }
-    }
-    return false;
-  }
+      return false;
+    });
 
-  get next_ag_test_case_is_available() {
-    if (this.d_active_ag_test_command !== null) {
+    const next_ag_test_case_is_available = computed(() => {
+      if (d_active_ag_test_command.value !== null) {
+        let [parent_ag_test_suite, parent_ag_test_case] =
+          parent_suite_and_test.value;
+        if (parent_ag_test_suite === null || parent_ag_test_case === null) {
+          // istanbul ignore next
+          return;
+        }
+        let suite_index = d_ag_test_suites.value.findIndex(
+          (ag_suite: AGTestSuite) => ag_suite.pk === parent_ag_test_suite!.pk,
+        );
+        let case_index = parent_ag_test_suite.ag_test_cases.findIndex(
+          (ag_case: AGTestCase) => ag_case.pk === parent_ag_test_case!.pk,
+        );
+        let command_index = parent_ag_test_case.ag_test_commands.findIndex(
+          (ag_command: AGTestCommand) =>
+            ag_command.pk === d_active_ag_test_command.value!.pk,
+        );
+        let num_cases = parent_ag_test_suite.ag_test_cases.length;
+        // if there is a command at the same index in the next case
+        if (num_cases - 1 > case_index) {
+          let next_case = parent_ag_test_suite.ag_test_cases[case_index + 1];
+          return next_case.ag_test_commands.length > command_index;
+        }
+        // if you can go to the next suite
+        else if (suite_index < d_ag_test_suites.value.length - 1) {
+          let next_suite = d_ag_test_suites.value[suite_index + 1];
+          if (next_suite.ag_test_cases.length > 0) {
+            let next_case = next_suite.ag_test_cases[0];
+            return next_case.ag_test_commands.length > command_index;
+          }
+        }
+      }
+      return false;
+    });
+
+    const settings_region_label = computed(() => {
+      return d_active_ag_test_suite.value !== null
+        ? "Suite settings"
+        : "Command settings";
+    });
+
+    const active_level_is_suite = computed(() => {
+      return d_active_ag_test_suite.value !== null;
+    });
+
+    const active_level_is_command = computed(() => {
+      return d_active_ag_test_command.value !== null;
+    });
+
+    const created = new_handle_global_errors_async(async () => {
+      suite_order_syncer = new OrderSyncer<AGTestSuite>(
+        (suites) =>
+          AGTestSuite.update_order(
+            props.project.pk,
+            suites.map((s) => s.pk),
+          ),
+        (saved) => {
+          d_ag_test_suites.value = saved.slice();
+        },
+        (e) => {
+          GlobalErrorsSubject.get_instance().report_error(e);
+        },
+      );
+      AGTestSuite.subscribe(observer);
+      AGTestCase.subscribe(observer);
+      AGTestCommand.subscribe(observer);
+      InstructorFile.subscribe(observer);
+      ExpectedStudentFile.subscribe(observer);
+      d_ag_test_suites.value = await AGTestSuite.get_all_from_project(
+        props.project.pk,
+      );
+      d_loading.value = false;
+    });
+
+    onBeforeUnmount(() => {
+      AGTestSuite.unsubscribe(observer);
+      AGTestCase.unsubscribe(observer);
+      AGTestCommand.unsubscribe(observer);
+      InstructorFile.unsubscribe(observer);
+      ExpectedStudentFile.unsubscribe(observer);
+      suite_order_syncer.flush();
+    });
+
+    const update_active_item = (
+      item: AGTestSuite | AGTestCase | AGTestCommand | null,
+    ) => {
+      if (item instanceof AGTestSuite) {
+        d_active_ag_test_suite.value = item;
+        d_active_ag_test_command.value = null;
+      } else if (item instanceof AGTestCase) {
+        if (item.ag_test_commands.length > 0) {
+          d_active_ag_test_suite.value = null;
+          d_active_ag_test_command.value = item.ag_test_commands[0];
+        }
+      } else if (item instanceof AGTestCommand) {
+        d_active_ag_test_suite.value = null;
+        d_active_ag_test_command.value = item;
+      } else {
+        d_active_ag_test_suite.value = null;
+        d_active_ag_test_command.value = null;
+      }
+    };
+
+    const open_new_ag_test_suite_modal = () => {
+      d_show_new_ag_test_suite_modal.value = true;
+      nextTick(() => {
+        (<ValidatedInputExposed>new_ag_test_suite_name.value).focus();
+      });
+    };
+
+    const move_ag_test_suite = (index: number, delta: number) => {
+      const suites = d_ag_test_suites.value;
+      const prev_order = suites.slice();
+      suites.splice(index + delta, 0, suites.splice(index, 1)[0]);
+      suite_order_syncer.schedule(suites, prev_order);
+    };
+
+    const go_to_next_ag_test_case = () => {
       let [parent_ag_test_suite, parent_ag_test_case] =
-        this.parent_suite_and_test;
-      if (parent_ag_test_suite === null || parent_ag_test_case === null) {
-        // istanbul ignore next
-        return;
-      }
-
-      let suite_index = this.d_ag_test_suites.findIndex(
-        (ag_suite: AGTestSuite) => ag_suite.pk === parent_ag_test_suite!.pk,
+        find_parent_suite_and_test_case(
+          d_active_ag_test_command.value!,
+          d_ag_test_suites.value,
+        )!;
+      let suite_index = d_ag_test_suites.value.findIndex(
+        (ag_suite: AGTestSuite) => ag_suite.pk === parent_ag_test_suite.pk,
       );
       let case_index = parent_ag_test_suite.ag_test_cases.findIndex(
-        (ag_case: AGTestCase) => ag_case.pk === parent_ag_test_case!.pk,
+        (ag_case: AGTestCase) => ag_case.pk === parent_ag_test_case.pk,
       );
       let command_index = parent_ag_test_case.ag_test_commands.findIndex(
         (ag_command: AGTestCommand) =>
-          ag_command.pk === this.d_active_ag_test_command!.pk,
+          ag_command.pk === d_active_ag_test_command.value!.pk,
       );
-
-      let num_cases = parent_ag_test_suite.ag_test_cases.length;
-      // if there is a command at the same index in the next case
-      if (num_cases - 1 > case_index) {
-        let next_case = parent_ag_test_suite.ag_test_cases[case_index + 1];
-        return next_case.ag_test_commands.length > command_index;
+      if (parent_ag_test_suite.ag_test_cases.length - 1 > case_index) {
+        parent_ag_test_case =
+          parent_ag_test_suite!.ag_test_cases[case_index + 1];
+      } else {
+        parent_ag_test_suite = d_ag_test_suites.value[suite_index + 1];
+        parent_ag_test_case = parent_ag_test_suite!.ag_test_cases[0];
       }
-      // if you can go to the next suite
-      else if (suite_index < this.d_ag_test_suites.length - 1) {
-        let next_suite = this.d_ag_test_suites[suite_index + 1];
-        if (next_suite.ag_test_cases.length > 0) {
-          let next_case = next_suite.ag_test_cases[0];
-          return next_case.ag_test_commands.length > command_index;
+      update_active_item(parent_ag_test_case!.ag_test_commands[command_index]);
+    };
+
+    const go_to_prev_ag_test_case = () => {
+      let [parent_ag_test_suite, parent_ag_test_case] =
+        find_parent_suite_and_test_case(
+          d_active_ag_test_command.value!,
+          d_ag_test_suites.value,
+        )!;
+      let suite_index = d_ag_test_suites.value.findIndex(
+        (ag_suite: AGTestSuite) => ag_suite.pk === parent_ag_test_suite.pk,
+      );
+      let case_index = parent_ag_test_suite.ag_test_cases.findIndex(
+        (ag_case: AGTestCase) => ag_case.pk === parent_ag_test_case.pk,
+      );
+      let command_index = parent_ag_test_case.ag_test_commands.findIndex(
+        (ag_command: AGTestCommand) =>
+          ag_command.pk === d_active_ag_test_command.value!.pk,
+      );
+      if (case_index !== 0) {
+        parent_ag_test_case =
+          parent_ag_test_suite.ag_test_cases[case_index - 1];
+      } else {
+        parent_ag_test_suite = d_ag_test_suites.value[suite_index - 1];
+        let num_cases = parent_ag_test_suite.ag_test_cases.length;
+        parent_ag_test_case = parent_ag_test_suite.ag_test_cases[num_cases - 1];
+      }
+      update_active_item(parent_ag_test_case!.ag_test_commands[command_index]);
+    };
+
+    const add_ag_test_suite = new_handle_api_errors_async(
+      new_make_error_handler_func(api_errors),
+    )(async () => {
+      try {
+        d_adding_suite.value = true;
+        let new_suite = await AGTestSuite.create(props.project.pk, {
+          name: d_new_ag_test_suite_name.value,
+        });
+        d_show_new_ag_test_suite_modal.value = false;
+        d_new_ag_test_suite_name.value = "";
+      } finally {
+        d_adding_suite.value = false;
+      }
+    });
+
+    const observer = {
+      update_instructor_file_created: (
+        instructor_file: InstructorFile,
+      ): void => {},
+      update_instructor_file_renamed: (
+        instructor_file: InstructorFile,
+        old_name: string,
+      ): void => {},
+      update_instructor_file_content_changed: (
+        instructor_file: InstructorFile,
+        new_content: Blob,
+      ): void => {},
+      update_instructor_file_deleted: (
+        instructor_file: InstructorFile,
+      ): void => {
+        for (let suite of d_ag_test_suites.value) {
+          suite.instructor_files_needed.splice(
+            suite.instructor_files_needed.findIndex(
+              (file) => file.pk === instructor_file.pk,
+            ),
+            1,
+          );
         }
-      }
-    }
-    return false;
-  }
-
-  go_to_next_ag_test_case() {
-    let [parent_ag_test_suite, parent_ag_test_case] =
-      find_parent_suite_and_test_case(
-        this.d_active_ag_test_command!,
-        this.d_ag_test_suites,
-      )!;
-
-    let suite_index = this.d_ag_test_suites.findIndex(
-      (ag_suite: AGTestSuite) => ag_suite.pk === parent_ag_test_suite.pk,
-    );
-    let case_index = parent_ag_test_suite.ag_test_cases.findIndex(
-      (ag_case: AGTestCase) => ag_case.pk === parent_ag_test_case.pk,
-    );
-    let command_index = parent_ag_test_case.ag_test_commands.findIndex(
-      (ag_command: AGTestCommand) =>
-        ag_command.pk === this.d_active_ag_test_command!.pk,
-    );
-
-    if (parent_ag_test_suite.ag_test_cases.length - 1 > case_index) {
-      parent_ag_test_case = parent_ag_test_suite!.ag_test_cases[case_index + 1];
-    } else {
-      parent_ag_test_suite = this.d_ag_test_suites[suite_index + 1];
-      parent_ag_test_case = parent_ag_test_suite!.ag_test_cases[0];
-    }
-    this.update_active_item(
-      parent_ag_test_case!.ag_test_commands[command_index],
-    );
-  }
-
-  go_to_prev_ag_test_case() {
-    let [parent_ag_test_suite, parent_ag_test_case] =
-      find_parent_suite_and_test_case(
-        this.d_active_ag_test_command!,
-        this.d_ag_test_suites,
-      )!;
-
-    let suite_index = this.d_ag_test_suites.findIndex(
-      (ag_suite: AGTestSuite) => ag_suite.pk === parent_ag_test_suite.pk,
-    );
-    let case_index = parent_ag_test_suite.ag_test_cases.findIndex(
-      (ag_case: AGTestCase) => ag_case.pk === parent_ag_test_case.pk,
-    );
-    let command_index = parent_ag_test_case.ag_test_commands.findIndex(
-      (ag_command: AGTestCommand) =>
-        ag_command.pk === this.d_active_ag_test_command!.pk,
-    );
-
-    if (case_index !== 0) {
-      parent_ag_test_case = parent_ag_test_suite.ag_test_cases[case_index - 1];
-    } else {
-      parent_ag_test_suite = this.d_ag_test_suites[suite_index - 1];
-      let num_cases = parent_ag_test_suite.ag_test_cases.length;
-      parent_ag_test_case = parent_ag_test_suite.ag_test_cases[num_cases - 1];
-    }
-    this.update_active_item(
-      parent_ag_test_case!.ag_test_commands[command_index],
-    );
-  }
-
-  get settings_region_label() {
-    return this.d_active_ag_test_suite !== null
-      ? "Suite settings"
-      : "Command settings";
-  }
-
-  get active_level_is_suite() {
-    return this.d_active_ag_test_suite !== null;
-  }
-
-  get active_level_is_command() {
-    return this.d_active_ag_test_command !== null;
-  }
-
-  @handle_api_errors_async(make_error_handler_func())
-  async add_ag_test_suite() {
-    try {
-      this.d_adding_suite = true;
-      let new_suite = await AGTestSuite.create(this.project.pk, {
-        name: this.d_new_ag_test_suite_name,
-      });
-      this.d_show_new_ag_test_suite_modal = false;
-      this.d_new_ag_test_suite_name = "";
-    } finally {
-      this.d_adding_suite = false;
-    }
-  }
-
-  // InstructorFileObserver and ExpectedStudentFileObserver ---------------------------------------
-
-  update_instructor_file_created(instructor_file: InstructorFile): void {}
-  update_instructor_file_renamed(
-    instructor_file: InstructorFile,
-    old_name: string,
-  ): void {}
-  update_instructor_file_content_changed(
-    instructor_file: InstructorFile,
-    new_content: Blob,
-  ): void {}
-  update_instructor_file_deleted(instructor_file: InstructorFile): void {
-    for (let suite of this.d_ag_test_suites) {
-      suite.instructor_files_needed.splice(
-        suite.instructor_files_needed.findIndex(
-          (file) => file.pk === instructor_file.pk,
-        ),
-        1,
-      );
-    }
-  }
-  update_expected_student_file_created(
-    expected_student_file: ExpectedStudentFile,
-  ): void {}
-  update_expected_student_file_changed(
-    expected_student_file: ExpectedStudentFile,
-  ): void {}
-  update_expected_student_file_deleted(
-    expected_student_file: ExpectedStudentFile,
-  ): void {
-    for (let suite of this.d_ag_test_suites) {
-      suite.student_files_needed.splice(
-        suite.student_files_needed.findIndex(
-          (file) => file.pk === expected_student_file.pk,
-        ),
-        1,
-      );
-    }
-  }
-
-  // SuiteObserver -------------------------------------------------------------------------------
-
-  update_ag_test_suite_created(ag_test_suite: AGTestSuite): void {
-    if (ag_test_suite.project === this.project.pk) {
-      this.d_ag_test_suites.push(ag_test_suite);
-      this.update_active_item(ag_test_suite);
-    }
-  }
-
-  update_ag_test_suite_changed(ag_test_suite: AGTestSuite): void {
-    if (ag_test_suite.project === this.project.pk) {
-      let index = this.d_ag_test_suites.findIndex(
-        (suite: AGTestSuite) => suite.pk === ag_test_suite.pk,
-      );
-      Vue.set(
-        this.d_ag_test_suites,
-        index,
-        deep_copy(ag_test_suite, AGTestSuite),
-      );
-    }
-  }
-
-  update_ag_test_suite_deleted(ag_test_suite: AGTestSuite): void {
-    if (ag_test_suite.project !== this.project.pk) {
-      return;
-    }
-
-    let index = this.d_ag_test_suites.findIndex(
-      (suite: AGTestSuite) => ag_test_suite.pk === suite.pk,
-    );
-    this.d_ag_test_suites.splice(index, 1);
-
-    let suite_was_active =
-      this.d_active_ag_test_suite !== null &&
-      ag_test_suite.pk === this.d_active_ag_test_suite.pk;
-    if (suite_was_active) {
-      if (this.d_ag_test_suites.length === 0) {
-        this.update_active_item(null);
-      } else if (index === this.d_ag_test_suites.length) {
-        this.update_active_item(this.d_ag_test_suites[index - 1]);
-      } else {
-        this.update_active_item(this.d_ag_test_suites[index]);
-      }
-    }
-  }
-
-  update_ag_test_suites_order_changed(
-    project_pk: number,
-    ag_test_suite_order: number[],
-  ): void {}
-
-  // CaseObserver --------------------------------------------------------------------------------
-
-  update_ag_test_case_created(ag_test_case: AGTestCase): void {
-    let parent_suite = find_parent_suite(ag_test_case, this.d_ag_test_suites);
-    if (parent_suite !== null) {
-      parent_suite.ag_test_cases.push(ag_test_case);
-      // Cloning a test triggers an _ag_test_case_created notification.
-      this.update_active_item(ag_test_case);
-    }
-  }
-
-  update_ag_test_case_changed(ag_test_case: AGTestCase): void {
-    update_changed_ag_test_case(
-      deep_copy(ag_test_case, AGTestCase),
-      this.d_ag_test_suites,
-    );
-  }
-
-  update_ag_test_case_deleted(ag_test_case: AGTestCase): void {
-    let parent_suite_index = this.d_ag_test_suites.findIndex(
-      (ag_suite) => ag_suite.pk === ag_test_case.ag_test_suite,
-    );
-    if (parent_suite_index === -1) {
-      // Test case could belong to another project
-      return;
-    }
-
-    let parent_suite = this.d_ag_test_suites[parent_suite_index];
-    let case_index = parent_suite!.ag_test_cases.findIndex(
-      (test_case: AGTestCase) => test_case.pk === ag_test_case.pk,
-    );
-    let case_was_active: boolean =
-      this.d_active_ag_test_command !== null &&
-      this.d_active_ag_test_command.ag_test_case === ag_test_case.pk;
-    this.update_active_item(null);
-    parent_suite!.ag_test_cases.splice(case_index, 1);
-    if (case_was_active) {
-      if (parent_suite.ag_test_cases.length === 0) {
-        this.update_active_item(parent_suite!);
-      } else if (case_index === parent_suite!.ag_test_cases.length) {
-        this.update_active_item(parent_suite!.ag_test_cases[case_index - 1]);
-      } else {
-        this.update_active_item(parent_suite!.ag_test_cases[case_index]);
-      }
-    }
-  }
-
-  update_ag_test_cases_order_changed(
-    ag_test_suite_pk: number,
-    ag_test_case_order: number[],
-  ) {}
-
-  // CommandObserver------------------------------------------------------------------------------
-  update_ag_test_command_created(ag_test_command: AGTestCommand): void {
-    let parents = find_parent_suite_and_test_case(
-      ag_test_command,
-      this.d_ag_test_suites,
-    );
-    if (parents === null) {
-      // Command could belong to another project
-      return;
-    }
-
-    let [parent_ag_test_suite, parent_ag_test_case] = parents;
-    parent_ag_test_case.ag_test_commands.push(ag_test_command);
-
-    this.update_active_item(ag_test_command);
-  }
-
-  update_ag_test_command_changed(ag_test_command: AGTestCommand): void {
-    let parents = find_parent_suite_and_test_case(
-      ag_test_command,
-      this.d_ag_test_suites,
-    );
-    if (parents === null) {
-      // Command could belong to another project
-      return;
-    }
-
-    let [parent_ag_test_suite, parent_ag_test_case] = parents;
-    let command_index = parent_ag_test_case.ag_test_commands.findIndex(
-      (ag_command: AGTestCommand) => ag_command.pk === ag_test_command.pk,
-    );
-
-    Vue.set(
-      parent_ag_test_case.ag_test_commands,
-      command_index,
-      deep_copy(ag_test_command, AGTestCommand),
-    );
-  }
-
-  update_ag_test_command_deleted(ag_test_command: AGTestCommand): void {
-    let parents = find_parent_suite_and_test_case(
-      ag_test_command,
-      this.d_ag_test_suites,
-    );
-    if (parents === null) {
-      return;
-    }
-    let [parent_ag_test_suite, parent_ag_test_case] = parents;
-
-    let command_index = parent_ag_test_case.ag_test_commands.findIndex(
-      (ag_command: AGTestCommand) => ag_command.pk === ag_test_command.pk,
-    );
-
-    let command_was_active =
-      this.d_active_ag_test_command !== null &&
-      ag_test_command.pk === this.d_active_ag_test_command!.pk;
-    parent_ag_test_case!.ag_test_commands.splice(command_index, 1);
-    if (command_was_active) {
-      if (command_index === parent_ag_test_case!.ag_test_commands.length) {
-        this.update_active_item(
-          parent_ag_test_case!.ag_test_commands[command_index - 1],
+      },
+      update_expected_student_file_created: (
+        expected_student_file: ExpectedStudentFile,
+      ): void => {},
+      update_expected_student_file_changed: (
+        expected_student_file: ExpectedStudentFile,
+      ): void => {},
+      update_expected_student_file_deleted: (
+        expected_student_file: ExpectedStudentFile,
+      ): void => {
+        for (let suite of d_ag_test_suites.value) {
+          suite.student_files_needed.splice(
+            suite.student_files_needed.findIndex(
+              (file) => file.pk === expected_student_file.pk,
+            ),
+            1,
+          );
+        }
+      },
+      update_ag_test_suite_created: (ag_test_suite: AGTestSuite): void => {
+        if (ag_test_suite.project === props.project.pk) {
+          d_ag_test_suites.value.push(ag_test_suite);
+          update_active_item(ag_test_suite);
+        }
+      },
+      update_ag_test_suite_changed: (ag_test_suite: AGTestSuite): void => {
+        if (ag_test_suite.project === props.project.pk) {
+          let index = d_ag_test_suites.value.findIndex(
+            (suite: AGTestSuite) => suite.pk === ag_test_suite.pk,
+          );
+          d_ag_test_suites.value[index] = deep_copy(ag_test_suite, AGTestSuite);
+        }
+      },
+      update_ag_test_suite_deleted: (ag_test_suite: AGTestSuite): void => {
+        if (ag_test_suite.project !== props.project.pk) {
+          return;
+        }
+        let index = d_ag_test_suites.value.findIndex(
+          (suite: AGTestSuite) => ag_test_suite.pk === suite.pk,
         );
-      } else {
-        this.update_active_item(
-          parent_ag_test_case!.ag_test_commands[command_index],
+        d_ag_test_suites.value.splice(index, 1);
+        let suite_was_active =
+          d_active_ag_test_suite.value !== null &&
+          ag_test_suite.pk === d_active_ag_test_suite.value.pk;
+        if (suite_was_active) {
+          if (d_ag_test_suites.value.length === 0) {
+            update_active_item(null);
+          } else if (index === d_ag_test_suites.value.length) {
+            update_active_item(d_ag_test_suites.value[index - 1]);
+          } else {
+            update_active_item(d_ag_test_suites.value[index]);
+          }
+        }
+      },
+      update_ag_test_suites_order_changed: (
+        project_pk: number,
+        ag_test_suite_order: number[],
+      ): void => {},
+      update_ag_test_case_created: (ag_test_case: AGTestCase): void => {
+        let parent_suite = find_parent_suite(
+          ag_test_case,
+          d_ag_test_suites.value,
         );
-      }
-    }
-  }
+        if (parent_suite !== null) {
+          parent_suite.ag_test_cases.push(ag_test_case);
+          // Cloning a test triggers an _ag_test_case_created notification.
+          update_active_item(ag_test_case);
+        }
+      },
+      update_ag_test_case_changed: (ag_test_case: AGTestCase): void => {
+        new_update_changed_ag_test_case(
+          deep_copy(ag_test_case, AGTestCase),
+          d_ag_test_suites.value,
+        );
+      },
+      update_ag_test_case_deleted: (ag_test_case: AGTestCase): void => {
+        let parent_suite_index = d_ag_test_suites.value.findIndex(
+          (ag_suite) => ag_suite.pk === ag_test_case.ag_test_suite,
+        );
+        if (parent_suite_index === -1) {
+          // Test case could belong to another project
+          return;
+        }
+        let parent_suite = d_ag_test_suites.value[parent_suite_index];
+        let case_index = parent_suite!.ag_test_cases.findIndex(
+          (test_case: AGTestCase) => test_case.pk === ag_test_case.pk,
+        );
+        let case_was_active: boolean =
+          d_active_ag_test_command.value !== null &&
+          d_active_ag_test_command.value.ag_test_case === ag_test_case.pk;
+        update_active_item(null);
+        parent_suite!.ag_test_cases.splice(case_index, 1);
+        if (case_was_active) {
+          if (parent_suite.ag_test_cases.length === 0) {
+            update_active_item(parent_suite!);
+          } else if (case_index === parent_suite!.ag_test_cases.length) {
+            update_active_item(parent_suite!.ag_test_cases[case_index - 1]);
+          } else {
+            update_active_item(parent_suite!.ag_test_cases[case_index]);
+          }
+        }
+      },
+      update_ag_test_cases_order_changed: (
+        ag_test_suite_pk: number,
+        ag_test_case_order: number[],
+      ) => {},
+      update_ag_test_command_created: (
+        ag_test_command: AGTestCommand,
+      ): void => {
+        let parents = find_parent_suite_and_test_case(
+          ag_test_command,
+          d_ag_test_suites.value,
+        );
+        if (parents === null) {
+          // Command could belong to another project
+          return;
+        }
+        let [parent_ag_test_suite, parent_ag_test_case] = parents;
+        parent_ag_test_case.ag_test_commands.push(ag_test_command);
+        update_active_item(ag_test_command);
+      },
+      update_ag_test_command_changed: (
+        ag_test_command: AGTestCommand,
+      ): void => {
+        let parents = find_parent_suite_and_test_case(
+          ag_test_command,
+          d_ag_test_suites.value,
+        );
+        if (parents === null) {
+          // Command could belong to another project
+          return;
+        }
+        let [parent_ag_test_suite, parent_ag_test_case] = parents;
+        let command_index = parent_ag_test_case.ag_test_commands.findIndex(
+          (ag_command: AGTestCommand) => ag_command.pk === ag_test_command.pk,
+        );
+        parent_ag_test_case.ag_test_commands[command_index] = deep_copy(
+          ag_test_command,
+          AGTestCommand,
+        );
+      },
+      update_ag_test_command_deleted: (
+        ag_test_command: AGTestCommand,
+      ): void => {
+        let parents = find_parent_suite_and_test_case(
+          ag_test_command,
+          d_ag_test_suites.value,
+        );
+        if (parents === null) {
+          return;
+        }
+        let [parent_ag_test_suite, parent_ag_test_case] = parents;
+        let command_index = parent_ag_test_case.ag_test_commands.findIndex(
+          (ag_command: AGTestCommand) => ag_command.pk === ag_test_command.pk,
+        );
+        let command_was_active =
+          d_active_ag_test_command.value !== null &&
+          ag_test_command.pk === d_active_ag_test_command.value!.pk;
+        parent_ag_test_case!.ag_test_commands.splice(command_index, 1);
+        if (command_was_active) {
+          if (command_index === parent_ag_test_case!.ag_test_commands.length) {
+            update_active_item(
+              parent_ag_test_case!.ag_test_commands[command_index - 1],
+            );
+          } else {
+            update_active_item(
+              parent_ag_test_case!.ag_test_commands[command_index],
+            );
+          }
+        }
+      },
+      update_ag_test_commands_order_changed: (
+        ag_test_case_pk: number,
+        ag_test_command_order: number[],
+      ) => {},
+    };
 
-  update_ag_test_commands_order_changed(
-    ag_test_case_pk: number,
-    ag_test_command_order: number[],
-  ) {}
-}
+    created();
+
+    return {
+      is_not_empty,
+      d_add_ag_test_suite_form_is_valid,
+      d_new_ag_test_suite_name,
+      d_adding_suite,
+      d_show_new_ag_test_suite_modal,
+      d_active_ag_test_suite,
+      d_active_ag_test_command,
+      d_loading,
+      d_ag_test_suites,
+      d_pre_drag_suite_order,
+      suite_order_syncer,
+      d_collapsed,
+      parent_ag_test_case,
+      parent_ag_test_suite,
+      parent_suite_and_test,
+      prev_ag_test_case_is_available,
+      next_ag_test_case_is_available,
+      settings_region_label,
+      active_level_is_suite,
+      active_level_is_command,
+      update_active_item,
+      open_new_ag_test_suite_modal,
+      move_ag_test_suite,
+      go_to_next_ag_test_case,
+      go_to_prev_ag_test_case,
+      add_ag_test_suite,
+      new_ag_test_suite_name,
+      api_errors,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 @import "@/styles/button_styles.scss";
 @import "@/styles/collapsible_sidebar.scss";

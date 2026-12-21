@@ -66,27 +66,32 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import {
   GradingStatus,
   Submission,
   SubmissionWithResults,
 } from "ag-client-typescript";
-
 import { format_datetime_short } from "@/utils";
+import { PropType, defineComponent } from "vue";
 
-@Component
-export default class SubmissionPanel extends Vue {
-  @Prop({ required: true })
-  submission!: SubmissionWithResults;
-
-  readonly GradingStatus = GradingStatus;
-  readonly format_datetime_short = format_datetime_short;
-}
+export default defineComponent({
+  name: "SubmissionPanel",
+  props: {
+    submission: {
+      type: null as unknown as PropType<SubmissionWithResults>,
+      required: true,
+    },
+  },
+  setup() {
+    return {
+      GradingStatus,
+      format_datetime_short,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/colors.scss";
 
 * {

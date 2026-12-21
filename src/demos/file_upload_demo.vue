@@ -15,21 +15,27 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from "vue-property-decorator";
-
 import FileUpload from "@/components/file_upload.vue";
+import { defineComponent } from "vue";
 
-@Component({
-  components: { FileUpload },
-})
-export default class FileUploadDemo extends Vue {
-  print_upload_files(files: File[]) {
-    console.log(files);
-  }
-}
+export default defineComponent({
+  name: "FileUploadDemo",
+  components: {
+    FileUpload,
+  },
+  setup() {
+    const print_upload_files = (files: File[]) => {
+      console.log(files);
+    };
+
+    return {
+      print_upload_files,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .spacer {
   height: 100px;
 }

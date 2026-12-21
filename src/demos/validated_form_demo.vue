@@ -87,50 +87,67 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from "vue-property-decorator";
-
 import Toggle from "@/components/toggle.vue";
 import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput, {
   ValidatorResponse,
 } from "@/components/validated_input.vue";
+import { ref, defineComponent } from "vue";
 
-@Component({
-  components: { Toggle, ValidatedForm, ValidatedInput },
-})
-export default class ValidatedFormDemo extends Vue {
-  d_data = {
-    id: 42,
-    name: "mars",
-  };
-  d_form_is_valid = false;
+export default defineComponent({
+  name: "ValidatedFormDemo",
+  components: {
+    Toggle,
+    ValidatedForm,
+    ValidatedInput,
+  },
+  setup() {
+    const d_data = ref({
+      id: 42,
+      name: "mars",
+    });
 
-  d_empty_val = "";
+    const d_form_is_valid = ref(false);
 
-  save_data() {
-    console.log("saved!");
-  }
+    const d_empty_val = ref("");
 
-  is_number(value: string): ValidatorResponse {
-    return {
-      is_valid: value !== "" && !isNaN(Number(value)),
-      error_msg: "Invalid number!",
+    const toggleable_input_value = ref(42);
+
+    const show_toggleable_input = ref(true);
+
+    const save_data = () => {
+      console.log("saved!");
     };
-  }
 
-  is_not_empty(value: string): ValidatorResponse {
-    return {
-      is_valid: value !== "",
-      error_msg: "This field is required!",
+    const is_number = (value: string): ValidatorResponse => {
+      return {
+        is_valid: value !== "" && !isNaN(Number(value)),
+        error_msg: "Invalid number!",
+      };
     };
-  }
 
-  toggleable_input_value = 42;
-  show_toggleable_input = true;
-}
+    const is_not_empty = (value: string): ValidatorResponse => {
+      return {
+        is_valid: value !== "",
+        error_msg: "This field is required!",
+      };
+    };
+
+    return {
+      d_data,
+      d_form_is_valid,
+      d_empty_val,
+      toggleable_input_value,
+      show_toggleable_input,
+      save_data,
+      is_number,
+      is_not_empty,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .disabled {
   background-color: red;
 }

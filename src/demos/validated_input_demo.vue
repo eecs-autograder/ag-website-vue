@@ -161,140 +161,174 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from "vue-property-decorator";
-
 import ValidatedInput, {
   ValidatorResponse,
 } from "@/components/validated_input.vue";
+import { Ref, ref, defineComponent } from "vue";
 
-@Component({
-  components: { ValidatedInput },
-})
-export default class ValidatedInputDemo extends Vue {
-  number_input: number = 12;
-  number_input_2: number = 2;
-  custom_obj_input: object = {
-    field1: 12,
-  };
-  mario_character_input: string = "mario";
-  textarea_input: string = "";
-  obj_input_style = {
-    "background-color": "lightblue",
-    color: "green",
-  };
+export default defineComponent({
+  name: "ValidatedInputDemo",
+  components: {
+    ValidatedInput,
+  },
+  setup() {
+    const number_input = ref<number>(12);
 
-  validated_input_1_valid = false;
-  validated_input_3_valid = false;
-  validated_input_4_valid = false;
+    const number_input_2 = ref<number>(2);
 
-  /* Validated number functions */
-  is_number(value: string): ValidatorResponse {
-    return {
-      is_valid: value !== "" && !isNaN(Number(value)),
-      error_msg: "Invalid number!",
+    const custom_obj_input = ref({
+      field1: 12,
+    }) as Ref<object>;
+
+    const mario_character_input = ref<string>("mario");
+
+    const textarea_input = ref<string>("");
+
+    const obj_input_style = ref({
+      "background-color": "lightblue",
+      color: "green",
+    });
+
+    const validated_input_1_valid = ref(false);
+
+    const validated_input_3_valid = ref(false);
+
+    const validated_input_4_valid = ref(false);
+
+    const is_number = (value: string): ValidatorResponse => {
+      return {
+        is_valid: value !== "" && !isNaN(Number(value)),
+        error_msg: "Invalid number!",
+      };
     };
-  }
 
-  is_negative(value: string): ValidatorResponse {
-    return {
-      is_valid: this.is_number(value).is_valid && value[0] === "-",
-      error_msg: "Not negative!",
+    const is_negative = (value: string): ValidatorResponse => {
+      return {
+        is_valid: is_number(value).is_valid && value[0] === "-",
+        error_msg: "Not negative!",
+      };
     };
-  }
 
-  is_even(value: string): ValidatorResponse {
-    return {
-      is_valid:
-        this.is_number(value).is_valid && // Check if valid number
-        parseFloat(value) === parseInt(value, 10) && // Check if integer
-        parseInt(value, 10) % 2 === 0, // Check if even
-      error_msg: "Not even!",
+    const is_even = (value: string): ValidatorResponse => {
+      return {
+        is_valid:
+          is_number(value).is_valid &&
+          // Check if valid number
+          parseFloat(value) === parseInt(value, 10) &&
+          // Check if integer
+          parseInt(value, 10) % 2 === 0,
+        // Check if even
+        error_msg: "Not even!",
+      };
     };
-  }
 
-  /* Validated object functions */
-  obj_has_only_field1_and_val_is_a_number(str_obj: string): ValidatorResponse {
-    const error_msg =
-      "field1 does not exist, or is not the only field, " +
-      "or value of field1 is not a number";
-
-    let is_valid = false;
-
-    if (this.obj_is_json(str_obj).is_valid) {
-      let json = JSON.parse(str_obj);
-      let keys = Object.keys(json);
-
-      if (
-        keys.length === 1 &&
-        keys[0] === "field1" &&
-        this.is_number(json[keys[0]]).is_valid
-      ) {
-        is_valid = true;
+    const obj_has_only_field1_and_val_is_a_number = (
+      str_obj: string,
+    ): ValidatorResponse => {
+      const error_msg =
+        "field1 does not exist, or is not the only field, " +
+        "or value of field1 is not a number";
+      let is_valid = false;
+      if (obj_is_json(str_obj).is_valid) {
+        let json = JSON.parse(str_obj);
+        let keys = Object.keys(json);
+        if (
+          keys.length === 1 &&
+          keys[0] === "field1" &&
+          is_number(json[keys[0]]).is_valid
+        ) {
+          is_valid = true;
+        }
       }
-    }
+      return {
+        is_valid: is_valid,
+        error_msg: error_msg,
+      };
+    };
+
+    const obj_is_json = (str_obj: string): ValidatorResponse => {
+      const error_msg = "Not valid object (JSON) syntax!";
+      try {
+        JSON.parse(str_obj); // Will fail if not valid JSON
+        return {
+          is_valid: true,
+          error_msg: error_msg,
+        };
+      } catch (e) {
+        return {
+          is_valid: false,
+          error_msg: error_msg,
+        };
+      }
+    };
+
+    const obj_to_string = (obj: object): string => {
+      return JSON.stringify(obj);
+    };
+
+    const string_to_obj = (str_obj: string): object => {
+      return JSON.parse(str_obj);
+    };
+
+    const is_mario_or_luigi = (value: string): ValidatorResponse => {
+      value = value.toLowerCase();
+      return {
+        is_valid: value === "mario" || value === "luigi",
+        error_msg: "Not Mario or Luigi! Proposterous!",
+      };
+    };
+
+    const is_30_chars_or_longer = (value: string): ValidatorResponse => {
+      return {
+        is_valid: value.length >= 30,
+        error_msg: "Input must contain 30 characters or more",
+      };
+    };
+
+    const has_newline_char = (value: string): ValidatorResponse => {
+      return {
+        is_valid: value.match(/\n/g) !== null && value.match(/\n/g)!.length > 0,
+        error_msg: "No newline character found",
+      };
+    };
+
+    const is_in_range_1_to_10 = (value: string): ValidatorResponse => {
+      return {
+        is_valid:
+          is_number(value).is_valid &&
+          parseInt(value, 10) <= 10 &&
+          parseInt(value, 10) >= 1,
+        error_msg: "Please enter a number 1 to 10",
+      };
+    };
 
     return {
-      is_valid: is_valid,
-      error_msg: error_msg,
+      number_input,
+      number_input_2,
+      custom_obj_input,
+      mario_character_input,
+      textarea_input,
+      obj_input_style,
+      validated_input_1_valid,
+      validated_input_3_valid,
+      validated_input_4_valid,
+      is_number,
+      is_negative,
+      is_even,
+      obj_has_only_field1_and_val_is_a_number,
+      obj_is_json,
+      obj_to_string,
+      string_to_obj,
+      is_mario_or_luigi,
+      is_30_chars_or_longer,
+      has_newline_char,
+      is_in_range_1_to_10,
     };
-  }
-
-  obj_is_json(str_obj: string): ValidatorResponse {
-    const error_msg = "Not valid object (JSON) syntax!";
-
-    try {
-      JSON.parse(str_obj); // Will fail if not valid JSON
-      return { is_valid: true, error_msg: error_msg };
-    } catch (e) {
-      return { is_valid: false, error_msg: error_msg };
-    }
-  }
-
-  obj_to_string(obj: object): string {
-    return JSON.stringify(obj);
-  }
-
-  string_to_obj(str_obj: string): object {
-    return JSON.parse(str_obj);
-  }
-
-  is_mario_or_luigi(value: string): ValidatorResponse {
-    value = value.toLowerCase();
-
-    return {
-      is_valid: value === "mario" || value === "luigi",
-      error_msg: "Not Mario or Luigi! Proposterous!",
-    };
-  }
-
-  /* Validated textarea functions */
-  is_30_chars_or_longer(value: string): ValidatorResponse {
-    return {
-      is_valid: value.length >= 30,
-      error_msg: "Input must contain 30 characters or more",
-    };
-  }
-
-  has_newline_char(value: string): ValidatorResponse {
-    return {
-      is_valid: value.match(/\n/g) !== null && value.match(/\n/g)!.length > 0,
-      error_msg: "No newline character found",
-    };
-  }
-
-  is_in_range_1_to_10(value: string): ValidatorResponse {
-    return {
-      is_valid:
-        this.is_number(value).is_valid &&
-        parseInt(value, 10) <= 10 &&
-        parseInt(value, 10) >= 1,
-      error_msg: "Please enter a number 1 to 10",
-    };
-  }
-}
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .my-label {
   display: block;
   padding-bottom: 8px;

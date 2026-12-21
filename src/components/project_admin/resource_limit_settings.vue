@@ -109,8 +109,6 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import InfoBlurb from "@/components/InfoBlurb.vue";
 import Tooltip from "@/components/tooltip.vue";
 import ValidatedInput from "@/components/validated_input.vue";
@@ -126,13 +124,13 @@ import {
   make_min_value_validator,
   string_to_num,
 } from "@/validators";
+import { PropType, Ref, ref, watch, defineComponent } from "vue";
 
 class ResourceLimits {
   time_limit: number;
   use_virtual_memory_limit: boolean;
   virtual_memory_limit: number;
   block_process_spawn: boolean;
-
   constructor(args: ResourceLimits) {
     this.time_limit = args.time_limit;
     this.use_virtual_memory_limit = args.use_virtual_memory_limit;
@@ -141,41 +139,65 @@ class ResourceLimits {
   }
 }
 
-@Component({
+export default defineComponent({
+  name: "ResourceLimitSettings",
   components: {
     InfoBlurb,
     Tooltip,
     ValidatedInput,
   },
-})
-export default class ResourceLimitSettings extends Vue {
-  @Prop({ required: true })
-  resource_limits!: ResourceLimits;
+  props: {
+    resource_limits: {
+      type: null as unknown as PropType<ResourceLimits>,
+      required: true,
+    },
+  },
+  emits: ["field_change"],
+  setup(props) {
+    const d_resource_limits = ref(null) as Ref<ResourceLimits | null>;
 
-  d_resource_limits: ResourceLimits | null = null;
+    const is_greater_than_or_equal_to_zero = make_min_value_validator(0);
 
-  readonly is_not_empty = is_not_empty;
-  readonly is_integer = is_integer;
-  readonly is_greater_than_or_equal_to_zero = make_min_value_validator(0);
-  readonly is_greater_than_or_equal_to_one = make_min_value_validator(1);
-  readonly is_less_than_or_equal_to_zero = make_max_value_validator(0);
-  readonly string_to_num = string_to_num;
+    const is_greater_than_or_equal_to_one = make_min_value_validator(1);
 
-  readonly max_command_timeout_validator =
-    make_max_value_validator(MAX_COMMAND_TIMEOUT);
+    const is_less_than_or_equal_to_zero = make_max_value_validator(0);
 
-  created() {
-    this.d_resource_limits = new ResourceLimits(this.resource_limits);
-  }
+    const max_command_timeout_validator =
+      make_max_value_validator(MAX_COMMAND_TIMEOUT);
 
-  @Watch("resource_limits", { deep: true })
-  on_suite_changed(new_value: ResourceLimits, old_value: ResourceLimits) {
-    this.d_resource_limits = new ResourceLimits(new_value);
-  }
-}
+    const created = () => {
+      d_resource_limits.value = new ResourceLimits(props.resource_limits);
+    };
+
+    const on_suite_changed = (
+      new_value: ResourceLimits,
+      old_value: ResourceLimits,
+    ) => {
+      d_resource_limits.value = new ResourceLimits(new_value);
+    };
+
+    created();
+
+    watch(() => props.resource_limits, on_suite_changed, {
+      deep: true,
+    });
+
+    return {
+      d_resource_limits,
+      is_not_empty,
+      is_integer,
+      is_greater_than_or_equal_to_zero,
+      is_greater_than_or_equal_to_one,
+      is_less_than_or_equal_to_zero,
+      string_to_num,
+      max_command_timeout_validator,
+      on_suite_changed,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/forms.scss";
 
 * {

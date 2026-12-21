@@ -106,10 +106,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-
 import { Course, Group, GroupObserver, Project } from "ag-client-typescript";
-
 import {
   ArraySet,
   HasMemberNames,
@@ -122,10 +119,20 @@ import Modal from "@/components/modal.vue";
 import CreateSingleGroup from "@/components/project_admin/edit_groups/create_single_group.vue";
 import EditSingleGroup from "@/components/project_admin/edit_groups/edit_single_group.vue";
 import MergeGroups from "@/components/project_admin/edit_groups/merge_groups.vue";
-import { handle_global_errors_async } from "@/error_handling";
+import { new_handle_global_errors_async } from "@/error_handling";
 import { deep_copy, format_datetime } from "@/utils";
+import {
+  PropType,
+  Ref,
+  ref,
+  computed,
+  onMounted,
+  onBeforeUnmount,
+  defineComponent,
+} from "vue";
 
-@Component({
+export default defineComponent({
+  name: "EditGroups",
   components: {
     CreateSingleGroup,
     EditSingleGroup,
@@ -133,138 +140,161 @@ import { deep_copy, format_datetime } from "@/utils";
     MergeGroups,
     Modal,
   },
-})
-export default class EditGroups extends Vue implements GroupObserver {
-  @Prop({ required: true, type: Project })
-  project!: Project;
+  props: {
+    project: {
+      type: Object as PropType<Project>,
+      required: true,
+    },
+    course: {
+      type: Object as PropType<Course>,
+      required: true,
+    },
+  },
+  setup(props) {
+    const d_loading = ref(true);
 
-  @Prop({ required: true, type: Course })
-  course!: Course;
-
-  d_loading = true;
-
-  groups_by_members = new ArraySet<Group, HasMemberNames>([], {
-    less_func: member_names_less,
-  });
-  groups_by_pk = new ArraySet<Group, HasPK>([], { less_func: pk_less });
-  private d_groups_with_extensions = new ArraySet<Group, HasPK>([], {
-    less_func: pk_less,
-  });
-  selected_group: Group | null = null;
-  d_show_create_group_modal = false;
-  d_show_merge_groups_modal = false;
-
-  readonly format_datetime = format_datetime;
-
-  @handle_global_errors_async
-  async created() {
-    let groups = await Group.get_all_from_project(this.project.pk);
-
-    this.groups_by_members = new ArraySet<Group, HasMemberNames>(
-      groups.slice(),
-      { less_func: member_names_less },
+    const groups_by_members = ref(
+      new ArraySet<Group, HasMemberNames>([], {
+        less_func: member_names_less,
+      }),
     );
-    this.groups_by_pk = new ArraySet<Group, HasPK>(groups.slice(), {
-      less_func: pk_less,
+
+    const groups_by_pk = ref(
+      new ArraySet<Group, HasPK>([], {
+        less_func: pk_less,
+      }),
+    );
+
+    const d_groups_with_extensions = ref(
+      new ArraySet<Group, HasPK>([], {
+        less_func: pk_less,
+      }),
+    );
+
+    const selected_group = ref(null) as Ref<Group | null>;
+
+    const d_show_create_group_modal = ref(false);
+
+    const d_show_merge_groups_modal = ref(false);
+
+    const groups_with_extensions = computed(() => {
+      let groups = d_groups_with_extensions.value.data.slice();
+      groups.sort((group_a: Group, group_b: Group) => {
+        if (group_a.extended_due_date === group_b.extended_due_date) {
+          return group_a.member_names[0].localeCompare(group_b.member_names[0]);
+        }
+        return group_a.extended_due_date!.localeCompare(
+          group_b.extended_due_date!,
+        );
+      });
+      return groups;
     });
 
-    this.d_groups_with_extensions = new ArraySet<Group, HasPK>(
-      groups.filter((group) => group.extended_due_date !== null),
-      { less_func: pk_less },
-    );
-    this.d_loading = false;
-  }
-
-  mounted() {
-    Group.subscribe(this);
-  }
-
-  beforeDestroy() {
-    Group.unsubscribe(this);
-  }
-
-  get groups_with_extensions() {
-    let groups = this.d_groups_with_extensions.data.slice();
-    groups.sort((group_a: Group, group_b: Group) => {
-      if (group_a.extended_due_date === group_b.extended_due_date) {
-        return group_a.member_names[0].localeCompare(group_b.member_names[0]);
-      }
-      return group_a.extended_due_date!.localeCompare(
-        group_b.extended_due_date!,
+    const created = new_handle_global_errors_async(async () => {
+      let groups = await Group.get_all_from_project(props.project.pk);
+      groups_by_members.value = new ArraySet<Group, HasMemberNames>(
+        groups.slice(),
+        {
+          less_func: member_names_less,
+        },
       );
+      groups_by_pk.value = new ArraySet<Group, HasPK>(groups.slice(), {
+        less_func: pk_less,
+      });
+      d_groups_with_extensions.value = new ArraySet<Group, HasPK>(
+        groups.filter((group) => group.extended_due_date !== null),
+        {
+          less_func: pk_less,
+        },
+      );
+      d_loading.value = false;
     });
 
-    return groups;
-  }
+    onMounted(() => {
+      Group.subscribe(observer);
+    });
 
-  update_group_created(group: Group): void {
-    if (group.project !== this.project.pk) {
-      return;
-    }
+    onBeforeUnmount(() => {
+      Group.unsubscribe(observer);
+    });
 
-    let copy = deep_copy(group, Group);
-    this.groups_by_pk.insert(copy);
-    this.groups_by_members.insert(copy);
+    const observer = {
+      update_group_created: (group: Group): void => {
+        if (group.project !== props.project.pk) {
+          return;
+        }
+        let copy = deep_copy(group, Group);
+        groups_by_pk.value.insert(copy);
+        groups_by_members.value.insert(copy);
 
-    // Note: A newly created group won't have an extension.
+        // Note: A newly created group won't have an extension.
 
-    this.selected_group = copy;
-    this.d_show_create_group_modal = false;
-  }
+        selected_group.value = copy;
+        d_show_create_group_modal.value = false;
+      },
+      update_group_changed: (group: Group): void => {
+        if (group.project !== props.project.pk) {
+          return;
+        }
+        let original = groups_by_pk.value.get(group);
+        groups_by_members.value.remove(original);
+        groups_by_pk.value.remove(original);
+        let copy = deep_copy(group, Group);
+        groups_by_pk.value.insert(copy);
+        groups_by_members.value.insert(copy);
+        d_groups_with_extensions.value.remove(original, false);
+        if (copy.extended_due_date !== null) {
+          d_groups_with_extensions.value.insert(copy);
+        }
+      },
+      update_group_merged: (
+        new_group: Group,
+        group1_pk: number,
+        group2_pk: number,
+      ): void => {
+        if (new_group.project !== props.project.pk) {
+          return;
+        }
+        let original1 = groups_by_pk.value.get({
+          pk: group1_pk,
+        });
+        let original2 = groups_by_pk.value.get({
+          pk: group2_pk,
+        });
+        groups_by_members.value.remove(original1);
+        groups_by_members.value.remove(original2);
+        groups_by_pk.value.remove(original1);
+        groups_by_pk.value.remove(original2);
+        d_groups_with_extensions.value.remove(original1, false);
+        d_groups_with_extensions.value.remove(original2, false);
+        let copy = deep_copy(new_group, Group);
+        groups_by_pk.value.insert(copy);
+        groups_by_members.value.insert(copy);
+        if (copy.extended_due_date !== null) {
+          d_groups_with_extensions.value.insert(copy);
+        }
+        d_show_merge_groups_modal.value = false;
+      },
+    };
 
-  update_group_changed(group: Group): void {
-    if (group.project !== this.project.pk) {
-      return;
-    }
+    created();
 
-    let original = this.groups_by_pk.get(group);
-    this.groups_by_members.remove(original);
-    this.groups_by_pk.remove(original);
-
-    let copy = deep_copy(group, Group);
-    this.groups_by_pk.insert(copy);
-    this.groups_by_members.insert(copy);
-
-    this.d_groups_with_extensions.remove(original, false);
-    if (copy.extended_due_date !== null) {
-      this.d_groups_with_extensions.insert(copy);
-    }
-  }
-
-  update_group_merged(
-    new_group: Group,
-    group1_pk: number,
-    group2_pk: number,
-  ): void {
-    if (new_group.project !== this.project.pk) {
-      return;
-    }
-
-    let original1 = this.groups_by_pk.get({ pk: group1_pk });
-    let original2 = this.groups_by_pk.get({ pk: group2_pk });
-
-    this.groups_by_members.remove(original1);
-    this.groups_by_members.remove(original2);
-
-    this.groups_by_pk.remove(original1);
-    this.groups_by_pk.remove(original2);
-
-    this.d_groups_with_extensions.remove(original1, false);
-    this.d_groups_with_extensions.remove(original2, false);
-
-    let copy = deep_copy(new_group, Group);
-
-    this.groups_by_pk.insert(copy);
-    this.groups_by_members.insert(copy);
-    if (copy.extended_due_date !== null) {
-      this.d_groups_with_extensions.insert(copy);
-    }
-    this.d_show_merge_groups_modal = false;
-  }
-}
+    return {
+      d_loading,
+      groups_by_members,
+      groups_by_pk,
+      d_groups_with_extensions,
+      selected_group,
+      d_show_create_group_modal,
+      d_show_merge_groups_modal,
+      format_datetime,
+      groups_with_extensions,
+    };
+  },
+});
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/colors.scss";
 @import "@/styles/fixed_footer.scss";

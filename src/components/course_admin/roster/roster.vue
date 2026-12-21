@@ -85,10 +85,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-
 import { User } from "ag-client-typescript";
-
 import Tooltip from "@/components/tooltip.vue";
 import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput, {
@@ -96,95 +93,124 @@ import ValidatedInput, {
   ValidatorResponse,
 } from "@/components/validated_input.vue";
 import { generate_uid, is_email } from "@/utils";
+import { PropType, Ref, ref, computed, watch, defineComponent } from "vue";
 
-@Component({
+export default defineComponent({
+  name: "Roster",
   components: {
     Tooltip,
     ValidatedForm,
     ValidatedInput,
   },
-})
-export default class Roster extends Vue {
-  @Prop({ required: true, type: String })
-  user_role!: string;
+  props: {
+    user_role: {
+      type: String,
+      required: true,
+    },
+    roster: {
+      type: null as unknown as PropType<User[]>,
+      required: true,
+      validator: (prop) => prop instanceof Array || prop === null,
+    },
+    include_replace_button: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  emits: ["add_users", "replace_users", "remove_user"],
+  setup(props, { emit }) {
+    const add_users_textarea = ref(null) as Ref<ValidatedInputExposed | null>;
 
-  @Prop({
-    required: true,
-    validator: (prop) => prop instanceof Array || prop === null,
-  })
-  roster!: User[];
+    const d_form_is_valid = ref(false);
 
-  @Prop({ default: false, type: Boolean })
-  include_replace_button!: boolean;
+    const d_form_text = ref("");
 
-  d_form_is_valid = false;
+    const d_roster = ref(null) as Ref<User[] | null>;
 
-  d_form_text = "";
-  d_roster: User[] | null = null;
-
-  async created() {
-    this.initialize_roster(this.roster);
-  }
-
-  @Watch("roster")
-  on_roster_change(new_users: User[] | null, old_users: User[] | null) {
-    this.initialize_roster(new_users);
-  }
-
-  initialize_roster(users: User[] | null) {
-    if (users === null) {
-      return;
-    }
-
-    this.d_roster = users.slice(0);
-    this.d_roster.sort((user_a: User, user_b: User) => {
-      if (user_a.username <= user_b.username) {
-        return -1;
-      }
-      return 1;
+    const label_uuid = computed(() => {
+      return generate_uid();
     });
-  }
 
-  email_list_validator(value: string): ValidatorResponse {
-    let { valid_emails, invalid_emails } = parse_emails(value);
-
-    let is_valid = invalid_emails.length === 0;
-    let error_msg = is_valid
-      ? ""
-      : invalid_emails[0] + " is not a valid email.";
-    return {
-      is_valid: is_valid,
-      error_msg: error_msg,
+    const created = async () => {
+      initialize_roster(props.roster);
     };
-  }
 
-  add_users() {
-    let { valid_emails } = parse_emails(this.d_form_text);
-    this.$emit("add_users", valid_emails);
-  }
+    const on_roster_change = (
+      new_users: User[] | null,
+      old_users: User[] | null,
+    ) => {
+      initialize_roster(new_users);
+    };
 
-  replace_users() {
-    let { valid_emails } = parse_emails(this.d_form_text);
-    this.$emit("replace_users", valid_emails);
-  }
+    const initialize_roster = (users: User[] | null) => {
+      if (users === null) {
+        return;
+      }
+      d_roster.value = users.slice(0);
+      d_roster.value.sort((user_a: User, user_b: User) => {
+        if (user_a.username <= user_b.username) {
+          return -1;
+        }
+        return 1;
+      });
+    };
 
-  remove_person_from_roster(person_to_delete: User[], index: number) {
-    this.$emit("remove_user", person_to_delete);
-  }
+    const email_list_validator = (value: string): ValidatorResponse => {
+      let { valid_emails, invalid_emails } = parse_emails(value);
+      let is_valid = invalid_emails.length === 0;
+      let error_msg = is_valid
+        ? ""
+        : invalid_emails[0] + " is not a valid email.";
+      return {
+        is_valid: is_valid,
+        error_msg: error_msg,
+      };
+    };
 
-  reset_form() {
-    this.d_form_text = "";
-    let validated_input = <ValidatedInputExposed>this.$refs.add_users_textarea;
-    validated_input.reset_warning_state();
-    this.d_form_is_valid = false;
-  }
+    const add_users = () => {
+      let { valid_emails } = parse_emails(d_form_text.value);
+      emit("add_users", valid_emails);
+    };
 
-  // This only needs to be unique across instances of the component.
-  // We combine it with unique id fragrments for each form input label.
-  get label_uuid() {
-    return generate_uid();
-  }
-}
+    const replace_users = () => {
+      let { valid_emails } = parse_emails(d_form_text.value);
+      emit("replace_users", valid_emails);
+    };
+
+    const remove_person_from_roster = (
+      person_to_delete: User[],
+      index: number,
+    ) => {
+      emit("remove_user", person_to_delete);
+    };
+
+    const reset_form = () => {
+      d_form_text.value = "";
+      let validated_input = <ValidatedInputExposed>add_users_textarea.value;
+      validated_input.reset_warning_state();
+      d_form_is_valid.value = false;
+    };
+
+    created();
+
+    watch(() => props.roster, on_roster_change);
+
+    return {
+      d_form_is_valid,
+      d_form_text,
+      d_roster,
+      label_uuid,
+      on_roster_change,
+      initialize_roster,
+      email_list_validator,
+      add_users,
+      replace_users,
+      remove_person_from_roster,
+      reset_form,
+      add_users_textarea,
+    };
+  },
+});
 
 function parse_emails(to_parse: string): {
   valid_emails: string[];
@@ -205,12 +231,14 @@ function parse_emails(to_parse: string): {
       invalid_emails.push(username);
     }
   }
-
-  return { valid_emails: valid_emails, invalid_emails: invalid_emails };
+  return {
+    valid_emails: valid_emails,
+    invalid_emails: invalid_emails,
+  };
 }
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/button_styles.scss";
 @import "@/styles/colors.scss";
 @import "@/styles/forms.scss";
