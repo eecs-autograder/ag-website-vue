@@ -38,6 +38,7 @@
     </div>
 
     <div v-show="is_open" :id="`cases-container-${label_uid}`">
+      <!-- eslint-disable vue/no-mutating-props -->
       <draggable
         ref="ag_test_case_order"
         v-model="ag_test_suite.ag_test_cases"
@@ -312,6 +313,7 @@ export default defineComponent({
           cases.map((c) => c.pk),
         ),
       (saved) => {
+        // eslint-disable-next-line vue/no-mutating-props
         props.ag_test_suite.ag_test_cases = saved.slice();
       },
       (e) => {

@@ -10,7 +10,6 @@ export const test = base.extend<{
   page: Page;
   save: () => Promise<void>;
 }>({
-  // eslint-disable-next-line no-empty-pattern
   course: async ({}, use) => {
     const course = await make_course();
     await course.add_admins([admin]);

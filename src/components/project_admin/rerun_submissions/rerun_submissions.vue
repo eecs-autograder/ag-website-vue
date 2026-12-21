@@ -106,10 +106,7 @@
       </rerun-select-suite>
     </div>
 
-    <template
-      v-if="d_mutation_test_suites.length !== 0"
-      ref="choose_mutation_test_suites"
-    >
+    <template v-if="d_mutation_test_suites.length !== 0">
       <h2 class="step-header">3. Choose mutation testing suites</h2>
       <div class="checkbox-input-container">
         <label>

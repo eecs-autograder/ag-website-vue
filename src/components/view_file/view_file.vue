@@ -67,13 +67,11 @@
                not render any children. Since we don't have anything
                to gain from Vue's re-rendering optimization, we
                won't set a key here. -->
-          <!-- eslint-disable vue/require-v-for-key -->
           <tbody>
             <template
               v-for="(line_num, index) of num_lines_to_show"
               :key="index"
             >
-              <!-- eslint-enable -->
               <tr
                 :class="{
                   'commented-line': line_in_comment(index),

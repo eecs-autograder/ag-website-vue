@@ -519,10 +519,6 @@ $breadcrumb-font-size: 1.5rem;
 @use "@/styles/colors.scss" as *;
 @use "@/styles/global.scss" as *;
 
-@use "sass:color";
-@use "@/styles/colors.scss" as *;
-@use "@/styles/global.scss" as *;
-
 // Font Awesome 7 gives every icon the same width. Keep the natural widths.
 :root {
   --fa-width: auto;

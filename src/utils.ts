@@ -1,6 +1,5 @@
 import { LocationQuery } from "vue-router";
 import { Course } from "ag-client-typescript";
-// @ts-ignore
 import moment from "moment-timezone";
 import { Ref } from "vue";
 
@@ -242,7 +241,7 @@ export class NonNullAssertionError extends Error {
 
 export function blob_to_string(blob: Promise<Blob>): Promise<string> {
   const reader = new FileReader();
-  return new Promise(async (resolve, reject) => {
+  return new Promise((resolve, reject) => {
     reader.onload = () => {
       resolve(<string>reader.result);
     };
@@ -253,7 +252,7 @@ export function blob_to_string(blob: Promise<Blob>): Promise<string> {
       reject(new DOMException("Error converting blob to string."));
     };
 
-    reader.readAsText(await blob);
+    blob.then((data) => reader.readAsText(data), reject);
   });
 }
 

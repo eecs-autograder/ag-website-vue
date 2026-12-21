@@ -58,12 +58,9 @@ npm run e2e -- --ui
 In addition to the items listed here, all source code must follow our
 [Typescript/Vue coding standards](https://github.com/eecs-autograder/autograder.io/blob/master/coding_standards_typescript_vue.md).
 
-We are in the process of formatting the codebase using Prettier.
-At this time, only apply Prettier to the following:
-- New components written using the composition API
-- Test cases for new components
-- Components being converted to use the composition API
-Add the names of such files to the Prettier and eslint commands in static_analysis.bash.
+All of `src` is checked with eslint and formatted with Prettier.
+We are still in the process of linting and formatting the unit tests. When you
+update a test file, consider adding it to the `tests` list in static_analysis.bash.
 
 - HTML/CSS
     - Prefer classes to id's unless you can guarantee that only one element

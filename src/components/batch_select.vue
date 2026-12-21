@@ -79,6 +79,7 @@
 </template>
 
 <script lang="ts">
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import _ from "lodash";
 import Modal from "@/components/modal.vue";
 import { assert_not_null, generate_uid } from "@/utils";

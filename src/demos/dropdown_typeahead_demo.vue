@@ -95,6 +95,7 @@
 </template>
 
 <script lang="ts">
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import DropdownTypeahead from "@/components/dropdown_typeahead.vue";
 import { Ref, ref, defineComponent } from "vue";
 

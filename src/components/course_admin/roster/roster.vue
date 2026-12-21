@@ -134,7 +134,7 @@ export default defineComponent({
       return generate_uid();
     });
 
-    const created = async () => {
+    const created = () => {
       initialize_roster(props.roster);
     };
 
@@ -194,7 +194,7 @@ export default defineComponent({
       d_form_is_valid.value = false;
     };
 
-    void created();
+    created();
 
     watch(() => props.roster, on_roster_change, { deep: 1 });
 

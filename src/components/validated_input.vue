@@ -59,7 +59,7 @@ export default {
 };
 
 function default_to_string_func(value: unknown): string {
-  return "" + value;
+  return String(value);
 }
 
 function default_from_string_func(value: string): unknown {
@@ -111,7 +111,8 @@ function do_nothing(...args: unknown[]): void {}
 
 const props = withDefaults(
   defineProps<{
-    modelValue: any; // eslint-disable no-any
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    modelValue: any;
     aria_required?: boolean;
     validators: ValidatorFuncType[];
     to_string_fn?: ToStringFuncType;

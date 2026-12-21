@@ -159,7 +159,9 @@ export class ArraySet<
       this.items_equal_(elt, sentinal),
     );
     if (index === -1 && throw_if_not_found) {
-      throw new ArraySetElementNotFoundError(`Element ${sentinal} not found`);
+      throw new ArraySetElementNotFoundError(
+        `Element ${String(sentinal)} not found`,
+      );
     }
     return index;
   }

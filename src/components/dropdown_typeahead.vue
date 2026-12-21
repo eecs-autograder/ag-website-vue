@@ -40,6 +40,7 @@
 </template>
 
 <script lang="ts">
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import Dropdown from "@/components/dropdown.vue";
 import { DropdownExposed } from "@/exposed_component_types/dropdown_exposed";
 import { PropType, Ref, ref, computed, defineComponent } from "vue";

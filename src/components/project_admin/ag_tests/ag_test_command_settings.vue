@@ -1370,7 +1370,7 @@ export default defineComponent({
       d_editing_test_name.value = false;
     };
 
-    const created = async () => {
+    const created = () => {
       d_ag_test_command.value = deep_copy(props.ag_test_command, AGTestCommand);
     };
 
@@ -1447,7 +1447,7 @@ export default defineComponent({
       }
     };
 
-    void created();
+    created();
 
     watch(() => props.ag_test_command, on_test_command_change);
 

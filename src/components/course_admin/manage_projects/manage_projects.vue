@@ -50,7 +50,7 @@
     </div>
     <single-project
       v-else
-      v-for="(project, index) of projects"
+      v-for="project of projects"
       :key="project.pk"
       ref="single_project"
       class="project"

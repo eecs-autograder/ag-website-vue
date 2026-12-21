@@ -1,3 +1,5 @@
+<!-- Parents show and hide the whole modal with v-if. -->
+<!-- eslint-disable vue/require-toggle-inside-transition -->
 <template>
   <transition name="modal">
     <div

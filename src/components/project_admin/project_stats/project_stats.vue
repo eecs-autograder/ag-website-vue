@@ -341,7 +341,7 @@ export default defineComponent({
                 // Staff will be filtered out after we load the data
                 include_staff: true,
                 // The less-surprising behavior for this is to include students with extensions.
-                // @ts-ignore
+                // @ts-expect-error: missing from the ag-client types
                 include_pending_extensions: true,
               },
             );

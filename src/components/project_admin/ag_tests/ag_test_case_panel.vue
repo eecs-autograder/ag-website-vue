@@ -96,6 +96,7 @@
       class="commands-container"
       v-show="is_open && has_multiple_commands"
     >
+      <!-- eslint-disable vue/no-mutating-props -->
       <draggable
         ref="ag_test_command_order"
         v-model="ag_test_case.ag_test_commands"
@@ -376,6 +377,7 @@ export default defineComponent({
           cmds.map((cmd) => cmd.pk),
         ),
       (saved) => {
+        // eslint-disable-next-line vue/no-mutating-props
         props.ag_test_case.ag_test_commands = saved.slice();
       },
       (e) => {

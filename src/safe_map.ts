@@ -45,7 +45,7 @@ export class SafeMap<K, V> {
         }
         return default_val;
       }
-      throw new SafeMapError(`Key Error: "${key}" not found in map`);
+      throw new SafeMapError(`Key Error: "${String(key)}" not found in map`);
     }
     return this.map_.get(key)!;
   }

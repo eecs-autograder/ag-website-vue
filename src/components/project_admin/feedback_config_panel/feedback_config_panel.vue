@@ -132,7 +132,7 @@ export default defineComponent({
       // We have to use the keys of preset because they do not have the "visible"
       // option that the config has.
       for (const key of Object.keys(preset)) {
-        // @ts-ignore
+        // @ts-expect-error: we index with string keys
         if (config[key] !== preset[key]) {
           return false;
         }

@@ -427,7 +427,9 @@ export default defineComponent({
     });
 
     const full_build_history = computed(() => {
-      return d_build_tasks.value.sort((first, second) => second.pk - first.pk);
+      return d_build_tasks.value
+        .slice()
+        .sort((first, second) => second.pk - first.pk);
     });
 
     const selected_image = computed(() => {
@@ -468,12 +470,13 @@ export default defineComponent({
 
     const load_images_and_build_tasks = handle_global_errors_async(async () => {
       return toggle(d_loading_images_and_tasks, "value", async () => {
-        [d_sandbox_images.value, d_build_tasks.value] = await Promise.all([
-          await SandboxDockerImage.get_images(props.course?.pk ?? null),
-          await BuildSandboxDockerImageTask.get_build_tasks(
-            props.course?.pk ?? null,
-          ),
-        ]);
+        const images = await SandboxDockerImage.get_images(
+          props.course?.pk ?? null,
+        );
+        d_build_tasks.value = await BuildSandboxDockerImageTask.get_build_tasks(
+          props.course?.pk ?? null,
+        );
+        d_sandbox_images.value = images;
       });
     });
 
