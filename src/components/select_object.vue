@@ -67,5 +67,5 @@ function update_value() {
 </script>
 
 <style scoped lang="scss">
-@import "@/styles/forms.scss";
+@use "@/styles/forms.scss" as *;
 </style>

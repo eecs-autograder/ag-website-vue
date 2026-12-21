@@ -503,12 +503,11 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/button_styles.scss";
-@import "@/styles/colors.scss";
-@import "@/styles/forms.scss";
-@import "@/styles/modal.scss";
-
-@import "./ag_tests.scss";
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/colors.scss" as *;
+@use "@/styles/forms.scss" as *;
+@use "@/styles/modal.scss" as *;
+@use "./ag_tests.scss" as *;
 
 .danger-zone-container {
   // We want to have ample space between the delete button and the

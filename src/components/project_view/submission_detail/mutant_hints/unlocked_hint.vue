@@ -154,9 +154,9 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/colors.scss";
-@import "@/styles/forms.scss";
-@import "@/styles/button_styles.scss";
+@use "@/styles/colors.scss" as *;
+@use "@/styles/forms.scss" as *;
+@use "@/styles/button_styles.scss" as *;
 
 .unlocked-hint {
   // margin-top: .5rem;

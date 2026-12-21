@@ -94,8 +94,8 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/colors.scss";
-@import "@/styles/button_styles.scss";
+@use "@/styles/colors.scss" as *;
+@use "@/styles/button_styles.scss" as *;
 
 .trash-can {
   margin: 0 0 0 5px;

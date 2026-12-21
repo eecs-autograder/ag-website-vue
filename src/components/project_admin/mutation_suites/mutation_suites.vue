@@ -887,13 +887,13 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/button_styles.scss";
-@import "@/styles/collapsible_sidebar.scss";
-@import "@/styles/colors.scss";
-@import "@/styles/forms.scss";
-@import "@/styles/list_panels.scss";
-@import "@/styles/loading.scss";
-@import "@/styles/modal.scss";
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/collapsible_sidebar.scss" as *;
+@use "@/styles/colors.scss" as *;
+@use "@/styles/forms.scss" as *;
+@use "@/styles/list_panels.scss" as *;
+@use "@/styles/loading.scss" as *;
+@use "@/styles/modal.scss" as *;
 
 * {
   box-sizing: border-box;

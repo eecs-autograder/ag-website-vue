@@ -1,5 +1,6 @@
+@use "@/styles/colors.scss" as *;
+
 .loading {
-  @import "@/styles/colors.scss";
   color: $stormy-gray-light;
 }
 

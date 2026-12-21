@@ -257,8 +257,8 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/button_styles.scss";
-@import "@/styles/colors.scss";
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/colors.scss" as *;
 
 * {
   box-sizing: border-box;

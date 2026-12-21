@@ -237,5 +237,5 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/components/submission_detail.scss";
+@use "@/styles/components/submission_detail.scss" as *;
 </style>

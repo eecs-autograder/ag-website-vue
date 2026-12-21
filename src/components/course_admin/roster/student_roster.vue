@@ -89,5 +89,5 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/loading.scss";
+@use "@/styles/loading.scss" as *;
 </style>

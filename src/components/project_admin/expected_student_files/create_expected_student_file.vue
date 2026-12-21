@@ -85,7 +85,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/button_styles.scss";
+@use "@/styles/button_styles.scss" as *;
 
 #create-expected-student-file-component {
   border-radius: 2px;

@@ -133,8 +133,8 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/colors.scss";
-@import "@/styles/loading.scss";
+@use "@/styles/colors.scss" as *;
+@use "@/styles/loading.scss" as *;
 
 .lookup-container {
   margin: 0.5rem;

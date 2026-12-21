@@ -302,11 +302,11 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/button_styles.scss";
-@import "@/styles/colors.scss";
-@import "@/styles/fixed_footer.scss";
-@import "@/styles/loading.scss";
-@import "@/styles/modal.scss";
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/colors.scss" as *;
+@use "@/styles/fixed_footer.scss" as *;
+@use "@/styles/loading.scss" as *;
+@use "@/styles/modal.scss" as *;
 
 * {
   box-sizing: border-box;

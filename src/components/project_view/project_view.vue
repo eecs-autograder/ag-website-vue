@@ -390,10 +390,10 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/colors.scss";
-@import "@/styles/global.scss";
-@import "@/styles/loading.scss";
-@import "@/styles/navbar.scss";
+@use "@/styles/colors.scss" as *;
+@use "@/styles/global.scss" as *;
+@use "@/styles/loading.scss" as *;
+@use "@/styles/navbar.scss" as *;
 
 @include navbar(
   $background-color: $navbar-background-color,

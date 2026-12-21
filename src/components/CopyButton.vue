@@ -49,7 +49,7 @@ async function copy_content_to_clipboard() {
 </script>
 
 <style scoped lang="scss">
-@import "@/styles/colors.scss";
+@use "@/styles/colors.scss" as *;
 
 .copy-button {
   opacity: 0;

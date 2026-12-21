@@ -151,7 +151,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/colors.scss";
-@import "@/styles/button_styles.scss";
-@import "@/styles/forms.scss";
+@use "@/styles/colors.scss" as *;
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/forms.scss" as *;
 </style>

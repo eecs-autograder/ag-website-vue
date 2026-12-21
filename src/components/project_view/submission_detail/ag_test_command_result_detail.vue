@@ -657,7 +657,8 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/components/submission_detail.scss";
+@use "@/styles/colors.scss" as *;
+@use "@/styles/components/submission_detail.scss" as *;
 
 .not-available-icon,
 .correct-icon,

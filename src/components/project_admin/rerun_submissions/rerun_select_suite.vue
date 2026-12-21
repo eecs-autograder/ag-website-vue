@@ -70,8 +70,8 @@ const is_open = ref(false);
 </script>
 
 <style scoped lang="scss">
-@import "@/styles/button_styles.scss";
-@import "@/styles/forms.scss";
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/forms.scss" as *;
 
 .ag-test-suite-collapsible {
   margin: 0.5rem 0;

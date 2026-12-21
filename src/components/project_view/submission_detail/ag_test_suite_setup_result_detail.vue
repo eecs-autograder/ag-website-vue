@@ -229,7 +229,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/components/submission_detail.scss";
+@use "@/styles/components/submission_detail.scss" as *;
 
 .timed-out-icon {
   padding: 0 0.125rem 0 0.375rem;

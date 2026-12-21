@@ -37,8 +37,8 @@ const { last_modified, saving, short } = props;
 </script>
 
 <style scoped lang="scss">
-@import "@/styles/forms.scss";
-@import "@/styles/loading.scss";
+@use "@/styles/forms.scss" as *;
+@use "@/styles/loading.scss" as *;
 
 .last-saved-timestamp {
   @extend %last-saved-timestamp;

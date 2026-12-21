@@ -138,8 +138,8 @@ defineExpose({
 </script>
 
 <style scoped lang="scss">
-@import "@/styles/colors.scss";
-@import "@/styles/button_styles.scss";
+@use "@/styles/colors.scss" as *;
+@use "@/styles/button_styles.scss" as *;
 
 $purple: hsl(275, 48%, 56%);
 $teal: hsl(180, 100%, 24%);

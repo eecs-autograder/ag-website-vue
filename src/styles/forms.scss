@@ -1,5 +1,6 @@
-@import "@/styles/colors.scss";
-@import "@/styles/section_header.scss";
+@use "@/styles/colors.scss" as *;
+@use "@/styles/section_header.scss" as *;
+@use "@/styles/button_styles.scss" as *;
 
 // Shared colors ---------------------------------------------------------------------
 $disabled: hsl(220, 12%, 20%);
@@ -88,8 +89,6 @@ $disabled-label: rgba($disabled, 0.6);
 }
 
 .save-button {
-  @import "@/styles/button_styles.scss";
-
   @extend .green-button;
   display: block;
 }

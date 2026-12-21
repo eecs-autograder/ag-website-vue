@@ -1058,10 +1058,10 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/colors.scss";
-@import "@/styles/forms.scss";
-@import "@/styles/button_styles.scss";
-@import "@/styles/components/submission_detail.scss";
+@use "@/styles/colors.scss" as *;
+@use "@/styles/forms.scss" as *;
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/components/submission_detail.scss" as *;
 
 $discarded-test-color: #b53389;
 $false-positive-test-color: lighten($warning-red, 10);

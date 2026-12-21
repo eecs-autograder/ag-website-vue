@@ -57,8 +57,8 @@ const active_descendent_id = inject<ComputedRef<string>>(
 </script>
 
 <style scoped lang="scss">
-@import "@/styles/button_styles.scss";
-@import "@/styles/colors.scss";
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/colors.scss" as *;
 
 .unstyled-button.context-menu-option {
   padding: 0.375rem 0.75rem;

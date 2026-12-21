@@ -8,7 +8,7 @@
 </template>
 
 <style scoped lang="scss">
-@import "@/styles/colors.scss";
+@use "@/styles/colors.scss" as *;
 
 .info-blurb {
   margin: 0.5rem 0;

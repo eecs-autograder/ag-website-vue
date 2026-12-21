@@ -112,8 +112,8 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/colors.scss";
-@import "@/styles/components/dropdown_styles.scss";
+@use "@/styles/colors.scss" as *;
+@use "@/styles/components/dropdown_styles.scss" as *;
 
 .dropdown-typeahead-container {
   position: relative;

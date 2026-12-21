@@ -1,3 +1,5 @@
+@use "@/styles/colors.scss" as *;
+
 @mixin static-dropdown($open-on-hover, $orient-right: false) {
   position: relative;
 

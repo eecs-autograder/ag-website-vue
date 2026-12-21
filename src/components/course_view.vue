@@ -103,9 +103,9 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/colors.scss";
-@import "@/styles/components/entity_with_toolbox.scss";
-@import "@/styles/loading.scss";
+@use "@/styles/colors.scss" as *;
+@use "@/styles/components/entity_with_toolbox.scss" as *;
+@use "@/styles/loading.scss" as *;
 
 * {
   box-sizing: border-box;

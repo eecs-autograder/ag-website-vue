@@ -1,3 +1,5 @@
+@use "@/styles/colors.scss" as *;
+
 @mixin fixed-footer(
   $height,
   $background-color: $white-gray,

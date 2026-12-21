@@ -1,4 +1,4 @@
-@import "@/styles/colors.scss";
+@use "@/styles/colors.scss" as *;
 
 // DEPRECATED
 // Use navbar.scss and v-if/v-show "native" tabs instead

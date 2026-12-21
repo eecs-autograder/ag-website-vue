@@ -169,8 +169,8 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/forms.scss";
-@import "@/styles/section_box.scss";
+@use "@/styles/forms.scss" as *;
+@use "@/styles/section_box.scss" as *;
 
 .preset-selection-container {
   display: flex;

@@ -206,11 +206,11 @@ defineExpose({
 </script>
 
 <style scoped lang="scss">
-@import "@/styles/button_styles.scss";
-@import "@/styles/colors.scss";
-@import "@/styles/forms.scss";
-@import "@/styles/modal.scss";
-@import "@/styles/components/datetime.scss";
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/colors.scss" as *;
+@use "@/styles/forms.scss" as *;
+@use "@/styles/modal.scss" as *;
+@use "@/styles/components/datetime.scss" as *;
 
 .edit-single-group-component {
   padding-top: 1rem;

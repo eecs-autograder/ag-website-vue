@@ -52,8 +52,8 @@ function toggle_is_open() {
 </script>
 
 <style scoped lang="scss">
-@import "@/styles/colors.scss";
-@import "@/styles/section_header.scss";
+@use "@/styles/colors.scss" as *;
+@use "@/styles/section_header.scss" as *;
 
 .collapsible-section-label {
   @include collapsible-section-header(

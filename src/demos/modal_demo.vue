@@ -175,7 +175,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/button_styles.scss";
+@use "@/styles/button_styles.scss" as *;
 
 .open-modal-button {
   @extend .white-button;

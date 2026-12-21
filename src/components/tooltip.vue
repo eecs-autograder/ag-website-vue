@@ -59,8 +59,8 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-@import "@/styles/colors.scss";
-@import "@/styles/global.scss";
+@use "@/styles/colors.scss" as *;
+@use "@/styles/global.scss" as *;
 
 // Using px in this component is acceptable due to the placement calculations
 // required.

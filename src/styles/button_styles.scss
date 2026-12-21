@@ -1,4 +1,4 @@
-@import "@/styles/colors.scss";
+@use "@/styles/colors.scss" as *;
 
 .button {
   border-radius: 4px;

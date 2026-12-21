@@ -1,3 +1,5 @@
+@use "@/styles/colors.scss" as *;
+
 @mixin navbar(
   $background-color,
   $hover-color: none,

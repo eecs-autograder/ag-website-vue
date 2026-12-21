@@ -106,7 +106,7 @@ function on_move_down(event: MouseEvent) {
 </script>
 
 <style scoped lang="scss">
-@import "@/styles/colors.scss";
+@use "@/styles/colors.scss" as *;
 
 .move-buttons {
   display: contents;

@@ -1,4 +1,4 @@
-@import "@/styles/colors.scss";
+@use "@/styles/colors.scss" as *;
 
 .context-menu-divider {
   border-bottom: 1px solid $pebble-medium;

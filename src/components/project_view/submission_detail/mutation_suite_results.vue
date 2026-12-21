@@ -180,7 +180,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/components/submission_detail.scss";
+@use "@/styles/components/submission_detail.scss" as *;
 
 #mutation-test-suites-title {
   font-size: 19px;

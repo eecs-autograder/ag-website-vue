@@ -748,15 +748,14 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/colors.scss";
-@import "@/styles/button_styles.scss";
-@import "@/styles/collapsible_sidebar.scss";
-@import "@/styles/fixed_footer.scss";
-@import "@/styles/forms.scss";
-@import "@/styles/loading.scss";
-@import "@/styles/modal.scss";
-
-@import "./ag_tests.scss";
+@use "@/styles/colors.scss" as *;
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/collapsible_sidebar.scss" as *;
+@use "@/styles/fixed_footer.scss" as *;
+@use "@/styles/forms.scss" as *;
+@use "@/styles/loading.scss" as *;
+@use "@/styles/modal.scss" as *;
+@use "./ag_tests.scss" as *;
 
 * {
   padding: 0;

@@ -431,9 +431,9 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/colors.scss";
-@import "@/styles/collapsible_sidebar.scss";
-@import "@/styles/loading.scss";
+@use "@/styles/colors.scss" as *;
+@use "@/styles/collapsible_sidebar.scss" as *;
+@use "@/styles/loading.scss" as *;
 
 * {
   box-sizing: border-box;

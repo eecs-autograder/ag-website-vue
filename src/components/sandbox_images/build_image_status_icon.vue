@@ -53,7 +53,7 @@ defineProps<{
 </script>
 
 <style scoped lang="scss">
-@import "@/styles/colors.scss";
+@use "@/styles/colors.scss" as *;
 
 .queued-symbol {
   font-weight: bold;

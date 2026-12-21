@@ -92,5 +92,5 @@ defineExpose({
 </script>
 
 <style scoped lang="scss">
-@import "@/styles/colors.scss";
+@use "@/styles/colors.scss" as *;
 </style>

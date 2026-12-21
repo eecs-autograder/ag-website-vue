@@ -584,14 +584,13 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/button_styles.scss";
-@import "@/styles/colors.scss";
-@import "@/styles/list_panels.scss";
-@import "@/styles/forms.scss";
-@import "@/styles/modal.scss";
-@import "@/styles/static_dropdown.scss";
-
-@import "./ag_tests.scss";
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/colors.scss" as *;
+@use "@/styles/list_panels.scss" as *;
+@use "@/styles/forms.scss" as *;
+@use "@/styles/modal.scss" as *;
+@use "@/styles/static_dropdown.scss" as *;
+@use "./ag_tests.scss" as *;
 
 * {
   box-sizing: border-box;

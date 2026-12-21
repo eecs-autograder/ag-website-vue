@@ -232,7 +232,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss">
-@import "@/styles/colors.scss";
+@use "@/styles/colors.scss" as *;
 
 .custom-typeahead {
   background-color: white;

@@ -144,7 +144,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/forms.scss";
+@use "@/styles/forms.scss" as *;
 
 * {
   box-sizing: border-box;

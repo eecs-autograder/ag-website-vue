@@ -127,7 +127,7 @@ watch(
 </script>
 
 <style scoped lang="scss">
-@import "@/styles/colors.scss";
+@use "@/styles/colors.scss" as *;
 
 .context-menu-mask {
   position: fixed;

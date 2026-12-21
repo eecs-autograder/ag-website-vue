@@ -1499,13 +1499,12 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/button_styles.scss";
-@import "@/styles/colors.scss";
-@import "@/styles/forms.scss";
-@import "@/styles/modal.scss";
-@import "@/styles/section_box.scss";
-
-@import "./ag_tests.scss";
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/colors.scss" as *;
+@use "@/styles/forms.scss" as *;
+@use "@/styles/modal.scss" as *;
+@use "@/styles/section_box.scss" as *;
+@use "./ag_tests.scss" as *;
 
 * {
   box-sizing: border-box;

@@ -328,11 +328,11 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/button_styles.scss";
-@import "@/styles/colors.scss";
-@import "@/styles/global.scss";
-@import "@/styles/loading.scss";
-@import "@/styles/static_dropdown.scss";
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/colors.scss" as *;
+@use "@/styles/global.scss" as *;
+@use "@/styles/loading.scss" as *;
+@use "@/styles/static_dropdown.scss" as *;
 
 * {
   box-sizing: border-box;
@@ -511,6 +511,9 @@ $breadcrumb-font-size: 1.5rem;
 }
 </style>
 <style lang="scss">
+@use "@/styles/colors.scss" as *;
+@use "@/styles/global.scss" as *;
+
 @use "sass:color";
 @use "@/styles/colors.scss" as *;
 @use "@/styles/global.scss" as *;

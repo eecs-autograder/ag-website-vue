@@ -220,8 +220,8 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/colors.scss";
-@import "@/styles/context_menu_styles.scss";
+@use "@/styles/colors.scss" as *;
+@use "@/styles/context_menu_styles.scss" as *;
 
 .context-menu-demo-1 {
   overflow: auto;

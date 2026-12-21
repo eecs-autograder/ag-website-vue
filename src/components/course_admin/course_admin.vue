@@ -310,11 +310,11 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/colors.scss";
-@import "@/styles/global.scss";
-@import "@/styles/loading.scss";
-@import "@/styles/navbar.scss";
-@import "@/styles/static_dropdown.scss";
+@use "@/styles/colors.scss" as *;
+@use "@/styles/global.scss" as *;
+@use "@/styles/loading.scss" as *;
+@use "@/styles/navbar.scss" as *;
+@use "@/styles/static_dropdown.scss" as *;
 
 .course-admin-component {
   height: 100%;

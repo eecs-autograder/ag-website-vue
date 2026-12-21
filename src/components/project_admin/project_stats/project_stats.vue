@@ -433,9 +433,9 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/button_styles.scss";
-@import "@/styles/forms.scss";
-@import "@/styles/section_header.scss";
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/forms.scss" as *;
+@use "@/styles/section_header.scss" as *;
 
 .project-stats {
   margin: 0.75rem 0 0.75rem 0.5rem;

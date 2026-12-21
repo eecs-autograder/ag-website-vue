@@ -131,5 +131,5 @@ function on_blur() {
 </script>
 
 <style scoped lang="scss">
-@import "styles.scss";
+@use "styles.scss" as *;
 </style>

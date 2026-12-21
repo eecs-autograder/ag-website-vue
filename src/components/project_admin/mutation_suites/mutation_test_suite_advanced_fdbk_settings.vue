@@ -261,9 +261,8 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/forms.scss";
-
-@import "../feedback_config_panel/feedback_config_panel.scss";
+@use "@/styles/forms.scss" as *;
+@use "../feedback_config_panel/feedback_config_panel.scss" as *;
 
 .non-advanced.checkbox-input-container {
   margin-top: 0.25rem;

@@ -171,9 +171,10 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/button_styles.scss";
-@import "@/styles/forms.scss";
-@import "@/styles/loading.scss";
+@use "@/styles/colors.scss" as *;
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/forms.scss" as *;
+@use "@/styles/loading.scss" as *;
 
 * {
   box-sizing: border-box;

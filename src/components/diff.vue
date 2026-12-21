@@ -325,9 +325,9 @@ defineExpose({
 </script>
 
 <style scoped lang="scss">
-@import "@/styles/button_styles.scss";
-@import "@/styles/colors.scss";
-@import "@/styles/loading.scss";
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/colors.scss" as *;
+@use "@/styles/loading.scss" as *;
 
 * {
   box-sizing: border-box;

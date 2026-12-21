@@ -223,10 +223,10 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/button_styles.scss";
-@import "@/styles/forms.scss";
-@import "@/styles/loading.scss";
-@import "@/styles/modal.scss";
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/forms.scss" as *;
+@use "@/styles/loading.scss" as *;
+@use "@/styles/modal.scss" as *;
 
 .suffix-element {
   padding-left: 0.625rem;

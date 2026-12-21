@@ -263,8 +263,8 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/button_styles.scss";
-@import "@/styles/forms.scss";
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/forms.scss" as *;
 
 $periwinkle: hsl(220, 30%, 56%);
 

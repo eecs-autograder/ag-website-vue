@@ -1,4 +1,4 @@
-@import "@/styles/colors.scss";
+@use "@/styles/colors.scss" as *;
 
 .results-table {
   width: 100%;

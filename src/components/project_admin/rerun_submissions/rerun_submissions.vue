@@ -742,12 +742,12 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/button_styles.scss";
-@import "@/styles/colors.scss";
-@import "@/styles/forms.scss";
-@import "@/styles/loading.scss";
-@import "@/styles/modal.scss";
-@import "@/styles/section_header.scss";
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/colors.scss" as *;
+@use "@/styles/forms.scss" as *;
+@use "@/styles/loading.scss" as *;
+@use "@/styles/modal.scss" as *;
+@use "@/styles/section_header.scss" as *;
 
 #rerun-submissions-component {
   padding: 0.625rem;

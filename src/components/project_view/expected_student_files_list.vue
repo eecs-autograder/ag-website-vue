@@ -40,8 +40,8 @@ const show = ref(false);
 </script>
 
 <style scoped lang="scss">
-@import "@/styles/button_styles.scss";
-@import "@/styles/colors.scss";
+@use "@/styles/button_styles.scss" as *;
+@use "@/styles/colors.scss" as *;
 
 * {
   box-sizing: border-box;

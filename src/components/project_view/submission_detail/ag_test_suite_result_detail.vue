@@ -225,7 +225,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/components/submission_detail.scss";
+@use "@/styles/components/submission_detail.scss" as *;
 
 #ag-test-suite-name {
   font-size: 1.25rem;
