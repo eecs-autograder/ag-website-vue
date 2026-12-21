@@ -25,6 +25,7 @@ jobs:
 
     - run: npm ci
     - run: npm run lint
+    - run: npm run type-check
     - run: npm run build
 
   unit-tests:
