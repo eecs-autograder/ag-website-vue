@@ -16,14 +16,18 @@
           v-for="suite_result of get_ag_test_suite_results(
             first_non_null_submission_results,
           )"
+          :key="`suite-${suite_result.ag_test_suite_pk}`"
         >
-          <th scope="col" :key="`suite-${suite_result.ag_test_suite_pk}`">
+          <th scope="col">
             {{ suite_result.ag_test_suite_name }} ({{
               suite_result.total_points_possible
             }})
           </th>
-          <template v-for="test_result of suite_result.ag_test_case_results">
-            <th scope="col" :key="`test-${test_result.ag_test_case_pk}`">
+          <template
+            v-for="test_result of suite_result.ag_test_case_results"
+            :key="`test-${test_result.ag_test_case_pk}`"
+          >
+            <th scope="col">
               {{ test_result.ag_test_case_name }} ({{
                 test_result.total_points_possible
               }})
@@ -34,8 +38,9 @@
           v-for="mutation_result of get_mutation_test_suite_results(
             first_non_null_submission_results,
           )"
+          :key="`mutation-result-${mutation_result.pk}`"
         >
-          <th scope="col" :key="`mutation-result-${mutation_result.pk}`">
+          <th scope="col">
             {{ mutation_result.mutation_test_suite_name }}
             ({{ mutation_result.total_points_possible }})
           </th>
@@ -60,12 +65,16 @@
           <template
             v-for="suite_result of submission_result.ultimate_submission.results
               .ag_test_suite_results"
+            :key="`suite-${suite_result.ag_test_suite_pk}`"
           >
-            <td :key="`suite-${suite_result.ag_test_suite_pk}`">
+            <td>
               {{ suite_result.total_points }}
             </td>
-            <template v-for="test_result of suite_result.ag_test_case_results">
-              <td :key="`test-${test_result.ag_test_case_pk}`">
+            <template
+              v-for="test_result of suite_result.ag_test_case_results"
+              :key="`test-${test_result.ag_test_case_pk}`"
+            >
+              <td>
                 {{ test_result.total_points }}
               </td>
             </template>
@@ -74,8 +83,9 @@
           <template
             v-for="suite_result of submission_result.ultimate_submission.results
               .mutation_test_suite_results"
+            :key="`mutation-suite-${suite_result.mutation_test_suite_pk}`"
           >
-            <td :key="`mutation-suite-${suite_result.mutation_test_suite_pk}`">
+            <td>
               {{ suite_result.total_points }}
             </td>
           </template>

@@ -69,7 +69,10 @@
                won't set a key here. -->
           <!-- eslint-disable vue/require-v-for-key -->
           <tbody>
-            <template v-for="(line_num, index) of num_lines_to_show">
+            <template
+              v-for="(line_num, index) of num_lines_to_show"
+              :key="comment.vue_key"
+            >
               <!-- eslint-enable -->
               <tr
                 :class="{
@@ -139,10 +142,7 @@
                   </span>
                 </td>
               </tr>
-              <tr
-                v-for="comment of handgrading_comments.get(index, [])"
-                :key="comment.vue_key"
-              >
+              <tr v-for="comment of handgrading_comments.get(index, [])">
                 <td></td>
                 <td>
                   <div

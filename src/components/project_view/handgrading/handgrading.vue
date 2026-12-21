@@ -148,6 +148,7 @@
           <template #body>
             <template
               v-for="(result, index) of d_handgrading_result.criterion_results"
+              :key="result.pk"
             >
               <div class="divider" v-if="index !== 0"></div>
               <label
@@ -158,7 +159,6 @@
                   'grayed-out':
                     readonly_handgrading_results && !result.selected,
                 }"
-                :key="result.pk"
               >
                 <span class="row">
                   <input
@@ -215,13 +215,12 @@
               "
             >
               <!-- General comments -->
-              <template v-for="(comment, index) of general_comments">
+              <template
+                v-for="(comment, index) of general_comments"
+                :key="comment.pk"
+              >
                 <div class="divider" v-if="index !== 0"></div>
-                <div
-                  class="comment"
-                  :class="{ 'loading-cursor': saving }"
-                  :key="comment.pk"
-                >
+                <div class="comment" :class="{ 'loading-cursor': saving }">
                   <div class="row">
                     <div class="short-description">{{ comment.text }}</div>
                     <button
@@ -239,16 +238,13 @@
               <!-- inline comments/annotations -->
               <template
                 v-for="(handgrading_comment, index) of handgrading_comments"
+                :key="handgrading_comment.vue_key"
               >
                 <div
                   class="divider"
                   v-if="index !== 0 || general_comments.length !== 0"
                 ></div>
-                <div
-                  class="comment"
-                  :class="{ 'loading-cursor': saving }"
-                  :key="handgrading_comment.vue_key"
-                >
+                <div class="comment" :class="{ 'loading-cursor': saving }">
                   <div class="row">
                     <div class="short-description">
                       {{ handgrading_comment.short_description }}
@@ -316,10 +312,11 @@
             <template
               v-for="(annotation, index) of d_handgrading_result
                 .handgrading_rubric.annotations"
+              :key="annotation.pk"
             >
               <div class="divider" v-if="index !== 0"></div>
 
-              <div class="annotation" :key="annotation.pk">
+              <div class="annotation">
                 <div class="row">
                   <div class="short-description">
                     {{ annotation.short_description }}

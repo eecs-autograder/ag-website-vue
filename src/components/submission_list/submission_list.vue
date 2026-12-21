@@ -55,7 +55,10 @@
           <div class="no-submissions" v-if="d_submissions.length === 0"
             >No submissions</div
           >
-          <template v-for="(submission, index) of d_submissions">
+          <template
+            v-for="(submission, index) of d_submissions"
+            :key="submission.pk"
+          >
             <div v-if="index !== 0" class="divider"></div>
             <submission-panel
               data-testid="all_submissions_submission_panel"
@@ -65,7 +68,6 @@
                   ? d_ultimate_submission
                   : submission
               "
-              :key="submission.pk"
               :class="{
                 active:
                   d_selected_submission !== null &&

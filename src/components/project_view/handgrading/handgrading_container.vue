@@ -116,10 +116,12 @@
           class="sidebar-content"
           v-show="!d_group_sidebar_collapsed"
         >
-          <template v-for="(group_summary, index) of username_filtered_groups">
+          <template
+            v-for="(group_summary, index) of username_filtered_groups"
+            :key="group_summary.pk"
+          >
             <div class="divider" v-if="index !== 0"></div>
             <group-summary-panel
-              :key="group_summary.pk"
               :group_summary="group_summary"
               tabindex="0"
               role="button"
