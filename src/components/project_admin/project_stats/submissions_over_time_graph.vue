@@ -240,7 +240,7 @@ export default defineComponent({
       return result;
     };
 
-    watch(() => props.submissions, on_submissions_change);
+    watch(() => props.submissions, on_submissions_change, { deep: 1 });
 
     watch(() => d_timezone.value, on_timezone_change);
 

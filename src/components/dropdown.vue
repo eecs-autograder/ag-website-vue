@@ -76,6 +76,7 @@ watch(
       state.highlighted_index = state.items.length - 1;
     }
   },
+  { deep: 1 },
 );
 
 // Methods

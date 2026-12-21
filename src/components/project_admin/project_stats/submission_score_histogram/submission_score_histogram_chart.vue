@@ -160,7 +160,7 @@ export default defineComponent({
       return buckets;
     };
 
-    watch(() => props.all_percentages, on_all_percentages_change);
+    watch(() => props.all_percentages, on_all_percentages_change, { deep: 1 });
 
     return {
       d_chart,

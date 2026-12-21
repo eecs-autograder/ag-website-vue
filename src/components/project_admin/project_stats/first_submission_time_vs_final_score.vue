@@ -242,6 +242,7 @@ export default defineComponent({
     watch(
       () => props.ultimate_submission_entries,
       on_ultimate_submission_entries_change,
+      { deep: 1 },
     );
 
     watch(() => d_timezone.value, on_timezone_change);
