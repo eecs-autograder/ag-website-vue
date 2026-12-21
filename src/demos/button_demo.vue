@@ -2,12 +2,16 @@
   <div id="button-demo">
     <div class="button-box">
       <Toggle v-model="buttons_disabled">
-        <div slot="on">
-          <p> Disable Buttons </p>
-        </div>
-        <div slot="off">
-          <p> Enable Buttons </p>
-        </div>
+        <template #on>
+          <div>
+            <p> Disable Buttons </p>
+          </div>
+        </template>
+        <template #off>
+          <div>
+            <p> Enable Buttons </p>
+          </div>
+        </template>
       </Toggle>
     </div>
 

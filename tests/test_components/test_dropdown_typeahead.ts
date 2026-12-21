@@ -16,7 +16,7 @@ template: `<div>
                   :choices="states"
                   :filter_fn="states_filter_fn"
                   @item_selected="add_item($event)">
-                  <template slot-scope="{ item }">
+                  <template #default="{ item }">
                     <span> {{ item }}</span>
                   </template>
               </dropdown-typeahead>
@@ -71,7 +71,7 @@ template: `<div>
                   :choices="states"
                   :filter_fn="states_filter_fn"
                   @item_selected="add_item($event)">
-                  <template slot-scope="{ item }">
+                  <template #default="{ item }">
                     <span> {{ item }}</span>
                   </template>
               </dropdown-typeahead>
@@ -118,7 +118,7 @@ template: `<div>
                   :choices="states"
                   :filter_fn="states_filter_fn"
                   @item_selected="add_item($event)">
-                  <template slot-scope="{ item }">
+                  <template #default="{ item }">
                     <span> {{ item }}</span>
                   </template>
               </dropdown-typeahead>
@@ -159,7 +159,7 @@ template: `<div>
                   :choices="states"
                   :filter_fn="states_filter_fn"
                   @item_selected="add_item($event)">
-                  <template slot-scope="{ item }">
+                  <template #default="{ item }">
                     <span> {{ item }}</span>
                   </template>
               </dropdown-typeahead>
@@ -250,7 +250,7 @@ template: `<div>
               :choices="states"
               :filter_fn="states_filter_fn"
               @item_selected="add_item($event)">
-              <template slot-scope="{ item }">
+              <template #default="{ item }">
                 <span> {{ item.state }}</span>
               </template>
           </dropdown-typeahead>
@@ -318,7 +318,7 @@ template: `<div>
                               :choices="strangers"
                               :filter_fn="stranger_things_filter_fn"
                               @item_selected="add_item($event)">
-              <template slot-scope="{ item }">
+              <template #default="{ item }">
                 <span> {{ item.first_name }} {{ item.last_name}}</span>
               </template>
           </dropdown-typeahead>
@@ -411,7 +411,7 @@ template: `<div>
                           :choices="strangers"
                           :filter_fn="stranger_things_filter_fn"
                           @item_selected="add_item($event)">
-          <template slot-scope="{ item }">
+          <template #default="{ item }">
             <span> {{ item.first_name }} {{ item.last_name}}</span>
           </template>
       </dropdown-typeahead>
@@ -612,7 +612,7 @@ template: `<div class="control-width-3">
                             :choices="seasons"
                             @item_selected="add_item_3($event)"
                             :filter_fn="seasons_filter_fn">
-                            <template slot="no_matching_results">
+                            <template #no_matching_results>
                               No Matching Results
                             </template>
                           </dropdown-typeahead>

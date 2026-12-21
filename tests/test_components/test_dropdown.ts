@@ -14,12 +14,14 @@ test('Scoped slot can be used to specify custom menu item text', () => {
     const component = {
         template: `
             <dropdown :items="[{name: 'steve'}, {name: 'stove'}]" data-testid="dropdown">
-                <template slot="header">
+                <template #header>
                     <p ref="header">Hello</p>
                 </template>
-                <div slot-scope="{item}">
+                <template #default="{item}">
+<div>
                     {{item.name}}
                 </div>
+</template>
             </dropdown>`,
         components: {
             'dropdown': Dropdown

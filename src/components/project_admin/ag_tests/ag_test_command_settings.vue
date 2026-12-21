@@ -35,7 +35,7 @@
             :validators="[is_not_empty]"
             input_id="test-case-name"
           >
-            <template slot="suffix">
+            <template #suffix>
               <div class="name-form-buttons">
                 <button
                   type="submit"
@@ -261,9 +261,9 @@
                     input_style="width: 80px;"
                     :from_string_fn="string_to_num"
                   >
-                    <div slot="suffix" class="unit-of-measurement">
-                      points
-                    </div>
+                    <template #suffix>
+                      <div class="unit-of-measurement"> points </div>
+                    </template>
                   </validated-input>
                 </div>
 
@@ -284,9 +284,9 @@
                     input_style="width: 80px;"
                     :from_string_fn="string_to_num"
                   >
-                    <div slot="suffix" class="unit-of-measurement">
-                      points
-                    </div>
+                    <template #suffix>
+                      <div class="unit-of-measurement"> points </div>
+                    </template>
                   </validated-input>
                 </div>
               </div>
@@ -419,9 +419,9 @@
                       input_style="width: 80px;"
                       :from_string_fn="string_to_num"
                     >
-                      <div slot="suffix" class="unit-of-measurement">
-                        points
-                      </div>
+                      <template #suffix>
+                        <div class="unit-of-measurement"> points </div>
+                      </template>
                     </validated-input>
                   </div>
 
@@ -442,9 +442,9 @@
                       input_style="width: 80px;"
                       :from_string_fn="string_to_num"
                     >
-                      <div slot="suffix" class="unit-of-measurement">
-                        points
-                      </div>
+                      <template #suffix>
+                        <div class="unit-of-measurement"> points </div>
+                      </template>
                     </validated-input>
                   </div>
                 </div>
@@ -568,9 +568,9 @@
                       input_style="width: 80px;"
                       :from_string_fn="string_to_num"
                     >
-                      <div slot="suffix" class="unit-of-measurement">
-                        points
-                      </div>
+                      <template #suffix>
+                        <div class="unit-of-measurement"> points </div>
+                      </template>
                     </validated-input>
                   </div>
 
@@ -591,9 +591,9 @@
                       input_style="width: 80px;"
                       :from_string_fn="string_to_num"
                     >
-                      <div slot="suffix" class="unit-of-measurement">
-                        points
-                      </div>
+                      <template #suffix>
+                        <div class="unit-of-measurement"> points </div>
+                      </template>
                     </validated-input>
                   </div>
                 </div>
@@ -783,9 +783,9 @@
                     input_style="width: 80px;"
                     :from_string_fn="string_to_num"
                   >
-                    <div slot="suffix" class="unit-of-measurement">
-                      points
-                    </div>
+                    <template #suffix>
+                      <div class="unit-of-measurement"> points </div>
+                    </template>
                   </validated-input>
                 </div>
                 <collapsible-section
@@ -885,13 +885,13 @@
           v-model="d_ag_test_command.normal_fdbk_config"
           :preset_options="fdbk_presets"
         >
-          <template slot="header">
+          <template #header>
             {{ FeedbackConfigLabel.normal }}
             <tooltip width="large" placement="top">
               {{ FeedbackDescriptions.normal }}
             </tooltip>
           </template>
-          <template slot="settings">
+          <template #settings>
             <AGTestCommandAdvancedFdbkSettings
               ref="normal_edit_feedback_settings"
               v-model="d_ag_test_command.normal_fdbk_config"
@@ -907,13 +907,13 @@
           v-model="d_ag_test_command.first_failed_test_normal_fdbk_config"
           :preset_options="fdbk_presets"
         >
-          <template slot="header">
+          <template #header>
             {{ FeedbackConfigLabel.first_failure }}
             <tooltip width="large" placement="top">
               {{ FeedbackDescriptions.first_failure }}
             </tooltip>
           </template>
-          <template slot="settings">
+          <template #settings>
             <div
               id="first-failure-checkbox-wrapper"
               class="checkbox-input-container"
@@ -948,7 +948,7 @@
           v-model="d_ag_test_command.ultimate_submission_fdbk_config"
           :preset_options="fdbk_presets"
         >
-          <template slot="header">
+          <template #header>
             <div class="config-name">
               {{ FeedbackConfigLabel.ultimate_submission }}
               <tooltip width="large" placement="top">
@@ -956,7 +956,7 @@
               </tooltip>
             </div>
           </template>
-          <template slot="settings">
+          <template #settings>
             <AGTestCommandAdvancedFdbkSettings
               ref="final_graded_edit_feedback_settings"
               v-model="d_ag_test_command.ultimate_submission_fdbk_config"
@@ -972,7 +972,7 @@
           v-model="d_ag_test_command.past_limit_submission_fdbk_config"
           :preset_options="fdbk_presets"
         >
-          <template slot="header">
+          <template #header>
             <div class="config-name">
               {{ FeedbackConfigLabel.past_limit }}
               <tooltip width="large" placement="top">
@@ -980,7 +980,7 @@
               </tooltip>
             </div>
           </template>
-          <template slot="settings">
+          <template #settings>
             <AGTestCommandAdvancedFdbkSettings
               ref="past_limit_edit_feedback_settings"
               v-model="d_ag_test_command.past_limit_submission_fdbk_config"
@@ -996,7 +996,7 @@
           v-model="d_ag_test_command.staff_viewer_fdbk_config"
           :preset_options="fdbk_presets"
         >
-          <template slot="header">
+          <template #header>
             <div class="config-name">
               {{ FeedbackConfigLabel.staff_viewer }}
               <tooltip width="large" placement="top">
@@ -1004,7 +1004,7 @@
               </tooltip>
             </div>
           </template>
-          <template slot="settings">
+          <template #settings>
             <AGTestCommandAdvancedFdbkSettings
               ref="student_lookup_edit_feedback_settings"
               v-model="d_ag_test_command.staff_viewer_fdbk_config"

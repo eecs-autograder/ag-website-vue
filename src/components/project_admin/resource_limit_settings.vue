@@ -30,7 +30,9 @@
         ]"
         :from_string_fn="string_to_num"
       >
-        <div slot="suffix" class="unit-suffix"> seconds </div>
+        <template #suffix>
+          <div class="unit-suffix"> seconds </div>
+        </template>
       </validated-input>
     </div>
 
@@ -82,7 +84,9 @@
           ]"
           :from_string_fn="string_to_num"
         >
-          <div slot="suffix" class="unit-suffix"> MB </div>
+          <template #suffix>
+            <div class="unit-suffix"> MB </div>
+          </template>
         </validated-input>
       </div>
     </div>

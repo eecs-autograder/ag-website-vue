@@ -119,19 +119,21 @@
                                           min-width: 200px;
                                           max-width: 700px;"
             >
-              <div slot="suffix" class="remove-ag-test-command-suffix">
-                <button
-                  class="remove-ag-test-command-button"
-                  type="button"
-                  aria-label="Remove command"
-                  @click="remove_command(index)"
-                >
-                  <i
-                    class="fas fa-times remove-ag-test-command-icon"
-                    aria-hidden="true"
-                  ></i>
-                </button>
-              </div>
+              <template #suffix>
+                <div class="remove-ag-test-command-suffix">
+                  <button
+                    class="remove-ag-test-command-button"
+                    type="button"
+                    aria-label="Remove command"
+                    @click="remove_command(index)"
+                  >
+                    <i
+                      class="fas fa-times remove-ag-test-command-icon"
+                      aria-hidden="true"
+                    ></i>
+                  </button>
+                </div>
+              </template>
             </validated-input>
           </div>
 

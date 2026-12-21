@@ -5,7 +5,7 @@
       @submit="create_expected_student_file($event)"
       @on_form_validity_changed="pattern_is_valid = $event"
     >
-      <template slot="form_footer">
+      <template #form_footer>
         <APIErrors ref="api_errors"> </APIErrors>
         <button
           class="add-file-button"

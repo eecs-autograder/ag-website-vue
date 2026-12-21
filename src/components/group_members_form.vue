@@ -19,19 +19,20 @@
           @input="$emit('input', state.usernames)"
         >
           <template v-slot:label>{{ `Member ${index + 1} username` }}</template>
-          <button
-            slot="suffix"
-            class="remove-member-button"
-            :disabled="state.usernames.length <= min_num_inputs"
-            :title="`Remove ${member} from group`"
-            type="button"
-            @click="
-              state.usernames.splice(index, 1);
-              $emit('input', state.usernames);
-            "
-          >
-            <i class="fas fa-times" aria-hidden="true"></i>
-          </button>
+          <template #suffix>
+            <button
+              class="remove-member-button"
+              :disabled="state.usernames.length <= min_num_inputs"
+              :title="`Remove ${member} from group`"
+              type="button"
+              @click="
+                state.usernames.splice(index, 1);
+                $emit('input', state.usernames);
+              "
+            >
+              <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+          </template>
         </validated-text-input>
       </div>
       <div class="add-member-container">

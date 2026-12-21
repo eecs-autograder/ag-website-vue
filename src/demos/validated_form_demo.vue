@@ -39,8 +39,12 @@
         value still.
       </p>
       <toggle v-model="show_toggleable_input">
-        <div slot="on">Show</div>
-        <div slot="off">Hide</div>
+        <template #on>
+          <div>Show</div>
+        </template>
+        <template #off>
+          <div>Hide</div>
+        </template>
       </toggle>
       <validated-input
         v-model="toggleable_input_value"

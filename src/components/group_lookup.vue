@@ -9,7 +9,7 @@
         @item_selected="on_group_selected"
         :filter_fn="group_filter_fn"
       >
-        <template slot-scope="{ item }">
+        <template #default="{ item }">
           <span v-for="(member, index) of item.member_names">
             <span class="typeahead-row">
               {{ member

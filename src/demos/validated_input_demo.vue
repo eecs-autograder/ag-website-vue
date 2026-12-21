@@ -88,7 +88,7 @@
       @input_validity_changed="validated_input_3_valid = $event"
     >
       <!--Adding custom error message styling-->
-      <template slot-scope="{ d_error_msg }">
+      <template #default="{ d_error_msg }">
         <div style="height: 20px; background-color: lightblue">
           {{ d_error_msg }}
         </div>
@@ -150,7 +150,9 @@
         input_style="width: 450px;"
         :validators="[is_number, is_in_range_1_to_10]"
       >
-        <div slot="suffix" class="suffix-element"> books </div>
+        <template #suffix>
+          <div class="suffix-element"> books </div>
+        </template>
       </validated-input>
     </div>
     <br />

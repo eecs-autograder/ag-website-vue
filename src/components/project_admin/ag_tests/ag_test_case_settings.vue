@@ -66,7 +66,7 @@
         v-model="d_ag_test_case.normal_fdbk_config"
         :config_name="FeedbackConfigLabel.normal"
       >
-        <template slot="header">
+        <template #header>
           <div class="config-name">
             {{ FeedbackConfigLabel.normal }}
             <tooltip width="large" placement="top">
@@ -81,7 +81,7 @@
         v-model="d_ag_test_case.ultimate_submission_fdbk_config"
         :config_name="FeedbackConfigLabel.ultimate_submission"
       >
-        <template slot="header">
+        <template #header>
           <div class="config-name">
             {{ FeedbackConfigLabel.ultimate_submission }}
             <tooltip width="large" placement="top">
@@ -96,7 +96,7 @@
         v-model="d_ag_test_case.past_limit_submission_fdbk_config"
         :config_name="FeedbackConfigLabel.past_limit"
       >
-        <template slot="header">
+        <template #header>
           <div class="config-name">
             {{ FeedbackConfigLabel.past_limit }}
             <tooltip width="large" placement="top">
@@ -111,7 +111,7 @@
         v-model="d_ag_test_case.staff_viewer_fdbk_config"
         :config_name="FeedbackConfigLabel.staff_viewer"
       >
-        <template slot="header">
+        <template #header>
           <div class="config-name">
             {{ FeedbackConfigLabel.staff_viewer }}
             <tooltip width="large" placement="top">

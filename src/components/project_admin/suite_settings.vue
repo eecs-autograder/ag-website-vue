@@ -68,8 +68,12 @@
           @input="$emit('field_change', d_suite)"
           ref="allow_network_access"
         >
-          <div slot="on"> Allow network access </div>
-          <div slot="off"> Block network access </div>
+          <template #on>
+            <div> Allow network access </div>
+          </template>
+          <template #off>
+            <div> Block network access </div>
+          </template>
         </toggle>
       </div>
 
@@ -97,7 +101,7 @@
           :filter_fn="instructor_file_filter_fn"
           @item_selected="add_instructor_file($event)"
         >
-          <template slot-scope="{ item }">
+          <template #default="{ item }">
             <span class="typeahead-row">
               {{ item.name }}
             </span>
@@ -148,7 +152,7 @@
           :filter_fn="expected_student_file_filter_fn"
           @item_selected="add_student_file($event)"
         >
-          <template slot-scope="{ item }">
+          <template #default="{ item }">
             <span class="typeahead-row">
               {{ item.pattern }}
             </span>

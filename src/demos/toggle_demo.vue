@@ -13,16 +13,20 @@
         v-model="toggle_ex_1_value"
         :active_background_color="toggle_ex_1_active_color"
       >
-        <div slot="on">
-          <p class="toggle-ex-1-side"
-            ><i class="fas fa-lightbulb lightbulb-on"></i
-          ></p>
-        </div>
-        <div slot="off">
-          <p class="toggle-ex-1-side"
-            ><i class="far fa-lightbulb lightbulb-off"></i
-          ></p>
-        </div>
+        <template #on>
+          <div>
+            <p class="toggle-ex-1-side"
+              ><i class="fas fa-lightbulb lightbulb-on"></i
+            ></p>
+          </div>
+        </template>
+        <template #off>
+          <div>
+            <p class="toggle-ex-1-side"
+              ><i class="far fa-lightbulb lightbulb-off"></i
+            ></p>
+          </div>
+        </template>
       </Toggle>
     </div>
 
@@ -50,12 +54,16 @@
     </div>
     <div id="toggle-ex-2">
       <Toggle v-model="toggle_ex_2_value">
-        <div slot="on">
-          <p class="toggle_ex_2_side"> Lock </p>
-        </div>
-        <div slot="off">
-          <p class="toggle_ex_2_side"> Unlock </p>
-        </div>
+        <template #on>
+          <div>
+            <p class="toggle_ex_2_side"> Lock </p>
+          </div>
+        </template>
+        <template #off>
+          <div>
+            <p class="toggle_ex_2_side"> Unlock </p>
+          </div>
+        </template>
       </Toggle>
     </div>
   </div>

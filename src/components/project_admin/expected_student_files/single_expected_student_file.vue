@@ -48,7 +48,7 @@
         :expected_student_file="expected_student_file"
         @on_form_validity_changed="pattern_is_valid = $event"
       >
-        <template slot="form_footer">
+        <template #form_footer>
           <APIErrors ref="api_errors"> </APIErrors>
 
           <div class="button-footer">

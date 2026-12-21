@@ -8,8 +8,8 @@
 
     <p> This File Upload Instance uses custom values for its slots. </p>
     <FileUpload ref="file_upload_2" @upload_files="print_upload_files($event)">
-      <template slot="file_list_label"> Files You've Uploaded </template>
-      <template slot="upload_button_text"> Submit your files </template>
+      <template #file_list_label> Files You've Uploaded </template>
+      <template #upload_button_text> Submit your files </template>
     </FileUpload>
   </div>
 </template>

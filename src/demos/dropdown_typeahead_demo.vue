@@ -13,10 +13,10 @@
         @item_selected="add_item_1($event)"
         :filter_fn="filter_fn_1"
       >
-        <template slot-scope="{ item }">
+        <template #default="{ item }">
           <span> {{ item.state }}</span>
         </template>
-        <template slot="no_matching_results" slot-scope="{ filter_text }">
+        <template #no_matching_results="{ filter_text }">
           We couldn't find any states that contain: '{{ filter_text }}'
         </template>
       </dropdown-typeahead>
@@ -40,7 +40,7 @@
         @item_selected="add_item_2($event)"
         :filter_fn="stranger_things_filter_fn"
       >
-        <template slot-scope="{ item }">
+        <template #default="{ item }">
           <span> {{ item.first_name }} {{ item.last_name }}</span>
         </template>
       </dropdown-typeahead>
@@ -70,7 +70,7 @@
         @item_selected="add_item_3($event)"
         :filter_fn="seasons_filter_fn"
       >
-        <template slot="no_matching_results"> No Matching Results </template>
+        <template #no_matching_results> No Matching Results </template>
       </dropdown-typeahead>
     </div>
 
@@ -86,7 +86,7 @@
         :choices="empty"
         :filter_fn="() => true"
       >
-        <template slot="no_matching_results"> Still empty </template>
+        <template #no_matching_results> Still empty </template>
       </dropdown-typeahead>
     </div>
   </div>

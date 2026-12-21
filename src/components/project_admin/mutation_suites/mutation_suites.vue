@@ -143,7 +143,7 @@
                   v-model="d_active_mutation_test_suite.normal_fdbk_config"
                   :preset_options="fdbk_presets"
                 >
-                  <template slot="header">
+                  <template #header>
                     <div class="config-name">
                       {{ FeedbackConfigLabel.normal }}
                       <tooltip width="large" placement="top">
@@ -151,7 +151,7 @@
                       </tooltip>
                     </div>
                   </template>
-                  <template slot="settings">
+                  <template #settings>
                     <MutationTestSuiteAdvancedFdbkSettings
                       ref="normal_edit_feedback_settings"
                       v-model="d_active_mutation_test_suite.normal_fdbk_config"
@@ -168,13 +168,13 @@
                   "
                   :preset_options="fdbk_presets"
                 >
-                  <template slot="header">
+                  <template #header>
                     {{ FeedbackConfigLabel.ultimate_submission }}
                     <tooltip width="large" placement="top">
                       {{ FeedbackDescriptions.ultimate_submission }}
                     </tooltip>
                   </template>
-                  <template slot="settings">
+                  <template #settings>
                     <MutationTestSuiteAdvancedFdbkSettings
                       ref="final_graded_edit_feedback_settings"
                       v-model="
@@ -193,13 +193,13 @@
                   "
                   :preset_options="fdbk_presets"
                 >
-                  <template slot="header">
+                  <template #header>
                     {{ FeedbackConfigLabel.past_limit }}
                     <tooltip width="large" placement="top">
                       {{ FeedbackDescriptions.past_limit }}
                     </tooltip>
                   </template>
-                  <template slot="settings">
+                  <template #settings>
                     <MutationTestSuiteAdvancedFdbkSettings
                       ref="past_limit_edit_feedback_settings"
                       v-model="
@@ -218,13 +218,13 @@
                   "
                   :preset_options="fdbk_presets"
                 >
-                  <template slot="header">
+                  <template #header>
                     {{ FeedbackConfigLabel.staff_viewer }}
                     <tooltip width="large" placement="top">
                       {{ FeedbackDescriptions.staff_viewer }}
                     </tooltip>
                   </template>
-                  <template slot="settings">
+                  <template #settings>
                     <MutationTestSuiteAdvancedFdbkSettings
                       ref="student_lookup_edit_feedback_settings"
                       v-model="

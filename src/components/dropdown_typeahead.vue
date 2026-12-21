@@ -5,7 +5,7 @@
       :items="filtered_choices"
       @item_selected="$emit('item_selected', $event)"
     >
-      <template slot="header">
+      <template #header>
         <input
           :class="typeahead_class"
           type="text"
@@ -16,7 +16,7 @@
           @keydown="resume_search($event)"
         />
       </template>
-      <template slot-scope="{ item }">
+      <template #default="{ item }">
         <slot v-bind:item="item">
           {{ item }}
         </slot>

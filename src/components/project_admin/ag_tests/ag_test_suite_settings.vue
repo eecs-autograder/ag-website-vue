@@ -128,7 +128,7 @@
               v-model="d_ag_test_suite.normal_fdbk_config"
               :preset_options="fdbk_presets"
             >
-              <template slot="header">
+              <template #header>
                 <div class="config-name">
                   {{ FeedbackConfigLabel.normal }}
                   <tooltip width="large" placement="top">
@@ -136,7 +136,7 @@
                   </tooltip>
                 </div>
               </template>
-              <template slot="settings">
+              <template #settings>
                 <AGTestSuiteAdvancedFdbkSettings
                   ref="normal_edit_feedback_settings"
                   v-model="d_ag_test_suite.normal_fdbk_config"
@@ -151,7 +151,7 @@
               v-model="d_ag_test_suite.ultimate_submission_fdbk_config"
               :preset_options="fdbk_presets"
             >
-              <template slot="header">
+              <template #header>
                 <div class="config-name">
                   {{ FeedbackConfigLabel.ultimate_submission }}
                   <tooltip width="large" placement="top">
@@ -159,7 +159,7 @@
                   </tooltip>
                 </div>
               </template>
-              <template slot="settings">
+              <template #settings>
                 <AGTestSuiteAdvancedFdbkSettings
                   ref="final_graded_edit_feedback_settings"
                   v-model="d_ag_test_suite.ultimate_submission_fdbk_config"
@@ -174,7 +174,7 @@
               v-model="d_ag_test_suite.past_limit_submission_fdbk_config"
               :preset_options="fdbk_presets"
             >
-              <template slot="header">
+              <template #header>
                 <div class="config-name">
                   {{ FeedbackConfigLabel.past_limit }}
                   <tooltip width="large" placement="top">
@@ -182,7 +182,7 @@
                   </tooltip>
                 </div>
               </template>
-              <template slot="settings">
+              <template #settings>
                 <AGTestSuiteAdvancedFdbkSettings
                   ref="past_limit_edit_feedback_settings"
                   v-model="d_ag_test_suite.past_limit_submission_fdbk_config"
@@ -197,7 +197,7 @@
               v-model="d_ag_test_suite.staff_viewer_fdbk_config"
               :preset_options="fdbk_presets"
             >
-              <template slot="header">
+              <template #header>
                 <div class="config-name">
                   {{ FeedbackConfigLabel.staff_viewer }}
                   <tooltip width="large" placement="top">
@@ -205,7 +205,7 @@
                   </tooltip>
                 </div>
               </template>
-              <template slot="settings">
+              <template #settings>
                 <AGTestSuiteAdvancedFdbkSettings
                   ref="student_lookup_edit_feedback_settings"
                   v-model="d_ag_test_suite.staff_viewer_fdbk_config"

@@ -13,12 +13,12 @@
         dropdown_height="200px"
         @item_selected="add_item_1($event)"
       >
-        <template slot="header">
+        <template #header>
           <p tabindex="0" class="header-para">
             {{ selected_menu_item.option }}
           </p>
         </template>
-        <template slot-scope="{ item }">
+        <template #default="{ item }">
           <div class="airplane"
             ><i class="fas fa-plane" aria-hidden="true"></i
           ></div>
@@ -35,14 +35,16 @@
         :items="names"
         @item_selected="add_item_2($event)"
       >
-        <template slot="header">
+        <template #header>
           <button class="header-button"> Menu On A Button </button>
         </template>
-        <div slot-scope="{ item }">
-          <div class="row-content-2">
-            <span> {{ item.first_name }} </span>
+        <template #default="{ item }">
+          <div>
+            <div class="row-content-2">
+              <span> {{ item.first_name }} </span>
+            </div>
           </div>
-        </div>
+        </template>
       </dropdown>
     </div>
 
@@ -57,12 +59,14 @@
         :items="names"
         @item_selected="add_item_3($event)"
       >
-        <template slot="header">
+        <template #header>
           <input type="text" name="some_word_stuff" v-model="some_word" />
         </template>
-        <div slot-scope="{ item }">
-          <span> {{ item.first_name }} </span>
-        </div>
+        <template #default="{ item }">
+          <div>
+            <span> {{ item.first_name }} </span>
+          </div>
+        </template>
       </dropdown>
     </div>
 
@@ -73,19 +77,19 @@
     <div class="web-menu">
       <div class="menu-option"> <p> Home </p> </div>
       <dropdown ref="dropdown_menu_ex_4" :items="food_menu_items">
-        <template slot="header">
+        <template #header>
           <div tabindex="0" class="menu-option navy-tile">
             <p> Products </p>
           </div>
         </template>
       </dropdown>
       <dropdown ref="dropdown_menu_ex_5" :items="contact_methods">
-        <template slot="header">
+        <template #header>
           <div tabindex="0" class="menu-option">
             <p> Contact </p>
           </div>
         </template>
-        <template slot-scope="{ item }">
+        <template #default="{ item }">
           <p class="contact"> {{ item.contact }}</p>
         </template>
       </dropdown>
