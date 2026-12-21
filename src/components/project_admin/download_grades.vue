@@ -134,7 +134,8 @@
             >
               {{ get_filename(download) }}
             </a>
-            <template v-if="download.error_msg.length !== 0">ERROR</template>
+            {{ " "
+            }}<template v-if="download.error_msg.length !== 0">ERROR</template>
           </div>
           <div class="progress">{{ download.progress }}%</div>
         </div>

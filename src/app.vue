@@ -27,10 +27,12 @@
                   class="breadcrumb-link"
                 >
                   <span>{{ globals.current_course.name }}</span>
-                  <span v-if="globals.current_course.semester !== null">
+                  {{ " "
+                  }}<span v-if="globals.current_course.semester !== null">
                     {{ globals.current_course.semester }}
                   </span>
-                  <span v-if="globals.current_course.year !== null">
+                  {{ " "
+                  }}<span v-if="globals.current_course.year !== null">
                     {{ globals.current_course.year }}
                   </span>
                 </router-link>

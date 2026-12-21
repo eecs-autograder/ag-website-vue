@@ -171,7 +171,8 @@
                   <span class="short-description">
                     {{ result.criterion.short_description }}
                   </span>
-                  <span class="points">
+                  {{ " "
+                  }}<span class="points">
                     {{ result.criterion.points }}
                   </span>
                 </span>

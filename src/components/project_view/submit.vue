@@ -6,14 +6,18 @@
         <span id="deadline" class="date">
           {{ format_datetime(project.soft_closing_time) }}
         </span>
-        <span id="deadline-countdown">{{ time_until_soft_closing_time }}</span>
+        {{ " "
+        }}<span id="deadline-countdown">{{
+          time_until_soft_closing_time
+        }}</span>
       </div>
       <div id="extension-text" v-if="group.extended_due_date !== null">
         Extension:
         <span id="extension" class="date">
           {{ format_datetime(group.extended_due_date) }}
         </span>
-        <span id="extension-countdown">{{ time_until_extension }}</span>
+        {{ " "
+        }}<span id="extension-countdown">{{ time_until_extension }}</span>
       </div>
       <div
         id="late-days-used"
@@ -83,7 +87,8 @@
           role="img"
           aria-label="Loading"
         ></i>
-        <span class="allotment">
+        {{ " "
+        }}<span class="allotment">
           {{ late_days_remaining }}
         </span>
         late day token<template v-if="late_days_remaining !== 1">s</template>

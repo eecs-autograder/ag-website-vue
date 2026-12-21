@@ -11,6 +11,7 @@
         />
         {{ ag_test_suite.name }}
       </label>
+      {{ " " }}
       <button
         type="button"
         class="flat-white-button toggle-tests-button"
