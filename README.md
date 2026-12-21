@@ -6,14 +6,11 @@ For information about contributing to Autograder.io, see our
 ## Setup
 Follow the [dev stack setup tutorial](https://github.com/eecs-autograder/autograder-full-stack/blob/master/docs/development_setup.md) for the [autograder-full-stack repo](https://github.com/eecs-autograder/autograder-full-stack).
 
-Our CI is currently configured to use NodeJS 16.
-The component tests (which now use vitest as their runner) should work with Node 20,
-but `npm run build` (which still uses vue-cli-services) will ONLY work with Node 16
-The component tests currently use Node.js version 20 (newer versions may work too).
+Our CI and Docker images use Node.js 24.
 You can install specific node versions with [NVM](https://github.com/nvm-sh/nvm/blob/master/README.md)
 by running:
 ```
-nvm install 16
+nvm install 24
 ```
 
 Next, install npm dependencies:
@@ -26,7 +23,7 @@ npx playwright install --with-deps
 To run linters (eslint, Prettier, type checking, etc.):
 ```
 npm run lint
-npm run build
+npm run type-check
 ```
 
 To run the unit tests:
