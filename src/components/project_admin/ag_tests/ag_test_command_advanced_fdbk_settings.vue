@@ -187,7 +187,7 @@ export default defineComponent({
   props: {
     value: {
       type: Object as PropType<AGTestCommandFeedbackConfig | null>,
-      required: false,
+      default: null,
     },
     ag_test_case: {
       type: Object as PropType<AGTestCase>,
@@ -201,8 +201,8 @@ export default defineComponent({
     ) as Ref<AGTestCommandFeedbackConfig | null>;
 
     const on_value_changed = (
-      new_value: AGTestCommandFeedbackConfig,
-      old_value: AGTestCommandFeedbackConfig,
+      new_value: AGTestCommandFeedbackConfig | null,
+      old_value: AGTestCommandFeedbackConfig | null,
     ) => {
       d_feedback_config.value = JSON.parse(JSON.stringify(new_value));
     };

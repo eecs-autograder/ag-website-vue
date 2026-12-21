@@ -9,7 +9,7 @@ import DropdownTypeahead from '@/components/dropdown_typeahead.vue';
 describe('DropdownTypeahead.vue', () => {
     test('choices array is empty', async () => {
         const WrapperComponent = defineComponent({
-                       template: `<div>
+template: `<div>
               <dropdown-typeahead ref="dropdown_typeahead"
                   typeahead_class="custom-style"
                   placeholder_text="Enter a State"
@@ -64,7 +64,7 @@ add_item(item: object) {
 
     test('calling clear_filter_text sets filter_text to an empty string', async () => {
         const WrapperComponent = defineComponent({
-                       template: `<div>
+template: `<div>
               <dropdown-typeahead ref="dropdown_typeahead"
                   typeahead_class="custom-style"
                   placeholder_text="Enter a State"
@@ -111,7 +111,7 @@ add_item(item: object) {
 
     test('DropdownTypeahead data set to values passed in by parent', () => {
         const WrapperComponent = defineComponent({
-            template: `<div>
+template: `<div>
               <dropdown-typeahead ref="dropdown_typeahead"
                   typeahead_class="custom-style"
                   placeholder_text="Enter a State"
@@ -153,7 +153,7 @@ add_item(item: object) {
     test('Different values of "filter_text" produce different filtered_choices',
          async () => {
         const WrapperComponent = defineComponent({
-            template: `<div>
+template: `<div>
               <dropdown-typeahead ref="dropdown_typeahead"
                   placeholder_text="Enter a State"
                   :choices="states"
@@ -244,7 +244,7 @@ add_item(item: object) {
     test('Chosen items are emitted to the parent component',
          async () => {
         const WrapperComponent = defineComponent({
-            template: `<div>
+template: `<div>
           <dropdown-typeahead ref="dropdown_typeahead"
               placeholder_text="Enter a State"
               :choices="states"
@@ -312,7 +312,7 @@ add_item(item: object) {
          'the dropdown',
          async () => {
         const WrapperComponent = defineComponent({
-                template: `<div>
+template: `<div>
           <dropdown-typeahead ref="dropdown_typeahead"
                               placeholder_text="Enter a Name"
                               :choices="strangers"
@@ -405,7 +405,7 @@ add_item(item: object) {
          "the object to the parent twice",
          async () => {
         const WrapperComponent = defineComponent({
-            template: `<div>
+template: `<div>
       <dropdown-typeahead ref="dropdown_typeahead"
                           placeholder_text="Enter a Name"
                           :choices="strangers"
@@ -488,7 +488,7 @@ add_item(item: object) {
          "default if a scoped-slot is not supplied",
          async () => {
         const WrapperComponent = defineComponent({
-            template: `<div>
+template: `<div>
                         <dropdown-typeahead ref="dropdown_typeahead"
                           placeholder_text="Enter a Name"
                           :choices="strangers"
@@ -550,7 +550,7 @@ add_item(item: object) {
          "is applied",
          async () => {
         const WrapperComponent = defineComponent({
-            template: `<div>
+template: `<div>
                     <dropdown-typeahead ref="dropdown_typeahead"
                       placeholder_text="Enter a Name"
                       :choices="strangers"
@@ -606,7 +606,7 @@ add_item(item: object) {
          "'no_matching_results' slot IS provided, the custom slot content is applied",
          async () => {
         const WrapperComponent = defineComponent({
-            template: `<div class="control-width-3">
+template: `<div class="control-width-3">
                           <dropdown-typeahead ref="dropdown_typeahead"
                             placeholder_text="Enter a Season"
                             :choices="seasons"

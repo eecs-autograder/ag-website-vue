@@ -154,7 +154,9 @@ export default defineComponent({
     },
   },
   setup(props) {
-    const cloned_project_name_input = ref(null) as Ref<HTMLElement | null>;
+    const cloned_project_name_input = ref(
+      null,
+    ) as Ref<ValidatedInputExposed | null>;
 
     const api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
@@ -188,7 +190,7 @@ export default defineComponent({
       course_to_clone_to.value = props.course;
       d_show_clone_project_modal.value = true;
       await nextTick();
-      (<HTMLElement>cloned_project_name_input.value).focus();
+      (<ValidatedInputExposed>cloned_project_name_input.value).focus();
     };
 
     const clone_project = handle_api_errors_async(

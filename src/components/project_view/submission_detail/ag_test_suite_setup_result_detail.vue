@@ -19,7 +19,7 @@
               <span
                 v-if="
                   ag_test_suite_result.setup_timed_out !== null &&
-                  this.ag_test_suite_result.setup_timed_out === true
+                  ag_test_suite_result.setup_timed_out === true
                 "
               >
                 <i class="far fa-clock timed-out-icon" aria-hidden="true"></i>

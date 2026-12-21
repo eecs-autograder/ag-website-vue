@@ -344,7 +344,7 @@ export default defineComponent({
     },
     active_ag_test_command: {
       type: Object as PropType<AGTestCommand | null>,
-      required: false,
+      default: null,
     },
     index: {
       type: Number,
@@ -441,11 +441,11 @@ export default defineComponent({
     });
 
     const on_active_ag_test_command_changed = (
-      new_active_ag_test_command: AGTestCommand,
-      old_active_ag_test_command: AGTestCommand,
+      new_active_ag_test_command: AGTestCommand | null,
+      old_active_ag_test_command: AGTestCommand | null,
     ) => {
       if (
-        props.active_ag_test_command !== null &&
+        new_active_ag_test_command !== null &&
         new_active_ag_test_command.ag_test_case === props.ag_test_case.pk
       ) {
         d_commands_are_visible.value = true;

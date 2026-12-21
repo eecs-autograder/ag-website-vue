@@ -43,7 +43,7 @@ export default defineComponent({
     },
     active_ag_test_command: {
       type: Object as PropType<AGTestCommand | null>,
-      required: false,
+      default: null,
     },
     index: {
       type: Number,

@@ -33,7 +33,7 @@ test('Input property initialization and change', async () => {
     let new_time_limit = 72;
 
     const WrapperComponent = defineComponent({
-        template: `<resource-limit-settings :resource_limits="cmd"></resource-limit-settings>`,
+template: `<resource-limit-settings :resource_limits="cmd"></resource-limit-settings>`,
         components: {ResourceLimitSettings},
 data() { return {
 cmd: ag_command

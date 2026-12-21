@@ -128,8 +128,8 @@ export default defineComponent({
     ) as Ref<AGTestSuiteFeedbackConfig | null>;
 
     const on_value_changed = (
-      new_value: AGTestSuiteFeedbackConfig,
-      old_value: AGTestSuiteFeedbackConfig,
+      new_value: AGTestSuiteFeedbackConfig | null,
+      old_value: AGTestSuiteFeedbackConfig | null,
     ) => {
       d_feedback_config.value = JSON.parse(JSON.stringify(new_value));
     };

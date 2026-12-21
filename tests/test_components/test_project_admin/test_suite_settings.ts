@@ -85,7 +85,7 @@ test('Input property initialization and change', async () => {
     let new_name = 'an new name';
 
     const WrapperComponent = defineComponent({
-        template: `<suite-settings :suite="suite" :project="project" :docker_images="[]">
+template: `<suite-settings :suite="suite" :project="project" :docker_images="[]">
                    </suite-settings>`,
         components: {SuiteSettings},
 data() { return {

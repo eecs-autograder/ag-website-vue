@@ -90,7 +90,7 @@ describe('Toggle.vue', () => {
 
     test("v-model binding", async () => {
         const WrapperComponent = defineComponent({
-            template:  `<toggle ref="toggle" v-model="my_toggle"></toggle>`,
+template:  `<toggle ref="toggle" v-model="my_toggle"></toggle>`,
             components: {
                 'toggle': Toggle
             },

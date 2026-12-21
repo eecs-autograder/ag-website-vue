@@ -11,7 +11,7 @@ import { emitted, wait_until } from '@/tests/utils';
 
 
 const WrapperComponent = defineComponent({
-    template: `<div class="outermost">
+template: `<div class="outermost">
                 <div>
                   <div class="context-menu-area"
                        @click="show_menu">

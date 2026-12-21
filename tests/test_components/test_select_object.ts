@@ -140,7 +140,7 @@ test('Override option-text slot', () => {
 
 test('v-model usage', async () => {
     const WrapperComponent = defineComponent({
-        template: `<select-object :items="things"
+template: `<select-object :items="things"
                                   id_field="id"
                                   v-model="selected"></select-object>
         `,

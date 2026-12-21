@@ -60,7 +60,7 @@
               <span
                 v-if="
                   ag_test_command_result.timed_out !== null &&
-                  this.ag_test_command_result.timed_out
+                  ag_test_command_result.timed_out
                 "
               >
                 <i class="far fa-clock timed-out-icon" aria-hidden="true"></i>

@@ -203,7 +203,7 @@ export default defineComponent({
 
     const unrated_mutant_hint_data = inject<UnratedMutantHintData>(
       "unrated_mutant_hint_data",
-    );
+    )!;
 
     const d_has_hints = ref<boolean | null>(null);
 

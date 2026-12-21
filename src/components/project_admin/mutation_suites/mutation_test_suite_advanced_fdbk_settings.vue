@@ -237,8 +237,8 @@ export default defineComponent({
     ) as Ref<MutationTestSuiteFeedbackConfig | null>;
 
     const on_value_changed = (
-      new_value: MutationTestSuiteFeedbackConfig,
-      old_value: MutationTestSuiteFeedbackConfig,
+      new_value: MutationTestSuiteFeedbackConfig | null,
+      old_value: MutationTestSuiteFeedbackConfig | null,
     ) => {
       d_feedback_config.value = JSON.parse(JSON.stringify(new_value));
     };

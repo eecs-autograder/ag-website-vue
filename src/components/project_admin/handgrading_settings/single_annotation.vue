@@ -83,7 +83,7 @@
       >
       <div :id="`delete-annotation-modal-description-${modal_uid}`">
         Are you sure you want to delete the annotation "<b>{{
-          this.d_annotation.short_description
+          d_annotation.short_description
         }}</b
         >"? <br /><br />
         This will delete all associated results. <br />

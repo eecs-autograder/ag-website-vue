@@ -57,12 +57,13 @@ export default defineComponent({
     course: {
       type: null as unknown as PropType<Course>,
       required: true,
-      validator: (prop) => prop instanceof Course || prop === null,
+      validator: (prop: unknown) => prop instanceof Course || prop === null,
     },
     sandbox_image: {
       type: null as unknown as PropType<SandboxDockerImage>,
       required: true,
-      validator: (prop) => prop instanceof SandboxDockerImage || prop === null,
+      validator: (prop: unknown) =>
+        prop instanceof SandboxDockerImage || prop === null,
     },
   },
   emits: ["new_build_task"],

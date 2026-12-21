@@ -356,8 +356,8 @@ export default defineComponent({
     });
 
     const on_active_ag_test_command_changed = (
-      new_active_ag_test_command: AGTestCommand,
-      old_active_ag_test_command: AGTestCommand,
+      new_active_ag_test_command: AGTestCommand | null,
+      old_active_ag_test_command: AGTestCommand | null,
     ) => {
       if (command_in_suite_is_active.value) {
         d_cases_are_visible.value = true;

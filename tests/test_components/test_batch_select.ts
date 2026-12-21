@@ -30,7 +30,7 @@ const obj3: TestObj = {
 };
 
 const WrapperComponent = defineComponent({
-    template: `<div>
+template: `<div>
                  <batch-select
                      v-model="selected"
                      :choices="objects"

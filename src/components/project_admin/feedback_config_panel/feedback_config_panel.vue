@@ -65,7 +65,7 @@ export default defineComponent({
     },
     value: {
       type: Object as PropType<FeedbackConfigType | null>,
-      required: false,
+      default: null,
     },
   },
   emits: ["input"],
@@ -85,8 +85,8 @@ export default defineComponent({
     });
 
     const on_value_changed = (
-      new_value: FeedbackConfigType,
-      old_value: FeedbackConfigType,
+      new_value: FeedbackConfigType | null,
+      old_value: FeedbackConfigType | null,
     ) => {
       set_d_configuration(new_value);
     };

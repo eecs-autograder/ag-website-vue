@@ -110,7 +110,7 @@ export default defineComponent({
     roster: {
       type: null as unknown as PropType<User[]>,
       required: true,
-      validator: (prop) => prop instanceof Array || prop === null,
+      validator: (prop: unknown) => prop instanceof Array || prop === null,
     },
     include_replace_button: {
       type: Boolean,

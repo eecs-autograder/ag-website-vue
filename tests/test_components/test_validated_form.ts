@@ -344,7 +344,7 @@ describe('ValidatedForm.vue', () => {
 
     test('Validated inputs unregister with their form when destroyed', async () => {
         const WrapperComponent = defineComponent({
-            template: `<validated-form ref="form">
+template: `<validated-form ref="form">
                           <validated-input class="validated-input"
                                            v-model="value"
                                            :validators="[]"/>

@@ -210,8 +210,8 @@ export default defineComponent({
       return generate_uid();
     });
 
-    const on_course_changed = (new_value: Course, old_value: Course) => {
-      d_form_data.value = new CourseFormData(new_value);
+    const on_course_changed = (new_value: Course | null) => {
+      d_form_data.value = new CourseFormData(new_value ?? {});
     };
 
     const created = () => {
