@@ -380,10 +380,6 @@ export default defineComponent({
   }
 }
 
-.save-button {
-  @extend .green-button;
-}
-
 .save-button:disabled,
 .save-button:disabled:hover {
   @extend .gray-button;
