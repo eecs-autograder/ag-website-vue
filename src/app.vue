@@ -395,7 +395,7 @@ $breadcrumb-font-size: 1.5rem;
   padding-right: 0.5rem;
   padding-left: 0.5rem;
 
-  .button {
+  :is(button, .button) {
     white-space: nowrap;
   }
 

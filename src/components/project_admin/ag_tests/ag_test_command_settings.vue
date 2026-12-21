@@ -1541,7 +1541,7 @@ export default defineComponent({
     display: flex;
     align-items: center;
 
-    .button {
+    :is(button, .button) {
       margin-left: 0.375rem;
       padding: 0.375rem 0.625rem;
     }

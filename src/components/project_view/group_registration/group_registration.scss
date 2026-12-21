@@ -38,7 +38,7 @@
 
     background-color: $background-color;
 
-    .button:last-child {
+    :is(button, .button):last-child {
       margin-left: 1rem;
     }
   }

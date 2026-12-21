@@ -440,7 +440,7 @@ $teal: hsl(180, 100%, 24%);
   }
   padding: 0 0.5rem;
 
-  .button {
+  :is(button, .button) {
     width: 100%;
     margin: 0.25rem 0;
   }
@@ -483,7 +483,6 @@ $teal: hsl(180, 100%, 24%);
 }
 
 .users-to-invite-label {
-  padding: 0.625 0;
   font-weight: bold;
 }
 

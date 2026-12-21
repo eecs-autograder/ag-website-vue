@@ -63,11 +63,13 @@ $disabled-label: rgba($disabled, 0.6);
     @extend %last-saved-timestamp;
   }
 
-  .button {
+  // With @use, .button here doesn't include the classes that extend it in
+  // button_styles.scss (e.g. .green-button), so match the elements instead.
+  :is(button, .button) {
     margin-right: 0.75rem;
   }
 
-  .button:last-child {
+  :is(button, .button):last-child {
     margin-right: 0;
   }
 }
@@ -79,7 +81,7 @@ $disabled-label: rgba($disabled, 0.6);
 
 // Like form-button-footer, but right-justifies the buttons
 .button-footer-right {
-  .button:first-child {
+  :is(button, .button):first-child {
     margin-left: auto;
   }
 }

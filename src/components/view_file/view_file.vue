@@ -824,7 +824,7 @@ table {
     font-size: 1.25rem;
   }
 
-  .button {
+  :is(button, .button) {
     margin-top: 0.5rem;
   }
 }

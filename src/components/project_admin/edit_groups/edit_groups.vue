@@ -365,7 +365,7 @@ $footer-height: 2.875rem;
 .fixed-footer {
   @include fixed-footer($footer-height);
 
-  .button:last-child {
+  :is(button, .button):last-child {
     margin-right: 0.25rem;
     margin-left: 0.75rem;
   }
