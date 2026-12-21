@@ -119,7 +119,7 @@ import Modal from "@/components/modal.vue";
 import CreateSingleGroup from "@/components/project_admin/edit_groups/create_single_group.vue";
 import EditSingleGroup from "@/components/project_admin/edit_groups/edit_single_group.vue";
 import MergeGroups from "@/components/project_admin/edit_groups/merge_groups.vue";
-import { new_handle_global_errors_async } from "@/error_handling";
+import { handle_global_errors_async } from "@/error_handling";
 import { deep_copy, format_datetime } from "@/utils";
 import {
   PropType,
@@ -190,7 +190,7 @@ export default defineComponent({
       return groups;
     });
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       let groups = await Group.get_all_from_project(props.project.pk);
       groups_by_members.value = new ArraySet<Group, HasMemberNames>(
         groups.slice(),

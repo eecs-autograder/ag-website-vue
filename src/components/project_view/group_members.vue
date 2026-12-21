@@ -34,7 +34,7 @@
 <script lang="ts">
 import { Group, User } from "ag-client-typescript";
 import { GlobalData } from "@/app.vue";
-import { new_handle_global_errors_async } from "@/error_handling";
+import { handle_global_errors_async } from "@/error_handling";
 import {
   PropType,
   inject,
@@ -79,7 +79,7 @@ export default defineComponent({
       return load_late_days();
     };
 
-    const load_late_days = new_handle_global_errors_async(async () => {
+    const load_late_days = handle_global_errors_async(async () => {
       if (!show_late_days.value) {
         return;
       }

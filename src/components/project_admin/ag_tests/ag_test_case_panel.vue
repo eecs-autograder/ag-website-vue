@@ -303,9 +303,9 @@ import ValidatedInput, {
 } from "@/components/validated_input.vue";
 import {
   GlobalErrorsSubject,
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { OrderSyncer } from "@/order_syncer";
 import { generate_uid, toggle } from "@/utils";
@@ -496,8 +496,8 @@ export default defineComponent({
       }
     };
 
-    const delete_ag_test_case = new_handle_api_errors_async(
-      new_make_error_handler_func(delete_errors),
+    const delete_ag_test_case = handle_api_errors_async(
+      make_error_handler_func(delete_errors),
     )(() => {
       return toggle(d_deleting, "value", async () => {
         await props.ag_test_case.delete();
@@ -505,8 +505,8 @@ export default defineComponent({
       });
     });
 
-    const clone_ag_test_case = new_handle_api_errors_async(
-      new_make_error_handler_func(clone_case_api_errors),
+    const clone_ag_test_case = handle_api_errors_async(
+      make_error_handler_func(clone_case_api_errors),
     )(async () => {
       try {
         d_cloning.value = true;
@@ -524,8 +524,8 @@ export default defineComponent({
       command_order_syncer.schedule(cmds, prev_order);
     };
 
-    const add_ag_test_command = new_handle_api_errors_async(
-      new_make_error_handler_func(new_command_api_errors),
+    const add_ag_test_command = handle_api_errors_async(
+      make_error_handler_func(new_command_api_errors),
     )(async () => {
       try {
         d_adding_command.value = true;

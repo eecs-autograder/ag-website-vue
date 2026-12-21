@@ -410,9 +410,9 @@ import Modal from "@/components/modal.vue";
 import ValidatedInput from "@/components/validated_input.vue";
 import CodeThemeToggle from "@/components/view_file/code_theme_toggle.vue";
 import {
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { BeforeDestroy, Created } from "@/lifecycle";
 import { deep_copy, toggle } from "@/utils";
@@ -555,7 +555,7 @@ export default defineComponent({
     };
 
     onMounted(
-      new_handle_global_errors_async(async () => {
+      handle_global_errors_async(async () => {
         d_has_correct_submission.value =
           await d_handgrading_result.value!.has_correct_submission();
       }),
@@ -588,7 +588,7 @@ export default defineComponent({
       });
     };
 
-    const add_comment = new_handle_global_errors_async(() => {
+    const add_comment = handle_global_errors_async(() => {
       return d_saving.value.process(async () => {
         let comment = await Comment.create(d_handgrading_result.value!.pk, {
           text: d_new_comment_text.value,
@@ -598,19 +598,19 @@ export default defineComponent({
       });
     });
 
-    const save_points_adjustment = new_handle_global_errors_async(() => {
+    const save_points_adjustment = handle_global_errors_async(() => {
       return d_saving.value.process(() => {
         return d_handgrading_result.value!.save_points_adjustment();
       });
     });
 
-    const save_finished_grading = new_handle_global_errors_async(() => {
+    const save_finished_grading = handle_global_errors_async(() => {
       return d_saving.value.process(async () => {
         return d_handgrading_result.value!.save_finished_grading();
       });
     });
 
-    const delete_comment = new_handle_global_errors_async(
+    const delete_comment = handle_global_errors_async(
       (comment: Comment | HandgradingComment) => {
         if (saving.value) {
           // istanbul ignore next
@@ -622,8 +622,8 @@ export default defineComponent({
       },
     );
 
-    const reset_handgrading = new_handle_api_errors_async(
-      new_make_error_handler_func(reset_api_errors),
+    const reset_handgrading = handle_api_errors_async(
+      make_error_handler_func(reset_api_errors),
     )(() => {
       return toggle(d_resetting, "value", async () => {
         d_handgrading_result.value = await HandgradingResult.reset(

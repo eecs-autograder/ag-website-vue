@@ -19,9 +19,9 @@ import { Course, User } from "ag-client-typescript";
 import APIErrors from "@/components/api_errors.vue";
 import Roster from "@/components/course_admin/roster/roster.vue";
 import {
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { PropType, Ref, ref, defineComponent } from "vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
@@ -47,19 +47,19 @@ export default defineComponent({
 
     const d_handgraders = ref(null) as Ref<User[] | null>;
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       d_handgraders.value = await props.course.get_handgraders();
     });
 
-    const add_handgraders_to_roster = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const add_handgraders_to_roster = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )(async (new_handgraders: string[]) => {
       await props.course.add_handgraders(new_handgraders);
       d_handgraders.value = await props.course.get_handgraders();
       (<InstanceType<typeof Roster>>handgrader_roster.value).reset_form();
     });
 
-    const remove_handgrader_from_roster = new_handle_global_errors_async(
+    const remove_handgrader_from_roster = handle_global_errors_async(
       async (handgraders_to_delete: User[]) => {
         await props.course.remove_handgraders(handgraders_to_delete);
         d_handgraders.value = await props.course.get_handgraders();

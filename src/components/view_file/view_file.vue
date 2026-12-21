@@ -286,7 +286,7 @@ import ContextMenu from "@/components/context_menu/context_menu.vue";
 import ContextMenuItem from "@/components/context_menu/context_menu_item.vue";
 import Modal from "@/components/modal.vue";
 import ProgressBar from "@/components/progress_bar.vue";
-import { new_handle_global_errors_async } from "@/error_handling";
+import { handle_global_errors_async } from "@/error_handling";
 import { SafeMap } from "@/safe_map";
 import { assert_not_null, chain, generate_uid, toggle } from "@/utils";
 
@@ -368,7 +368,7 @@ watch(
 
 watch(
   () => props.file_contents,
-  new_handle_global_errors_async((new_content: Promise<string>) => {
+  handle_global_errors_async((new_content: Promise<string>) => {
     return toggle(state, "d_loading", async () => {
       state.d_show_anyway = false;
       state.d_file_contents = await new_content;
@@ -427,7 +427,7 @@ const split_code_content = computed(() => {
   return padded_highlighted_code.split("\n");
 });
 
-const copy_file_to_clipboard = new_handle_global_errors_async(async () => {
+const copy_file_to_clipboard = handle_global_errors_async(async () => {
   await navigator.clipboard.writeText(state.d_file_contents);
   state.d_is_file_copying = true;
 
@@ -502,7 +502,7 @@ function comment_is_deletable(comment: HandgradingComment): boolean {
   );
 }
 
-const delete_handgrading_comment = new_handle_global_errors_async(
+const delete_handgrading_comment = handle_global_errors_async(
   async (handgrading_comment: HandgradingComment) => {
     if (!state.d_saving) {
       await toggle(state, "d_saving", async () => {
@@ -675,7 +675,7 @@ function open_annotation_context_menu(menu_coordinates: {
   state.d_context_menu_is_open = true;
 }
 
-const apply_annotation = new_handle_global_errors_async(
+const apply_annotation = handle_global_errors_async(
   async (annotation: Annotation) => {
     assert_not_null(props.filename);
     return toggle(state, "d_saving", async () => {
@@ -701,7 +701,7 @@ function open_comment_modal() {
   nextTick(() => comment_text.value?.focus());
 }
 
-const create_comment = new_handle_global_errors_async(() => {
+const create_comment = handle_global_errors_async(() => {
   return toggle(state, "d_saving", async () => {
     assert_not_null(selector.value);
     assert_not_null(props.filename);

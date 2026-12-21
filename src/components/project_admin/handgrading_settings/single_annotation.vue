@@ -120,8 +120,8 @@ import AnnotationForm, {
   AnnotationFormData,
 } from "@/components/project_admin/handgrading_settings/annotation_form.vue";
 import {
-  new_handle_api_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { deep_copy, format_datetime, generate_uid, safe_assign } from "@/utils";
 import { PropType, Ref, ref, watch, defineComponent } from "vue";
@@ -189,8 +189,8 @@ export default defineComponent({
       d_annotation.value = deep_copy(new_val, Annotation);
     };
 
-    const save = new_handle_api_errors_async(
-      new_make_error_handler_func(save_annotation_errors),
+    const save = handle_api_errors_async(
+      make_error_handler_func(save_annotation_errors),
     )(async (form_data: AnnotationFormData) => {
       try {
         d_saving.value = true;
@@ -202,8 +202,8 @@ export default defineComponent({
       }
     });
 
-    const delete_annotation = new_handle_api_errors_async(
-      new_make_error_handler_func(delete_annotation_errors),
+    const delete_annotation = handle_api_errors_async(
+      make_error_handler_func(delete_annotation_errors),
     )(async () => {
       try {
         d_deleting.value = true;

@@ -97,9 +97,9 @@ import ValidatedInput, {
   ValidatedInputExposed,
 } from "@/components/validated_input.vue";
 import {
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { format_datetime, generate_uid, toggle } from "@/utils";
 import { is_not_empty } from "@/validators";
@@ -144,8 +144,8 @@ export default defineComponent({
       return generate_uid();
     });
 
-    const rename_file = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const rename_file = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )(async () => {
       if (new_file_name.value !== props.file.name) {
         await props.file.rename(new_file_name.value);
@@ -167,7 +167,7 @@ export default defineComponent({
       editing.value = false;
     };
 
-    const download_file = new_handle_global_errors_async(() => {
+    const download_file = handle_global_errors_async(() => {
       d_download_progress.value = null;
       return toggle(d_downloading, "value", async () => {
         let file_content = props.file.get_content((event: ProgressEvent) => {

@@ -19,9 +19,9 @@ import { Course, User } from "ag-client-typescript";
 import APIErrors from "@/components/api_errors.vue";
 import Roster from "@/components/course_admin/roster/roster.vue";
 import {
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { PropType, Ref, ref, defineComponent } from "vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
@@ -45,19 +45,19 @@ export default defineComponent({
 
     const d_admins = ref(null) as Ref<User[] | null>;
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       d_admins.value = await props.course.get_admins();
     });
 
-    const add_admins_to_roster = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const add_admins_to_roster = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )(async (new_admins: string[]) => {
       await props.course.add_admins(new_admins);
       d_admins.value = await props.course.get_admins();
       (<InstanceType<typeof Roster>>admin_roster.value).reset_form();
     });
 
-    const remove_admin_from_roster = new_handle_global_errors_async(
+    const remove_admin_from_roster = handle_global_errors_async(
       async (admins_to_delete: User[]) => {
         await props.course.remove_admins(admins_to_delete);
         d_admins.value = await props.course.get_admins();

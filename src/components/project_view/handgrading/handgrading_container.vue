@@ -181,7 +181,7 @@
 <script lang="ts">
 import * as ag_cli from "ag-client-typescript";
 import { GlobalData } from "@/app.vue";
-import { new_handle_global_errors_async } from "@/error_handling";
+import { handle_global_errors_async } from "@/error_handling";
 import { SafeMap } from "@/safe_map";
 import { assert_not_null, toggle } from "@/utils";
 import GroupSummaryPanel from "./group_summary_panel.vue";
@@ -317,7 +317,7 @@ export default defineComponent({
       );
     });
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       let [staff, admins] = await Promise.all([
         props.course.get_staff(),
         props.course.get_admins(),
@@ -353,7 +353,7 @@ export default defineComponent({
       d_loading_result_summaries.value = false;
     };
 
-    const select_for_grading = new_handle_global_errors_async(
+    const select_for_grading = handle_global_errors_async(
       async (group: ag_cli.GroupWithHandgradingResultSummary) => {
         if (group.has_handgradeable_submission) {
           await toggle(d_loading_result, "value", async () => {

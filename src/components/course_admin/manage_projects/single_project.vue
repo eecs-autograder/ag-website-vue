@@ -125,9 +125,9 @@ import ValidatedInput, {
   ValidatedInputExposed,
 } from "@/components/validated_input.vue";
 import {
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { format_course_name, toggle } from "@/utils";
 import { is_not_empty } from "@/validators";
@@ -174,7 +174,7 @@ export default defineComponent({
 
     const course_index = ref<number>(0);
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       course_to_clone_to.value = props.course;
       cloning_destinations.value =
         await d_globals.current_user!.courses_is_admin_for();
@@ -191,8 +191,8 @@ export default defineComponent({
       (<HTMLElement>cloned_project_name_input.value).focus();
     };
 
-    const clone_project = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const clone_project = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )(() => {
       return toggle(d_cloning, "value", async () => {
         let new_project = await props.project.copy_to_course(

@@ -361,9 +361,9 @@ import CodeThemeToggle from "@/components/view_file/code_theme_toggle.vue";
 import ViewFile from "@/components/view_file/view_file.vue";
 import { SYSADMIN_CONTACT } from "@/constants";
 import {
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { format_datetime, toggle } from "@/utils";
 import {
@@ -515,7 +515,7 @@ export default defineComponent({
       close_all_files();
     };
 
-    const load_adjusted_fdbk = new_handle_global_errors_async(
+    const load_adjusted_fdbk = handle_global_errors_async(
       (fdbk_category: FeedbackCategory) => {
         return toggle(d_loading_results, "value", async () => {
           d_submission_fdbk_override.value =
@@ -534,7 +534,7 @@ export default defineComponent({
       );
     };
 
-    const download_file = new_handle_global_errors_async((filename: string) => {
+    const download_file = handle_global_errors_async((filename: string) => {
       d_download_progress.value = null;
       return toggle(d_downloading_file, "value", async () => {
         let content = submission.value.get_file_content(filename, (event) => {
@@ -547,8 +547,8 @@ export default defineComponent({
       });
     });
 
-    const remove_submission_from_queue = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const remove_submission_from_queue = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )(() => {
       return toggle(d_removing_from_queue, "value", async () => {
         await submission.value.remove_from_queue();

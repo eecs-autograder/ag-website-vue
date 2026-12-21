@@ -60,7 +60,7 @@
 import { Course, Project } from "ag-client-typescript";
 import { GlobalData } from "@/app.vue";
 import { use_title } from "@/composables/use_title";
-import { new_handle_global_errors_async } from "@/error_handling";
+import { handle_global_errors_async } from "@/error_handling";
 import { format_course_name } from "@/utils";
 import { useRoute } from "vue-router/composables";
 import { inject, Ref, ref, defineComponent } from "vue";
@@ -80,7 +80,7 @@ export default defineComponent({
 
     const d_projects = ref([]) as Ref<Project[]>;
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       d_course.value = await Course.get_by_pk(Number(route.params.course_id));
       d_title.value = `${format_course_name(d_course.value)} | Autograder.io`;
       d_projects.value = await Project.get_all_from_course(d_course.value.pk);

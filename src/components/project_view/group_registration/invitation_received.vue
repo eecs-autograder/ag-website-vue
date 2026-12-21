@@ -134,8 +134,8 @@ import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import Modal from "@/components/modal.vue";
 import {
-  new_handle_api_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { deep_copy } from "@/utils";
 import {
@@ -227,8 +227,8 @@ export default defineComponent({
         : "Pending";
     };
 
-    const accept_invitation = new_handle_api_errors_async(
-      new_make_error_handler_func(accept_invitation_api_errors),
+    const accept_invitation = handle_api_errors_async(
+      make_error_handler_func(accept_invitation_api_errors),
     )(async () => {
       try {
         d_accepting.value = true;
@@ -247,8 +247,8 @@ export default defineComponent({
       }
     });
 
-    const reject_invitation = new_handle_api_errors_async(
-      new_make_error_handler_func(reject_invitation_api_errors),
+    const reject_invitation = handle_api_errors_async(
+      make_error_handler_func(reject_invitation_api_errors),
     )(async () => {
       const api_errors = reject_invitation_api_errors.value as
         APIErrorsExposed | undefined;

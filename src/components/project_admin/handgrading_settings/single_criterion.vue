@@ -116,8 +116,8 @@ import CriterionForm, {
   CriterionFormData,
 } from "@/components/project_admin/handgrading_settings/criterion_form.vue";
 import {
-  new_handle_api_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { deep_copy, format_datetime, generate_uid, safe_assign } from "@/utils";
 import { PropType, Ref, ref, watch, defineComponent } from "vue";
@@ -181,8 +181,8 @@ export default defineComponent({
       d_criterion.value = deep_copy(new_val, Criterion);
     };
 
-    const save = new_handle_api_errors_async(
-      new_make_error_handler_func(save_criterion_errors),
+    const save = handle_api_errors_async(
+      make_error_handler_func(save_criterion_errors),
     )(async (form_data: CriterionFormData) => {
       try {
         d_saving.value = true;
@@ -194,8 +194,8 @@ export default defineComponent({
       }
     });
 
-    const delete_criterion = new_handle_api_errors_async(
-      new_make_error_handler_func(delete_criterion_errors),
+    const delete_criterion = handle_api_errors_async(
+      make_error_handler_func(delete_criterion_errors),
     )(async () => {
       try {
         d_deleting.value = true;

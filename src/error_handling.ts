@@ -5,7 +5,7 @@ import { Ref } from "vue";
 // utility error
 export class DiffPrefixError extends Error {}
 
-export function new_handle_api_errors_async(
+export function handle_api_errors_async(
   error_handler_func: (response: unknown) => void,
 ) {
   function decorator<TArgs extends unknown[], TReturn>(
@@ -25,7 +25,7 @@ export function new_handle_api_errors_async(
   return decorator;
 }
 
-export function new_make_error_handler_func(
+export function make_error_handler_func(
   api_errors_ref: Ref<APIErrorsExposed | null>,
   scroll_into_view: boolean = false,
 ) {
@@ -70,10 +70,7 @@ export interface GlobalErrorsObserver {
   handle_error(error: unknown): void;
 }
 
-export function new_handle_global_errors_async<
-  TArgs extends unknown[],
-  TReturn,
->(
+export function handle_global_errors_async<TArgs extends unknown[], TReturn>(
   fn: (...args: TArgs) => Promise<TReturn>,
 ): (...args: TArgs) => SafePromise<TReturn | undefined> {
   const handler = async (...args: TArgs): Promise<TReturn | undefined> => {

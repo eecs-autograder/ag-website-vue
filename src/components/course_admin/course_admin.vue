@@ -159,7 +159,7 @@ import StudentRoster from "@/components/course_admin/roster/student_roster.vue";
 import Dropdown from "@/components/dropdown.vue";
 import SandboxImages from "@/components/sandbox_images/sandbox_images.vue";
 import { use_title } from "@/composables/use_title";
-import { new_handle_global_errors_async } from "@/error_handling";
+import { handle_global_errors_async } from "@/error_handling";
 import { BeforeDestroy, Mounted } from "@/lifecycle";
 import { format_course_name, get_query_param, safe_assign } from "@/utils";
 import { useRoute } from "vue-router/composables";
@@ -255,7 +255,7 @@ export default defineComponent({
     };
 
     onMounted(
-      new_handle_global_errors_async(async () => {
+      handle_global_errors_async(async () => {
         d_course.value = await Course.get_by_pk(Number(route.params.course_id));
         await d_globals.set_current_course(d_course.value);
         let requested_tab = get_query_param(route.query, "current_tab");

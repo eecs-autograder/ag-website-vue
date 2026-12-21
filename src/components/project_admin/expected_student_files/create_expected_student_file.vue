@@ -29,8 +29,8 @@ import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import ExpectedStudentFileForm from "@/components/project_admin/expected_student_files/expected_student_file_form.vue";
 import {
-  new_handle_api_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { PropType, ref, Ref, defineComponent } from "vue";
 
@@ -57,8 +57,8 @@ export default defineComponent({
 
     const pattern_is_valid = ref(false);
 
-    const create_expected_student_file = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const create_expected_student_file = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )(async (new_expected_student_file_data: NewExpectedStudentFileData) => {
       try {
         d_create_pending.value = true;

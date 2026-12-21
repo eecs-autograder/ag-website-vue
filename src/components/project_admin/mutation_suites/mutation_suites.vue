@@ -430,9 +430,9 @@ import ValidatedInput, {
 } from "@/components/validated_input.vue";
 import {
   GlobalErrorsSubject,
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { OrderSyncer } from "@/order_syncer";
 import { SafeMap } from "@/safe_map";
@@ -664,7 +664,7 @@ export default defineComponent({
       ],
     ]);
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       suite_order_syncer = new OrderSyncer<MutationTestSuite>(
         (suites) =>
           MutationTestSuite.update_order(
@@ -704,8 +704,8 @@ export default defineComponent({
       void suite_order_syncer.flush();
     });
 
-    const add_mutation_test_suite = new_handle_api_errors_async(
-      new_make_error_handler_func(create_errors),
+    const add_mutation_test_suite = handle_api_errors_async(
+      make_error_handler_func(create_errors),
     )(async () => {
       try {
         d_adding_suite.value = true;
@@ -719,8 +719,8 @@ export default defineComponent({
       }
     });
 
-    const delete_mutation_test_suite = new_handle_api_errors_async(
-      new_make_error_handler_func(delete_errors),
+    const delete_mutation_test_suite = handle_api_errors_async(
+      make_error_handler_func(delete_errors),
     )(async () => {
       return toggle(d_deleting, "value", async () => {
         await d_active_mutation_test_suite.value!.delete();
@@ -744,8 +744,8 @@ export default defineComponent({
       });
     };
 
-    const save_mutation_test_suite = new_handle_api_errors_async(
-      new_make_error_handler_func(save_errors, true),
+    const save_mutation_test_suite = handle_api_errors_async(
+      make_error_handler_func(save_errors, true),
     )(async () => {
       try {
         d_saving.value = true;

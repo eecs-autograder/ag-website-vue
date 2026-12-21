@@ -212,8 +212,8 @@ import ValidatedInput, {
 } from "@/components/validated_input.vue";
 import {
   GlobalErrorsSubject,
-  new_handle_api_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { OrderSyncer } from "@/order_syncer";
 import { generate_uid } from "@/utils";
@@ -418,8 +418,8 @@ export default defineComponent({
       case_order_syncer.schedule(cases, prev_order);
     };
 
-    const create_ag_test_case = new_handle_api_errors_async(
-      new_make_error_handler_func(new_ag_test_case_api_errors),
+    const create_ag_test_case = handle_api_errors_async(
+      make_error_handler_func(new_ag_test_case_api_errors),
     )(async () => {
       try {
         d_creating_case.value = true;

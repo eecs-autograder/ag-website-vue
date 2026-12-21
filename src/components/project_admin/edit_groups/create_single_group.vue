@@ -31,8 +31,8 @@ import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import GroupMembersForm from "@/components/group_members_form.vue";
 import ValidatedForm from "@/components/validated_form.vue";
 import {
-  new_handle_api_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { PropType, ref, Ref, defineComponent } from "vue";
 
@@ -63,8 +63,8 @@ export default defineComponent({
 
     const d_creating_group = ref(false);
 
-    const create_group = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const create_group = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )(async (usernames: string[]) => {
       try {
         d_creating_group.value = true;

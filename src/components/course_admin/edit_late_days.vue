@@ -79,9 +79,9 @@ import DropdownTypeahead from "@/components/dropdown_typeahead.vue";
 import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput from "@/components/validated_input.vue";
 import {
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { toggle } from "@/utils";
 import { is_non_negative, string_to_num } from "@/validators";
@@ -121,14 +121,14 @@ export default defineComponent({
 
     const d_late_day_form_is_valid = ref(false);
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       d_students.value = (await props.course.get_students())
         .map((user) => user.username)
         .sort((first, second) => first.localeCompare(second));
       d_loading.value = false;
     });
 
-    const search = new_handle_global_errors_async(async (username: string) => {
+    const search = handle_global_errors_async(async (username: string) => {
       username = username.trim();
       if (username === "") {
         return;
@@ -154,8 +154,8 @@ export default defineComponent({
       }
     });
 
-    const save_late_days = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const save_late_days = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )(() => {
       return toggle(d_saving, "value", () => {
         return User.set_num_late_days(

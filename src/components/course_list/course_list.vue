@@ -94,9 +94,9 @@ import SingleCourse from "@/components/course_list/single_course.vue";
 import Modal from "@/components/modal.vue";
 import { use_title } from "@/composables/use_title";
 import {
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { assert_not_null, toggle } from "@/utils";
 import {
@@ -185,7 +185,7 @@ export default defineComponent({
       return result;
     });
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       d_all_courses.value = await Course.get_courses_for_user(
         d_globals.current_user!,
       );
@@ -199,8 +199,8 @@ export default defineComponent({
       Course.unsubscribe(observer);
     });
 
-    const create_course = new_handle_api_errors_async(
-      new_make_error_handler_func(create_course_api_errors),
+    const create_course = handle_api_errors_async(
+      make_error_handler_func(create_course_api_errors),
     )((form_data: CourseFormData) => {
       return toggle(d_creating_course, "value", async () => {
         await Course.create(form_data);

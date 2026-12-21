@@ -350,9 +350,9 @@ import ValidatedInput, {
   ValidatorResponse,
 } from "@/components/validated_input.vue";
 import {
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import { SafeMap } from "@/safe_map";
@@ -452,7 +452,7 @@ export default defineComponent({
       d_ag_test_suite.value = deep_copy(new_test_suite, AGTestSuite);
     };
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       // FIXME: Add tests for suite deep copy behavior
       d_ag_test_suite.value = deep_copy(props.ag_test_suite, AGTestSuite);
       let global_images = await SandboxDockerImage.get_images(null);
@@ -463,8 +463,8 @@ export default defineComponent({
       d_loading.value = false;
     });
 
-    const delete_ag_test_suite = new_handle_api_errors_async(
-      new_make_error_handler_func(delete_errors),
+    const delete_ag_test_suite = handle_api_errors_async(
+      make_error_handler_func(delete_errors),
     )(() => {
       return toggle(d_deleting, "value", async () => {
         await d_ag_test_suite.value!.delete();
@@ -472,8 +472,8 @@ export default defineComponent({
       });
     });
 
-    const save_ag_test_suite_settings = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors, true),
+    const save_ag_test_suite_settings = handle_api_errors_async(
+      make_error_handler_func(api_errors, true),
     )(() => {
       return toggle(d_saving, "value", () => {
         api_errors.value?.clear();

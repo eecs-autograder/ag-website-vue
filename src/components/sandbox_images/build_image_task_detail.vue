@@ -132,7 +132,7 @@ import { GlobalData } from "@/app.vue";
 import ProgressOverlay from "@/components/progress_overlay.vue";
 import ViewFile from "@/components/view_file/view_file.vue";
 import { SYSADMIN_CONTACT } from "@/constants";
-import { new_handle_global_errors_async } from "@/error_handling";
+import { handle_global_errors_async } from "@/error_handling";
 import { blob_to_string, format_datetime, toggle } from "@/utils";
 import BuildImageStatusIcon from "./build_image_status_icon.vue";
 import { PropType, inject, Ref, ref, watch, defineComponent } from "vue";
@@ -195,7 +195,7 @@ export default defineComponent({
       }
     };
 
-    const download_files = new_handle_global_errors_async(() => {
+    const download_files = handle_global_errors_async(() => {
       d_files_download_progress.value = null;
       return toggle(d_downloading_files, "value", async () => {
         let content = props.build_task.get_files((event: ProgressEvent) => {
@@ -225,7 +225,7 @@ export default defineComponent({
       d_output.value = blob_to_string(output);
     };
 
-    const cancel_build = new_handle_global_errors_async(() => {
+    const cancel_build = handle_global_errors_async(() => {
       return toggle(d_cancelling_build, "value", () => {
         return props.build_task.cancel();
       });

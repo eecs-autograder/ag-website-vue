@@ -266,9 +266,9 @@ import ProgressBar from "@/components/progress_bar.vue";
 import GroupMembers from "@/components/project_view/group_members.vue";
 import Tooltip from "@/components/tooltip.vue";
 import {
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { assert_not_null, format_datetime, toggle } from "@/utils";
 import ExpectedStudentFilesList from "./expected_student_files_list.vue";
@@ -471,7 +471,7 @@ export default defineComponent({
       return d_globals.current_user.username.split("@")[0];
     });
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       d_now_timer_id.value = setInterval(() => {
         // istanbul ignore next
         d_now.value = moment();
@@ -592,28 +592,28 @@ export default defineComponent({
       );
     };
 
-    const submit = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
-    )(() => {
-      (api_errors.value as APIErrorsExposed)?.clear();
-      d_submit_progress.value = 0;
-      return toggle(d_submitting, "value", async () => {
-        await Submission.create(
-          props.group.pk,
-          submitted_files.value,
-          (event: ProgressEvent) => {
-            if (event.lengthComputable) {
-              d_submit_progress.value =
-                100 * ((1.0 * event.loaded) / event.total);
-            }
-          },
-        );
-        (submit_file_upload.value as FileUploadExposed).clear_files();
-        d_show_confirm_submit_modal.value = false;
-        d_honor_pledge_signature.value = "";
-        emit("submitted");
-      });
-    });
+    const submit = handle_api_errors_async(make_error_handler_func(api_errors))(
+      () => {
+        (api_errors.value as APIErrorsExposed)?.clear();
+        d_submit_progress.value = 0;
+        return toggle(d_submitting, "value", async () => {
+          await Submission.create(
+            props.group.pk,
+            submitted_files.value,
+            (event: ProgressEvent) => {
+              if (event.lengthComputable) {
+                d_submit_progress.value =
+                  100 * ((1.0 * event.loaded) / event.total);
+              }
+            },
+          );
+          (submit_file_upload.value as FileUploadExposed).clear_files();
+          d_show_confirm_submit_modal.value = false;
+          d_honor_pledge_signature.value = "";
+          emit("submitted");
+        });
+      },
+    );
 
     created();
 

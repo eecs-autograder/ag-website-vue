@@ -156,9 +156,9 @@ import Modal from "@/components/modal.vue";
 import ProgressBar from "@/components/progress_bar.vue";
 import ViewFile from "@/components/view_file/view_file.vue";
 import {
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { BeforeDestroy, Created } from "@/lifecycle";
 import { SafeMap } from "@/safe_map";
@@ -263,8 +263,8 @@ export default defineComponent({
       nextTick(() => (modal_cancel_button.value as HTMLElement).focus());
     };
 
-    const delete_files_permanently = new_handle_api_errors_async(
-      new_make_error_handler_func(delete_errors),
+    const delete_files_permanently = handle_api_errors_async(
+      make_error_handler_func(delete_errors),
     )(async () => {
       try {
         d_delete_pending.value = true;
@@ -299,8 +299,8 @@ export default defineComponent({
       );
     };
 
-    const add_instructor_files = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const add_instructor_files = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )((files: File[]) => {
       d_upload_progress.value = null;
       api_errors.value?.clear();

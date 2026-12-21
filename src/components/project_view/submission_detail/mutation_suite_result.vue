@@ -622,7 +622,7 @@ import {
 import { CorrectnessLevel } from "@/components/project_view/submission_detail/correctness";
 import CorrectnessIcon from "@/components/project_view/submission_detail/correctness_icon.vue";
 import ViewFile from "@/components/view_file/view_file.vue";
-import { new_handle_global_errors_async } from "@/error_handling";
+import { handle_global_errors_async } from "@/error_handling";
 import MutantHints from "./mutant_hints/mutant_hints.vue";
 import { generate_uid } from "@/utils";
 import { PropType, Ref, ref, computed, watch, defineComponent } from "vue";
@@ -820,7 +820,7 @@ export default defineComponent({
       }
     };
 
-    const get_output = new_handle_global_errors_async(async () => {
+    const get_output = handle_global_errors_async(async () => {
       d_output_size.value =
         await ResultOutput.get_mutation_test_suite_result_output_size(
           props.submission!.pk,

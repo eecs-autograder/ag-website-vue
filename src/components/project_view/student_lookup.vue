@@ -59,7 +59,7 @@ import { ArraySet, member_names_less } from "@/array_set";
 import GroupLookup from "@/components/group_lookup.vue";
 import GroupMembers from "@/components/project_view/group_members.vue";
 import SubmissionList from "@/components/submission_list/submission_list.vue";
-import { new_handle_global_errors_async } from "@/error_handling";
+import { handle_global_errors_async } from "@/error_handling";
 import { Created, Destroyed } from "@/lifecycle";
 import { format_datetime, safe_assign } from "@/utils";
 import { PropType, Ref, ref, onUnmounted, defineComponent } from "vue";
@@ -92,7 +92,7 @@ export default defineComponent({
 
     const d_loading = ref(true);
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       d_groups.value = new ArraySet<Group>(
         await Group.get_all_from_project(props.project.pk),
         {

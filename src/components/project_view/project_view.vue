@@ -157,7 +157,7 @@ import StudentLookup from "@/components/project_view/student_lookup.vue";
 import Submit from "@/components/project_view/submit.vue";
 import SubmissionList from "@/components/submission_list/submission_list.vue";
 import { use_title } from "@/composables/use_title";
-import { new_handle_global_errors_async } from "@/error_handling";
+import { handle_global_errors_async } from "@/error_handling";
 import {
   assert_not_null,
   format_course_name,
@@ -247,7 +247,7 @@ export default defineComponent({
     };
 
     onMounted(
-      new_handle_global_errors_async(async () => {
+      handle_global_errors_async(async () => {
         project.value = await Project.get_by_pk(
           Number(route.params.project_id),
         );
@@ -343,7 +343,7 @@ export default defineComponent({
       }
     };
 
-    const on_submit = new_handle_global_errors_async(async () => {
+    const on_submit = handle_global_errors_async(async () => {
       set_current_tab("my_submissions");
       return group.value!.refresh();
     });

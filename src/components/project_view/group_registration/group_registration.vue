@@ -240,9 +240,9 @@ import InvitationReceived from "@/components/project_view/group_registration/inv
 import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput from "@/components/validated_input.vue";
 import {
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { PropType, inject, Ref, ref, defineComponent } from "vue";
 
@@ -299,7 +299,7 @@ export default defineComponent({
 
     const d_show_delete_invitation_modal = ref(false);
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       if (props.project.disallow_group_registration) {
         d_loading.value = false;
         return;
@@ -327,8 +327,8 @@ export default defineComponent({
       d_loading.value = false;
     });
 
-    const delete_invitation = new_handle_api_errors_async(
-      new_make_error_handler_func(delete_invitation_api_errors),
+    const delete_invitation = handle_api_errors_async(
+      make_error_handler_func(delete_invitation_api_errors),
     )(async () => {
       try {
         d_deleting_invitation.value = true;
@@ -351,8 +351,8 @@ export default defineComponent({
         : "Pending";
     };
 
-    const send_invitation = new_handle_api_errors_async(
-      new_make_error_handler_func(send_invitation_api_errors),
+    const send_invitation = handle_api_errors_async(
+      make_error_handler_func(send_invitation_api_errors),
     )(async (usernames: string[]) => {
       try {
         d_sending_invitation.value = true;
@@ -369,8 +369,8 @@ export default defineComponent({
       }
     });
 
-    const work_alone = new_handle_api_errors_async(
-      new_make_error_handler_func(work_alone_api_errors),
+    const work_alone = handle_api_errors_async(
+      make_error_handler_func(work_alone_api_errors),
     )(async () => {
       try {
         d_awaiting_action.value = true;

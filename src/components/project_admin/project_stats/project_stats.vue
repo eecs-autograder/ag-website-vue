@@ -209,7 +209,7 @@
 import * as ag_cli from "ag-client-typescript";
 import CollapsibleContent from "@/components/CollapsibleContent.vue";
 import ProgressBar from "@/components/progress_bar.vue";
-import { new_handle_global_errors_async } from "@/error_handling";
+import { handle_global_errors_async } from "@/error_handling";
 import { SafeMap } from "@/safe_map";
 import { assert_not_null, toggle } from "@/utils";
 import FirstSubmissionTimeVsFinalScore from "./first_submission_time_vs_final_score.vue";
@@ -291,7 +291,7 @@ export default defineComponent({
       return result;
     });
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       let [staff, admins] = await Promise.all([
         props.course.get_staff(),
         props.course.get_admins(),
@@ -302,14 +302,12 @@ export default defineComponent({
       await load_num_queued_submissions();
     });
 
-    const load_num_queued_submissions = new_handle_global_errors_async(
-      async () => {
-        let response = await ag_cli.HttpClient.get_instance().get<number>(
-          `/projects/${props.project.pk}/num_queued_submissions/`,
-        );
-        d_num_queued_submissions.value = response.data;
-      },
-    );
+    const load_num_queued_submissions = handle_global_errors_async(async () => {
+      let response = await ag_cli.HttpClient.get_instance().get<number>(
+        `/projects/${props.project.pk}/num_queued_submissions/`,
+      );
+      d_num_queued_submissions.value = response.data;
+    });
 
     const initial_load_submission_results = async () => {
       if (
@@ -320,7 +318,7 @@ export default defineComponent({
       }
     };
 
-    const reload_submission_results = new_handle_global_errors_async(() => {
+    const reload_submission_results = handle_global_errors_async(() => {
       return toggle(d_loading_submission_results, "value", async () => {
         d_submission_results.value = null;
         d_submission_results_progress.value = 0;
@@ -360,7 +358,7 @@ export default defineComponent({
       }
     };
 
-    const reload_all_submissions = new_handle_global_errors_async(() => {
+    const reload_all_submissions = handle_global_errors_async(() => {
       return toggle(d_loading_all_submissions, "value", async () => {
         d_all_submissions.value = null;
         d_all_submissions_progress.value = 0;

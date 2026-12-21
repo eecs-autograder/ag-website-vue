@@ -39,7 +39,7 @@
 import * as ag_cli from "ag-client-typescript";
 import Tooltip from "@/components/tooltip.vue";
 import { SYSADMIN_CONTACT } from "@/constants";
-import { new_handle_global_errors_async } from "@/error_handling";
+import { handle_global_errors_async } from "@/error_handling";
 import { format_datetime, safe_assign } from "@/utils";
 import { PropType, defineComponent } from "vue";
 
@@ -56,7 +56,7 @@ export default defineComponent({
   },
   emits: ["request-cancel"],
   setup() {
-    const refresh_task = new_handle_global_errors_async(
+    const refresh_task = handle_global_errors_async(
       async (task: ag_cli.RerunSubmissionTask) => {
         let refreshed = await ag_cli.RerunSubmissionTask.get_by_pk(task.pk);
         safe_assign(task, refreshed);

@@ -174,7 +174,7 @@ import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import {
   GlobalErrorsObserver,
   GlobalErrorsSubject,
-  new_handle_global_errors_async,
+  handle_global_errors_async,
 } from "@/error_handling";
 import { delete_all_cookies, get_cookie } from "./cookie";
 import { BeforeDestroy, Created } from "./lifecycle";
@@ -255,7 +255,7 @@ export default defineComponent({
 
     const d_loading = ref(true);
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       GlobalErrorsSubject.get_instance().subscribe(observer);
       try {
         // If no token is available, we want to just show the welcome
@@ -275,7 +275,7 @@ export default defineComponent({
       GlobalErrorsSubject.get_instance().unsubscribe(observer);
     });
 
-    const login = new_handle_global_errors_async(async () => {
+    const login = handle_global_errors_async(async () => {
       let auth_token = get_cookie("token");
       if (auth_token !== null) {
         HttpClient.get_instance().authenticate(auth_token);

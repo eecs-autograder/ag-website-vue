@@ -391,7 +391,7 @@ import Diff from "@/components/diff.vue";
 import DescriptionRenderer from "@/components/project_view/submission_detail/description_renderer.vue";
 import InfoBlurb from "@/components/InfoBlurb.vue";
 import ViewFile from "@/components/view_file/view_file.vue";
-import { new_handle_global_errors_async } from "@/error_handling";
+import { handle_global_errors_async } from "@/error_handling";
 import { Created } from "@/lifecycle";
 import {
   PropType,
@@ -522,7 +522,7 @@ export default defineComponent({
       return get_output();
     };
 
-    const get_output = new_handle_global_errors_async(async () => {
+    const get_output = handle_global_errors_async(async () => {
       d_stdout_content.value = null;
       d_stderr_content.value = null;
       d_stdout_diff.value = null;

@@ -73,9 +73,9 @@ import ValidatedForm, {
 } from "@/components/validated_form.vue";
 import ValidatedInput from "@/components/validated_input.vue";
 import {
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { BeforeDestroy, Created } from "@/lifecycle";
 import { toggle } from "@/utils";
@@ -112,7 +112,7 @@ export default defineComponent({
 
     const d_adding_project = ref(false);
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       projects.value = await Project.get_all_from_course(props.course.pk);
       Project.subscribe(observer);
       d_loading.value = false;
@@ -128,8 +128,8 @@ export default defineComponent({
       );
     };
 
-    const add_project = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const add_project = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )(() => {
       return toggle(d_adding_project, "value", async () => {
         d_adding_project.value = true;

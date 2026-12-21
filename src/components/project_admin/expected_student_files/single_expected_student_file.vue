@@ -127,9 +127,9 @@ import ExpectedStudentFileForm, {
   ExpectedStudentFileFormData,
 } from "@/components/project_admin/expected_student_files/expected_student_file_form.vue";
 import {
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { generate_uid, safe_assign } from "@/utils";
 import {
@@ -208,8 +208,8 @@ export default defineComponent({
       d_expected_student_file.value.max_num_matches = new_file.max_num_matches;
     };
 
-    const update_expected_student_file = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const update_expected_student_file = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )(async (file: ExpectedStudentFileFormData) => {
       try {
         d_saving.value = true;
@@ -240,7 +240,7 @@ export default defineComponent({
       (<HTMLElement>modal_cancel_button.value).focus();
     };
 
-    const delete_expected_student_file = new_handle_global_errors_async(
+    const delete_expected_student_file = handle_global_errors_async(
       async () => {
         try {
           d_delete_pending.value = true;

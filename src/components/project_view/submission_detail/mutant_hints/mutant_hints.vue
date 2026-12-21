@@ -138,7 +138,7 @@ import {
   MutationTestSuiteResultFeedback,
   Submission,
 } from "ag-client-typescript";
-import { new_handle_global_errors_async } from "@/error_handling";
+import { handle_global_errors_async } from "@/error_handling";
 import UnlockedHint from "./unlocked_hint.vue";
 import {
   HintRatingData,
@@ -269,7 +269,7 @@ export default defineComponent({
       MutantHintService.unsubscribe(observer);
     });
 
-    const load_hint_info = new_handle_global_errors_async(async () => {
+    const load_hint_info = handle_global_errors_async(async () => {
       try {
         await load_hint_limits();
         let unlocked_hints_response = await HttpClient.get_instance().get<
@@ -290,7 +290,7 @@ export default defineComponent({
       }
     });
 
-    const load_hint_limits = new_handle_global_errors_async(async () => {
+    const load_hint_limits = handle_global_errors_async(async () => {
       try {
         let limits_response = await HttpClient.get_instance().get<HintLimits>(
           `/mutation_test_suite_results/${props.mutation_test_suite_result.pk}/mutant_hint_limits/`,
@@ -315,7 +315,7 @@ export default defineComponent({
       }
     });
 
-    const request_hint = new_handle_global_errors_async(async () => {
+    const request_hint = handle_global_errors_async(async () => {
       return toggle(d_requesting_new_hint, "value", async () => {
         if (has_unrated_hints.value && !d_show_unrated_hints_modal.value) {
           d_show_unrated_hints_modal.value = true;

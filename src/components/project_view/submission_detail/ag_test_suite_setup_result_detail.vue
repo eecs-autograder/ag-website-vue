@@ -106,7 +106,7 @@ import {
   Submission,
 } from "ag-client-typescript";
 import ViewFile from "@/components/view_file/view_file.vue";
-import { new_handle_global_errors_async } from "@/error_handling";
+import { handle_global_errors_async } from "@/error_handling";
 import { PropType, Ref, ref, watch, defineComponent } from "vue";
 
 export default defineComponent({
@@ -152,7 +152,7 @@ export default defineComponent({
       await get_output();
     };
 
-    const get_output = new_handle_global_errors_async(async () => {
+    const get_output = handle_global_errors_async(async () => {
       d_setup_stdout_content.value = null;
       d_setup_stderr_content.value = null;
       d_output_size.value =

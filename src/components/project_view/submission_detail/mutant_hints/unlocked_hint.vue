@@ -81,8 +81,8 @@
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import {
-  new_handle_api_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { assert_not_null, generate_uid, toggle } from "@/utils";
 import {
@@ -122,8 +122,8 @@ export default defineComponent({
       d_user_comment.value = new_value.user_comment;
     };
 
-    const rate_hint = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const rate_hint = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )(() => {
       return toggle(d_saving, "value", () => {
         assert_not_null(d_hint_rating.value);

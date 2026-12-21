@@ -457,9 +457,9 @@ import ValidatedInput, {
 } from "@/components/validated_input.vue";
 import {
   GlobalErrorsSubject,
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { OrderSyncer } from "@/order_syncer";
 import { BeforeDestroy, Created, Mounted } from "@/lifecycle";
@@ -595,7 +595,7 @@ export default defineComponent({
       ];
     });
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       criteria_order_syncer = new OrderSyncer<Criterion>(
         (criteria) =>
           Criterion.update_order(
@@ -655,7 +655,7 @@ export default defineComponent({
       }
     };
 
-    const create_new_rubric = new_handle_global_errors_async(async () => {
+    const create_new_rubric = handle_global_errors_async(async () => {
       try {
         d_new_rubric_request_pending.value = true;
         d_handgrading_rubric.value = await HandgradingRubric.create(
@@ -667,7 +667,7 @@ export default defineComponent({
       }
     });
 
-    const load_projects_to_import_from = new_handle_global_errors_async(
+    const load_projects_to_import_from = handle_global_errors_async(
       async (course: Course) => {
         d_project_to_import_from.value = null;
         try {
@@ -682,7 +682,7 @@ export default defineComponent({
       },
     );
 
-    const import_rubric = new_handle_global_errors_async(async () => {
+    const import_rubric = handle_global_errors_async(async () => {
       assert_not_null(d_project_to_import_from.value);
       try {
         d_import_request_pending.value = true;
@@ -696,8 +696,8 @@ export default defineComponent({
       }
     });
 
-    const save_rubric_settings = new_handle_api_errors_async(
-      new_make_error_handler_func(settings_form_errors),
+    const save_rubric_settings = handle_api_errors_async(
+      make_error_handler_func(settings_form_errors),
     )(async () => {
       try {
         d_saving.value = true;
@@ -711,8 +711,8 @@ export default defineComponent({
       }
     });
 
-    const create_criterion = new_handle_api_errors_async(
-      new_make_error_handler_func(create_criterion_errors),
+    const create_criterion = handle_api_errors_async(
+      make_error_handler_func(create_criterion_errors),
     )(async (form_data: CriterionFormData) => {
       try {
         d_creating_criterion.value = true;
@@ -734,8 +734,8 @@ export default defineComponent({
       criteria_order_syncer.schedule(criteria, prev_order);
     };
 
-    const create_annotation = new_handle_api_errors_async(
-      new_make_error_handler_func(create_annotation_errors),
+    const create_annotation = handle_api_errors_async(
+      make_error_handler_func(create_annotation_errors),
     )(async (form_data: AnnotationFormData) => {
       try {
         d_creating_annotation.value = true;

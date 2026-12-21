@@ -102,8 +102,8 @@ import Tooltip from "@/components/tooltip.vue";
 import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput from "@/components/validated_input.vue";
 import {
-  new_handle_api_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { deep_copy, format_datetime_short, safe_assign, toggle } from "@/utils";
 import {
@@ -176,8 +176,8 @@ export default defineComponent({
       d_course.value = deep_copy(props.course, Course);
     };
 
-    const save_course_settings = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const save_course_settings = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )((form_data: CourseFormData) => {
       return toggle(d_saving, "value", () => {
         safe_assign(d_course.value, form_data);
@@ -185,8 +185,8 @@ export default defineComponent({
       });
     });
 
-    const delete_course = new_handle_api_errors_async(
-      new_make_error_handler_func(delete_errors),
+    const delete_course = handle_api_errors_async(
+      make_error_handler_func(delete_errors),
     )(() => {
       return toggle(d_deleting, "value", async () => {
         await props.course.delete();

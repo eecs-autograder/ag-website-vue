@@ -199,9 +199,9 @@ import ValidatedInput, {
 } from "@/components/validated_input.vue";
 import {
   GlobalErrorsSubject,
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { OrderSyncer } from "@/order_syncer";
 import { deep_copy } from "@/utils";
@@ -209,7 +209,7 @@ import { is_not_empty } from "@/validators";
 import {
   find_parent_suite,
   find_parent_suite_and_test_case,
-  new_update_changed_ag_test_case,
+  update_changed_ag_test_case,
 } from "../suite_observer_utils";
 import {
   PropType,
@@ -377,7 +377,7 @@ export default defineComponent({
       return d_active_ag_test_command.value !== null;
     });
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       suite_order_syncer = new OrderSyncer<AGTestSuite>(
         (suites) =>
           AGTestSuite.update_order(
@@ -498,8 +498,8 @@ export default defineComponent({
       update_active_item(parent_ag_test_case!.ag_test_commands[command_index]);
     };
 
-    const add_ag_test_suite = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const add_ag_test_suite = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )(async () => {
       try {
         d_adding_suite.value = true;
@@ -606,7 +606,7 @@ export default defineComponent({
         }
       },
       update_ag_test_case_changed: (ag_test_case: AGTestCase): void => {
-        new_update_changed_ag_test_case(
+        update_changed_ag_test_case(
           deep_copy(ag_test_case, AGTestCase),
           d_ag_test_suites.value,
         );

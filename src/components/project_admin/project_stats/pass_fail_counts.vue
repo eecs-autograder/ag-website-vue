@@ -53,7 +53,7 @@ import {
   ag_test_case_result_correctness,
   CorrectnessLevel,
 } from "@/components/project_view/submission_detail/correctness";
-import { new_handle_global_errors_async } from "@/error_handling";
+import { handle_global_errors_async } from "@/error_handling";
 import { SafeMap } from "@/safe_map";
 import BugsExposedHistogram from "./bugs_exposed_histogram.vue";
 import DescriptiveStatsTable from "./descriptive_stats_table.vue";
@@ -113,7 +113,7 @@ export default defineComponent({
       return result_lists;
     });
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       await load_data();
       d_loading.value = false;
     });

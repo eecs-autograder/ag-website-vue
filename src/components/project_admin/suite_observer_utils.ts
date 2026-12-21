@@ -7,7 +7,7 @@ import { HasPK } from "@/array_set";
 
 // Note: This function mutates its "ag_test_suites" argument.
 // The caller is responsible for making any necessary copies.
-export function new_update_changed_ag_test_case(
+export function update_changed_ag_test_case(
   to_update: ag_cli.AGTestCase,
   ag_test_suites: ag_cli.AGTestSuite[],
 ) {

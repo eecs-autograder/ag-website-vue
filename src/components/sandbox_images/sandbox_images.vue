@@ -321,9 +321,9 @@ import Modal from "@/components/modal.vue";
 import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput from "@/components/validated_input.vue";
 import {
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { Poller } from "@/poller";
 import { SafeMap } from "@/safe_map";
@@ -466,18 +466,16 @@ export default defineComponent({
       }
     });
 
-    const load_images_and_build_tasks = new_handle_global_errors_async(
-      async () => {
-        return toggle(d_loading_images_and_tasks, "value", async () => {
-          [d_sandbox_images.value, d_build_tasks.value] = await Promise.all([
-            await SandboxDockerImage.get_images(props.course?.pk ?? null),
-            await BuildSandboxDockerImageTask.get_build_tasks(
-              props.course?.pk ?? null,
-            ),
-          ]);
-        });
-      },
-    );
+    const load_images_and_build_tasks = handle_global_errors_async(async () => {
+      return toggle(d_loading_images_and_tasks, "value", async () => {
+        [d_sandbox_images.value, d_build_tasks.value] = await Promise.all([
+          await SandboxDockerImage.get_images(props.course?.pk ?? null),
+          await BuildSandboxDockerImageTask.get_build_tasks(
+            props.course?.pk ?? null,
+          ),
+        ]);
+      });
+    });
 
     const show_new_image_build = () => {
       d_selected_image_pk.value = null;
@@ -495,8 +493,8 @@ export default defineComponent({
       d_selected_image_pk.value = null;
     };
 
-    const save_selected_image_name = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const save_selected_image_name = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )(() => {
       assert_not_null(selected_image.value);
       let to_update = deep_copy(selected_image.value, SandboxDockerImage);
@@ -513,8 +511,8 @@ export default defineComponent({
       });
     });
 
-    const delete_selected_image = new_handle_api_errors_async(
-      new_make_error_handler_func(delete_errors),
+    const delete_selected_image = handle_api_errors_async(
+      make_error_handler_func(delete_errors),
     )(() => {
       return toggle(d_deleting, "value", async () => {
         assert_not_null(selected_image.value);

@@ -1162,9 +1162,9 @@ import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput from "@/components/validated_input.vue";
 import ViewFile from "@/components/view_file/view_file.vue";
 import {
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { SafeMap } from "@/safe_map";
 import { assert_not_null, deep_copy, format_datetime, toggle } from "@/utils";
@@ -1398,8 +1398,8 @@ export default defineComponent({
       }
     };
 
-    const save_ag_test_case = new_handle_api_errors_async(
-      new_make_error_handler_func(ag_test_case_api_errors),
+    const save_ag_test_case = handle_api_errors_async(
+      make_error_handler_func(ag_test_case_api_errors),
     )(() => {
       let to_save = new AGTestCase(props.ag_test_case);
       to_save.name = d_new_test_name.value;
@@ -1409,8 +1409,8 @@ export default defineComponent({
       });
     });
 
-    const delete_ag_test_command = new_handle_api_errors_async(
-      new_make_error_handler_func(delete_errors),
+    const delete_ag_test_command = handle_api_errors_async(
+      make_error_handler_func(delete_errors),
     )(() => {
       return toggle(d_deleting, "value", async () => {
         if (case_has_exactly_one_command.value) {
@@ -1422,8 +1422,8 @@ export default defineComponent({
       });
     });
 
-    const save_ag_test_command_settings = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors, true),
+    const save_ag_test_command_settings = handle_api_errors_async(
+      make_error_handler_func(api_errors, true),
     )(() => {
       return toggle(d_saving, "value", () => {
         api_errors.value?.clear();

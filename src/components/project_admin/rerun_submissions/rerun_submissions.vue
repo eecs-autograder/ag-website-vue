@@ -234,9 +234,9 @@ import GroupLookup from "@/components/group_lookup.vue";
 import Modal from "@/components/modal.vue";
 import Tooltip from "@/components/tooltip.vue";
 import {
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { BeforeDestroy, Created } from "@/lifecycle";
 import { Poller } from "@/poller";
@@ -246,7 +246,7 @@ import {
   find_parent_suite,
   find_parent_suite_and_test_case,
   sort_by_ordering,
-  new_update_changed_ag_test_case,
+  update_changed_ag_test_case,
 } from "../suite_observer_utils";
 import RerunSelectSuite from "./rerun_select_suite.vue";
 import RerunTaskDetail from "./rerun_task_detail.vue";
@@ -382,7 +382,7 @@ export default defineComponent({
       return d_selected_mutation_test_suite_pks.value.size;
     });
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       await load_rerun_tasks();
       d_groups.value = await ag_cli.Group.get_all_from_project(
         props.project.pk,
@@ -422,8 +422,8 @@ export default defineComponent({
       d_show_cancel_modal.value = true;
     };
 
-    const cancel_task = new_handle_api_errors_async(
-      new_make_error_handler_func(cancel_api_errors),
+    const cancel_task = handle_api_errors_async(
+      make_error_handler_func(cancel_api_errors),
     )(() => {
       return toggle(d_cancelling, "value", async () => {
         await d_task_to_cancel.value!.cancel();
@@ -431,8 +431,8 @@ export default defineComponent({
       });
     });
 
-    const start_rerun = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const start_rerun = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )(() => {
       return toggle(d_starting_rerun, "value", async () => {
         let rerun = await ag_cli.RerunSubmissionTask.create(props.project.pk, {
@@ -619,7 +619,7 @@ export default defineComponent({
         }
       },
       update_ag_test_case_changed: (ag_test_case: ag_cli.AGTestCase): void => {
-        new_update_changed_ag_test_case(
+        update_changed_ag_test_case(
           deep_copy(ag_test_case, ag_cli.AGTestCase),
           d_ag_test_suites.value,
         );

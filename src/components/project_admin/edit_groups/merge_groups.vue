@@ -55,8 +55,8 @@ import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import GroupLookup from "@/components/group_lookup.vue";
 import ValidatedForm from "@/components/validated_form.vue";
 import {
-  new_handle_api_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { PropType, Ref, ref, computed, defineComponent } from "vue";
 
@@ -100,8 +100,8 @@ export default defineComponent({
       );
     });
 
-    const merge_groups = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const merge_groups = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )(async () => {
       try {
         d_merging.value = true;

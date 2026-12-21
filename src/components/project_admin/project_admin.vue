@@ -200,7 +200,7 @@ import ProjectSettings from "@/components/project_admin/project_settings.vue";
 import ProjectStats from "@/components/project_admin/project_stats/project_stats.vue";
 import RerunSubmissions from "@/components/project_admin/rerun_submissions/rerun_submissions.vue";
 import { use_title } from "@/composables/use_title";
-import { new_handle_global_errors_async } from "@/error_handling";
+import { handle_global_errors_async } from "@/error_handling";
 import { BeforeDestroy, Created, Destroyed, Mounted } from "@/lifecycle";
 import {
   assert_not_null,
@@ -289,7 +289,7 @@ export default defineComponent({
       d_title.value = new_value;
     };
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       d_project.value = await Project.get_by_pk(
         Number(route.params.project_id),
       );

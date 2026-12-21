@@ -40,8 +40,8 @@ import FileUpload from "@/components/file_upload.vue";
 import { FileUploadExposed } from "@/exposed_component_types/file_upload_exposed";
 import ProgressBar from "@/components/progress_bar.vue";
 import {
-  new_handle_api_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { toggle } from "@/utils";
 import { PropType, ref, Ref, defineComponent } from "vue";
@@ -75,8 +75,8 @@ export default defineComponent({
 
     const d_file_upload_progress = ref<number | null>(null);
 
-    const start_build_task = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const start_build_task = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )((files: File[]) => {
       d_file_upload_progress.value = null;
       api_errors.value?.clear();

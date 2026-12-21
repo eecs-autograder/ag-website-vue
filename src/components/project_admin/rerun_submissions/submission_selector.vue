@@ -82,7 +82,7 @@
 <script lang="ts">
 import * as ag_cli from "ag-client-typescript";
 import { ArraySet, pk_more } from "@/array_set";
-import { new_handle_global_errors_async } from "@/error_handling";
+import { handle_global_errors_async } from "@/error_handling";
 import { format_datetime } from "@/utils";
 import { PropType, Ref, ref, defineComponent } from "vue";
 
@@ -108,7 +108,7 @@ export default defineComponent({
 
     const d_collapsed = ref(false);
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       d_submissions.value = await ag_cli.Submission.get_all_from_group(
         props.group.pk,
       );

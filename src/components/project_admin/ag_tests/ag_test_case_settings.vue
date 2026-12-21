@@ -150,8 +150,8 @@ import Tooltip from "@/components/tooltip.vue";
 import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput from "@/components/validated_input.vue";
 import {
-  new_handle_api_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { deep_copy } from "@/utils";
 import { is_not_empty } from "@/validators";
@@ -192,8 +192,8 @@ export default defineComponent({
       d_ag_test_case.value = deep_copy(props.ag_test_case, AGTestCase);
     };
 
-    const save_ag_test_case_settings = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const save_ag_test_case_settings = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )(async () => {
       try {
         d_saving.value = true;

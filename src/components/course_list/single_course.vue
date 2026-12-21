@@ -136,8 +136,8 @@ import ValidatedInput, {
   ValidatedInputExposed,
 } from "@/components/validated_input.vue";
 import {
-  new_handle_api_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { format_course_name } from "@/utils";
 import {
@@ -208,8 +208,8 @@ export default defineComponent({
       });
     };
 
-    const make_copy_of_course = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const make_copy_of_course = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )(async () => {
       try {
         d_cloning.value = true;

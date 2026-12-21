@@ -155,9 +155,9 @@ import { GlobalData } from "@/app.vue";
 import APIErrors from "@/components/api_errors.vue";
 import ProgressOverlay from "@/components/progress_overlay.vue";
 import {
-  new_handle_api_errors_async,
-  new_handle_global_errors_async,
-  new_make_error_handler_func,
+  handle_api_errors_async,
+  handle_global_errors_async,
+  make_error_handler_func,
 } from "@/error_handling";
 import { BeforeDestroy, Created } from "@/lifecycle";
 import { Poller } from "@/poller";
@@ -229,7 +229,7 @@ export default defineComponent({
 
     const downloads_poller = ref(null) as Ref<Poller | null>;
 
-    const created = new_handle_global_errors_async(async () => {
+    const created = handle_global_errors_async(async () => {
       await load_download_tasks();
       d_loading.value = false;
       downloads_poller.value = new Poller(() => load_download_tasks(), 15);
@@ -252,8 +252,8 @@ export default defineComponent({
       }
     });
 
-    const create_download_task = new_handle_api_errors_async(
-      new_make_error_handler_func(api_errors),
+    const create_download_task = handle_api_errors_async(
+      make_error_handler_func(api_errors),
     )(() => {
       return toggle(d_creating_download_task, "value", async () => {
         let download_type: DownloadType;
@@ -330,7 +330,7 @@ export default defineComponent({
       return props.project.name + file_suffix;
     };
 
-    const download_task_result = new_handle_global_errors_async(
+    const download_task_result = handle_global_errors_async(
       (download_task: DownloadTask) => {
         d_downloading_result_progress.value = null;
         return toggle(d_downloading_result, "value", async () => {
