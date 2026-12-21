@@ -406,7 +406,7 @@ export default defineComponent({
       AGTestCommand.unsubscribe(observer);
       InstructorFile.unsubscribe(observer);
       ExpectedStudentFile.unsubscribe(observer);
-      suite_order_syncer.flush();
+      void suite_order_syncer.flush();
     });
 
     const update_active_item = (
@@ -431,7 +431,7 @@ export default defineComponent({
 
     const open_new_ag_test_suite_modal = () => {
       d_show_new_ag_test_suite_modal.value = true;
-      nextTick(() => {
+      void nextTick(() => {
         (<ValidatedInputExposed>new_ag_test_suite_name.value).focus();
       });
     };
@@ -711,7 +711,7 @@ export default defineComponent({
       ) => {},
     };
 
-    created();
+    void created();
 
     return {
       is_not_empty,

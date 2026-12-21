@@ -355,7 +355,7 @@ export default defineComponent({
     });
 
     onBeforeUnmount(() => {
-      case_order_syncer.flush();
+      void case_order_syncer.flush();
     });
 
     const on_active_ag_test_command_changed = (
@@ -408,7 +408,7 @@ export default defineComponent({
       d_duplicate_command_name_in_case.value = false;
       d_new_case_name.value = "";
       d_show_new_ag_test_case_modal.value = true;
-      nextTick(() => {
+      void nextTick(() => {
         (<ValidatedInputExposed>new_case_name.value).focus();
       });
     };

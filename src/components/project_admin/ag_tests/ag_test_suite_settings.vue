@@ -472,7 +472,7 @@ export default defineComponent({
       });
     });
 
-    created();
+    void created();
 
     watch(() => props.ag_test_suite, on_test_suite_change, {
       deep: true,

@@ -120,7 +120,7 @@ export default defineComponent({
       ): void => {},
     };
 
-    created();
+    void created();
 
     return {
       d_groups,

@@ -399,7 +399,7 @@ export default defineComponent({
       ag_cli.MutationTestSuite.subscribe(observer);
       task_poller.value = new Poller(() => load_rerun_tasks(), 30);
       // tslint:disable-next-line no-floating-promises
-      task_poller.value.start_after_delay();
+      void task_poller.value.start_after_delay();
       d_loading.value = false;
     });
 
@@ -700,7 +700,7 @@ export default defineComponent({
       },
     };
 
-    created();
+    void created();
 
     return {
       d_rerun_tasks,

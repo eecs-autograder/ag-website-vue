@@ -221,7 +221,7 @@ export default defineComponent({
       },
     };
 
-    created();
+    void created();
 
     return {
       d_globals,

@@ -998,7 +998,7 @@ export default defineComponent({
       );
     };
 
-    created();
+    void created();
 
     watch(
       () => props.mutation_test_suite_result,

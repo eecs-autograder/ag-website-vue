@@ -140,7 +140,7 @@ export default defineComponent({
 
     const created = () => {
       d_form_data.value = new AnnotationFormData(props.annotation);
-      nextTick(() => {
+      void nextTick(() => {
         (<ValidatedInputExposed>short_description.value).focus();
       });
     };

@@ -208,7 +208,7 @@ export default defineComponent({
       return ag_test_case_result_output_correctness(case_result);
     };
 
-    created();
+    void created();
 
     return {
       d_globals,

@@ -98,7 +98,7 @@ export default defineComponent({
       d_late_day_totals.value = new_totals;
     });
 
-    created();
+    void created();
 
     watch(() => props.group, on_group_changed);
 

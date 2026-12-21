@@ -221,7 +221,7 @@ export default defineComponent({
       return CorrectnessLevel.none_correct;
     };
 
-    created();
+    void created();
 
     return {
       d_globals,

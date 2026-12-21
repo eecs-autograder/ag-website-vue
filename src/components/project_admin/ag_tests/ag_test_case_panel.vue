@@ -436,7 +436,7 @@ export default defineComponent({
     });
 
     onBeforeUnmount(() => {
-      command_order_syncer.flush();
+      void command_order_syncer.flush();
     });
 
     const on_active_ag_test_command_changed = (
@@ -461,7 +461,7 @@ export default defineComponent({
       d_new_command.value = "";
       d_new_command_name.value = "";
       d_show_new_ag_test_command_modal.value = true;
-      nextTick(() => {
+      void nextTick(() => {
         (<ValidatedInputExposed>new_ag_test_command_name.value).focus();
       });
     };
@@ -469,7 +469,7 @@ export default defineComponent({
     const open_clone_ag_test_case_modal = () => {
       d_cloned_case_name.value = props.ag_test_case.name;
       d_show_clone_ag_test_case_modal.value = true;
-      nextTick(() => {
+      void nextTick(() => {
         (<ValidatedInputExposed>ag_test_case_clone_name.value).focus({
           select: true,
         });

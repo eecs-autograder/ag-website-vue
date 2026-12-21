@@ -247,13 +247,13 @@ export default defineComponent({
       d_to_be_deleted.value = [];
       d_to_be_deleted.value.push(file);
       d_show_delete_modal.value = true;
-      nextTick(() => (modal_cancel_button.value as HTMLElement).focus());
+      void nextTick(() => (modal_cancel_button.value as HTMLElement).focus());
     };
 
     const request_batch_delete = () => {
       d_to_be_deleted.value = d_batch_to_be_deleted.value;
       d_show_delete_modal.value = true;
-      nextTick(() => (modal_cancel_button.value as HTMLElement).focus());
+      void nextTick(() => (modal_cancel_button.value as HTMLElement).focus());
     };
 
     const delete_files_permanently = handle_api_errors_async(

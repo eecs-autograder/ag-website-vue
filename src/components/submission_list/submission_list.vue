@@ -272,7 +272,7 @@ export default defineComponent({
         30,
       );
       // tslint:disable-next-line no-floating-promises
-      plain_submissions_poller.value.start_after_delay();
+      void plain_submissions_poller.value.start_after_delay();
       d_loading.value = false;
       d_all_unlocked_mutant_hints.value =
         await MutantHintService.get_all_unlocked_hints(props.group.pk);
@@ -403,7 +403,7 @@ export default defineComponent({
 
     provide("unrated_mutant_hint_data", unrated_mutant_hint_data.value);
 
-    created();
+    void created();
 
     watch(() => props.group, on_group_changed);
 

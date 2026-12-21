@@ -140,7 +140,7 @@ export default defineComponent({
       emit("submissions_unselected", to_emit);
     };
 
-    created();
+    void created();
 
     return {
       d_submissions,

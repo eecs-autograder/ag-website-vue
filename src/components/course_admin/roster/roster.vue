@@ -193,7 +193,7 @@ export default defineComponent({
       d_form_is_valid.value = false;
     };
 
-    created();
+    void created();
 
     watch(() => props.roster, on_roster_change, { deep: 1 });
 

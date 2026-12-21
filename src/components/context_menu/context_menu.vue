@@ -97,7 +97,7 @@ watch(
     // Wait for v-show to make the element visible before measuring and
     // focusing it: focus() is a no-op on a `display: none` element, and the
     // ESC-to-close handler needs the element focused.
-    nextTick(() => {
+    void nextTick(() => {
       const el = root.value;
       if (el === null) {
         return;

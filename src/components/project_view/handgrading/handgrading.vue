@@ -702,7 +702,7 @@ export default defineComponent({
             applied_annotation,
           );
           // tslint:disable-next-line no-floating-promises
-          update_score(score_change);
+          void update_score(score_change);
         }
       },
       update_applied_annotation_deleted: (
@@ -723,7 +723,7 @@ export default defineComponent({
             1,
           );
           // tslint:disable-next-line no-floating-promises
-          update_score(score_change);
+          void update_score(score_change);
         }
       },
       update_comment_created: (comment: Comment): void => {

@@ -203,7 +203,7 @@ export default defineComponent({
 
     const show_clone_course_modal = () => {
       d_show_clone_course_modal.value = true;
-      nextTick(() => {
+      void nextTick(() => {
         (<ValidatedInputExposed>copy_of_course_name.value).focus();
       });
     };

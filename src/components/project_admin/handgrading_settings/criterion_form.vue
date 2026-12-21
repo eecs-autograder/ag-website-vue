@@ -116,7 +116,7 @@ export default defineComponent({
 
     const created = () => {
       d_form_data.value = new CriterionFormData(props.criterion);
-      nextTick(() => {
+      void nextTick(() => {
         (<ValidatedInputExposed>short_description.value).focus();
       });
     };

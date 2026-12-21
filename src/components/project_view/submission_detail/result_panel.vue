@@ -179,7 +179,7 @@ export default defineComponent({
       // into the top of the viewport due to the size change of the parent.
       // istanbul ignore next
       if (!d_is_open.value && top < 0) {
-        nextTick(() => {
+        void nextTick(() => {
           (<HTMLElement>result_panel.value).scrollIntoView();
         });
       }

@@ -337,13 +337,13 @@ export default defineComponent({
         ) {
           d_unlocked_hints.value.push(hint);
         }
-        nextTick(() => {
+        void nextTick(() => {
           const component = (<ComponentPublicInstance[]>unlocked_hint.value)[
             d_unlocked_hints.value.length - 1
           ];
           (<HTMLElement>component.$el).focus();
         });
-        load_hint_limits();
+        void load_hint_limits();
       },
       update_hint_rated: (hint_pk: number, data: HintRatingData): void => {
         const index = d_unlocked_hints.value.findIndex(
@@ -356,7 +356,7 @@ export default defineComponent({
       },
     };
 
-    created();
+    void created();
 
     watch(
       () => props.mutation_test_suite_result,

@@ -89,7 +89,7 @@ export default defineComponent({
       d_loading.value = false;
     });
 
-    created();
+    void created();
 
     return {
       d_globals,

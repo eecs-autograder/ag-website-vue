@@ -700,7 +700,7 @@ const comment_text = ref<HTMLElement>();
 function open_comment_modal() {
   state.d_context_menu_is_open = false;
   state.d_show_comment_modal = true;
-  nextTick(() => comment_text.value?.focus());
+  void nextTick(() => comment_text.value?.focus());
 }
 
 const create_comment = handle_global_errors_async(() => {
@@ -731,7 +731,7 @@ function finish_commenting() {
   assert_not_null(selector.value);
   const last_index = selector.value.range.last;
 
-  nextTick(() => {
+  void nextTick(() => {
     focus_line(last_index);
     selector.value = null;
   });
@@ -746,7 +746,7 @@ function cancel_commenting() {
 
   if (state.d_context_menu_is_open) {
     state.d_context_menu_is_open = false;
-    nextTick(() => {
+    void nextTick(() => {
       focus_line(anchor_index);
     });
   } else {

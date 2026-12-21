@@ -1450,7 +1450,7 @@ export default defineComponent({
       }
     };
 
-    created();
+    void created();
 
     watch(() => props.ag_test_command, on_test_command_change);
 

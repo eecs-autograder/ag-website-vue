@@ -234,7 +234,7 @@ export default defineComponent({
       d_loading.value = false;
       downloads_poller.value = new Poller(() => load_download_tasks(), 15);
       // tslint:disable-next-line no-floating-promises
-      downloads_poller.value.start_after_delay();
+      void downloads_poller.value.start_after_delay();
     });
 
     const load_download_tasks = async () => {
@@ -353,7 +353,7 @@ export default defineComponent({
       },
     );
 
-    created();
+    void created();
 
     return {
       d_globals,

@@ -225,7 +225,7 @@ export default defineComponent({
       } else {
         d_form_data.value = new CourseFormData(props.course);
       }
-      nextTick(() => {
+      void nextTick(() => {
         (<ValidatedInputExposed>course_name_input.value).focus();
       });
     };

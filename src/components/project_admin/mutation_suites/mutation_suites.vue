@@ -740,7 +740,7 @@ export default defineComponent({
     const open_new_mutation_test_suite_modal = () => {
       d_new_mutation_test_suite_name.value = "";
       d_show_new_mutation_test_suite_modal.value = true;
-      nextTick(() => {
+      void nextTick(() => {
         (<ValidatedInputExposed>new_mutation_test_suite_name.value).focus();
       });
     };
@@ -847,7 +847,7 @@ export default defineComponent({
       ): void => {},
     };
 
-    created();
+    void created();
 
     return {
       FeedbackConfigLabel,

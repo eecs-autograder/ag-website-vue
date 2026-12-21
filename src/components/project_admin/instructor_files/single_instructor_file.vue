@@ -161,7 +161,7 @@ export default defineComponent({
     const begin_renaming_file = () => {
       editing.value = true;
       new_file_name.value = props.file.name;
-      nextTick(() => {
+      void nextTick(() => {
         (file_name.value as ValidatedInputExposed).focus({
           select: true,
         });

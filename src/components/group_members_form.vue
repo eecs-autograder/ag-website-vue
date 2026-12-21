@@ -97,7 +97,7 @@ const initialize = (value: string[]) => {
 
 const add_member = () => {
   state.usernames.push(props.course.allowed_guest_domain);
-  nextTick(() => {
+  void nextTick(() => {
     const inputs = username_input.value;
     if (inputs && inputs[state.usernames.length - 1]) {
       inputs[state.usernames.length - 1].focus({ cursor_to_front: true });

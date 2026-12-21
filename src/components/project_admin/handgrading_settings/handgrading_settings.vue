@@ -643,8 +643,8 @@ export default defineComponent({
     onBeforeUnmount(() => {
       Annotation.unsubscribe(observer);
       Criterion.unsubscribe(observer);
-      criteria_order_syncer.flush();
-      annotations_order_syncer.flush();
+      void criteria_order_syncer.flush();
+      void annotations_order_syncer.flush();
     });
 
     const on_points_style_changed = () => {
@@ -841,7 +841,7 @@ export default defineComponent({
       },
     };
 
-    created();
+    void created();
 
     watch(
       () => d_handgrading_rubric.value?.points_style,

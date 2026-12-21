@@ -152,7 +152,7 @@ export default defineComponent({
       update_project_changed: (project: Project): void => {},
     };
 
-    created();
+    void created();
 
     return {
       is_not_empty,

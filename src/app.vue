@@ -313,7 +313,7 @@ export default defineComponent({
 
     provide("globals", globals.value);
 
-    created();
+    void created();
 
     return {
       globals,

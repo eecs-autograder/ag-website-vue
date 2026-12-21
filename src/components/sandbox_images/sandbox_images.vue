@@ -458,7 +458,7 @@ export default defineComponent({
       d_loading.value = false;
       image_poller.value = new Poller(() => load_images_and_build_tasks(), 30);
       // tslint:disable-next-line no-floating-promises
-      image_poller.value.start_after_delay();
+      void image_poller.value.start_after_delay();
     };
 
     onBeforeUnmount(() => {
@@ -532,7 +532,7 @@ export default defineComponent({
       });
     });
 
-    created();
+    void created();
 
     return {
       d_loading,

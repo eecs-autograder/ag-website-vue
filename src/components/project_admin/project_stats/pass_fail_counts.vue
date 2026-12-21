@@ -156,7 +156,7 @@ export default defineComponent({
       d_fail_counts.value = fail_counts;
     };
 
-    created();
+    void created();
 
     watch(
       () => props.ultimate_submission_entries,

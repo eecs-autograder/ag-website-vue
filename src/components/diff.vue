@@ -316,7 +316,7 @@ const initialize = async () => {
 };
 
 // Call initialization
-initialize();
+void initialize();
 
 // Expose state for external access (tests, parent components)
 defineExpose({

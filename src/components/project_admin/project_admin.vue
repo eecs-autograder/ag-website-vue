@@ -402,7 +402,7 @@ export default defineComponent({
       ): void => {},
     };
 
-    created();
+    void created();
 
     use_title(page_title);
 

@@ -209,7 +209,7 @@ export default defineComponent({
         );
     };
 
-    created();
+    void created();
 
     watch(() => props.fdbk_category, on_fdbk_category_change);
 
