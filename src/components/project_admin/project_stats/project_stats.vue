@@ -211,7 +211,7 @@ import CollapsibleContent from "@/components/CollapsibleContent.vue";
 import ProgressBar from "@/components/progress_bar.vue";
 import { handle_global_errors_async } from "@/error_handling";
 import { SafeMap } from "@/safe_map";
-import { assert_not_null, toggle } from "@/utils";
+import { toggle } from "@/utils";
 import FirstSubmissionTimeVsFinalScore from "./first_submission_time_vs_final_score.vue";
 import PassFailCounts from "./pass_fail_counts.vue";
 import ScoreTable from "./score_table.vue";

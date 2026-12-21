@@ -172,12 +172,10 @@ import APIErrors from "@/components/api_errors.vue";
 import DevToUserMessages from "@/components/dev_to_user_messages.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import {
-  GlobalErrorsObserver,
   GlobalErrorsSubject,
   handle_global_errors_async,
 } from "@/error_handling";
 import { delete_all_cookies, get_cookie } from "./cookie";
-import { BeforeDestroy, Created } from "./lifecycle";
 
 /* IMPORTANT! How to use the provided globals:
 @Inject({from: 'globals', default: new GlobalData()})

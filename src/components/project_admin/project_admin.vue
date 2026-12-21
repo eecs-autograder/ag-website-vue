@@ -181,14 +181,10 @@
 <script lang="ts">
 import {
   ExpectedStudentFile,
-  ExpectedStudentFileObserver,
   InstructorFile,
-  InstructorFileObserver,
   Project,
-  ProjectObserver,
 } from "ag-client-typescript";
 import { GlobalData } from "@/app.vue";
-import { ArraySet } from "@/array_set";
 import AGTestSuites from "@/components/project_admin/ag_tests/ag_test_suites.vue";
 import DownloadGrades from "@/components/project_admin/download_grades.vue";
 import EditGroups from "@/components/project_admin/edit_groups/edit_groups.vue";
@@ -199,16 +195,8 @@ import MutationSuites from "@/components/project_admin/mutation_suites/mutation_
 import ProjectSettings from "@/components/project_admin/project_settings.vue";
 import ProjectStats from "@/components/project_admin/project_stats/project_stats.vue";
 import RerunSubmissions from "@/components/project_admin/rerun_submissions/rerun_submissions.vue";
-import { use_title } from "@/composables/use_title";
 import { handle_global_errors_async } from "@/error_handling";
-import { BeforeDestroy, Created, Destroyed, Mounted } from "@/lifecycle";
-import {
-  assert_not_null,
-  deep_copy,
-  format_course_name,
-  get_query_param,
-  safe_assign,
-} from "@/utils";
+import { assert_not_null, deep_copy, format_course_name } from "@/utils";
 import { useRoute } from "vue-router/composables";
 import {
   inject,

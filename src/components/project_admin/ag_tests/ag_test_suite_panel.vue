@@ -208,7 +208,6 @@ import ValidatedForm, {
 } from "@/components/validated_form.vue";
 import ValidatedInput, {
   ValidatedInputExposed,
-  ValidatorResponse,
 } from "@/components/validated_input.vue";
 import {
   GlobalErrorsSubject,

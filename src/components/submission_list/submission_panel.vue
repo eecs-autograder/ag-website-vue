@@ -66,11 +66,7 @@
 </template>
 
 <script lang="ts">
-import {
-  GradingStatus,
-  Submission,
-  SubmissionWithResults,
-} from "ag-client-typescript";
+import { GradingStatus, SubmissionWithResults } from "ag-client-typescript";
 import { format_datetime_short } from "@/utils";
 import { PropType, defineComponent } from "vue";
 

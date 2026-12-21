@@ -54,14 +54,13 @@
 </template>
 
 <script lang="ts">
-import { Course, Group, GroupObserver, Project } from "ag-client-typescript";
+import { Course, Group, Project } from "ag-client-typescript";
 import { ArraySet, member_names_less } from "@/array_set";
 import GroupLookup from "@/components/group_lookup.vue";
 import GroupMembers from "@/components/project_view/group_members.vue";
 import SubmissionList from "@/components/submission_list/submission_list.vue";
 import { handle_global_errors_async } from "@/error_handling";
-import { Created, Destroyed } from "@/lifecycle";
-import { format_datetime, safe_assign } from "@/utils";
+import { format_datetime } from "@/utils";
 import { PropType, Ref, ref, onUnmounted, defineComponent } from "vue";
 
 export default defineComponent({

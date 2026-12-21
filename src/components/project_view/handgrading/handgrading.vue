@@ -396,9 +396,7 @@
 import {
   Annotation,
   AppliedAnnotation,
-  AppliedAnnotationObserver,
   Comment,
-  CommentObserver,
   CriterionResult,
   HandgradingResult,
   UltimateSubmissionPolicy,
@@ -414,7 +412,6 @@ import {
   handle_global_errors_async,
   make_error_handler_func,
 } from "@/error_handling";
-import { BeforeDestroy, Created } from "@/lifecycle";
 import { deep_copy, toggle } from "@/utils";
 import { is_integer, is_not_empty, string_to_num } from "@/validators";
 import FilePanel from "./file_panel.vue";

@@ -71,7 +71,6 @@ import ValidatedForm, {
 import ValidatedInput, {
   ValidatedInputExposed,
 } from "@/components/validated_input.vue";
-import { Created } from "@/lifecycle";
 import {
   is_integer,
   is_not_empty,

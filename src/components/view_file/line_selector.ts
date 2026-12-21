@@ -1,4 +1,4 @@
-import { readonly, Ref, ref } from "vue";
+import { readonly, ref } from "vue";
 
 export function useLineSelector(
   start_line_index: number,

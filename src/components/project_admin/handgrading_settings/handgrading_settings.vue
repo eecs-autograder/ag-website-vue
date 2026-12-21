@@ -429,10 +429,8 @@
 import Draggable from "vuedraggable";
 import {
   Annotation,
-  AnnotationObserver,
   Course,
   Criterion,
-  CriterionObserver,
   HandgradingRubric,
   PointsStyle,
   Project,
@@ -462,7 +460,6 @@ import {
   make_error_handler_func,
 } from "@/error_handling";
 import { OrderSyncer } from "@/order_syncer";
-import { BeforeDestroy, Created, Mounted } from "@/lifecycle";
 import { assert_not_null, deep_copy, format_datetime } from "@/utils";
 import {
   is_integer,

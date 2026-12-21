@@ -299,12 +299,10 @@ import AGTestCommandPanel from "@/components/project_admin/ag_tests/ag_test_comm
 import ValidatedForm from "@/components/validated_form.vue";
 import ValidatedInput, {
   ValidatedInputExposed,
-  ValidatorResponse,
 } from "@/components/validated_input.vue";
 import {
   GlobalErrorsSubject,
   handle_api_errors_async,
-  handle_global_errors_async,
   make_error_handler_func,
 } from "@/error_handling";
 import { OrderSyncer } from "@/order_syncer";

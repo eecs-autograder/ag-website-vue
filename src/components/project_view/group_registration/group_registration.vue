@@ -223,13 +223,7 @@
 </template>
 
 <script lang="ts">
-import {
-  Course,
-  Group,
-  GroupInvitation,
-  Project,
-  User,
-} from "ag-client-typescript";
+import { Course, Group, GroupInvitation, Project } from "ag-client-typescript";
 import { GlobalData } from "@/app.vue";
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";

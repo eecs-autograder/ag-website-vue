@@ -113,9 +113,8 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, computed, ref } from "vue";
+import { reactive, computed } from "vue";
 import ProgressBar from "./progress_bar.vue";
-import Toggle from "./toggle.vue";
 
 interface DiffCellData {
   line_number: number | null;

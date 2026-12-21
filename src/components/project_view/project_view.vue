@@ -143,7 +143,6 @@
 import {
   Course,
   Group,
-  GroupObserver,
   HandgradingResult,
   HandgradingRubric,
   HttpError,
@@ -156,7 +155,6 @@ import HandgradingContainer from "@/components/project_view/handgrading/handgrad
 import StudentLookup from "@/components/project_view/student_lookup.vue";
 import Submit from "@/components/project_view/submit.vue";
 import SubmissionList from "@/components/submission_list/submission_list.vue";
-import { use_title } from "@/composables/use_title";
 import { handle_global_errors_async } from "@/error_handling";
 import {
   assert_not_null,

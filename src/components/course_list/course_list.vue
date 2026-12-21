@@ -78,13 +78,7 @@
 </template>
 
 <script lang="ts">
-import {
-  AllCourses,
-  Course,
-  CourseObserver,
-  Semester,
-  User,
-} from "ag-client-typescript";
+import { AllCourses, Course, Semester, User } from "ag-client-typescript";
 import { GlobalData } from "@/app.vue";
 import APIErrors from "@/components/api_errors.vue";
 import CourseForm, {
@@ -92,7 +86,6 @@ import CourseForm, {
 } from "@/components/course_admin/course_form.vue";
 import SingleCourse from "@/components/course_list/single_course.vue";
 import Modal from "@/components/modal.vue";
-import { use_title } from "@/composables/use_title";
 import {
   handle_api_errors_async,
   handle_global_errors_async,

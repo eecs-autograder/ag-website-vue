@@ -69,9 +69,7 @@
 <script lang="ts">
 import { AGCommand } from "ag-client-typescript";
 import ResourceLimitSettings from "@/components/project_admin/resource_limit_settings.vue";
-import ValidatedInput, {
-  ValidatorResponse,
-} from "@/components/validated_input.vue";
+import ValidatedInput from "@/components/validated_input.vue";
 import { generate_uid } from "@/utils";
 import {
   is_integer,

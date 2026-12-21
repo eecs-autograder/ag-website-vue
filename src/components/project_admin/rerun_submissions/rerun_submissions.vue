@@ -227,7 +227,7 @@
 
 <script lang="ts">
 import * as ag_cli from "ag-client-typescript";
-import { ArraySet, member_names_less, pk_less, pk_more } from "@/array_set";
+import { ArraySet, member_names_less, pk_less } from "@/array_set";
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import GroupLookup from "@/components/group_lookup.vue";
@@ -238,13 +238,11 @@ import {
   handle_global_errors_async,
   make_error_handler_func,
 } from "@/error_handling";
-import { BeforeDestroy, Created } from "@/lifecycle";
 import { Poller } from "@/poller";
 import { SafeMap } from "@/safe_map";
-import { deep_copy, format_datetime, safe_assign, toggle } from "@/utils";
+import { deep_copy, toggle } from "@/utils";
 import {
   find_parent_suite,
-  find_parent_suite_and_test_case,
   sort_by_ordering,
   update_changed_ag_test_case,
 } from "../suite_observer_utils";

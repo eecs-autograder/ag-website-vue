@@ -7,7 +7,6 @@
 <script lang="ts">
 import { GlobalData } from "@/app.vue";
 import SandboxImages from "@/components/sandbox_images/sandbox_images.vue";
-import { use_title } from "@/composables/use_title";
 import { inject, defineComponent } from "vue";
 
 export default defineComponent({

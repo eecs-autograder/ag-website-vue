@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from "vue";
+import { onMounted, reactive } from "vue";
 
 import DOMPurify from "dompurify";
 import showdown from "showdown";

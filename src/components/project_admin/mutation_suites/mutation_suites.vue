@@ -400,11 +400,8 @@ import Draggable from "vuedraggable";
 import {
   BugsExposedFeedbackLevel,
   ExpectedStudentFile,
-  ExpectedStudentFileObserver,
   InstructorFile,
-  InstructorFileObserver,
   MutationTestSuite,
-  MutationTestSuiteObserver,
   Project,
   SandboxDockerImage,
 } from "ag-client-typescript";

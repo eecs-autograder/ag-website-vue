@@ -147,7 +147,7 @@
 </template>
 
 <script lang="ts">
-import { Course, CourseObserver } from "ag-client-typescript";
+import { Course } from "ag-client-typescript";
 import { GlobalData } from "@/app.vue";
 import CourseSettings from "@/components/course_admin/course_settings.vue";
 import EditLateDays from "@/components/course_admin/edit_late_days.vue";
@@ -158,9 +158,7 @@ import StaffRoster from "@/components/course_admin/roster/staff_roster.vue";
 import StudentRoster from "@/components/course_admin/roster/student_roster.vue";
 import Dropdown from "@/components/dropdown.vue";
 import SandboxImages from "@/components/sandbox_images/sandbox_images.vue";
-import { use_title } from "@/composables/use_title";
 import { handle_global_errors_async } from "@/error_handling";
-import { BeforeDestroy, Mounted } from "@/lifecycle";
 import { format_course_name, get_query_param, safe_assign } from "@/utils";
 import { useRoute } from "vue-router/composables";
 import {

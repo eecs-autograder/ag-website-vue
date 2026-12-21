@@ -180,9 +180,7 @@
 
 <script lang="ts">
 import * as ag_cli from "ag-client-typescript";
-import { GlobalData } from "@/app.vue";
 import { handle_global_errors_async } from "@/error_handling";
-import { SafeMap } from "@/safe_map";
 import { assert_not_null, toggle } from "@/utils";
 import GroupSummaryPanel from "./group_summary_panel.vue";
 import Handgrading from "./handgrading.vue";

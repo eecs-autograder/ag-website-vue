@@ -106,7 +106,7 @@
 </template>
 
 <script lang="ts">
-import { Course, Group, GroupObserver, Project } from "ag-client-typescript";
+import { Course, Group, Project } from "ag-client-typescript";
 import {
   ArraySet,
   HasMemberNames,

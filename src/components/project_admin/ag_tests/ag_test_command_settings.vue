@@ -1134,7 +1134,6 @@
 import {
   AGTestCase,
   AGTestCommand,
-  AGTestCommandFeedbackConfig,
   ExpectedOutputSource,
   ExpectedReturnCode,
   CustomScoringSource,
@@ -1163,7 +1162,6 @@ import ValidatedInput from "@/components/validated_input.vue";
 import ViewFile from "@/components/view_file/view_file.vue";
 import {
   handle_api_errors_async,
-  handle_global_errors_async,
   make_error_handler_func,
 } from "@/error_handling";
 import { SafeMap } from "@/safe_map";

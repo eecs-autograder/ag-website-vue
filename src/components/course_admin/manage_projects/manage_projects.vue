@@ -62,7 +62,7 @@
 </template>
 
 <script lang="ts">
-import { Course, Project, ProjectObserver } from "ag-client-typescript";
+import { Course, Project } from "ag-client-typescript";
 import moment from "moment-timezone";
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
@@ -77,7 +77,6 @@ import {
   handle_global_errors_async,
   make_error_handler_func,
 } from "@/error_handling";
-import { BeforeDestroy, Created } from "@/lifecycle";
 import { toggle } from "@/utils";
 import { is_not_empty } from "@/validators";
 import { PropType, Ref, ref, onBeforeUnmount, defineComponent } from "vue";

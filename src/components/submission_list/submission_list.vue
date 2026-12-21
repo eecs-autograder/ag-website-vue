@@ -120,12 +120,10 @@ import {
   FeedbackCategory,
   GradingStatus,
   Group,
-  HttpClient,
   HttpError,
   Project,
   Submission,
   SubmissionData,
-  SubmissionObserver,
   SubmissionResults,
   SubmissionWithResults,
 } from "ag-client-typescript";
@@ -133,13 +131,11 @@ import { GlobalData } from "@/app.vue";
 import SubmissionDetail from "@/components/project_view/submission_detail/submission_detail.vue";
 import SubmissionPanel from "@/components/submission_list/submission_panel.vue";
 import { handle_global_errors_async } from "@/error_handling";
-import { BeforeDestroy, Created } from "@/lifecycle";
 import { Poller } from "@/poller";
 import { safe_assign, zip } from "@/utils";
 import UnlockedHint from "../project_view/submission_detail/mutant_hints/unlocked_hint.vue";
 import {
   HintRatingData,
-  MutantHintObserver,
   MutantHintService,
   UnlockedHintData,
 } from "../project_view/submission_detail/mutant_hints/mutant_hint_service";

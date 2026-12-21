@@ -193,10 +193,8 @@
 
 <script lang="ts">
 import {
-  AGTestSuite,
   ExpectedStudentFile,
   InstructorFile,
-  MutationTestSuite,
   Project,
   SandboxDockerImageData,
 } from "ag-client-typescript";

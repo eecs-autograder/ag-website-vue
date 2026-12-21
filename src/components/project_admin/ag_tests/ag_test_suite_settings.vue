@@ -323,15 +323,8 @@
 </template>
 
 <script lang="ts">
-import {
-  AGTestSuite,
-  ExpectedStudentFile,
-  InstructorFile,
-  Project,
-  SandboxDockerImage,
-} from "ag-client-typescript";
+import { AGTestSuite, Project, SandboxDockerImage } from "ag-client-typescript";
 import APIErrors from "@/components/api_errors.vue";
-import Dropdown from "@/components/dropdown.vue";
 import DropdownTypeahead from "@/components/dropdown_typeahead.vue";
 import LastSaved from "@/components/last_saved.vue";
 import Modal from "@/components/modal.vue";
@@ -346,9 +339,7 @@ import SelectObject from "@/components/select_object.vue";
 import Toggle from "@/components/toggle.vue";
 import Tooltip from "@/components/tooltip.vue";
 import ValidatedForm from "@/components/validated_form.vue";
-import ValidatedInput, {
-  ValidatorResponse,
-} from "@/components/validated_input.vue";
+import ValidatedInput from "@/components/validated_input.vue";
 import {
   handle_api_errors_async,
   handle_global_errors_async,

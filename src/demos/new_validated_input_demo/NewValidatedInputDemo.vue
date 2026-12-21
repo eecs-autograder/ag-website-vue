@@ -178,7 +178,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, CSSProperties } from "vue";
+import { ref } from "vue";
 
 import ValidatedTextInput from "@/components/validated_input/ValidatedTextInput.vue";
 import ValidatedIntInput from "@/components/validated_input/ValidatedIntInput.vue";

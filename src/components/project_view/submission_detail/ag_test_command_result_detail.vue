@@ -392,7 +392,6 @@ import DescriptionRenderer from "@/components/project_view/submission_detail/des
 import InfoBlurb from "@/components/InfoBlurb.vue";
 import ViewFile from "@/components/view_file/view_file.vue";
 import { handle_global_errors_async } from "@/error_handling";
-import { Created } from "@/lifecycle";
 import {
   PropType,
   inject,

@@ -299,7 +299,6 @@
 
 <script lang="ts">
 import {
-  CreateElement,
   PropType,
   Ref,
   ref,
@@ -331,7 +330,6 @@ import {
   assert_not_null,
   deep_copy,
   format_datetime_short,
-  safe_assign,
   toggle,
 } from "@/utils";
 import { is_not_empty } from "@/validators";

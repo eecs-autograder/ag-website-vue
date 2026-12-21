@@ -31,14 +31,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  reactive,
-  ref,
-  computed,
-  watch,
-  onMounted,
-  getCurrentInstance,
-} from "vue";
+import { reactive, computed, watch, onMounted, getCurrentInstance } from "vue";
 
 // Props
 type PropTypes = {

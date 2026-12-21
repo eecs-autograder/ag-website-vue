@@ -142,13 +142,11 @@ import { handle_global_errors_async } from "@/error_handling";
 import UnlockedHint from "./unlocked_hint.vue";
 import {
   HintRatingData,
-  MutantHintObserver,
   MutantHintService,
   UnlockedHintData,
   display_mutant_name,
 } from "./mutant_hint_service";
 import { toggle } from "@/utils";
-import { BeforeDestroy, Created } from "@/lifecycle";
 import Modal from "@/components/modal.vue";
 import { UnratedMutantHintData } from "@/components/submission_list/submission_list.vue";
 import {

@@ -113,7 +113,6 @@ import {
 } from "@/components/project_view/submission_detail/correctness";
 import DescriptionRenderer from "@/components/project_view/submission_detail/description_renderer.vue";
 import ResultPanel from "@/components/project_view/submission_detail/result_panel.vue";
-import { Created } from "@/lifecycle";
 import { PropType, inject, ref, computed, defineComponent } from "vue";
 
 export default defineComponent({

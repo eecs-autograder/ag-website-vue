@@ -175,15 +175,10 @@
 import Draggable from "vuedraggable";
 import {
   AGTestCase,
-  AGTestCaseObserver,
   AGTestCommand,
-  AGTestCommandObserver,
   AGTestSuite,
-  AGTestSuiteObserver,
   ExpectedStudentFile,
-  ExpectedStudentFileObserver,
   InstructorFile,
-  InstructorFileObserver,
   Project,
 } from "ag-client-typescript";
 import APIErrors from "@/components/api_errors.vue";

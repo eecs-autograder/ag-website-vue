@@ -143,11 +143,7 @@
 </template>
 
 <script lang="ts">
-import {
-  InstructorFile,
-  InstructorFileObserver,
-  Project,
-} from "ag-client-typescript";
+import { InstructorFile, Project } from "ag-client-typescript";
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 import FileUpload from "@/components/file_upload.vue";
@@ -157,11 +153,8 @@ import ProgressBar from "@/components/progress_bar.vue";
 import ViewFile from "@/components/view_file/view_file.vue";
 import {
   handle_api_errors_async,
-  handle_global_errors_async,
   make_error_handler_func,
 } from "@/error_handling";
-import { BeforeDestroy, Created } from "@/lifecycle";
-import { SafeMap } from "@/safe_map";
 import { toggle } from "@/utils";
 import SingleInstructorFile from "./single_instructor_file.vue";
 import {
