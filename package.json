@@ -4,10 +4,7 @@
   "private": true,
   "scripts_comments": {
     "lint": "Run linters, e.g., eslint and prettier.",
-    "build": [
-      "Compile the Vue application (includes type checking). ",
-      "Used for type checking in development and for building the application for production."
-    ],
+    "build": "Build the application for production.",
     "test": "Run unit tests.",
     "e2e:serve": "Run the e2e stack in the foreground.",
     "e2e:served": "Run the e2e stack in the background.",
@@ -16,19 +13,19 @@
       "Starts the e2e stack, runs the e2e tests, and stops the e2e stack.",
       "Mainly used on CI."
     ],
-    "serve": "Starts the Vue dev server. Used by the 'website' dev Dockerfile.",
+    "serve": "Starts the Vite dev server. Used by the 'website' dev Dockerfile.",
     "type-check": "Run type checking."
   },
   "scripts": {
     "preinstall": "npm --prefix ./ag-client-typescript run build:clean",
     "lint": "./static_analysis.bash",
-    "build": "vue-cli-service build",
+    "build": "vite build",
     "test": "python3 run_tests.py",
     "e2e:serve": "docker compose -f e2e_test_stack/docker-compose.yml up",
     "e2e:served": "npm run e2e:serve -- -d",
     "e2e": "playwright test",
     "e2e:once": "start-server-and-test e2e:serve http://localhost:8080 e2e",
-    "serve": "vue-cli-service serve",
+    "serve": "vite",
     "type-check": "vue-tsc -p tsconfig.typecheck.json"
   },
   "dependencies": {
@@ -59,34 +56,32 @@
     "@types/file-saver": "^2.0.1",
     "@types/jsdom": "^16.2.14",
     "@types/lodash": "^4.14.168",
-    "@types/node": "^22.7.9",
+    "@types/node": "^24.0.0",
     "@types/showdown": "^2.0.6",
     "@types/sinon": "^7.5.2",
     "@types/uuid": "^10.0.0",
     "@typescript-eslint/eslint-plugin": "^6.21.0",
     "@typescript-eslint/parser": "^6.21.0",
-    "@vitejs/plugin-legacy": "^2.0.0",
-    "@vitejs/plugin-vue2": "^1.1.2",
-    "@vue/cli-plugin-typescript": "^4.5.11",
-    "@vue/cli-service": "^4.5.11",
+    "@vitejs/plugin-vue2": "^2.3.4",
     "@vue/test-utils": "^1.3.0",
-    "cache-loader": "^4.1.0",
     "eslint": "^7.32.0",
     "eslint-plugin-vue": "^9.0.0",
     "jsdom": "^20.0.0",
     "playwright": "^1.65.1",
     "prettier": "3.10.3",
     "sass": "^1.66.1",
-    "sass-loader": "^10.1.1",
     "sinon": "^19.0.2",
     "start-server-and-test": "^2.0.8",
-    "terser": "^5.14.2",
     "timezone-mock": "^1.1.3",
     "typescript": "~5.8.3",
     "uuid": "^10.0.0",
-    "vitest": "^2.1.3",
+    "vitest": "^5.1.2",
     "vue-template-compiler": "^2.7.16",
     "vue-tsc": "^2.2.12",
-    "webpack": "4.45.0"
+    "vite": "^7.3.8",
+    "autoprefixer": "^10.4.20"
+  },
+  "engines": {
+    "node": ">=22.12"
   }
 }

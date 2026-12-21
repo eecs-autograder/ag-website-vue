@@ -296,9 +296,8 @@ import {
 } from "../project_view/handgrading/handgrading_comment";
 
 import { CODE_THEME_STORE } from "./code_theme_store";
-import { nextTick } from "process";
 import { LineSelector, useLineSelector } from "./line_selector";
-import { computed, reactive, ref, watch } from "vue";
+import { computed, nextTick, reactive, ref, watch } from "vue";
 import hljs from "highlight.js";
 
 type PropTypes = {

@@ -1,5 +1,3 @@
-import { Dictionary } from "vue-router/types/router";
-
 import { Course } from "ag-client-typescript";
 // @ts-ignore
 import moment from "moment-timezone";
@@ -137,7 +135,7 @@ export function format_course_name(course: Course) {
 // Returns the value associated with key in query params. If more than one value is associated with
 // the key, returns the first of those values.
 export function get_query_param(
-  query_params: Dictionary<string | (string | null)[]>,
+  query_params: Record<string, string | (string | null)[]>,
   key: string,
 ) {
   let query_value = query_params[key];
