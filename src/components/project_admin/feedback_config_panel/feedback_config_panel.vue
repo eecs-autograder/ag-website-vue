@@ -63,12 +63,12 @@ export default defineComponent({
       type: Object as PropType<SafeMap<string, FeedbackPresetType> | null>,
       default: null,
     },
-    value: {
+    modelValue: {
       type: Object as PropType<FeedbackConfigType | null>,
       default: null,
     },
   },
-  emits: ["input"],
+  emits: ["update:modelValue"],
   setup(props, { emit }) {
     const d_configuration = ref(null) as Ref<FeedbackConfigType | null>;
 
@@ -97,7 +97,7 @@ export default defineComponent({
           preset_names.value.push(preset_label);
         }
       }
-      set_d_configuration(props.value);
+      set_d_configuration(props.modelValue);
     };
 
     const set_d_configuration = (feedback_config: FeedbackConfigType) => {
@@ -143,12 +143,12 @@ export default defineComponent({
         updated_config,
         props.preset_options!.get(d_selected_preset_name.value),
       );
-      emit("input", updated_config);
+      emit("update:modelValue", updated_config);
     };
 
     created();
 
-    watch(() => props.value, on_value_changed, {
+    watch(() => props.modelValue, on_value_changed, {
       deep: true,
     });
 

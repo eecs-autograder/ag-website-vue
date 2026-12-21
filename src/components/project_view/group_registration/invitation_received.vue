@@ -159,7 +159,7 @@ export default defineComponent({
     Modal,
   },
   props: {
-    value: {
+    modelValue: {
       type: Object as PropType<GroupInvitation>,
       required: true,
     },
@@ -168,7 +168,7 @@ export default defineComponent({
       required: true,
     },
   },
-  emits: ["input", "invitation_rejected"],
+  emits: ["update:modelValue", "invitation_rejected"],
   setup(props, { emit }) {
     const accept_invitation_api_errors = ref(
       null,
@@ -217,7 +217,7 @@ export default defineComponent({
     };
 
     const created = () => {
-      d_invitation.value = deep_copy(props.value, GroupInvitation);
+      d_invitation.value = deep_copy(props.modelValue, GroupInvitation);
     };
 
     const member_acceptance_status = (username: string) => {
@@ -244,7 +244,7 @@ export default defineComponent({
           d_invitation.value!,
           GroupInvitation,
         );
-        emit("input", copy_of_invitation);
+        emit("update:modelValue", copy_of_invitation);
         d_show_confirm_accept_invitation_modal.value = false;
       } finally {
         d_accepting.value = false;
@@ -266,7 +266,7 @@ export default defineComponent({
 
     created();
 
-    watch(() => props.value, on_value_changed);
+    watch(() => props.modelValue, on_value_changed);
 
     return {
       d_globals,

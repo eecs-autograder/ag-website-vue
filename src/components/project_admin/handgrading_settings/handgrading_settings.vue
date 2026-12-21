@@ -48,7 +48,7 @@
                 :items="d_courses_is_admin_for"
                 ref="course_to_import_from"
                 v-model="d_course_to_import_from"
-                @change="load_projects_to_import_from"
+                @update:modelValue="load_projects_to_import_from"
                 input_id="import-from-course"
                 id_field="pk"
               >

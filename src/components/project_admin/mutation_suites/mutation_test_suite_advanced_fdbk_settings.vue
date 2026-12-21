@@ -6,7 +6,7 @@
           <input
             data-testid="mutation_suite_is_visible"
             type="checkbox"
-            @change="$emit('input', d_feedback_config)"
+            @change="$emit('update:modelValue', d_feedback_config)"
             class="checkbox"
             v-model="d_feedback_config.visible"
           />
@@ -27,7 +27,7 @@
               <select
                 data-testid="bugs_exposed_fdbk_level"
                 v-model="d_feedback_config.bugs_exposed_fdbk_level"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="select"
               >
                 <option :value="BugsExposedFeedbackLevel.no_feedback">
@@ -51,7 +51,7 @@
               <input
                 data-testid="show_invalid_test_names"
                 type="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="checkbox"
                 v-model="d_feedback_config.show_invalid_test_names"
               />
@@ -64,7 +64,7 @@
               <input
                 data-testid="show_points"
                 type="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="checkbox"
                 v-model="d_feedback_config.show_points"
               />
@@ -77,7 +77,7 @@
               <input
                 data-testid="show_setup_return_code"
                 type="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="checkbox"
                 v-model="d_feedback_config.show_setup_return_code"
               />
@@ -90,7 +90,7 @@
               <input
                 data-testid="show_setup_stdout"
                 type="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="checkbox"
                 v-model="d_feedback_config.show_setup_stdout"
               />
@@ -103,7 +103,7 @@
               <input
                 data-testid="show_setup_stderr"
                 type="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="checkbox"
                 v-model="d_feedback_config.show_setup_stderr"
               />
@@ -116,7 +116,7 @@
               <input
                 data-testid="show_test_name_discovery_return_code"
                 type="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="checkbox"
                 v-model="d_feedback_config.show_get_test_names_return_code"
               />
@@ -129,7 +129,7 @@
               <input
                 data-testid="show_test_name_discovery_stdout"
                 type="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="checkbox"
                 v-model="d_feedback_config.show_get_test_names_stdout"
               />
@@ -142,7 +142,7 @@
               <input
                 data-testid="show_test_name_discovery_stderr"
                 type="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="checkbox"
                 v-model="d_feedback_config.show_get_test_names_stderr"
               />
@@ -155,7 +155,7 @@
               <input
                 data-testid="show_validity_check_stdout"
                 type="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="checkbox"
                 v-model="d_feedback_config.show_validity_check_stdout"
               />
@@ -168,7 +168,7 @@
               <input
                 data-testid="show_validity_check_stderr"
                 type="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="checkbox"
                 v-model="d_feedback_config.show_validity_check_stderr"
               />
@@ -181,7 +181,7 @@
               <input
                 data-testid="show_grade_buggy_impls_stdout"
                 type="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="checkbox"
                 v-model="d_feedback_config.show_grade_buggy_impls_stdout"
               />
@@ -194,7 +194,7 @@
               <input
                 data-testid="show_grade_buggy_impls_stderr"
                 type="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="checkbox"
                 v-model="d_feedback_config.show_grade_buggy_impls_stderr"
               />
@@ -225,12 +225,12 @@ export default defineComponent({
       type: String,
       required: true,
     },
-    value: {
+    modelValue: {
       type: Object as PropType<MutationTestSuiteFeedbackConfig | null>,
       required: true,
     },
   },
-  emits: ["input"],
+  emits: ["update:modelValue"],
   setup(props) {
     const d_feedback_config = ref(
       null,
@@ -244,12 +244,12 @@ export default defineComponent({
     };
 
     const created = () => {
-      d_feedback_config.value = JSON.parse(JSON.stringify(props.value));
+      d_feedback_config.value = JSON.parse(JSON.stringify(props.modelValue));
     };
 
     created();
 
-    watch(() => props.value, on_value_changed);
+    watch(() => props.modelValue, on_value_changed);
 
     return {
       d_feedback_config,

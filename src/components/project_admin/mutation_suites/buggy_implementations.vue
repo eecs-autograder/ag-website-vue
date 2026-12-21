@@ -20,7 +20,7 @@
           has_less_than_or_equal_to_two_decimal_places,
         ]"
         input_style="max-width: 300px; width: 100%"
-        @input="$emit('input', d_mutation_test_suite)"
+        @update:modelValue="$emit('update:modelValue', d_mutation_test_suite)"
       >
       </validated-input>
     </div>
@@ -48,7 +48,7 @@
         :validators="[is_not_empty, is_integer, is_non_negative]"
         :from_string_fn="string_to_num"
         input_style="max-width: 300px; width: 100%"
-        @input="$emit('input', d_mutation_test_suite)"
+        @update:modelValue="$emit('update:modelValue', d_mutation_test_suite)"
       >
       </validated-input>
     </div>
@@ -65,7 +65,7 @@
         :validators="[is_not_empty, is_integer, is_non_negative]"
         :from_string_fn="string_to_num"
         input_style="max-width: 300px; width: 100%"
-        @input="$emit('input', d_mutation_test_suite)"
+        @update:modelValue="$emit('update:modelValue', d_mutation_test_suite)"
       >
       </validated-input>
     </div>
@@ -148,12 +148,12 @@ export default defineComponent({
     ValidatedInput,
   },
   props: {
-    value: {
+    modelValue: {
       type: Object as PropType<MutationTestSuite>,
       required: true,
     },
   },
-  emits: ["input"],
+  emits: ["update:modelValue"],
   setup(props, { emit }) {
     const has_less_than_or_equal_to_four_digits =
       make_max_num_digits_validator(4);
@@ -177,7 +177,10 @@ export default defineComponent({
     };
 
     const created = () => {
-      d_mutation_test_suite.value = deep_copy(props.value, MutationTestSuite);
+      d_mutation_test_suite.value = deep_copy(
+        props.modelValue,
+        MutationTestSuite,
+      );
       d_override_max_points.value =
         d_mutation_test_suite.value!.max_points !== null;
       sort_buggy_impl_names();
@@ -189,7 +192,7 @@ export default defineComponent({
       } else {
         d_mutation_test_suite.value!.max_points = null;
       }
-      emit("input", d_mutation_test_suite.value);
+      emit("update:modelValue", d_mutation_test_suite.value);
     };
 
     const sort_buggy_impl_names = () => {
@@ -221,18 +224,18 @@ export default defineComponent({
         d_mutation_test_suite.value!.buggy_impl_names.push(buggy_name);
       }
       d_buggy_impl_names_text.value = "";
-      emit("input", d_mutation_test_suite.value);
+      emit("update:modelValue", d_mutation_test_suite.value);
       sort_buggy_impl_names();
     };
 
     const remove_buggy_implementation_name = (index: number) => {
       d_mutation_test_suite.value!.buggy_impl_names.splice(index, 1);
-      emit("input", d_mutation_test_suite.value);
+      emit("update:modelValue", d_mutation_test_suite.value);
     };
 
     created();
 
-    watch(() => props.value, on_value_changed, {
+    watch(() => props.modelValue, on_value_changed, {
       deep: true,
     });
 

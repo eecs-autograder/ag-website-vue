@@ -14,7 +14,7 @@
           <input
             data-testid="cmd_is_visible"
             type="checkbox"
-            @change="$emit('input', d_feedback_config)"
+            @change="$emit('update:modelValue', d_feedback_config)"
             class="checkbox"
             v-model="d_feedback_config.visible"
           />
@@ -28,7 +28,7 @@
             data-testid="show_student_description"
             type="checkbox"
             class="checkbox"
-            @change="$emit('input', d_feedback_config)"
+            @change="$emit('update:modelValue', d_feedback_config)"
             v-model="d_feedback_config.show_student_description"
           />
           Show Student-Facing Descriptions
@@ -43,7 +43,7 @@
               Return Code Correctness<br />
               <select
                 data-testid="return_code_fdbk_level"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 v-model="d_feedback_config.return_code_fdbk_level"
                 class="select"
               >
@@ -63,7 +63,7 @@
               Stdout Correctness<br />
               <select
                 data-testid="stdout_fdbk_level"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 v-model="d_feedback_config.stdout_fdbk_level"
                 class="select"
               >
@@ -84,7 +84,7 @@
               <br />
               <select
                 data-testid="stderr_fdbk_level"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 v-model="d_feedback_config.stderr_fdbk_level"
                 class="select"
               >
@@ -104,7 +104,7 @@
                 data-testid="show_points"
                 type="checkbox"
                 class="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 v-model="d_feedback_config.show_points"
               />
               Show Points
@@ -117,7 +117,7 @@
                 data-testid="show_actual_return_code"
                 type="checkbox"
                 class="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 v-model="d_feedback_config.show_actual_return_code"
               />
               Show Actual Return Code
@@ -129,7 +129,7 @@
               <input
                 data-testid="show_actual_stdout"
                 type="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="checkbox"
                 v-model="d_feedback_config.show_actual_stdout"
               />
@@ -142,7 +142,7 @@
               <input
                 data-testid="show_actual_stderr"
                 type="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="checkbox"
                 v-model="d_feedback_config.show_actual_stderr"
               />
@@ -156,7 +156,7 @@
                 data-testid="show_whether_timed_out"
                 type="checkbox"
                 class="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 v-model="d_feedback_config.show_whether_timed_out"
               />
               Show Whether Timed Out
@@ -185,7 +185,7 @@ export default defineComponent({
     Toggle,
   },
   props: {
-    value: {
+    modelValue: {
       type: Object as PropType<AGTestCommandFeedbackConfig | null>,
       default: null,
     },
@@ -194,7 +194,7 @@ export default defineComponent({
       required: true,
     },
   },
-  emits: ["input"],
+  emits: ["update:modelValue"],
   setup(props) {
     const d_feedback_config = ref(
       null,
@@ -208,12 +208,12 @@ export default defineComponent({
     };
 
     const created = () => {
-      d_feedback_config.value = JSON.parse(JSON.stringify(props.value));
+      d_feedback_config.value = JSON.parse(JSON.stringify(props.modelValue));
     };
 
     created();
 
-    watch(() => props.value, on_value_changed);
+    watch(() => props.modelValue, on_value_changed);
 
     return {
       d_feedback_config,

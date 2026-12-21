@@ -33,13 +33,13 @@ type PropTypes = {
 };
 
 const props = withDefaults(defineProps<PropTypes>(), {
-  value: false,
+  modelValue: false,
   active_background_color: "hsl(208, 59%, 44%)",
 });
 
 // Emits
 const emit = defineEmits<{
-  input: [value: boolean];
+  "update:modelValue": [value: boolean];
 }>();
 
 // Reactive state object
@@ -49,7 +49,7 @@ const state = reactive({
 
 // Watch for prop changes (equivalent to @Watch('value'))
 watch(
-  () => props.value,
+  () => props.modelValue,
   (new_value: boolean, old_value: boolean) => {
     state.is_on = new_value;
   },
@@ -58,11 +58,11 @@ watch(
 // Methods
 const toggle = () => {
   state.is_on = !state.is_on;
-  emit("input", state.is_on);
+  emit("update:modelValue", state.is_on);
 };
 
 // Initialize (equivalent to created lifecycle)
-state.is_on = props.value;
+state.is_on = props.modelValue;
 
 // Expose state for external access (tests, parent components)
 defineExpose({

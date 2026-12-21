@@ -16,7 +16,7 @@
           :aria_required="true"
           :validators="[is_email]"
           ref="username_input"
-          @input="$emit('input', state.usernames)"
+          @update:modelValue="$emit('update:modelValue', state.usernames)"
         >
           <template v-slot:label>{{ `Member ${index + 1} username` }}</template>
           <template #suffix>
@@ -27,7 +27,7 @@
               type="button"
               @click="
                 state.usernames.splice(index, 1);
-                $emit('input', state.usernames);
+                $emit('update:modelValue', state.usernames);
               "
             >
               <i class="fas fa-times" aria-hidden="true"></i>
@@ -69,12 +69,12 @@ type PropTypes = {
 };
 
 const props = withDefaults(defineProps<PropTypes>(), {
-  value: () => [],
+  modelValue: () => [],
 });
 
 const emit = defineEmits<{
   form_validity_changed: [is_valid: boolean];
-  input: [usernames: string[]];
+  "update:modelValue": [usernames: string[]];
   submit: [usernames: string[]];
 }>();
 
@@ -110,18 +110,18 @@ const submit = () => {
 };
 
 const reset = () => {
-  initialize(props.value);
+  initialize(props.modelValue);
 };
 
 watch(
-  () => props.value,
+  () => props.modelValue,
   (new_value: string[], old_value: string[]) => {
     initialize(new_value);
   },
   { deep: true },
 );
 
-initialize(props.value);
+initialize(props.modelValue);
 
 onMounted(() => {
   const inputs = username_input.value;

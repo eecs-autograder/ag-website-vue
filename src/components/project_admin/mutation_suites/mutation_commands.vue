@@ -6,7 +6,7 @@
           id="use-setup-command"
           type="checkbox"
           class="checkbox"
-          @change="$emit('input', d_mutation_test_suite)"
+          @change="$emit('update:modelValue', d_mutation_test_suite)"
           v-model="d_mutation_test_suite.use_setup_command"
         />
         Use Setup Command
@@ -23,7 +23,7 @@
         v-model="d_mutation_test_suite.setup_command"
         include_command_name_input
         @form_validity_changed="d_setup_command_is_valid = $event"
-        @input="$emit('input', d_mutation_test_suite)"
+        @update:modelValue="$emit('update:modelValue', d_mutation_test_suite)"
       >
         <template v-slot:command-label> 1. Setup </template>
       </mutation-command>
@@ -34,7 +34,7 @@
         ref="get_student_test_names_command"
         id="get-student-test-names-command"
         v-model="d_mutation_test_suite.get_student_test_names_command"
-        @input="$emit('input', d_mutation_test_suite)"
+        @update:modelValue="$emit('update:modelValue', d_mutation_test_suite)"
         @form_validity_changed="
           d_get_student_test_names_command_is_valid = $event
         "
@@ -55,7 +55,7 @@
         ref="student_test_validity_check_command"
         id="student-test-validity-check-command"
         v-model="d_mutation_test_suite.student_test_validity_check_command"
-        @input="$emit('input', d_mutation_test_suite)"
+        @update:modelValue="$emit('update:modelValue', d_mutation_test_suite)"
         @form_validity_changed="d_student_test_validity_check_is_valid = $event"
       >
         <template v-slot:command-label>
@@ -76,7 +76,7 @@
         ref="grade_buggy_impl_command"
         id="grade-buggy-impl-command"
         v-model="d_mutation_test_suite.grade_buggy_impl_command"
-        @input="$emit('input', d_mutation_test_suite)"
+        @update:modelValue="$emit('update:modelValue', d_mutation_test_suite)"
         @form_validity_changed="d_grade_buggy_impl_command_is_valid = $event"
       >
         <template v-slot:command-label>
@@ -110,12 +110,12 @@ export default defineComponent({
     Tooltip,
   },
   props: {
-    value: {
+    modelValue: {
       type: Object as PropType<MutationTestSuite>,
       required: true,
     },
   },
-  emits: ["input"],
+  emits: ["update:modelValue"],
   setup(props) {
     const d_mutation_test_suite = ref(null) as Ref<MutationTestSuite | null>;
 
@@ -127,12 +127,15 @@ export default defineComponent({
     };
 
     const created = () => {
-      d_mutation_test_suite.value = deep_copy(props.value, MutationTestSuite);
+      d_mutation_test_suite.value = deep_copy(
+        props.modelValue,
+        MutationTestSuite,
+      );
     };
 
     created();
 
-    watch(() => props.value, on_value_changed, {
+    watch(() => props.modelValue, on_value_changed, {
       deep: true,
     });
 

@@ -108,7 +108,7 @@ export default defineComponent({
       type: Array as PropType<unknown[]>,
       required: true,
     },
-    value: {
+    modelValue: {
       type: Array as PropType<unknown[]>,
       required: true,
     },
@@ -125,7 +125,7 @@ export default defineComponent({
       required: true,
     },
   },
-  emits: ["input"],
+  emits: ["update:modelValue"],
   setup(props, { emit }) {
     const listbox_element = ref(null) as Ref<HTMLElement | null>;
 
@@ -160,7 +160,7 @@ export default defineComponent({
     });
 
     const created = () => {
-      d_selected_items.value = props.value.slice();
+      d_selected_items.value = props.modelValue.slice();
     };
 
     const show_batch_select_modal = async () => {
@@ -170,7 +170,7 @@ export default defineComponent({
     };
 
     const on_value_change = (new_value: unknown[], old_value: unknown[]) => {
-      d_selected_items.value = props.value.slice();
+      d_selected_items.value = props.modelValue.slice();
     };
 
     const focus_enter = () => {
@@ -234,13 +234,13 @@ export default defineComponent({
     };
 
     const confirm_selection = () => {
-      emit("input", d_selected_items.value);
+      emit("update:modelValue", d_selected_items.value);
       d_show_batch_select_modal.value = false;
     };
 
     created();
 
-    watch(() => props.value, on_value_change, {
+    watch(() => props.modelValue, on_value_change, {
       deep: true,
     });
 

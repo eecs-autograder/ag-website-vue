@@ -19,7 +19,7 @@
         ref="time_limit"
         input_id="input-time-limit"
         v-model="d_resource_limits.time_limit"
-        @input="$emit('field_change', d_resource_limits)"
+        @update:modelValue="$emit('field_change', d_resource_limits)"
         input_style="width: 150px;"
         :aria_required="true"
         :validators="[
@@ -68,10 +68,10 @@
         <validated-input
           ref="virtual_memory_limit"
           input_id="input-virtual-memory-limit"
-          :value="
+          :modelValue="
             Math.floor(d_resource_limits.virtual_memory_limit / Math.pow(10, 6))
           "
-          @input="
+          @update:modelValue="
             d_resource_limits.virtual_memory_limit = $event * Math.pow(10, 6);
             $emit('field_change', d_resource_limits);
           "

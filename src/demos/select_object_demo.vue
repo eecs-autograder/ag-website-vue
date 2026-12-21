@@ -25,7 +25,7 @@
       <select-object
         :items="things"
         id_field="id"
-        @change="recent_selection = $event"
+        @update:modelValue="recent_selection = $event"
       >
         <option selected disabled :value="null">-- Select an option --</option>
         <template v-slot:option-text="{ item }">

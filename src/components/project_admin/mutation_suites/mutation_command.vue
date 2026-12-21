@@ -15,7 +15,7 @@
           :aria_required="true"
           :validators="[is_not_empty]"
           input_style="width: 100%"
-          @input="$emit('input', d_ag_command)"
+          @update:modelValue="$emit('update:modelValue', d_ag_command)"
         >
         </validated-input>
       </div>
@@ -31,7 +31,7 @@
           :aria_required="true"
           :validators="[is_not_empty]"
           input_style="width: 100%"
-          @input="$emit('input', d_ag_command)"
+          @update:modelValue="$emit('update:modelValue', d_ag_command)"
         >
         </validated-input>
       </div>
@@ -58,7 +58,7 @@
         :resource_limits="d_ag_command"
         @field_change="
           Object.assign(d_ag_command, $event);
-          $emit('input', d_ag_command);
+          $emit('update:modelValue', d_ag_command);
         "
       >
       </resource-limit-settings>
@@ -87,7 +87,7 @@ export default defineComponent({
     ValidatedInput,
   },
   props: {
-    value: {
+    modelValue: {
       type: Object as PropType<AGCommand>,
       required: true,
     },
@@ -96,7 +96,7 @@ export default defineComponent({
       default: false,
     },
   },
-  emits: ["input"],
+  emits: ["update:modelValue"],
   setup(props) {
     const d_is_open = ref(false);
 
@@ -117,12 +117,12 @@ export default defineComponent({
     };
 
     const created = () => {
-      d_ag_command.value = JSON.parse(JSON.stringify(props.value));
+      d_ag_command.value = JSON.parse(JSON.stringify(props.modelValue));
     };
 
     created();
 
-    watch(() => props.value, on_value_changed);
+    watch(() => props.modelValue, on_value_changed);
 
     return {
       d_is_open,

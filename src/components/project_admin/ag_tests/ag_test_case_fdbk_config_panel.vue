@@ -10,7 +10,7 @@
           <input
             data-testid="is_visible"
             type="checkbox"
-            @change="$emit('input', d_feedback_config)"
+            @change="$emit('update:modelValue', d_feedback_config)"
             class="checkbox"
             v-model="d_feedback_config.visible"
           />
@@ -23,7 +23,7 @@
           <input
             data-testid="show_student_description"
             type="checkbox"
-            @change="$emit('input', d_feedback_config)"
+            @change="$emit('update:modelValue', d_feedback_config)"
             class="checkbox"
             v-model="d_feedback_config.show_student_description"
           />
@@ -36,7 +36,7 @@
           <input
             data-testid="show_individual_commands"
             type="checkbox"
-            @change="$emit('input', d_feedback_config)"
+            @change="$emit('update:modelValue', d_feedback_config)"
             class="checkbox"
             v-model="d_feedback_config.show_individual_commands"
           />
@@ -58,12 +58,12 @@ export default defineComponent({
     FeedbackConfigPanel,
   },
   props: {
-    value: {
+    modelValue: {
       type: Object as PropType<AGTestCaseFeedbackConfig>,
       required: true,
     },
   },
-  emits: ["input"],
+  emits: ["update:modelValue"],
   setup(props) {
     const d_feedback_config = ref(null) as Ref<AGTestCaseFeedbackConfig | null>;
 
@@ -75,12 +75,12 @@ export default defineComponent({
     };
 
     const created = () => {
-      d_feedback_config.value = JSON.parse(JSON.stringify(props.value));
+      d_feedback_config.value = JSON.parse(JSON.stringify(props.modelValue));
     };
 
     created();
 
-    watch(() => props.value, on_value_changed);
+    watch(() => props.modelValue, on_value_changed);
 
     return {
       d_feedback_config,

@@ -37,28 +37,28 @@ const props = withDefaults(
   defineProps<{
     items?: ItemType[];
     /** The selected item, identified by its `id_field`. */
-    value?: ItemType | null;
+    modelValue?: ItemType | null;
     /** The name of the field used to uniquely identify the items. */
     id_field: string;
     input_id?: string;
   }>(),
   {
     items: () => [],
-    value: null,
+    modelValue: null,
     input_id: "",
   },
 );
 
 const emit = defineEmits<{
-  change: [selected: ItemType | undefined];
+  "update:modelValue": [selected: ItemType | undefined];
 }>();
 
 const selected_id = ref<unknown>(
-  props.value === null ? null : props.value[props.id_field],
+  props.modelValue === null ? null : props.modelValue[props.id_field],
 );
 
 watch(
-  () => props.value,
+  () => props.modelValue,
   (new_value) => {
     selected_id.value = new_value === null ? null : new_value[props.id_field];
   },
@@ -66,7 +66,7 @@ watch(
 
 function update_value() {
   emit(
-    "change",
+    "update:modelValue",
     props.items.find((item) => item[props.id_field] === selected_id.value),
   );
 }

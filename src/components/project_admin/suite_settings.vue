@@ -18,7 +18,7 @@
         input_id="suite-settings-name"
         v-model="d_suite.name"
         :aria_required="true"
-        @input="$emit('field_change', d_suite)"
+        @update:modelValue="$emit('field_change', d_suite)"
         :validators="[is_not_empty]"
       >
       </validated-input>
@@ -53,7 +53,7 @@
           :items="docker_images"
           id_field="pk"
           v-model="d_suite.sandbox_docker_image"
-          @change="$emit('field_change', d_suite)"
+          @update:modelValue="$emit('field_change', d_suite)"
           ref="sandbox_docker_image"
         >
           <template v-slot:option-text="{ item }">
@@ -65,7 +65,7 @@
       <div class="toggle-container form-field-wrapper">
         <toggle
           v-model="d_suite.allow_network_access"
-          @input="$emit('field_change', d_suite)"
+          @update:modelValue="$emit('field_change', d_suite)"
           ref="allow_network_access"
         >
           <template #on>
@@ -112,7 +112,7 @@
           :choices="project.instructor_files"
           :are_items_equal="are_files_equal"
           :filter_fn="instructor_file_filter_fn"
-          @input="$emit('field_change', d_suite)"
+          @update:modelValue="$emit('field_change', d_suite)"
           aria_label="Batch select instructor files needed"
           v-slot="{ item }"
         >
@@ -163,7 +163,7 @@
           :choices="project.expected_student_files"
           :are_items_equal="are_files_equal"
           :filter_fn="expected_student_file_filter_fn"
-          @input="$emit('field_change', d_suite)"
+          @update:modelValue="$emit('field_change', d_suite)"
           aria_label="Batch select student files needed"
           v-slot="{ item }"
         >

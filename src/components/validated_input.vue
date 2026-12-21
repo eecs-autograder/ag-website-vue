@@ -110,7 +110,7 @@ function do_nothing(...args: unknown[]): void {}
 
 const props = withDefaults(
   defineProps<{
-    value: any; // eslint-disable no-any
+    modelValue: any; // eslint-disable no-any
     aria_required?: boolean;
     validators: ValidatorFuncType[];
     to_string_fn?: ToStringFuncType;
@@ -133,7 +133,7 @@ const props = withDefaults(
   },
 );
 
-const emit = defineEmits(["input", "input_validity_changed"]);
+const emit = defineEmits(["update:modelValue", "input_validity_changed"]);
 
 const d_input_value = ref("");
 const d_is_valid = ref(false);
@@ -197,7 +197,7 @@ const debounced_enable_warnings = debounce(
 // Note: This assumes "value" provided will not throw exception when running props.to_string_fn
 // Add ValidatedInput to list of inputs stored in parent ValidatedForm component
 register(self);
-update_and_validate(props.to_string_fn(props.value));
+update_and_validate(props.to_string_fn(props.modelValue));
 // We always want this event to fire on creation.
 emit("input_validity_changed", self.is_valid.value);
 
@@ -206,7 +206,7 @@ onUnmounted(() => {
 });
 
 watch(
-  () => props.value,
+  () => props.modelValue,
   (new_value) => {
     const str_value = props.to_string_fn(new_value);
 
@@ -227,7 +227,7 @@ function change_input(new_value: string) {
   // Only if there are no errors should the value be emitted to the parent component
   if (d_error_msg.value === "") {
     const value: unknown = props.from_string_fn(d_input_value.value);
-    emit("input", value);
+    emit("update:modelValue", value);
   }
 }
 

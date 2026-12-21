@@ -7,7 +7,7 @@
             <input
               data-testid="suite_is_visible"
               type="checkbox"
-              @change="$emit('input', d_feedback_config)"
+              @change="$emit('update:modelValue', d_feedback_config)"
               class="checkbox"
               v-model="d_feedback_config.visible"
             />
@@ -20,7 +20,7 @@
             <input
               data-testid="show_student_description"
               type="checkbox"
-              @change="$emit('input', d_feedback_config)"
+              @change="$emit('update:modelValue', d_feedback_config)"
               class="checkbox"
               v-model="d_feedback_config.show_student_description"
             />
@@ -38,7 +38,7 @@
               <input
                 data-testid="show_individual_tests"
                 type="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="checkbox"
                 v-model="d_feedback_config.show_individual_tests"
               />
@@ -51,7 +51,7 @@
               <input
                 data-testid="show_setup_return_code"
                 type="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="checkbox"
                 v-model="d_feedback_config.show_setup_return_code"
               />
@@ -64,7 +64,7 @@
               <input
                 data-testid="show_setup_timed_out"
                 type="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="checkbox"
                 v-model="d_feedback_config.show_setup_timed_out"
               />
@@ -77,7 +77,7 @@
               <input
                 data-testid="show_setup_stdout"
                 type="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="checkbox"
                 v-model="d_feedback_config.show_setup_stdout"
               />
@@ -90,7 +90,7 @@
               <input
                 data-testid="show_setup_stderr"
                 type="checkbox"
-                @change="$emit('input', d_feedback_config)"
+                @change="$emit('update:modelValue', d_feedback_config)"
                 class="checkbox"
                 v-model="d_feedback_config.show_setup_stderr"
               />
@@ -116,12 +116,12 @@ export default defineComponent({
     Toggle,
   },
   props: {
-    value: {
+    modelValue: {
       type: Object as PropType<AGTestSuiteFeedbackConfig | null>,
       required: true,
     },
   },
-  emits: ["input"],
+  emits: ["update:modelValue"],
   setup(props) {
     const d_feedback_config = ref(
       null,
@@ -135,12 +135,12 @@ export default defineComponent({
     };
 
     const created = () => {
-      d_feedback_config.value = JSON.parse(JSON.stringify(props.value));
+      d_feedback_config.value = JSON.parse(JSON.stringify(props.modelValue));
     };
 
     created();
 
-    watch(() => props.value, on_value_changed);
+    watch(() => props.modelValue, on_value_changed);
 
     return {
       d_feedback_config,

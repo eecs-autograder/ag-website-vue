@@ -76,7 +76,7 @@ const hide_errors = ref(true);
 const has_rendered_errors = ref(false);
 
 watch(
-  () => props.value,
+  () => props.modelValue,
   (new_value) => {
     input.value = new_value ? new_value.toString() : "";
   },
@@ -93,7 +93,7 @@ watch(input, () => {
 // i.e. const emit = defineEmits<ValidatedInputEmitTypes<number>>();
 // See https://vuejs.org/guide/typescript/composition-api.html#syntax-limitations
 type EmitTypes = {
-  (e: "input", value: number | null): void;
+  (e: "update:modelValue", value: number | null): void;
   (e: "update:is_valid", value: boolean): void;
 };
 const emit = defineEmits<EmitTypes>();
