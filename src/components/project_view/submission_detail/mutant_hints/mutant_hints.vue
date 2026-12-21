@@ -149,6 +149,7 @@ import { toggle } from "@/utils";
 import Modal from "@/components/modal.vue";
 import { UnratedMutantHintData } from "@/components/submission_list/submission_list.vue";
 import {
+  ComponentPublicInstance,
   PropType,
   inject,
   Ref,
@@ -198,7 +199,7 @@ export default defineComponent({
     },
   },
   setup(props) {
-    const unlocked_hint = ref(null) as Ref<Vue[] | null>;
+    const unlocked_hint = ref(null) as Ref<ComponentPublicInstance[] | null>;
 
     const unrated_mutant_hint_data = inject<UnratedMutantHintData>(
       "unrated_mutant_hint_data",
@@ -337,7 +338,7 @@ export default defineComponent({
           d_unlocked_hints.value.push(hint);
         }
         nextTick(() => {
-          let component = (<Vue[]>unlocked_hint.value)[
+          let component = (<ComponentPublicInstance[]>unlocked_hint.value)[
             d_unlocked_hints.value.length - 1
           ];
           (<HTMLElement>component.$el).focus();

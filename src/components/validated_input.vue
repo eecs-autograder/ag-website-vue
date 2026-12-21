@@ -17,7 +17,7 @@
         :value="d_input_value"
         :placeholder="placeholder"
         @blur="on_blur"
-        @input="($e) => change_input($e.target.value)"
+        @input="change_input(($event.target as HTMLInputElement).value)"
       />
 
       <textarea
@@ -35,7 +35,7 @@
         :value="d_input_value"
         :placeholder="placeholder"
         @blur="on_blur"
-        @input="($e) => change_input($e.target.value)"
+        @input="change_input(($event.target as HTMLInputElement).value)"
       ></textarea>
       <slot name="suffix"> </slot>
     </div>
@@ -52,7 +52,7 @@
 </template>
 
 <script lang="ts">
-import Vue, { Ref } from "vue";
+import { ComponentPublicInstance, CSSProperties, Ref } from "vue";
 
 export default {
   name: "ValidatedInput",
@@ -90,7 +90,8 @@ export interface RegisteredValidatedInput extends ValidatedInputMethods {
 
 // What a template ref to a ValidatedInput resolves to. The component instance
 // unwraps exposed refs, so is_valid is a plain boolean here.
-export interface ValidatedInputExposed extends Vue, ValidatedInputMethods {
+export interface ValidatedInputExposed
+  extends ComponentPublicInstance, ValidatedInputMethods {
   is_valid: boolean;
 }
 </script>
@@ -116,7 +117,7 @@ const props = withDefaults(
     to_string_fn?: ToStringFuncType;
     from_string_fn?: FromStringFuncType;
     num_rows?: number;
-    input_style?: string | object;
+    input_style?: string | CSSProperties;
     input_id?: string;
     placeholder?: string;
     show_warnings_on_blur?: boolean;

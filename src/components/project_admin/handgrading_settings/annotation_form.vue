@@ -40,7 +40,7 @@
         ref="max_deduction"
         :input_id="`annotation-max-deduction-${component_uid}`"
         :validators="[is_non_positive_or_empty]"
-        :to_string_fn="(num) => (num === null ? '' : num.toString())"
+        :to_string_fn="(num) => (num === null ? '' : String(num))"
         :from_string_fn="(val) => (val.trim() === '' ? null : Number(val))"
       >
       </validated-input>

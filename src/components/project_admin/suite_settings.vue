@@ -16,7 +16,7 @@
       <validated-input
         ref="suite_name"
         input_id="suite-settings-name"
-        v-model="d_suite.name"
+        v-model="d_suite!.name"
         :aria_required="true"
         @update:modelValue="$emit('field_change', d_suite)"
         :validators="[is_not_empty]"
@@ -29,9 +29,9 @@
             data-testid="synchronous_or_deferred"
             type="checkbox"
             class="checkbox"
-            :checked="!d_suite.deferred"
+            :checked="!d_suite!.deferred"
             @change="
-              d_suite.deferred = !$event.target.checked;
+              d_suite!.deferred = !($event.target as HTMLInputElement).checked;
               $emit('field_change', d_suite);
             "
           />
@@ -52,7 +52,7 @@
           input_id="suite-sandbox-environment"
           :items="docker_images"
           id_field="pk"
-          v-model="d_suite.sandbox_docker_image"
+          v-model="d_suite!.sandbox_docker_image"
           @update:modelValue="$emit('field_change', d_suite)"
           ref="sandbox_docker_image"
         >
@@ -64,7 +64,7 @@
 
       <div class="toggle-container form-field-wrapper">
         <toggle
-          v-model="d_suite.allow_network_access"
+          v-model="d_suite!.allow_network_access"
           @update:modelValue="$emit('field_change', d_suite)"
           ref="allow_network_access"
         >
@@ -83,7 +83,7 @@
             data-testid="read_only_instructor_files"
             type="checkbox"
             class="checkbox"
-            v-model="d_suite.read_only_instructor_files"
+            v-model="d_suite!.read_only_instructor_files"
             @change="$emit('field_change', d_suite)"
           />
           Instructor files are read-only
@@ -108,8 +108,8 @@
           </template>
         </dropdown-typeahead>
         <batch-select
-          v-model="d_suite.instructor_files_needed"
-          :choices="project.instructor_files"
+          v-model="d_suite!.instructor_files_needed"
+          :choices="project.instructor_files!"
           :are_items_equal="are_files_equal"
           :filter_fn="instructor_file_filter_fn"
           @update:modelValue="$emit('field_change', d_suite)"
@@ -122,7 +122,7 @@
 
       <div class="instructor-files">
         <div
-          v-for="(file, index) of d_suite.instructor_files_needed"
+          v-for="(file, index) of d_suite!.instructor_files_needed"
           :class="['file', { 'odd-index': index % 2 !== 0 }]"
         >
           <span class="file-name"> {{ file.name }} </span>
@@ -130,7 +130,7 @@
             class="remove-file-icon-container unstyled-button"
             aria-label="Remove instructor file"
             @click="
-              d_suite.instructor_files_needed.splice(index, 1);
+              d_suite!.instructor_files_needed.splice(index, 1);
               $emit('field_change', d_suite);
             "
           >
@@ -159,7 +159,7 @@
           </template>
         </dropdown-typeahead>
         <batch-select
-          v-model="d_suite.student_files_needed"
+          v-model="d_suite!.student_files_needed"
           :choices="project.expected_student_files"
           :are_items_equal="are_files_equal"
           :filter_fn="expected_student_file_filter_fn"
@@ -173,7 +173,7 @@
 
       <div class="student-files">
         <div
-          v-for="(file, index) of d_suite.student_files_needed"
+          v-for="(file, index) of d_suite!.student_files_needed"
           :class="['file', { 'odd-index': index % 2 !== 0 }]"
         >
           <span class="file-name"> {{ file.pattern }} </span>
@@ -181,7 +181,7 @@
             class="remove-file-icon-container unstyled-button"
             aria-label="Remove student file"
             @click="
-              d_suite.student_files_needed.splice(index, 1);
+              d_suite!.student_files_needed.splice(index, 1);
               $emit('field_change', d_suite);
             "
           >

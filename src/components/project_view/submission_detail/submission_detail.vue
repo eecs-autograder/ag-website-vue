@@ -223,7 +223,11 @@
         class="select"
         :disabled="d_loading_results"
         :value="feedback_category"
-        @change="load_adjusted_fdbk($event.target.value)"
+        @change="
+          load_adjusted_fdbk(
+            ($event.target as HTMLSelectElement).value as FeedbackCategory,
+          )
+        "
       >
         <option
           v-if="d_globals.user_roles.is_admin || is_group_member"

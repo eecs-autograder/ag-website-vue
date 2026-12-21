@@ -43,7 +43,7 @@
         </div>
         <pre
           class="internal-error-msg"
-          v-if="d_globals.current_user.is_superuser"
+          v-if="d_globals.current_user!.is_superuser"
           >{{ build_task.internal_error_msg }}</pre>
       </template>
       <span class="refresh-icon">

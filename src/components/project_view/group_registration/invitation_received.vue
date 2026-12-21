@@ -2,7 +2,7 @@
   <div>
     <div class="invitation-received">
       <div class="invitation-header">
-        <b>{{ d_invitation.sender_username }}</b> has invited you to work
+        <b>{{ d_invitation!.sender_username }}</b> has invited you to work
         together!
       </div>
       <div class="invitation-body">

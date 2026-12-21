@@ -9,7 +9,7 @@
       <div class="section-title"> Edit Group </div>
       <group-lookup
         ref="group_lookup"
-        :groups="groups_by_members.data"
+        :groups="groups_by_members.data as Group[]"
         :initialize_from_url="true"
         @update_group_selected="selected_group = $event"
       >
@@ -85,7 +85,7 @@
       <div class="modal-header">Merge Groups</div>
       <merge-groups
         :project="project"
-        :groups="groups_by_members.data"
+        :groups="groups_by_members.data as Group[]"
         ref="merge_groups"
       >
       </merge-groups>

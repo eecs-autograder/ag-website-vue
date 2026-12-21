@@ -8,7 +8,7 @@
         <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> The
         submission being handgraded is not the
         {{
-          d_globals.current_project.ultimate_submission_policy ===
+          d_globals.current_project!.ultimate_submission_policy ===
           UltimateSubmissionPolicy.most_recent
             ? "most recent"
             : "best"
@@ -25,13 +25,14 @@
         class="code-theme-toggle-container"
       ></code-theme-toggle>
       <file-panel
-        v-for="filename of d_handgrading_result.submitted_filenames"
+        v-for="filename of d_handgrading_result!.submitted_filenames"
         :key="filename"
-        :handgrading_result="d_handgrading_result"
+        :handgrading_result="d_handgrading_result!"
         :filename="filename"
         :enable_custom_comments="
           d_globals.user_roles.is_staff ||
-          d_handgrading_result.handgrading_rubric.handgraders_can_leave_comments
+          d_handgrading_result!.handgrading_rubric
+            .handgraders_can_leave_comments
         "
         :readonly_handgrading_results="readonly_handgrading_results"
       >
@@ -101,8 +102,8 @@
       <div class="grading-sidebar-header">
         Score:
         <span class="score">
-          {{ Math.max(0, d_handgrading_result.total_points) }}/{{
-            d_handgrading_result.total_points_possible
+          {{ Math.max(0, d_handgrading_result!.total_points) }}/{{
+            d_handgrading_result!.total_points_possible
           }}
         </span>
       </div>
@@ -120,7 +121,7 @@
             :aria_required="true"
             :validators="[is_not_empty, is_integer]"
             :from_string_fn="string_to_num"
-            v-model="d_handgrading_result.points_adjustment"
+            v-model="d_handgrading_result!.points_adjustment"
           >
             <template v-slot:suffix>
               <button
@@ -147,7 +148,7 @@
           </template>
           <template #body>
             <template
-              v-for="(result, index) of d_handgrading_result.criterion_results"
+              v-for="(result, index) of d_handgrading_result!.criterion_results"
               :key="result.pk"
             >
               <div class="divider" v-if="index !== 0"></div>
@@ -211,8 +212,8 @@
             <div
               class="sidebar-section"
               v-show="
-                d_handgrading_result.comments.length !== 0 ||
-                d_handgrading_result.applied_annotations.length !== 0
+                d_handgrading_result!.comments.length !== 0 ||
+                d_handgrading_result!.applied_annotations.length !== 0
               "
             >
               <!-- General comments -->
@@ -311,7 +312,7 @@
           </template>
           <template #body>
             <template
-              v-for="(annotation, index) of d_handgrading_result
+              v-for="(annotation, index) of d_handgrading_result!
                 .handgrading_rubric.annotations"
               :key="annotation.pk"
             >
@@ -369,7 +370,7 @@
               id="finished-grading"
               :disabled="saving"
               @change="save_finished_grading"
-              v-model="d_handgrading_result.finished_grading"
+              v-model="d_handgrading_result!.finished_grading"
             />
             Done
           </label>
@@ -379,10 +380,10 @@
           id="next-button"
           @click="$emit('next_group')"
           class="footer-button footer-item"
-          :class="{ green: d_handgrading_result.finished_grading }"
+          :class="{ green: d_handgrading_result!.finished_grading }"
           :disabled="saving || is_last"
         >
-          {{ d_handgrading_result.finished_grading ? "Next" : "Skip" }}
+          {{ d_handgrading_result!.finished_grading ? "Next" : "Skip" }}
           <i class="fas fa-chevron-right" aria-hidden="true"></i>
         </button>
       </div>

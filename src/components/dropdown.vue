@@ -10,7 +10,7 @@
         :style="[
           { display: state.is_open ? 'block' : 'none' },
           { height: dropdown_height },
-          { overflowY: dropdown_height !== 'auto' ? 'scroll' : 'none' },
+          { overflowY: dropdown_height !== 'auto' ? 'scroll' : 'visible' },
         ]"
       >
         <div
@@ -30,12 +30,12 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts" generic="ItemType">
 import { reactive, computed, watch, onMounted, ref } from "vue";
 
 // Props
 type PropTypes = {
-  items: unknown[];
+  items: ItemType[];
   initial_highlighted_index?: number;
   dropdown_height?: string;
 };
@@ -47,17 +47,24 @@ const props = withDefaults(defineProps<PropTypes>(), {
 
 // Emits
 const emit = defineEmits<{
-  item_selected: [item: unknown];
+  item_selected: [item: ItemType];
 }>();
 
 const header_container = ref<HTMLElement | null>(null);
 
 // Reactive state object
-const state = reactive({
+interface State {
+  highlighted_index: number;
+  items: ItemType[];
+  is_open: boolean;
+}
+
+// The type annotation prevents reactive() from wrapping ItemType in UnwrapRef.
+const state: State = reactive<State>({
   highlighted_index: 0,
-  items: [] as unknown[],
+  items: [],
   is_open: false,
-});
+}) as State;
 
 // Computed properties
 const current_highlighted_index = computed(() => {
@@ -67,7 +74,7 @@ const current_highlighted_index = computed(() => {
 // Watch for items prop changes
 watch(
   () => props.items,
-  (new_val: unknown[], old_val: unknown[]) => {
+  (new_val: ItemType[]) => {
     state.items = new_val;
     if (
       state.highlighted_index >= state.items.length &&
@@ -89,7 +96,7 @@ const hide = () => {
 };
 
 const choose_item_from_dropdown_menu = (
-  item_selected: unknown,
+  item_selected: ItemType,
   index: number,
 ) => {
   state.highlighted_index = index;

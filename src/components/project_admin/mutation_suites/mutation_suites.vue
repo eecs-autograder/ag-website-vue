@@ -98,9 +98,9 @@
       <div
         class="body"
         :class="{ 'body-closed': d_collapsed }"
-        :role="d_active_mutation_test_suite !== null ? 'region' : null"
+        :role="d_active_mutation_test_suite !== null ? 'region' : undefined"
         :aria-label="
-          d_active_mutation_test_suite !== null ? 'Suite settings' : null
+          d_active_mutation_test_suite !== null ? 'Suite settings' : undefined
         "
       >
         <div v-if="d_active_mutation_test_suite !== null">

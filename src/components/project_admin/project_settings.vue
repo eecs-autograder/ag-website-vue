@@ -161,8 +161,9 @@
                 class="checkbox"
                 :checked="!state.project.hide_ultimate_submission_fdbk"
                 @change="
-                  state.project.hide_ultimate_submission_fdbk =
-                    !$event.target.checked
+                  state.project.hide_ultimate_submission_fdbk = !(
+                    $event.target as HTMLInputElement
+                  ).checked
                 "
               />
               Publish final grades
@@ -313,9 +314,9 @@
                   role="button"
                   aria-label="edit timezone"
                   tabindex="0"
-                  @click="timezone_input.focus()"
-                  @keydown.space.prevent="timezone_input.focus()"
-                  @keydown.enter="timezone_input.focus()"
+                  @click="timezone_input?.focus()"
+                  @keydown.space.prevent="timezone_input?.focus()"
+                  @keydown.enter="timezone_input?.focus()"
                 ></i>
               </span>
             </div>

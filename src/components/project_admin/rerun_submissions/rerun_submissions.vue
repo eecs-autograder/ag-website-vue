@@ -93,7 +93,10 @@
           d_selected_test_cases_by_suite_pk.has(ag_test_suite.pk)
         "
         :selected_test_case_pks="
-          d_selected_test_cases_by_suite_pk.get(ag_test_suite.pk, new Set())
+          d_selected_test_cases_by_suite_pk.get(
+            ag_test_suite.pk,
+            new Set<number>(),
+          )
         "
         is_open_text="Hide tests"
         is_closed_text="Show tests"
@@ -294,7 +297,7 @@ export default defineComponent({
     const d_groups = ref([]) as Ref<ag_cli.Group[]>;
 
     const d_selected_groups = ref(
-      new ArraySet([], {
+      new ArraySet<ag_cli.Group>([], {
         less_func: member_names_less,
       }),
     );

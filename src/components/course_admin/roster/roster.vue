@@ -110,7 +110,7 @@ export default defineComponent({
       required: true,
     },
     roster: {
-      type: null as unknown as PropType<User[]>,
+      type: null as unknown as PropType<User[] | null>,
       required: true,
       validator: (prop: unknown) => prop instanceof Array || prop === null,
     },

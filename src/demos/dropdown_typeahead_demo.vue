@@ -129,7 +129,7 @@ export default defineComponent({
       },
     ]);
 
-    const chosen_items_1 = ref([]) as Ref<object[]>;
+    const chosen_items_1 = ref([]) as Ref<any[]>;
 
     const strangers = ref([
       {
@@ -162,7 +162,7 @@ export default defineComponent({
       },
     ]);
 
-    const chosen_items_2 = ref([]) as Ref<object[]>;
+    const chosen_items_2 = ref([]) as Ref<any[]>;
 
     const seasons = ref([
       "FallFallFallFallFallFallFallFallFallFallFallFallFallFallFallFall",
@@ -171,7 +171,7 @@ export default defineComponent({
       "Summer",
     ]);
 
-    const chosen_items_3 = ref([]) as Ref<object[]>;
+    const chosen_items_3 = ref([]) as Ref<any[]>;
 
     const empty = ref([]);
 

@@ -154,13 +154,13 @@ let right: DiffCellData[] = [];
 // Constants
 const num_lines_per_page = 1000;
 
-const line_num_highlighting = {
+const line_num_highlighting: Record<string, string> = {
   "- ": "negative-line-num",
   "+ ": "positive-line-num",
   "  ": "",
 };
 
-const content_highlighting = {
+const content_highlighting: Record<string, string> = {
   "- ": "negative",
   "+ ": "positive",
   "  ": "",

@@ -71,7 +71,7 @@ export default defineComponent({
 
     const initially_null = ref(null);
 
-    const recent_selection = ref(null);
+    const recent_selection = ref<object | null | undefined>(null);
 
     return {
       things,

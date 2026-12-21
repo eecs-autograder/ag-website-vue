@@ -18,7 +18,7 @@
       <validated-input
         ref="time_limit"
         input_id="input-time-limit"
-        v-model="d_resource_limits.time_limit"
+        v-model="d_resource_limits!.time_limit"
         @update:modelValue="$emit('field_change', d_resource_limits)"
         input_style="width: 150px;"
         :aria_required="true"
@@ -49,7 +49,7 @@
             data-testid="limit_virtual_memory"
             type="checkbox"
             class="checkbox"
-            v-model="d_resource_limits.use_virtual_memory_limit"
+            v-model="d_resource_limits!.use_virtual_memory_limit"
             @change="$emit('field_change', d_resource_limits)"
           />
           Limit virtual memory
@@ -61,7 +61,7 @@
           </tooltip>
         </label>
       </div>
-      <div v-if="d_resource_limits.use_virtual_memory_limit">
+      <div v-if="d_resource_limits!.use_virtual_memory_limit">
         <label class="label" for="input-virtual-memory-limit"
           >Virtual memory limit</label
         >
@@ -69,10 +69,12 @@
           ref="virtual_memory_limit"
           input_id="input-virtual-memory-limit"
           :modelValue="
-            Math.floor(d_resource_limits.virtual_memory_limit / Math.pow(10, 6))
+            Math.floor(
+              d_resource_limits!.virtual_memory_limit / Math.pow(10, 6),
+            )
           "
           @update:modelValue="
-            d_resource_limits.virtual_memory_limit = $event * Math.pow(10, 6);
+            d_resource_limits!.virtual_memory_limit = $event * Math.pow(10, 6);
             $emit('field_change', d_resource_limits);
           "
           input_style="width: 100px;"
@@ -98,7 +100,7 @@
             data-testid="block_process_spawn"
             type="checkbox"
             class="checkbox"
-            v-model="d_resource_limits.block_process_spawn"
+            v-model="d_resource_limits!.block_process_spawn"
             @change="$emit('field_change', d_resource_limits)"
           />
           Block subprocess spawning

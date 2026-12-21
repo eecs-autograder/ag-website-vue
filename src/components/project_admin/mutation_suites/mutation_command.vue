@@ -11,7 +11,7 @@
         <validated-input
           ref="name"
           :input_id="`mutation-command-name-${label_uid}`"
-          v-model="d_ag_command.name"
+          v-model="d_ag_command!.name"
           :aria_required="true"
           :validators="[is_not_empty]"
           input_style="width: 100%"
@@ -27,7 +27,7 @@
         <validated-input
           ref="cmd"
           :input_id="`mutation-command-cmd-${label_uid}`"
-          v-model="d_ag_command.cmd"
+          v-model="d_ag_command!.cmd"
           :aria_required="true"
           :validators="[is_not_empty]"
           input_style="width: 100%"
@@ -55,9 +55,9 @@
       <resource-limit-settings
         v-show="d_is_open"
         :id="`resource-limits-${label_uid}`"
-        :resource_limits="d_ag_command"
+        :resource_limits="d_ag_command!"
         @field_change="
-          Object.assign(d_ag_command, $event);
+          Object.assign(d_ag_command!, $event);
           $emit('update:modelValue', d_ag_command);
         "
       >

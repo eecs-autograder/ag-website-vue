@@ -3,12 +3,12 @@
     <div class="created-at">
       <span class="timestamp-label">Created: </span>
       <span class="timestamp">{{
-        format_datetime(state.group.created_at)
+        format_datetime(state.group!.created_at)
       }}</span>
     </div>
 
     <group-members-form
-      v-model="state.group.member_names"
+      v-model="state.group!.member_names"
       ref="edit_group_form"
       :min_num_inputs="1"
       :max_num_inputs="null"
@@ -31,8 +31,8 @@
               type="button"
               data-testid="revoke_extension"
               class="clear-button"
-              @click.stop="state.group.extended_due_date = null"
-              :disabled="state.group.extended_due_date === null"
+              @click.stop="state.group!.extended_due_date = null"
+              :disabled="state.group!.extended_due_date === null"
             >
               <i class="fas fa-times" aria-hidden="true"></i>
               <span class="clear-text">Revoke</span>
@@ -46,7 +46,7 @@
         >
           <validated-int-input
             ref="bonus_submissions_remaining_input"
-            v-model="state.group.bonus_submissions_remaining"
+            v-model="state.group!.bonus_submissions_remaining"
             :validators="[make_min_validator(0)]"
             input_style="width: 80px"
           >

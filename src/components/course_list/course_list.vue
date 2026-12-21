@@ -65,7 +65,7 @@
         <div class="courses-in-semester">
           <single-course
             v-for="course of current_term.course_list"
-            :key="course.id"
+            :key="course.pk"
             class="course"
             :course="course"
             :is_admin="is_admin(course)"

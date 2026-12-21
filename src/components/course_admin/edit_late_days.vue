@@ -18,7 +18,7 @@
         type="button"
         data-testid="search_button"
         class="blue-button"
-        @click="search($refs.lookup.filter_text)"
+        @click="search(($refs.lookup as { filter_text: string }).filter_text)"
       >
         Search (If not in list)
       </button>

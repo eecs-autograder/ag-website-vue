@@ -1,6 +1,8 @@
+import { ComponentPublicInstance } from "vue";
+
 import { ArraySet } from "@/array_set";
 
-export interface FileUploadExposed extends Vue {
+export interface FileUploadExposed extends ComponentPublicInstance {
   state: {
     files: ArraySet<File, { name: string }>;
     empty_filenames: ArraySet<string>;

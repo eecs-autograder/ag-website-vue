@@ -9,11 +9,11 @@
       <template v-if="ultimateSubmissionAvailable && !d_collapsed">
         <div class="header">Final Graded Submission</div>
         <submission-panel
-          :submission="d_ultimate_submission"
+          :submission="d_ultimate_submission!"
           :class="{
             active:
               d_selected_submission !== null &&
-              d_selected_submission.pk === d_ultimate_submission.pk,
+              d_selected_submission.pk === d_ultimate_submission!.pk,
           }"
           role="button"
           tabindex="0"

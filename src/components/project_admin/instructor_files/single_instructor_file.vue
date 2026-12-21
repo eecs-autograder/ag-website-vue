@@ -47,7 +47,12 @@
         aria-label="Select file for deletion"
         @click.stop
         :checked="selected_for_deletion"
-        @change="$emit('selected_for_deletion', $event.target.checked)"
+        @change="
+          $emit(
+            'selected_for_deletion',
+            ($event.target as HTMLInputElement).checked,
+          )
+        "
         type="checkbox"
       />
       <div class="file-info-actions">

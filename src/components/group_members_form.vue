@@ -63,7 +63,7 @@ import { is_email } from "@/new_validators";
 
 type PropTypes = {
   course: Course;
-  max_num_inputs: number;
+  max_num_inputs: number | null;
   min_num_inputs: number;
   modelValue?: string[];
 };

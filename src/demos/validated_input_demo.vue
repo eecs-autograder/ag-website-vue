@@ -119,7 +119,7 @@
       ref="validated_input_4"
       v-model="textarea_input"
       :aria_required="true"
-      num_rows="3"
+      :num_rows="3"
       placeholder="Response must contain > 30 characters and a new line character"
       :validators="[is_30_chars_or_longer, has_newline_char]"
       @input_validity_changed="validated_input_4_valid = $event"
@@ -264,7 +264,7 @@ export default defineComponent({
       }
     };
 
-    const obj_to_string = (obj: object): string => {
+    const obj_to_string = (obj: unknown): string => {
       return JSON.stringify(obj);
     };
 

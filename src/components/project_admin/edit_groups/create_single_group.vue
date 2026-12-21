@@ -1,5 +1,6 @@
 <template>
   <div id="create-group-component">
+    <!-- @vue-expect-error min_num_inputs and max_num_inputs are not passed -->
     <group-members-form
       ref="create_group_form"
       :project="project"

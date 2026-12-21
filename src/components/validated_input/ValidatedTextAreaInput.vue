@@ -53,7 +53,7 @@ type PropTypes = {
   aria_required?: boolean;
   validators: ValidatorFuncType<string>[];
   num_rows?: number;
-  input_style?: CSSProperties;
+  input_style?: string | CSSProperties;
   placeholder?: string;
 };
 const props = withDefaults(defineProps<PropTypes>(), {

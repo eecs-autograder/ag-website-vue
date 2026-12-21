@@ -7,7 +7,7 @@
           type="checkbox"
           class="checkbox"
           @change="$emit('update:modelValue', d_mutation_test_suite)"
-          v-model="d_mutation_test_suite.use_setup_command"
+          v-model="d_mutation_test_suite!.use_setup_command"
         />
         Use Setup Command
       </label>
@@ -15,14 +15,13 @@
 
     <div
       class="mutation-command-container"
-      v-if="d_mutation_test_suite.use_setup_command"
+      v-if="d_mutation_test_suite!.use_setup_command"
     >
       <mutation-command
         ref="setup_command"
         id="setup-command"
-        v-model="d_mutation_test_suite.setup_command"
+        v-model="d_mutation_test_suite!.setup_command"
         include_command_name_input
-        @form_validity_changed="d_setup_command_is_valid = $event"
         @update:modelValue="$emit('update:modelValue', d_mutation_test_suite)"
       >
         <template v-slot:command-label> 1. Setup </template>
@@ -33,11 +32,8 @@
       <mutation-command
         ref="get_student_test_names_command"
         id="get-student-test-names-command"
-        v-model="d_mutation_test_suite.get_student_test_names_command"
+        v-model="d_mutation_test_suite!.get_student_test_names_command"
         @update:modelValue="$emit('update:modelValue', d_mutation_test_suite)"
-        @form_validity_changed="
-          d_get_student_test_names_command_is_valid = $event
-        "
       >
         <template v-slot:command-label>
           2. Discover student test names
@@ -54,9 +50,8 @@
       <mutation-command
         ref="student_test_validity_check_command"
         id="student-test-validity-check-command"
-        v-model="d_mutation_test_suite.student_test_validity_check_command"
+        v-model="d_mutation_test_suite!.student_test_validity_check_command"
         @update:modelValue="$emit('update:modelValue', d_mutation_test_suite)"
-        @form_validity_changed="d_student_test_validity_check_is_valid = $event"
       >
         <template v-slot:command-label>
           3. Check for false positives
@@ -75,9 +70,8 @@
       <mutation-command
         ref="grade_buggy_impl_command"
         id="grade-buggy-impl-command"
-        v-model="d_mutation_test_suite.grade_buggy_impl_command"
+        v-model="d_mutation_test_suite!.grade_buggy_impl_command"
         @update:modelValue="$emit('update:modelValue', d_mutation_test_suite)"
-        @form_validity_changed="d_grade_buggy_impl_command_is_valid = $event"
       >
         <template v-slot:command-label>
           4. Run student tests with buggy implementations

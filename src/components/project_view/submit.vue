@@ -22,13 +22,13 @@
       <div
         id="late-days-used"
         class="limit-container"
-        v-if="d_globals.current_user.username in group.late_days_used"
+        v-if="d_globals.current_user!.username in group.late_days_used"
       >
         <span class="allotment">{{
-          group.late_days_used[d_globals.current_user.username]
+          group.late_days_used[d_globals.current_user!.username]
         }}</span>
         late day<template
-          v-if="group.late_days_used[d_globals.current_user.username] !== 1"
+          v-if="group.late_days_used[d_globals.current_user!.username] !== 1"
           >s</template
         >
         used on this project.

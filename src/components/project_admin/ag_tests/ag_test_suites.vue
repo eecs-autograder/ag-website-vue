@@ -76,12 +76,14 @@
         class="body"
         :class="{ 'body-closed': d_collapsed }"
         :role="
-          active_level_is_suite || active_level_is_command ? 'region' : null
+          active_level_is_suite || active_level_is_command
+            ? 'region'
+            : undefined
         "
         :aria-label="
           active_level_is_suite || active_level_is_command
             ? settings_region_label
-            : null
+            : undefined
         "
       >
         <template v-if="d_active_ag_test_suite !== null">
@@ -95,8 +97,8 @@
         </template>
         <template v-else-if="active_level_is_command">
           <AGTestCommandSettings
-            :ag_test_command="d_active_ag_test_command"
-            :ag_test_case="parent_ag_test_case"
+            :ag_test_command="d_active_ag_test_command!"
+            :ag_test_case="parent_ag_test_case!"
             :project="project"
           >
           </AGTestCommandSettings>

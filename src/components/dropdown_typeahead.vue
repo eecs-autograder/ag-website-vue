@@ -51,7 +51,7 @@ export default defineComponent({
   },
   props: {
     choices: {
-      type: Array as PropType<object[]>,
+      type: Array as PropType<any[]>,
       required: true,
     },
     placeholder_text: {
@@ -59,7 +59,7 @@ export default defineComponent({
       required: true,
     },
     filter_fn: {
-      type: Function as PropType<(item: object, filter: string) => boolean>,
+      type: Function as PropType<(item: any, filter: string) => boolean>,
       required: true,
     },
     typeahead_class: {

@@ -123,56 +123,56 @@
       <project-settings
         v-show="d_current_tab === 'settings'"
         v-if="d_loaded_tabs.has('settings')"
-        :project="d_project"
+        :project="d_project!"
       >
       </project-settings>
       <instructor-files
         v-show="d_current_tab === 'instructor_files'"
         v-if="d_loaded_tabs.has('instructor_files')"
-        :project="d_project"
+        :project="d_project!"
       ></instructor-files>
       <expected-student-files
         v-show="d_current_tab === 'expected_student_files'"
         v-if="d_loaded_tabs.has('expected_student_files')"
-        :project="d_project"
+        :project="d_project!"
       ></expected-student-files>
       <ag-test-suites
         v-show="d_current_tab === 'test_cases'"
         v-if="d_loaded_tabs.has('test_cases')"
-        :project="d_project"
+        :project="d_project!"
       ></ag-test-suites>
       <mutation-suites
         v-show="d_current_tab === 'mutation_testing'"
         v-if="d_loaded_tabs.has('mutation_testing')"
-        :project="d_project"
+        :project="d_project!"
       ></mutation-suites>
       <edit-groups
         v-show="d_current_tab === 'edit_groups'"
         v-if="d_loaded_tabs.has('edit_groups')"
-        :course="d_globals.current_course"
-        :project="d_project"
+        :course="d_globals.current_course!"
+        :project="d_project!"
       ></edit-groups>
       <download-grades
         v-show="d_current_tab === 'download_grades'"
         v-if="d_loaded_tabs.has('download_grades')"
-        :project="d_project"
+        :project="d_project!"
       >
       </download-grades>
       <rerun-submissions
         v-show="d_current_tab === 'rerun_tests'"
         v-if="d_loaded_tabs.has('rerun_tests')"
-        :project="d_project"
+        :project="d_project!"
       ></rerun-submissions>
       <handgrading-settings
         v-show="d_current_tab === 'handgrading'"
         v-if="d_loaded_tabs.has('handgrading')"
-        :project="d_project"
+        :project="d_project!"
       ></handgrading-settings>
       <project-stats
         v-show="d_current_tab === 'stats'"
         v-if="d_loaded_tabs.has('stats')"
-        :course="d_globals.current_course"
-        :project="d_project"
+        :course="d_globals.current_course!"
+        :project="d_project!"
       />
     </main>
   </div>

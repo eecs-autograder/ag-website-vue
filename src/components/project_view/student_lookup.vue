@@ -7,7 +7,7 @@
   <div v-else id="student-lookup-component">
     <group-lookup
       class="lookup-container"
-      :groups="d_groups.data"
+      :groups="d_groups.data as Group[]"
       :initialize_from_url="true"
       @update_group_selected="d_selected_group = $event"
     ></group-lookup>

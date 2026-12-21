@@ -48,7 +48,7 @@
                 :items="d_courses_is_admin_for"
                 ref="course_to_import_from"
                 v-model="d_course_to_import_from"
-                @update:modelValue="load_projects_to_import_from"
+                @update:modelValue="load_projects_to_import_from($event!)"
                 input_id="import-from-course"
                 id_field="pk"
               >
@@ -198,7 +198,7 @@
                   d_handgrading_rubric.points_style ===
                   PointsStyle.start_at_max_and_subtract
                 "
-                :to_string_fn="(num) => (num === null ? '' : num.toString())"
+                :to_string_fn="(num) => (num === null ? '' : String(num))"
                 :from_string_fn="
                   (val) => (val.trim() === '' ? null : Number(val))
                 "

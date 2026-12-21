@@ -56,7 +56,7 @@ import { generate_uid } from "@/utils";
 type PropTypes = {
   modelValue?: number | null;
   validators: ValidatorFuncType<number | null>[];
-  input_style?: CSSProperties;
+  input_style?: string | CSSProperties;
   placeholder?: string;
 };
 const props = defineProps<PropTypes>();

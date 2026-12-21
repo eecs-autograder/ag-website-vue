@@ -1,5 +1,8 @@
 <template>
-  <feedback-config-panel v-model="d_feedback_config">
+  <feedback-config-panel
+    :modelValue="d_feedback_config as unknown as FeedbackConfigType"
+    @update:modelValue="d_feedback_config = $event as AGTestCaseFeedbackConfig"
+  >
     <template v-slot:header>
       <slot name="header"></slot>
     </template>
@@ -12,7 +15,7 @@
             type="checkbox"
             @change="$emit('update:modelValue', d_feedback_config)"
             class="checkbox"
-            v-model="d_feedback_config.visible"
+            v-model="d_feedback_config!.visible"
           />
           Test is Visible
         </label>
@@ -25,7 +28,7 @@
             type="checkbox"
             @change="$emit('update:modelValue', d_feedback_config)"
             class="checkbox"
-            v-model="d_feedback_config.show_student_description"
+            v-model="d_feedback_config!.show_student_description"
           />
           Show Student-Facing Description
         </label>
@@ -38,7 +41,7 @@
             type="checkbox"
             @change="$emit('update:modelValue', d_feedback_config)"
             class="checkbox"
-            v-model="d_feedback_config.show_individual_commands"
+            v-model="d_feedback_config!.show_individual_commands"
           />
           Show Individual Commands
         </label>
@@ -49,7 +52,9 @@
 
 <script lang="ts">
 import { AGTestCaseFeedbackConfig } from "ag-client-typescript";
-import FeedbackConfigPanel from "../feedback_config_panel/feedback_config_panel.vue";
+import FeedbackConfigPanel, {
+  FeedbackConfigType,
+} from "../feedback_config_panel/feedback_config_panel.vue";
 import { PropType, Ref, ref, watch, defineComponent } from "vue";
 
 export default defineComponent({

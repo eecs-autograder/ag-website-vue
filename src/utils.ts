@@ -1,3 +1,4 @@
+import { LocationQuery } from "vue-router";
 import { Course } from "ag-client-typescript";
 // @ts-ignore
 import moment from "moment-timezone";
@@ -134,10 +135,7 @@ export function format_course_name(course: Course) {
 
 // Returns the value associated with key in query params. If more than one value is associated with
 // the key, returns the first of those values.
-export function get_query_param(
-  query_params: Record<string, string | (string | null)[]>,
-  key: string,
-) {
+export function get_query_param(query_params: LocationQuery, key: string) {
   let query_value = query_params[key];
   // istanbul ignore next
   if (Array.isArray(query_value)) {

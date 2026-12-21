@@ -11,7 +11,7 @@
       <validated-input
         ref="name"
         input_id="case-settings-name"
-        v-model="d_ag_test_case.name"
+        v-model="d_ag_test_case!.name"
         :aria_required="true"
         :validators="[is_not_empty]"
       >
@@ -25,7 +25,7 @@
       <validated-input
         ref="internal_admin_notes"
         input_id="case-settings-internal-admin-notes"
-        v-model="d_ag_test_case.internal_admin_notes"
+        v-model="d_ag_test_case!.internal_admin_notes"
         :num_rows="3"
         :validators="[]"
       >
@@ -39,7 +39,7 @@
       <validated-input
         ref="staff_description"
         input_id="case-settings-staff-description"
-        v-model="d_ag_test_case.staff_description"
+        v-model="d_ag_test_case!.staff_description"
         :num_rows="3"
         :validators="[]"
       >
@@ -53,7 +53,7 @@
       <validated-input
         ref="student_description"
         input_id="case-settings-student-description"
-        v-model="d_ag_test_case.student_description"
+        v-model="d_ag_test_case!.student_description"
         :num_rows="3"
         :validators="[]"
       >
@@ -63,7 +63,7 @@
     <div ref="fdbk_panels">
       <AGTestCaseFdbkConfigPanel
         ref="normal"
-        v-model="d_ag_test_case.normal_fdbk_config"
+        v-model="d_ag_test_case!.normal_fdbk_config"
         :config_name="FeedbackConfigLabel.normal"
       >
         <template #header>
@@ -78,7 +78,7 @@
 
       <AGTestCaseFdbkConfigPanel
         ref="final_graded"
-        v-model="d_ag_test_case.ultimate_submission_fdbk_config"
+        v-model="d_ag_test_case!.ultimate_submission_fdbk_config"
         :config_name="FeedbackConfigLabel.ultimate_submission"
       >
         <template #header>
@@ -93,7 +93,7 @@
 
       <AGTestCaseFdbkConfigPanel
         ref="past_limit"
-        v-model="d_ag_test_case.past_limit_submission_fdbk_config"
+        v-model="d_ag_test_case!.past_limit_submission_fdbk_config"
         :config_name="FeedbackConfigLabel.past_limit"
       >
         <template #header>
@@ -108,7 +108,7 @@
 
       <AGTestCaseFdbkConfigPanel
         ref="student_lookup"
-        v-model="d_ag_test_case.staff_viewer_fdbk_config"
+        v-model="d_ag_test_case!.staff_viewer_fdbk_config"
         :config_name="FeedbackConfigLabel.staff_viewer"
       >
         <template #header>

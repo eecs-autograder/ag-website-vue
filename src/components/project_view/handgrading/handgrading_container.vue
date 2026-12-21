@@ -166,8 +166,8 @@
           :is_first="previous === null"
           :is_last="next === null"
           :handgrading_result="d_currently_grading"
-          @prev_group="select_for_grading(previous)"
-          @next_group="select_for_grading(next)"
+          @prev_group="select_for_grading(previous!)"
+          @next_group="select_for_grading(next!)"
         ></handgrading>
         <div
           v-else-if="d_loading_result"

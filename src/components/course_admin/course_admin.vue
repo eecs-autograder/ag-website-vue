@@ -21,7 +21,7 @@
       <div
         class="nav-link dropdown-link"
         ref="roster_tab"
-        :class="{ active: current_tab.endsWith('roster') }"
+        :class="{ active: current_tab!.endsWith('roster') }"
       >
         <div class="dropdown">
           <div class="roster-tab-header" tabindex="0">
@@ -66,7 +66,7 @@
         role="link"
         tabindex="0"
         ref="late_days_tab"
-        v-if="d_course.num_late_days !== 0"
+        v-if="d_course!.num_late_days !== 0"
         :class="{ active: current_tab === 'late_days' }"
         @click="set_current_tab('late_days')"
         @keydown.enter="set_current_tab('late_days')"
@@ -91,56 +91,56 @@
       <course-settings
         v-show="current_tab === 'settings'"
         v-if="loaded_tabs.has('settings')"
-        :course="d_course"
+        :course="d_course!"
         class="body-padding"
       />
 
       <admin-roster
         v-show="current_tab === RosterChoice.admin + '_roster'"
         v-if="loaded_tabs.has(RosterChoice.admin + '_roster')"
-        :course="d_course"
+        :course="d_course!"
         class="body-padding"
       />
 
       <staff-roster
         v-show="current_tab === RosterChoice.staff + '_roster'"
         v-if="loaded_tabs.has(RosterChoice.staff + '_roster')"
-        :course="d_course"
+        :course="d_course!"
         class="body-padding"
       />
 
       <student-roster
         v-show="current_tab === RosterChoice.student + '_roster'"
         v-if="loaded_tabs.has(RosterChoice.student + '_roster')"
-        :course="d_course"
+        :course="d_course!"
         class="body-padding"
       />
 
       <handgrader-roster
         v-show="current_tab === RosterChoice.handgrader + '_roster'"
         v-if="loaded_tabs.has(RosterChoice.handgrader + '_roster')"
-        :course="d_course"
+        :course="d_course!"
         class="body-padding"
       />
 
       <manage-projects
         v-show="current_tab === 'projects'"
         v-if="loaded_tabs.has('projects')"
-        :course="d_course"
+        :course="d_course!"
         class="body-padding"
       />
 
       <!-- Intentionally using v-if here because we don't have pub/sub for roster updates. -->
       <edit-late-days
         v-if="current_tab === 'late_days'"
-        :course="d_course"
+        :course="d_course!"
         class="body-padding"
       />
 
       <sandbox-images
         v-show="current_tab === 'sandbox_images'"
         v-if="loaded_tabs.has('sandbox_images')"
-        :course="d_course"
+        :course="d_course!"
       />
     </main>
   </div>

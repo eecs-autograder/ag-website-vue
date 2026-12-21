@@ -223,7 +223,7 @@
       @close="cancel_commenting()"
     >
       <context-menu-item
-        v-for="annotation of d_handgrading_result.handgrading_rubric
+        v-for="annotation of d_handgrading_result!.handgrading_rubric
           .annotations"
         :key="annotation.pk"
         @click="apply_annotation(annotation)"
@@ -660,6 +660,7 @@ function commit_keyboard_selection(line_index: number) {
   }
 
   const last_line_elt = get_line_element_at(selector.value.range.last);
+  assert_not_null(last_line_elt);
   const bounding_rect = last_line_elt.getBoundingClientRect();
 
   open_annotation_context_menu({

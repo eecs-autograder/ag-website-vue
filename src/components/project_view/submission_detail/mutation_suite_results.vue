@@ -29,9 +29,9 @@
         :correctness_level="
           mutation_suite_correctness(mutation_test_suite_result)
         "
-        :points_awarded="parseFloat(mutation_test_suite_result.total_points)"
+        :points_awarded="Number(mutation_test_suite_result.total_points)"
         :points_possible="
-          parseFloat(mutation_test_suite_result.total_points_possible)
+          Number(mutation_test_suite_result.total_points_possible)
         "
       >
         <mutation-suite-result
@@ -46,6 +46,7 @@
 </template>
 
 <script lang="ts">
+import { FeedbackCategory } from "ag-client-typescript";
 import {
   MutationTestSuiteResultFeedback,
   Submission,
@@ -74,7 +75,7 @@ export default defineComponent({
       required: true,
     },
     fdbk_category: {
-      type: String,
+      type: String as PropType<FeedbackCategory>,
       required: true,
     },
   },

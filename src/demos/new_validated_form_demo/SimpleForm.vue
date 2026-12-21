@@ -62,9 +62,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import ValidatedIntInput from "@/components/validated_input/ValidatedIntInput.vue";
-import ValidatedTextInput, {
-  TextInputValidator,
-} from "@/components/validated_input/ValidatedTextInput.vue";
+import ValidatedTextInput from "@/components/validated_input/ValidatedTextInput.vue";
+import { ValidatorFuncType } from "@/composables/use_validation";
 import NewValidatedForm from "@/components/validated_input/NewValidatedForm.vue";
 import Toggle from "@/components/toggle.vue";
 
@@ -74,7 +73,7 @@ const toggleable_input_value = ref(42);
 const show_toggleable_input = ref(true);
 
 const is_valid = ref(false);
-const is_mars: TextInputValidator = (value) => {
+const is_mars: ValidatorFuncType<string> = (value) => {
   const is_valid = value === "mars";
   if (is_valid) {
     return { is_valid };

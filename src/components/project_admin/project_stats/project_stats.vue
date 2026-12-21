@@ -197,7 +197,12 @@
             v-if="submission_results !== null && d_all_submissions !== null"
             :project="project"
             :ultimate_submission_entries="submission_results"
-            :first_submissions_by_group="d_first_submissions_by_group"
+            :first_submissions_by_group="
+              d_first_submissions_by_group as SafeMap<
+                number,
+                FirstSubmissionData
+              >
+            "
           />
         </template>
       </collapsible>

@@ -210,7 +210,7 @@
         <build-sandbox-image
           ref="build_sandbox_image"
           :course="course"
-          :sandbox_image="selected_image"
+          :sandbox_image="selected_image!"
           @new_build_task="
             d_build_tasks.push($event);
             select_build_task($event);

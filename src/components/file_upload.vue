@@ -223,12 +223,12 @@ function attempt_to_upload() {
   if (!state.empty_filenames.empty()) {
     state.show_empty_files_found_in_upload_attempt_modal = true;
   } else {
-    emit("upload_files", state.files.data);
+    emit("upload_files", state.files.data as File[]);
   }
 }
 
 function continue_with_upload_despite_empty_files() {
-  emit("upload_files", state.files.data);
+  emit("upload_files", state.files.data as File[]);
   state.show_empty_files_found_in_upload_attempt_modal = false;
 }
 

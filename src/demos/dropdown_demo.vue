@@ -184,18 +184,22 @@ export default defineComponent({
       },
     ]);
 
-    const chosen_items_1 = ref([]) as Ref<object[]>;
+    const chosen_items_1 = ref([]) as Ref<{ option: string }[]>;
 
-    const chosen_items_2 = ref([]) as Ref<string[]>;
+    const chosen_items_2 = ref([]) as Ref<
+      { first_name: string; last_name: string }[]
+    >;
 
-    const chosen_items_3 = ref([]) as Ref<object[]>;
+    const chosen_items_3 = ref([]) as Ref<
+      { first_name: string; last_name: string }[]
+    >;
 
     const add_item_1 = (item: { option: string }) => {
       selected_menu_item.value = item;
       chosen_items_1.value.push(item);
     };
 
-    const add_item_2 = (item: string) => {
+    const add_item_2 = (item: { first_name: string; last_name: string }) => {
       chosen_items_2.value.push(item);
     };
 

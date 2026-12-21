@@ -58,7 +58,7 @@
         Handgrading
         <template v-if="d_globals.user_roles.is_admin">
           <router-link
-            :to="`/web/project_admin/${project.pk}?current_tab=handgrading`"
+            :to="`/web/project_admin/${project!.pk}?current_tab=handgrading`"
           >
             <i
               id="edit-handgrading-link"
@@ -91,15 +91,15 @@
         <group-registration
           v-if="group === null"
           ref="group_registration"
-          :project="project"
-          :course="course"
+          :project="project!"
+          :course="course!"
         >
         </group-registration>
         <submit
           v-else
           @submitted="on_submit"
-          :course="course"
-          :project="project"
+          :course="course!"
+          :project="project!"
           :group="group"
         ></submit>
       </div>
@@ -107,23 +107,23 @@
       <submission-list
         v-if="can_submit && d_loaded_tabs.has('my_submissions')"
         v-show="d_current_tab === 'my_submissions'"
-        :course="course"
-        :project="project"
-        :group="group"
+        :course="course!"
+        :project="project!"
+        :group="group!"
       ></submission-list>
 
       <student-lookup
         v-show="d_current_tab === 'student_lookup'"
         v-if="d_loaded_tabs.has('student_lookup')"
-        :course="course"
-        :project="project"
+        :course="course!"
+        :project="project!"
       ></student-lookup>
 
       <handgrading-container
         v-show="d_current_tab === 'handgrading'"
         v-if="handgrading_rubric !== null && d_loaded_tabs.has('handgrading')"
-        :course="course"
-        :project="project"
+        :course="course!"
+        :project="project!"
         :handgrading_rubric="handgrading_rubric"
       ></handgrading-container>
 

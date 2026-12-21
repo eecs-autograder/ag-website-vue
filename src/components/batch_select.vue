@@ -94,9 +94,9 @@ import {
   defineComponent,
 } from "vue";
 
-type Comparator = (lhs: unknown, rhs: unknown) => boolean;
+type Comparator = (lhs: any, rhs: any) => boolean;
 
-type Filter = (item: unknown, filter_text: string) => boolean;
+type Filter = (item: any, filter_text: string) => boolean;
 
 export default defineComponent({
   name: "BatchSelect",
@@ -105,11 +105,11 @@ export default defineComponent({
   },
   props: {
     choices: {
-      type: Array as PropType<unknown[]>,
+      type: Array as PropType<any[]>,
       required: true,
     },
     modelValue: {
-      type: Array as PropType<unknown[]>,
+      type: Array as PropType<any[]>,
       required: true,
     },
     are_items_equal: {

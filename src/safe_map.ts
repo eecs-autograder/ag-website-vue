@@ -35,11 +35,13 @@ export class SafeMap<K, V> {
   // If the key is not found, SafeMapError is thrown if
   // no default is provided. If a default is provided and insert is true,
   // inserts the key with the provided default.
-  get(key: K, default_val?: V, insert: boolean = false): V {
+  get(key: K, default_val?: V, insert?: boolean): V;
+  get(key: K, default_val: null): V | null;
+  get(key: K, default_val?: V | null, insert: boolean = false): V | null {
     if (!this.map_.has(key)) {
       if (default_val !== undefined) {
         if (insert) {
-          this.map_.set(key, default_val);
+          this.map_.set(key, default_val as V);
         }
         return default_val;
       }
