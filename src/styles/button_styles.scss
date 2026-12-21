@@ -21,7 +21,7 @@
 @mixin enabled_state(
   $lighter-color: white,
   $darker-color: white,
-  $text-shadow-darken-value: 10px
+  $text-shadow-darken-value: 10%
 ) {
   background-color: $darker-color;
   background-image: linear-gradient($lighter-color, $darker-color);
@@ -68,7 +68,7 @@ $base-red: hsl(0, 80%, 46%);
   @include enabled_state(
     color.adjust($base-red, $lightness: 4%),
     $base-red,
-    22
+    22%
   );
 }
 
@@ -104,7 +104,7 @@ $base-orange: hsl(20, 100%, 51%);
   @include enabled_state(
     color.adjust($base-orange, $lightness: 4%),
     $base-orange,
-    13
+    13%
   );
 }
 
@@ -143,7 +143,7 @@ $base-green: color.adjust($save-green, $lightness: -4%);
   @include enabled_state(
     color.adjust($base-green, $lightness: 4%),
     $base-green,
-    20
+    20%
   );
 }
 
@@ -182,7 +182,7 @@ $base-blue: hsl(208, 59%, 45%);
   @include enabled_state(
     color.adjust($base-blue, $lightness: 4%),
     $base-blue,
-    25
+    25%
   );
 }
 
@@ -218,7 +218,7 @@ $base-teal: hsl(180, 100%, 24%);
   @include enabled_state(
     color.adjust($base-teal, $lightness: 4%),
     $base-teal,
-    10
+    10%
   );
 }
 
@@ -254,7 +254,7 @@ $base-purple: hsl(275, 48%, 56%);
   @include enabled_state(
     color.adjust($base-purple, $lightness: 4%),
     $base-purple,
-    14
+    14%
   );
 }
 
@@ -293,7 +293,7 @@ $base-periwinkle: hsl(220, 30%, 56%);
   @include enabled_state(
     color.adjust($base-periwinkle, $lightness: 4%),
     $base-periwinkle,
-    16
+    16%
   );
 }
 
@@ -333,7 +333,7 @@ $blue-outline: hsl(208, 59%, 50%);
   @include enabled_state(
     color.adjust($base-gray, $lightness: 4%),
     $base-gray,
-    10
+    10%
   );
 }
 

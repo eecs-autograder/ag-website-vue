@@ -15,12 +15,6 @@ export default defineConfig({
   },
   plugins: [vue()],
   build: { sourcemap: true },
-  css: {
-    preprocessorOptions: {
-      // TODO: Remove once we've migrated from @import to @use.
-      scss: { silenceDeprecations: ["import"] },
-    },
-  },
   server: {
     // Listen on all interfaces so that the dev server is reachable from outside
     // of its Docker container.
