@@ -17,11 +17,9 @@
           }"
           role="button"
           tabindex="0"
-          @click.native="d_selected_submission = d_ultimate_submission"
-          @keydown.space.native.prevent="
-            d_selected_submission = d_ultimate_submission
-          "
-          @keydown.enter.native="d_selected_submission = d_ultimate_submission"
+          @click="d_selected_submission = d_ultimate_submission"
+          @keydown.space.prevent="d_selected_submission = d_ultimate_submission"
+          @keydown.enter="d_selected_submission = d_ultimate_submission"
         ></submission-panel>
       </template>
 
@@ -75,9 +73,9 @@
               }"
               role="button"
               tabindex="0"
-              @click.native="d_selected_submission = submission"
-              @keydown.space.native.prevent="d_selected_submission = submission"
-              @keydown.enter.native="d_selected_submission = submission"
+              @click="d_selected_submission = submission"
+              @keydown.space.prevent="d_selected_submission = submission"
+              @keydown.enter="d_selected_submission = submission"
             ></submission-panel>
           </template>
         </template>
