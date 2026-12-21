@@ -158,6 +158,7 @@ import StaffRoster from "@/components/course_admin/roster/staff_roster.vue";
 import StudentRoster from "@/components/course_admin/roster/student_roster.vue";
 import Dropdown from "@/components/dropdown.vue";
 import SandboxImages from "@/components/sandbox_images/sandbox_images.vue";
+import { use_title } from "@/composables/use_title";
 import { handle_global_errors_async } from "@/error_handling";
 import { format_course_name, get_query_param, safe_assign } from "@/utils";
 import { useRoute } from "vue-router/composables";
@@ -168,7 +169,6 @@ import {
   computed,
   onMounted,
   onBeforeUnmount,
-  watch,
   defineComponent,
 } from "vue";
 import { use_current_tab } from "@/composables/use_current_tab";
@@ -234,8 +234,6 @@ export default defineComponent({
 
     const d_course = ref(null) as Ref<Course | null>;
 
-    const d_title = ref<string>(null);
-
     const page_title = computed(() => {
       if (d_course.value === null) {
         return "Autograder.io";
@@ -247,10 +245,6 @@ export default defineComponent({
         ? course_title
         : `${tab_label} – ${course_title}`;
     });
-
-    const on_page_title_change = (new_value: string) => {
-      d_title.value = new_value;
-    };
 
     onMounted(
       handle_global_errors_async(async () => {
@@ -293,7 +287,7 @@ export default defineComponent({
       },
     };
 
-    watch(() => page_title.value, on_page_title_change);
+    use_title(page_title);
 
     return {
       d_globals,
@@ -309,9 +303,7 @@ export default defineComponent({
       roles,
       d_course,
       RosterChoice,
-      d_title,
       page_title,
-      on_page_title_change,
     };
   },
 });

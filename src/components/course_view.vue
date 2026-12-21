@@ -59,6 +59,7 @@
 <script lang="ts">
 import { Course, Project } from "ag-client-typescript";
 import { GlobalData } from "@/app.vue";
+import { use_title } from "@/composables/use_title";
 import { handle_global_errors_async } from "@/error_handling";
 import { format_course_name } from "@/utils";
 import { useRoute } from "vue-router/composables";
@@ -71,7 +72,8 @@ export default defineComponent({
 
     const d_globals = inject<GlobalData>("globals", new GlobalData());
 
-    const d_title = ref<string>(null);
+    const d_title = ref("Autograder.io");
+    use_title(d_title);
 
     const d_course = ref(null) as Ref<Course | null>;
 

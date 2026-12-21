@@ -155,6 +155,7 @@ import HandgradingContainer from "@/components/project_view/handgrading/handgrad
 import StudentLookup from "@/components/project_view/student_lookup.vue";
 import Submit from "@/components/project_view/submit.vue";
 import SubmissionList from "@/components/submission_list/submission_list.vue";
+import { use_title } from "@/composables/use_title";
 import { handle_global_errors_async } from "@/error_handling";
 import {
   assert_not_null,
@@ -170,7 +171,6 @@ import {
   computed,
   onMounted,
   onBeforeUnmount,
-  watch,
   defineComponent,
 } from "vue";
 
@@ -219,8 +219,6 @@ export default defineComponent({
 
     const d_loaded_tabs = ref(new Set()) as Ref<Set<string>>;
 
-    const d_title = ref<string>(null);
-
     const page_title = computed(() => {
       if (project.value === null || course.value === null) {
         return "Autograder.io";
@@ -239,10 +237,6 @@ export default defineComponent({
         d_globals.user_roles.is_staff
       );
     });
-
-    const on_page_title_change = (new_value: string) => {
-      d_title.value = new_value;
-    };
 
     onMounted(
       handle_global_errors_async(async () => {
@@ -368,7 +362,7 @@ export default defineComponent({
       ): void => {},
     };
 
-    watch(() => page_title.value, on_page_title_change);
+    use_title(page_title);
 
     return {
       d_globals,
@@ -382,10 +376,8 @@ export default defineComponent({
       handgrading_result,
       d_loaded_tabs,
       format_datetime,
-      d_title,
       page_title,
       can_submit,
-      on_page_title_change,
       initialize_current_tab,
       set_current_tab,
       mark_tab_as_loaded,

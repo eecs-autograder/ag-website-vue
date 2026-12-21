@@ -175,6 +175,7 @@
 import Dropdown from "@/components/dropdown.vue";
 import Toggle from "@/components/toggle.vue";
 import ViewFile from "@/components/view_file/view_file.vue";
+import { use_title } from "@/composables/use_title";
 import ButtonDemo from "./button_demo.vue";
 import ColorPaletteDemo from "./color_palette_demo.vue";
 import ContextMenuDemo from "./context_menu_demo.vue";
@@ -217,6 +218,7 @@ export default defineComponent({
     NewValidatedFormDemo,
   },
   setup() {
+    use_title(() => "UI Demos | Autograder.io");
     const d_show_sidebar = ref(false);
 
     const d_current_tab = ref<string>("buttons");

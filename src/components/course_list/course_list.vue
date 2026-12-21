@@ -86,6 +86,7 @@ import CourseForm, {
 } from "@/components/course_admin/course_form.vue";
 import SingleCourse from "@/components/course_list/single_course.vue";
 import Modal from "@/components/modal.vue";
+import { use_title } from "@/composables/use_title";
 import {
   handle_api_errors_async,
   handle_global_errors_async,
@@ -121,6 +122,7 @@ export default defineComponent({
     SingleCourse,
   },
   setup() {
+    use_title(() => "Courses | Autograder.io");
     const create_course_api_errors = ref(null) as Ref<APIErrorsExposed | null>;
 
     const d_globals = inject<GlobalData>("globals", new GlobalData());

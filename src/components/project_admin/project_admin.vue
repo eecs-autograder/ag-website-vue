@@ -195,6 +195,7 @@ import MutationSuites from "@/components/project_admin/mutation_suites/mutation_
 import ProjectSettings from "@/components/project_admin/project_settings.vue";
 import ProjectStats from "@/components/project_admin/project_stats/project_stats.vue";
 import RerunSubmissions from "@/components/project_admin/rerun_submissions/rerun_submissions.vue";
+import { use_title } from "@/composables/use_title";
 import { handle_global_errors_async } from "@/error_handling";
 import { assert_not_null, deep_copy, format_course_name } from "@/utils";
 import { useRoute } from "vue-router/composables";
@@ -205,7 +206,6 @@ import {
   computed,
   onMounted,
   onBeforeUnmount,
-  watch,
   defineComponent,
 } from "vue";
 import { use_current_tab } from "@/composables/use_current_tab";
@@ -258,8 +258,6 @@ export default defineComponent({
 
     const d_project = ref(null) as Ref<Project | null>;
 
-    const d_title = ref<string>(null);
-
     const page_title = computed(() => {
       let course = d_globals.current_course;
       if (d_project.value === null || course === null) {
@@ -272,10 +270,6 @@ export default defineComponent({
         ? project_title
         : `${tab_label} – ${project_title}`;
     });
-
-    const on_page_title_change = (new_value: string) => {
-      d_title.value = new_value;
-    };
 
     const created = handle_global_errors_async(async () => {
       d_project.value = await Project.get_by_pk(
@@ -410,7 +404,7 @@ export default defineComponent({
 
     created();
 
-    watch(() => page_title.value, on_page_title_change);
+    use_title(page_title);
 
     return {
       d_globals,
@@ -423,9 +417,7 @@ export default defineComponent({
       mark_tab_as_loaded,
       d_loading,
       d_project,
-      d_title,
       page_title,
-      on_page_title_change,
     };
   },
 });

@@ -420,15 +420,18 @@ describe('Page title', () => {
     });
 
     async function mount_project_admin(query = {}) {
+        const route = {
+            params: {
+                project_id: project.pk.toString()
+            },
+            query: query
+        };
         wrapper = managed_shallow_mount(ProjectAdmin, {
             mocks: {
-                $route: {
-                    params: {
-                        project_id: project.pk.toString()
-                    },
-                    query: query
-                },
+                $route: route,
                 $router: {
+                    afterEach: () => {},
+                    currentRoute: route,
                     replace: sinon.stub().resolves()
                 }
             },
