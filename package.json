@@ -46,8 +46,6 @@
     "moment-timezone": "^0.5.43",
     "showdown": "^2.1.0",
     "vue": "^2.7.16",
-    "vue-class-component": "^7.2.6",
-    "vue-property-decorator": "^8.5.1",
     "vue-router": "^3.6.5",
     "vuedraggable": "^2.24.3"
   },
