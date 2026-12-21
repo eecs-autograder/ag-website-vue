@@ -3,10 +3,5 @@
   "compilerOptions": {
     "types": ["node", "vite/client"]
   },
-  "include": ["src/**/*.ts", "src/**/*.vue"],
-  "vueCompilerOptions": {
-    "target": 2.7,
-    // TODO: Check templates too once we're on Vue 3.
-    "skipTemplateCodegen": true
-  }
+  "include": ["src/**/*.ts", "src/**/*.vue"]
 }

@@ -1,4 +1,4 @@
-import vue2 from "@vitejs/plugin-vue2";
+import vue from "@vitejs/plugin-vue";
 import path from "path";
 import { defineConfig } from "vitest/config";
 
@@ -13,7 +13,7 @@ export default defineConfig({
       "@": path.resolve(import.meta.dirname, "src"),
     },
   },
-  plugins: [vue2()],
+  plugins: [vue()],
   build: { sourcemap: true },
   css: {
     preprocessorOptions: {
@@ -28,6 +28,8 @@ export default defineConfig({
     port: 8080,
     strictPort: true,
     allowedHosts: true,
+    // Compile the app when the server starts, so that the first page load is fast.
+    warmup: { clientFiles: ["./src/main.ts", "./src/app.vue"] },
     proxy: {
       "/api": DJANGO_URL,
       "/static": DJANGO_URL,

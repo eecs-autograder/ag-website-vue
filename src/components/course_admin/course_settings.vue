@@ -115,7 +115,7 @@ import {
   string_to_num,
 } from "@/validators";
 import CourseForm, { CourseFormData } from "./course_form.vue";
-import { useRouter } from "vue-router/composables";
+import { useRouter } from "vue-router";
 import { PropType, Ref, ref, defineComponent } from "vue";
 import { APIErrorsExposed } from "@/exposed_component_types/api_errors_exposed";
 

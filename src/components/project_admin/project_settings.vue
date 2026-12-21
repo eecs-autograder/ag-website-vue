@@ -551,7 +551,7 @@
 <script setup lang="ts">
 import { Project, UltimateSubmissionPolicy } from "ag-client-typescript";
 import { watch, reactive, computed, ref } from "vue";
-import { useRouter } from "vue-router/composables";
+import { useRouter } from "vue-router";
 import moment from "moment-timezone";
 import {
   to_wall_time,

@@ -198,7 +198,7 @@ import RerunSubmissions from "@/components/project_admin/rerun_submissions/rerun
 import { use_title } from "@/composables/use_title";
 import { handle_global_errors_async } from "@/error_handling";
 import { assert_not_null, deep_copy, format_course_name } from "@/utils";
-import { useRoute } from "vue-router/composables";
+import { useRoute } from "vue-router";
 import {
   inject,
   Ref,

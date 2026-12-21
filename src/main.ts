@@ -1,5 +1,5 @@
-import Vue from "vue";
-import VueRouter from "vue-router";
+import { createApp } from "vue";
+import { createRouter, createWebHistory } from "vue-router";
 
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "@/styles/hljs_a11y_theme.scss";
@@ -14,9 +14,6 @@ import SuperuserDashboard from "@/components/superuser_dashboard.vue";
 import UIDemos from "@/demos/ui_demos.vue";
 
 import App from "./app.vue";
-
-Vue.config.productionTip = false;
-Vue.use(VueRouter);
 
 const ROUTES = [
   { path: "/", name: "course_list", component: CourseList },
@@ -41,12 +38,9 @@ const ROUTES = [
   { path: "/web/__apitoken__", component: APITokenView },
 ];
 
-const ROUTER = new VueRouter({
+const ROUTER = createRouter({
+  history: createWebHistory(),
   routes: ROUTES,
-  mode: "history",
 });
 
-new Vue({
-  router: ROUTER,
-  render: (h) => h(App),
-}).$mount("#app");
+createApp(App).use(ROUTER).mount("#app");

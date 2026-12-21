@@ -163,7 +163,7 @@ import {
   format_datetime,
   get_query_param,
 } from "@/utils";
-import { useRoute, useRouter } from "vue-router/composables";
+import { useRoute, useRouter } from "vue-router";
 import {
   inject,
   Ref,

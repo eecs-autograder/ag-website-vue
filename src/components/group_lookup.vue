@@ -26,7 +26,7 @@
 import { Group } from "ag-client-typescript";
 import DropdownTypeahead from "@/components/dropdown_typeahead.vue";
 import { get_query_param } from "@/utils";
-import { useRoute, useRouter } from "vue-router/composables";
+import { useRoute, useRouter } from "vue-router";
 import { PropType, defineComponent } from "vue";
 
 export default defineComponent({

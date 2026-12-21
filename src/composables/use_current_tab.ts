@@ -1,5 +1,5 @@
 import { computed, ref, shallowRef } from "vue";
-import { useRoute, useRouter } from "vue-router/composables";
+import { useRoute, useRouter } from "vue-router";
 
 import { get_query_param } from "@/utils";
 

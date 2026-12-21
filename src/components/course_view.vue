@@ -62,7 +62,7 @@ import { GlobalData } from "@/app.vue";
 import { use_title } from "@/composables/use_title";
 import { handle_global_errors_async } from "@/error_handling";
 import { format_course_name } from "@/utils";
-import { useRoute } from "vue-router/composables";
+import { useRoute } from "vue-router";
 import { inject, Ref, ref, defineComponent } from "vue";
 
 export default defineComponent({
