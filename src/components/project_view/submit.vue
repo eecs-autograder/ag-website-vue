@@ -258,8 +258,7 @@ import {
   Submission,
   User,
 } from "ag-client-typescript";
-import * as minimatch from "minimatch";
-// @ts-ignore
+import { minimatch } from "minimatch";
 import moment from "moment";
 import { GlobalData } from "@/app.vue";
 import APIErrors from "@/components/api_errors.vue";

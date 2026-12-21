@@ -153,10 +153,10 @@ export default defineComponent({
               },
               time: {
                 unit: "hour",
-                stepSize: 1,
               },
               bounds: "data",
               ticks: {
+                stepSize: 1,
                 callback: (value, index, values) => {
                   let res = moment(values[index].value)
                     .tz(d_timezone.value)

@@ -12,19 +12,18 @@
         "skipLibCheck": true,
         "noEmit": true,
         "sourceMap": true,
-        "baseUrl": ".",
         "types": [
             "node",
             "vite/client",
             "vitest/globals"
         ],
         "paths": {
-            // IMPORTANT: Update vite.config.js if these paths change.
+            // IMPORTANT: Update vite.config.ts if these paths change.
             "@/*": [
-                "src/*"
+                "./src/*"
             ],
             "@/tests/*": [
-                "tests/*"
+                "./tests/*"
             ]
         },
         "lib": [
