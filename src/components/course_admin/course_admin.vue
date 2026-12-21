@@ -204,7 +204,6 @@ export default defineComponent({
     EditLateDays,
     SandboxImages,
     CourseSettings,
-    Dropdown,
   },
   setup() {
     const route = useRoute();

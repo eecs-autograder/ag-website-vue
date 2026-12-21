@@ -324,8 +324,7 @@ export default defineComponent({
     APIErrors,
     AGTestCaseSettings,
     AGTestCommandPanel,
-    ContextMenu,
-    ContextMenuItem,
+
     Draggable,
     Modal,
     MoveButtons,

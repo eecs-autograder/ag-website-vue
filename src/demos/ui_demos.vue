@@ -201,18 +201,18 @@ export default defineComponent({
     ColorPaletteDemo,
     ContextMenuDemo,
     DiffDemo,
-    Dropdown,
+
     DropdownDemo,
     DropdownTypeaheadDemo,
     FileUploadDemo,
     ModalDemo,
     SelectObjectDemo,
-    Toggle,
+
     ToggleDemo,
     TooltipDemo,
     ValidatedFormDemo,
     ValidatedInputDemo,
-    ViewFile,
+
     ViewFileDemo,
     NewValidatedInputDemo,
     NewValidatedFormDemo,

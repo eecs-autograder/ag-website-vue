@@ -86,7 +86,7 @@ export default defineComponent({
   components: {
     APIErrors,
     SingleProject,
-    Tooltip,
+
     ValidatedForm,
     ValidatedInput,
   },

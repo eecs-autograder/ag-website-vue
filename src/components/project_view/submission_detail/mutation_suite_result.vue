@@ -638,7 +638,6 @@ import { PropType, Ref, ref, computed, watch, defineComponent } from "vue";
 export default defineComponent({
   name: "MutationSuiteResult",
   components: {
-    CorrectnessIcon,
     MutantHints,
     ViewFile,
   },

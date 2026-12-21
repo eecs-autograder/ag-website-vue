@@ -357,13 +357,13 @@ export default defineComponent({
   components: {
     AGTestSuiteAdvancedFdbkSettings,
     APIErrors,
-    DropdownTypeahead,
+
     FeedbackConfigPanel,
     LastSaved,
     Modal,
-    SelectObject,
+
     SuiteSettings,
-    Toggle,
+
     Tooltip,
     ValidatedForm,
     ValidatedInput,

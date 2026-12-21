@@ -47,7 +47,6 @@ export default defineComponent({
   components: {
     APIErrors,
     GroupMembersForm,
-    ValidatedForm,
   },
   props: {
     course: {

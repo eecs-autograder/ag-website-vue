@@ -459,7 +459,7 @@ export default defineComponent({
     LastSaved,
     Modal,
     MoveButtons,
-    MutationCommand,
+
     MutationCommands,
     MutationTestSuiteAdvancedFdbkSettings,
     SuiteSettings,

@@ -125,9 +125,6 @@ export default defineComponent({
     APIErrors,
     CourseForm,
     Modal,
-    Tooltip,
-    ValidatedForm,
-    ValidatedInput,
   },
   props: {
     course: {

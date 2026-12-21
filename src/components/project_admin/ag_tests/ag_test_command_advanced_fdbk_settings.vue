@@ -182,7 +182,6 @@ export default defineComponent({
   name: "AGTestCommandAdvancedFdbkSettings",
   components: {
     CollapsibleSection,
-    Toggle,
   },
   props: {
     modelValue: {

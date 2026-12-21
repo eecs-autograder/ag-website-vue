@@ -393,7 +393,7 @@ export default defineComponent({
     Modal,
     MutationSuiteResults,
     ProgressOverlay,
-    ResultPanel,
+
     ViewFile,
   },
   props: {

@@ -251,8 +251,6 @@ export default defineComponent({
     GroupMembersForm,
     InvitationReceived,
     Modal,
-    ValidatedForm,
-    ValidatedInput,
   },
   props: {
     project: {

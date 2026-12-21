@@ -1185,7 +1185,7 @@ export default defineComponent({
     CollapsibleSection,
     InfoBlurb,
     FeedbackConfigPanel,
-    Dropdown,
+
     AGTestCommandAdvancedFdbkSettings,
     Modal,
     ResourceLimitSettings,
@@ -1193,7 +1193,6 @@ export default defineComponent({
     Tooltip,
     ValidatedForm,
     ValidatedInput,
-    ViewFile,
   },
   props: {
     ag_test_command: {

@@ -495,7 +495,7 @@ export default defineComponent({
     SelectObject,
     SingleAnnotation,
     SingleCriterion,
-    Toggle,
+
     Tooltip,
     ValidatedForm,
     ValidatedInput,

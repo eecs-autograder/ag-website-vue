@@ -144,8 +144,6 @@ import { PropType, Ref, ref, watch, defineComponent } from "vue";
 export default defineComponent({
   name: "BuggyImplementations",
   components: {
-    APIErrors,
-    Toggle,
     ValidatedInput,
   },
   props: {

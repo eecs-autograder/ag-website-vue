@@ -351,7 +351,7 @@ export default defineComponent({
     BuildImageStatusIcon,
     BuildImageTaskDetail,
     Collapsible: CollapsibleContent,
-    FileUpload,
+
     Modal,
     ValidatedForm,
     ValidatedInput,

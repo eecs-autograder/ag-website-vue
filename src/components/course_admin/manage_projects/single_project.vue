@@ -139,8 +139,7 @@ export default defineComponent({
     APIErrors,
     Modal,
     SelectObject,
-    Tooltip,
-    ValidatedForm,
+
     ValidatedInput,
   },
   props: {

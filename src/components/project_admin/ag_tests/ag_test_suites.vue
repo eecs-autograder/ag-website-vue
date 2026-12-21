@@ -222,7 +222,6 @@ import {
 export default defineComponent({
   name: "AGTestSuites",
   components: {
-    AGTestCaseSettings,
     AGTestCommandSettings,
     AGTestSuitePanel,
     AGTestSuiteSettings,

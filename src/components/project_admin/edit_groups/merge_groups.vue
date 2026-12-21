@@ -73,7 +73,6 @@ export default defineComponent({
   components: {
     APIErrors,
     GroupLookup,
-    ValidatedForm,
   },
   props: {
     project: {

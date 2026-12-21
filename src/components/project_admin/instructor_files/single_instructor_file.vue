@@ -114,7 +114,7 @@ export default defineComponent({
   name: "SingleInstructorFile",
   components: {
     APIErrors,
-    Modal,
+
     ProgressOverlay,
     ValidatedForm,
     ValidatedInput,

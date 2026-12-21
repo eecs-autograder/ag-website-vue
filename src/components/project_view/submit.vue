@@ -321,7 +321,6 @@ export default defineComponent({
     GroupMembers,
     Modal,
     ProgressBar,
-    Tooltip,
   },
   props: {
     course: {

@@ -36,7 +36,6 @@ export default defineComponent({
   components: {
     CreateExpectedStudentFile,
     SingleExpectedStudentFile,
-    Tooltip,
   },
   props: {
     project: {

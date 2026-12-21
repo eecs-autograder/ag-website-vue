@@ -240,7 +240,7 @@ export default defineComponent({
     BatchSelect,
     SelectObject,
     Toggle,
-    Tooltip,
+
     ValidatedInput,
   },
   props: {

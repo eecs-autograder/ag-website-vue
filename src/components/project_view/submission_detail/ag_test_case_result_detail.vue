@@ -90,7 +90,7 @@ export default defineComponent({
   components: {
     AGTestCommandResultDetail,
     ResultPanel,
-    CorrectnessIcon,
+
     DescriptionRenderer,
   },
   props: {
