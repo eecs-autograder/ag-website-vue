@@ -7,7 +7,6 @@ import * as sinon from 'sinon';
 import { vi } from 'vitest';
 
 import APIErrors from "@/components/api_errors.vue";
-import FileUpload from "@/components/file_upload.vue";
 import ExpectedStudentFilesList from '@/components/project_view/expected_student_files_list.vue';
 import GroupMembers from '@/components/project_view/group_members.vue';
 import Submit from '@/components/project_view/submit.vue';
@@ -15,7 +14,17 @@ import { format_datetime } from '@/utils';
 
 import * as data_ut from '@/tests/data_utils';
 import { managed_mount } from '@/tests/setup';
-import { compress_whitespace, emitted, find_by_name, find_component, set_data, wait_fixed, wait_until } from '@/tests/utils';
+import {
+    compress_whitespace,
+    emitted,
+    expect_dialog_focuses_heading,
+    find_by_name,
+    find_component,
+    set_data,
+    stub_layout_for_focus_trap,
+    wait_fixed,
+    wait_until,
+} from '@/tests/utils';
 
 let current_user: User;
 let course: Course;
@@ -856,6 +865,41 @@ describe('Submitted file validation tests', () => {
     });
 });
 
+describe('Confirm submit modal accessibility tests', () => {
+    beforeEach(() => {
+        project.expected_student_files = [
+            data_ut.make_expected_student_file(project.pk, 'required'),
+        ];
+        stub_layout_for_focus_trap();
+    });
+
+    async function open_modal(files: File[]) {
+        const wrapper = managed_mount(Submit, {
+            propsData: {
+                course: course,
+                project: project,
+                group: group,
+            },
+            attachTo: document.body,
+        });
+        wrapper.findComponent({ref: 'submit_file_upload'}).vm.$emit('upload_files', files);
+        await wrapper.vm.$nextTick();
+        return wrapper;
+    }
+
+    test('Mismatched files: heading focused, dialog has a description', async () => {
+        const wrapper = await open_modal([new File(['spam'], 'unexpected')]);
+        expect_dialog_focuses_heading(wrapper);
+        expect(wrapper.get('[role=dialog]').element).toHaveAccessibleDescription();
+    });
+
+    test('No mismatched files: heading focused, no description', async () => {
+        const wrapper = await open_modal([new File(['spam'], 'required')]);
+        expect_dialog_focuses_heading(wrapper);
+        expect(wrapper.get('[role=dialog]').element).not.toHaveAccessibleDescription();
+    });
+});
+
 describe('Submit tests', () => {
     let submit_stub: sinon.SinonStub;
 
@@ -1005,8 +1049,8 @@ describe('Honor pledge tests', () => {
         expect(wrapper.find('.honor-pledge-text').text().includes(text)).toBe(true);
         expect(wrapper.find('.confirm-pledge').text().includes(`"${username_part}"`));
 
-        let file_upload = <Wrapper<FileUpload>> wrapper.findComponent({ref: 'submit_file_upload'});
-        expect(file_upload.vm.disable_upload_button).toBe(true);
+        let file_upload = wrapper.findComponent({ref: 'submit_file_upload'});
+        expect(file_upload.props('disable_upload_button')).toBe(true);
     });
 
     test('Pledge text non-empty but Project.use_honor_pledge is false', async () => {
@@ -1014,8 +1058,8 @@ describe('Honor pledge tests', () => {
         project.honor_pledge_text = 'nrosteanoieafoinwf';
         let wrapper = make_wrapper();
         expect(wrapper.find('.honor-pledge-text').exists()).toBe(false);
-        let file_upload = <Wrapper<FileUpload>> wrapper.findComponent({ref: 'submit_file_upload'});
-        expect(file_upload.vm.disable_upload_button).toBe(false);
+        let file_upload = wrapper.findComponent({ref: 'submit_file_upload'});
+        expect(file_upload.props('disable_upload_button')).toBe(false);
     });
 
     test('Staff not required to sign pledge', async () => {
@@ -1023,8 +1067,8 @@ describe('Honor pledge tests', () => {
         project.use_honor_pledge = true;
         project.honor_pledge_text = 'norfutofnrt';
         let wrapper = make_wrapper();
-        let file_upload = <Wrapper<FileUpload>> wrapper.findComponent({ref: 'submit_file_upload'});
-        expect(file_upload.vm.disable_upload_button).toBe(false);
+        let file_upload = wrapper.findComponent({ref: 'submit_file_upload'});
+        expect(file_upload.props('disable_upload_button')).toBe(false);
     });
 
     test('Pledge signed with username part only', async () => {
@@ -1035,8 +1079,8 @@ describe('Honor pledge tests', () => {
         await set_data(
             wrapper, {d_honor_pledge_signature: '  ' + username_part.toUpperCase() + '   '});
 
-        let file_upload = <Wrapper<FileUpload>> wrapper.findComponent({ref: 'submit_file_upload'});
-        expect(file_upload.vm.disable_upload_button).toBe(false);
+        let file_upload = wrapper.findComponent({ref: 'submit_file_upload'});
+        expect(file_upload.props('disable_upload_button')).toBe(false);
     });
 
     test('Pledge signed with full email', async () => {
@@ -1046,8 +1090,8 @@ describe('Honor pledge tests', () => {
 
         await set_data(wrapper, {d_honor_pledge_signature: current_user.username});
 
-        let file_upload = <Wrapper<FileUpload>> wrapper.findComponent({ref: 'submit_file_upload'});
-        expect(file_upload.vm.disable_upload_button).toBe(false);
+        let file_upload = wrapper.findComponent({ref: 'submit_file_upload'});
+        expect(file_upload.props('disable_upload_button')).toBe(false);
     });
 
     test('Pledge signed with almost full email', async () => {
@@ -1058,8 +1102,8 @@ describe('Honor pledge tests', () => {
         let slice = current_user.username.slice(0, current_user.username.length - 2);
         await set_data(wrapper, {d_honor_pledge_signature: slice});
 
-        let file_upload = <Wrapper<FileUpload>> wrapper.findComponent({ref: 'submit_file_upload'});
-        expect(file_upload.vm.disable_upload_button).toBe(false);
+        let file_upload = wrapper.findComponent({ref: 'submit_file_upload'});
+        expect(file_upload.props('disable_upload_button')).toBe(false);
     });
 
     test('Pledge signed incorrectly', async () => {
@@ -1069,7 +1113,7 @@ describe('Honor pledge tests', () => {
 
         await set_data(wrapper, {d_honor_pledge_signature: current_user.username.slice(1)});
 
-        let file_upload = <Wrapper<FileUpload>> wrapper.findComponent({ref: 'submit_file_upload'});
-        expect(file_upload.vm.disable_upload_button).toBe(true);
+        let file_upload = wrapper.findComponent({ref: 'submit_file_upload'});
+        expect(file_upload.props('disable_upload_button')).toBe(true);
     });
 });

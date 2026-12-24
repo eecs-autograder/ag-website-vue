@@ -4,12 +4,17 @@ import { HttpError, InstructorFile, Project } from 'ag-client-typescript';
 import * as sinon from "sinon";
 
 import APIErrors from "@/components/api_errors.vue";
-import FileUpload from '@/components/file_upload.vue';
+import { FileUploadExposed } from '@/exposed_component_types/file_upload_exposed';
 import InstructorFiles from '@/components/project_admin/instructor_files/instructor_files.vue';
 import ViewFile from '@/components/view_file/view_file.vue';
 
 import * as data_ut from '@/tests/data_utils';
-import { new_wait_for_load, wait_until } from '@/tests/utils';
+import {
+    expect_dialog_focuses_heading,
+    new_wait_for_load,
+    stub_layout_for_focus_trap,
+    wait_until,
+} from '@/tests/utils';
 import SingleInstructorFile from '@/components/project_admin/instructor_files/single_instructor_file.vue';
 import { vi } from 'vitest';
 
@@ -24,7 +29,7 @@ describe('InstructorFiles.vue', () => {
     let file_same_name_as_1: File;
     let uniquely_named_file: File;
     let new_uniquely_named_instructor_file: InstructorFile;
-    let file_upload_component: FileUpload;
+    let file_upload_component: FileUploadExposed;
 
     beforeEach(async () => {
         project = data_ut.make_project(data_ut.make_course().pk);
@@ -108,8 +113,8 @@ describe('InstructorFiles.vue', () => {
 
         let final_upload_button = wrapper.find('.upload-files-button');
         file_upload_component
-            = <FileUpload> wrapper.findComponent({ref: 'instructor_files_upload'}).vm;
-        file_upload_component.d_files.insert(file_same_name_as_1);
+            = wrapper.findComponent({ref: 'instructor_files_upload'}).vm as FileUploadExposed;
+        file_upload_component.state.files.insert(file_same_name_as_1);
 
         final_upload_button.trigger('click');
         await wrapper.vm.$nextTick();
@@ -136,8 +141,8 @@ describe('InstructorFiles.vue', () => {
     test('Upload new instructor file', async () => {
         let final_upload_button = wrapper.find('.upload-files-button');
         file_upload_component
-            = <FileUpload> wrapper.findComponent({ref: 'instructor_files_upload'}).vm;
-        file_upload_component.d_files.insert(uniquely_named_file);
+            = wrapper.findComponent({ref: 'instructor_files_upload'}).vm as FileUploadExposed;
+        file_upload_component.state.files.insert(uniquely_named_file);
 
         let create_stub = sinon.stub(InstructorFile, 'create');
         create_stub.callsFake((project_pk, name, content, on_upload_progress) => {
@@ -162,8 +167,8 @@ describe('InstructorFiles.vue', () => {
     test('Error uploading instructor file', async () => {
         let final_upload_button = wrapper.find('.upload-files-button');
         file_upload_component
-            = <FileUpload> wrapper.findComponent({ref: 'instructor_files_upload'}).vm;
-        file_upload_component.d_files.insert(uniquely_named_file);
+            = wrapper.findComponent({ref: 'instructor_files_upload'}).vm as FileUploadExposed;
+        file_upload_component.state.files.insert(uniquely_named_file);
 
         sinon.stub(InstructorFile, 'create').rejects(
             new HttpError(413, 'Too large'));
@@ -222,6 +227,13 @@ describe('InstructorFiles.vue', () => {
         await vi.runAllTimersAsync();
 
         expect(view_file.vm.state.d_file_contents).toEqual(expected_content);
+    });
+
+    test('Delete dialog focuses its heading', async () => {
+        stub_layout_for_focus_trap();
+        await wrapper.findAll('.delete-file').at(0).trigger('click');
+        expect_dialog_focuses_heading(wrapper);
+        expect(wrapper.get('[role=dialog]').element).toHaveAccessibleDescription(expect.stringContaining(instructor_file_1.name));
     });
 
     test('Delete single file', async () => {

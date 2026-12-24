@@ -48,8 +48,8 @@
             role="button"
             :aria-label="instructor_file.name"
             @click="view_file(instructor_file)"
-            @keydown.enter.prevent.stop="view_file(instructor_file)"
-            @keydown.space.prevent.stop="view_file(instructor_file)"
+            @keydown.enter.self.prevent="view_file(instructor_file)"
+            @keydown.space.self.prevent="view_file(instructor_file)"
             :selected_for_deletion="d_batch_to_be_deleted.some((f) => f.pk === instructor_file.pk)"
             @selected_for_deletion="toggle_file_for_batch_operation(instructor_file, $event)"
             @delete_requested="request_single_delete(instructor_file)"
@@ -72,10 +72,12 @@
         @close="d_show_delete_modal = false"
         size="large"
         click_outside_to_close
-        aria_label="Delete file modal"
+        aria_labelledby="delete-instructor-files-modal-title"
+        aria_describedby="delete-instructor-files-modal-description"
+        initial_focus="#delete-instructor-files-modal-title"
       >
-        <div class="modal-header">Confirm Delete</div>
-        <div>
+        <h2 id="delete-instructor-files-modal-title" class="modal-header" tabindex="-1">Confirm Delete</h2>
+        <div id="delete-instructor-files-modal-description">
           Are you sure you want to delete the following file(s):
           <ul class="files-to-delete">
             <li v-for="file of d_to_be_deleted" :key="file.pk" class="filename">
@@ -122,6 +124,7 @@ import { InstructorFile, InstructorFileObserver, Project } from 'ag-client-types
 import APIErrors from "@/components/api_errors.vue";
 import { APIErrorsExposed } from '@/exposed_component_types/api_errors_exposed';
 import FileUpload from '@/components/file_upload.vue';
+import { FileUploadExposed } from '@/exposed_component_types/file_upload_exposed';
 import Modal from '@/components/modal.vue';
 import ProgressBar from '@/components/progress_bar.vue';
 import ViewFile from '@/components/view_file/view_file.vue';
@@ -264,7 +267,7 @@ export default class InstructorFiles extends OpenFilesMixin implements Instructo
         }
       }
       this.d_upload_progress = null;
-      (<FileUpload> this.$refs.instructor_files_upload).clear_files();
+      (this.$refs.instructor_files_upload as FileUploadExposed).clear_files();
     });
   }
 
